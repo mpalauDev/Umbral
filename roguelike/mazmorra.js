@@ -36,10 +36,10 @@ export const Mazmorra = {
   caben(L) { const n = L.filter(i => this.cabe(i)); return n.length ? n : Object.keys(this.pesosSalvajes()); },
   // Un rival de entrenador ya evolucionado, si la evolución también cabe en la planta
   formaAqui(id, nivel) { const f = this.prog.forma(id, nivel); return this.cabe(f) ? f : id; },
-  // Jefes posibles aquí: los de la lista que caben; si no cabe ninguno, la criatura más fuerte de las que sí
+  // Jefes posibles aquí: los de la lista que caben; si no cabe ninguno, las tres más fuertes de las que sí, sin contar la vida
   jefesAqui() {
     const J = this.D.partidaDemo.jefes.lista, C = this.D.criaturas, P = this.planta, L = Object.keys(J).filter(i => this.cabe(i) && (!P.jefes || P.jefes.includes(C[i].num))); if (L.length) return L;
-    const fuerza = i => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, k) => s + C[i][k], 0), T = Object.keys(C).filter(i => this.cabe(i)).sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 3); return T.length ? T : Object.keys(J);
+    const fuerza = i => ['ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, k) => s + C[i][k], 0), T = Object.keys(C).filter(i => this.cabe(i)).sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 3); return T.length ? T : Object.keys(J);
   },
   // Peso de cada salvaje en la planta actual: { id: peso }. Las reglas, en zonas.js
   pesosSalvajes() { const D = this.D, i = this.run.planta; return pesosDe(Object.fromEntries(Object.entries(D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa }])), this.planta, idZona(this.planta, i), D.captura); },
