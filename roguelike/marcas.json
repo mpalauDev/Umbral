@@ -1,0 +1,64 @@
+{
+ "nota": "Criaturas marcadas: salvajes más fuertes con una ventaja que conservan al capturarlas. prob: de que en una sala de captura haya una (nunca en la primera). vida: cuánta más tiene mientras es salvaje. ceniza y caramelos: premio de más por vencerla o capturarla. mult: por cuánto se multiplica cada característica (vidaMax, atk, def, ate, dfe, vel). carga: con cuánta más empieza cada combate. rampa: color de sus chispas (render/fx.js).",
+ "prob": 0.17,
+ "vida": 1.35,
+ "ceniza": 12,
+ "caramelos": 3,
+ "lista": [
+  {
+   "id": "feroz",
+   "nombre": "Feroz",
+   "icono": "combate",
+   "color": "#ff7a5a",
+   "rampa": "fuego",
+   "texto": "Pega un 18% más",
+   "mult": {"atk": 1.18, "ate": 1.18}
+  },
+  {
+   "id": "enorme",
+   "nombre": "Enorme",
+   "icono": "sube",
+   "color": "#c9ec74",
+   "rampa": "planta",
+   "texto": "Tiene un 25% más de vida",
+   "mult": {"vidaMax": 1.25}
+  },
+  {
+   "id": "blindada",
+   "nombre": "Blindada",
+   "icono": "escudo",
+   "color": "#b8c8e0",
+   "rampa": "normal",
+   "texto": "Un 22% más de las dos defensas",
+   "mult": {"def": 1.22, "dfe": 1.22}
+  },
+  {
+   "id": "fugaz",
+   "nombre": "Fugaz",
+   "icono": "volador",
+   "color": "#9ab8ff",
+   "rampa": "volador",
+   "texto": "Un 35% más de velocidad",
+   "mult": {"vel": 1.35}
+  },
+  {
+   "id": "encendida",
+   "nombre": "Encendida",
+   "icono": "luz",
+   "color": "#ffe07a",
+   "rampa": "luz",
+   "texto": "Empieza cada combate con 1 carga más",
+   "mult": {},
+   "carga": 1
+  },
+  {
+   "id": "ancestral",
+   "nombre": "Ancestral",
+   "icono": "reliquia",
+   "color": "#d8a0ff",
+   "rampa": "fantasma",
+   "texto": "Un 8% más de todo",
+   "mult": {"vidaMax": 1.08, "atk": 1.08, "def": 1.08, "ate": 1.08, "dfe": 1.08, "vel": 1.08}
+  }
+ ]
+}

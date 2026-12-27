@@ -18,19 +18,19 @@ export const OPUESTO = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
 // b tiene que ser una sala final a la que no haga falta entrar.
 // 'capturas' son las tres salas de bicho salvaje; las otras tres c son de entrenador malvado. La primera sala es
 // siempre de captura, la segunda siempre de entrenador, y toda ruta al jefe pasa por otra captura y dos entrenadores.
-// c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, a altar, v cámara sellada, h hoguera, j jefe, i inicio. 'grandes' marca las salas grandes.
+// c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, a altar, v cámara sellada, q encuentro, h hoguera, j jefe, i inicio. 'grandes' marca las salas grandes.
 export const FLUJOS = [
-  { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2 c4-a1 s#v1' },
-  { nombre: 'Dos caminos', capturas: 'c1 c3 c6', grandes: ['c1', 'c6'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c6 c1-s s-c4 c4=c6 c2-e e-t1 c6-c5 c5-h h-j c5-t2 c3-a1 s#v1' },
-  { nombre: 'El mercado', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-s s-c2 c2-c3 c3-t1 s<t1 s-c4 c4-c5 c5-c6 c6-h h-j c4-e e-t2 c5-a1 c2#v1' },
-  { nombre: 'La encrucijada', capturas: 'c1 c4 c6', grandes: ['c1', 'c4'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1-s c1-c3 c3-c4 c4-c6 c6-t2 c3<t2 c4-c5 c5-h h-j c2-a1 s#v1' },
-  { nombre: 'Doble bucle', capturas: 'c1 c4 c5', grandes: ['c3'], enlaces: 'i-c1 c1-c2 c2-c3 c1-s s=c3 c3-c4 c4-c5 c5-t1 c3<t1 c5-c6 c6-h h-j c2-e e-t2 c4-a1 s#v1' },
-  { nombre: 'La espiral', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-s c3-c4 c4-e e-t1 c2<t1 c4-c5 c5-c6 c6-h h-j c5-a1 s-t2 s#v1' },
-  { nombre: 'Las tres ramas', capturas: 'c1 c3 c6', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c2-s s=c4 c4-c5 c4-e e-t1 c5-c6 c6-h h-j c5-t2 c3-a1 s#v1' },
-  { nombre: 'El anillo', capturas: 'c1 c3 c5', grandes: ['c1', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c4-c5 c1<c5 c5-c6 c6-h h-j c3-e e-t1 c4-s c2-a1 c6-t2 s#v1' },
-  { nombre: 'El patio partido', capturas: 'c1 c3 c4', grandes: ['c2', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c2-c4 c3-c5 c4=c5 c5-c6 c6-h h-j c5-e e-t1 c3-s c4-t2 c1-a1 s#v1' }
+  { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2 c4-a1 s#v1 c3-q1' },
+  { nombre: 'Dos caminos', capturas: 'c1 c3 c6', grandes: ['c1', 'c6'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c6 c1-s s-c4 c4=c6 c2-e e-t1 c6-c5 c5-h h-j c5-t2 c3-a1 s#v1 c5-q1' },
+  { nombre: 'El mercado', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-s s-c2 c2-c3 c3-t1 s<t1 s-c4 c4-c5 c5-c6 c6-h h-j c4-e e-t2 c5-a1 c2#v1 c3-q1' },
+  { nombre: 'La encrucijada', capturas: 'c1 c4 c6', grandes: ['c1', 'c4'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1-s c1-c3 c3-c4 c4-c6 c6-t2 c3<t2 c4-c5 c5-h h-j c2-a1 s#v1 c4-q1' },
+  { nombre: 'Doble bucle', capturas: 'c1 c4 c5', grandes: ['c3'], enlaces: 'i-c1 c1-c2 c2-c3 c1-s s=c3 c3-c4 c4-c5 c5-t1 c3<t1 c5-c6 c6-h h-j c2-e e-t2 c4-a1 s#v1 c2-q1' },
+  { nombre: 'La espiral', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-s c3-c4 c4-e e-t1 c2<t1 c4-c5 c5-c6 c6-h h-j c5-a1 s-t2 s#v1 c3-q1' },
+  { nombre: 'Las tres ramas', capturas: 'c1 c3 c6', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c2-s s=c4 c4-c5 c4-e e-t1 c5-c6 c6-h h-j c5-t2 c3-a1 s#v1 c6-q1' },
+  { nombre: 'El anillo', capturas: 'c1 c3 c5', grandes: ['c1', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c4-c5 c1<c5 c5-c6 c6-h h-j c3-e e-t1 c4-s c2-a1 c6-t2 s#v1 c3-q1' },
+  { nombre: 'El patio partido', capturas: 'c1 c3 c4', grandes: ['c2', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c2-c4 c3-c5 c4=c5 c5-c6 c6-h h-j c5-e e-t1 c3-s c4-t2 c1-a1 s#v1 c4-q1' }
 ];
-const TIPO = n => ({ i: 'inicio', c: 'combate', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta' })[n[0]];
+const TIPO = n => ({ i: 'inicio', c: 'combate', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta', q: 'encuentro' })[n[0]];
 
 function azar(semilla) {
   let s = semilla >>> 0;

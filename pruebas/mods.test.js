@@ -28,8 +28,8 @@ function zip(L) {
   } const i = Buffer.concat(C), f = Buffer.alloc(22); f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(L.length, 8); f.writeUInt16LE(L.length, 10); f.writeUInt32LE(i.length, 12); f.writeUInt32LE(en, 16); return new Uint8Array(Buffer.concat([...T, i, f]));
 }
 
-test('la base: 1000 bichos genéricos, sin dibujo propio, y cuatro movimientos que se aprenden solos', () => {
-  const C = U.tablas.creatures; assert.equal(C.length, 1000); assert.ok(C.every((c, i) => c.number === i + 1 && c.name === `Bicho ${i + 1}` && c.id === 'bicho_' + String(i + 1).padStart(3, '0'))); assert.deepEqual(readdirSync(new URL('criaturas/sprites/', R)), ['0.gif']);
+test('la base: 1000 bichos genéricos menos el jefe del laboratorio, el único con dibujo propio, y cuatro movimientos que se aprenden solos', () => {
+  const C = U.tablas.creatures; assert.equal(C.length, 1000); assert.ok(C.every((c, i) => c.number === i + 1 && c.name === (i === 149 ? 'Noveno' : `Bicho ${i + 1}`) && c.id === 'bicho_' + String(i + 1).padStart(3, '0'))); assert.deepEqual(readdirSync(new URL('criaturas/sprites/', R)).sort(), ['0.gif', '150.gif', '150_accion.gif']);
   const G = new Progreso({ ...montar(U), progreso: reglas.progreso }, {}); for (const c of C) { assert.equal(G.ataques(c.id, 3).length, 5, c.id); assert.equal(G.ataques(c.id, 1).length, 3, c.id); }
 });
 test('juntar: el mod cambia lo que nombra y lo demás se queda', async () => {

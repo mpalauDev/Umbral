@@ -164,7 +164,7 @@
     { "id": "bicho_147.segador", "creature_id": "bicho_147", "ability_id": "segador" },
     { "id": "bicho_148.veloz", "creature_id": "bicho_148", "ability_id": "veloz" },
     { "id": "bicho_149.afinidad", "creature_id": "bicho_149", "ability_id": "afinidad" },
-    { "id": "bicho_150.robustez", "creature_id": "bicho_150", "ability_id": "robustez" },
+    { "id": "bicho_150.reserva", "creature_id": "bicho_150", "ability_id": "reserva" },
     { "id": "bicho_151.espinas", "creature_id": "bicho_151", "ability_id": "espinas" },
     { "id": "bicho_152.inmunidad", "creature_id": "bicho_152", "ability_id": "inmunidad" },
     { "id": "bicho_153.regeneracion", "creature_id": "bicho_153", "ability_id": "regeneracion" },

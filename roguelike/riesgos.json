@@ -1,0 +1,98 @@
+{
+ "nota": "Efectos: vida_rival y vida_jefe (% de vida de más), nivel_rival, rivales (criaturas de más por sala), precio (% de más en la tienda), cura (% de menos en todas las curas), ceniza (% de más), marcadas (veces de más que salen), caramelos (veces de más), oscuras (salas nuevas a oscuras), hierro (todos los cofres piden llave), sin_hoguera, reliquia_jefe (reliquias de más del jefe). da: lo que recibes al elegirlo.",
+ "augurios": {
+  "nota": "Antes de bajar a cada planta se ofrecen tres; dura esa planta y se puede bajar sin ninguno.",
+  "cuantos": 3,
+  "lista": [
+   {
+    "id": "luna_marcada",
+    "nombre": "Luna marcada",
+    "icono": "noche",
+    "color": "#d8a0ff",
+    "malo": "Los rivales tienen un nivel más",
+    "bueno": "Salen el triple de criaturas marcadas",
+    "efectos": {"nivel_rival": 1, "marcadas": 2}
+   },
+   {
+    "id": "marea_de_ceniza",
+    "nombre": "Marea de ceniza",
+    "icono": "ceniza",
+    "color": "#d8cfe8",
+    "malo": "La tienda cobra un 40% más",
+    "bueno": "Ganas un 60% más de ceniza",
+    "efectos": {"precio": 40, "ceniza": 60}
+   },
+   {
+    "id": "estampida",
+    "nombre": "Estampida",
+    "icono": "bicho",
+    "color": "#c9ec74",
+    "malo": "Una criatura más en cada combate",
+    "bueno": "El doble de caramelos",
+    "efectos": {"rivales": 1, "caramelos": 1}
+   },
+   {
+    "id": "noche_cerrada",
+    "nombre": "Noche larga",
+    "icono": "siniestro",
+    "color": "#8a8ae0",
+    "malo": "Todas las salas nuevas están a oscuras",
+    "bueno": "Recibes dos faroles y una llave",
+    "efectos": {"oscuras": 1},
+    "da": {"faroles": 2, "llaves": 1}
+   },
+   {
+    "id": "brasas_frias",
+    "nombre": "Brasas frías",
+    "icono": "hielo",
+    "color": "#9ae0ff",
+    "malo": "En la hoguera no se puede descansar",
+    "bueno": "Eliges una mecha ahora",
+    "efectos": {"sin_hoguera": 1},
+    "da": {"mecha": 1}
+   },
+   {
+    "id": "jefe_despierto",
+    "nombre": "Jefe despierto",
+    "icono": "jefe",
+    "color": "#ff5a8a",
+    "malo": "El jefe tiene un 30% más de vida",
+    "bueno": "Al vencerlo eliges una reliquia más",
+    "efectos": {"vida_jefe": 30, "reliquia_jefe": 1}
+   },
+   {
+    "id": "cerrajero",
+    "nombre": "El cerrajero",
+    "icono": "cerradura",
+    "color": "#ffd45a",
+    "malo": "Todos los cofres piden llave",
+    "bueno": "Recibes tres llaves",
+    "efectos": {"hierro": 1},
+    "da": {"llaves": 3}
+   },
+   {
+    "id": "piel_fina",
+    "nombre": "Piel fina",
+    "icono": "normal",
+    "color": "#ffb0a0",
+    "malo": "Todas las curas hacen la mitad",
+    "bueno": "Eliges una reliquia ahora",
+    "efectos": {"cura": 50},
+    "da": {"reliquia": 1}
+   }
+  ]
+ },
+ "sombras": {
+  "nota": "Dificultad que se abre al terminar la partida, de una en una. Cada nivel suma lo suyo a lo de los anteriores.",
+  "lista": [
+   {"texto": "Los rivales tienen un 10% más de vida", "efectos": {"vida_rival": 10, "ceniza": 15}},
+   {"texto": "La tienda cobra un 25% más", "efectos": {"precio": 25, "ceniza": 15}},
+   {"texto": "Los jefes tienen un 20% más de vida", "efectos": {"vida_jefe": 20, "ceniza": 15}},
+   {"texto": "Las curas hacen un 20% menos", "efectos": {"cura": 20, "ceniza": 15}},
+   {"texto": "Los rivales tienen un nivel más", "efectos": {"nivel_rival": 1, "ceniza": 15}},
+   {"texto": "Una criatura más en cada combate", "efectos": {"rivales": 1, "ceniza": 15}},
+   {"texto": "Los rivales tienen otro 15% más de vida", "efectos": {"vida_rival": 15, "ceniza": 15}},
+   {"texto": "Los jefes tienen otro 30% más de vida, y un nivel más los rivales", "efectos": {"vida_jefe": 30, "nivel_rival": 1, "ceniza": 25}}
+  ]
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "nota": "Salas de encuentro: alguien o algo propone un trato. figura: una de escenario/adornos.js o un aspecto de refugio/skins.js. Cada opción: pide (ceniza, llaves, faroles, mecha; equipo: cuántas criaturas hacen falta), elige (pregunta por una criatura), da (ceniza, llaves, faroles, objeto, reliquia, mecha, cura, dano, mapa, oscura, huevo; y para la elegida: nivel, marca, trueque, despide, curaElegida, danoElegida) o azar (una lista de salidas con su peso). repite: se puede volver a elegir. sale: el texto de marcharse. Qué hace cada cosa, en roguelike/encuentros.js.",
+ "huevo": {"combates": 3},
+ "lista": [
+  {
+   "id": "tahur",
+   "nombre": "El tahúr de las cenizas",
+   "figura": "polilla",
+   "icono": "ceniza",
+   "color": "#d8cfe8",
+   "texto": "Tres vasos boca abajo y una sonrisa con demasiados dientes. «Uno guarda el doble. Los otros guardan mi cena.»",
+   "opciones": [
+    {
+     "texto": "Apostar 12 de ceniza",
+     "dice": "Casi la mitad de las veces te llevas 30",
+     "pide": {"ceniza": 12},
+     "repite": 1,
+     "azar": [
+      {"peso": 45, "dice": "Levantas el vaso y brilla. El tahúr deja de sonreír.", "da": {"ceniza": 30}},
+      {"peso": 55, "dice": "Vacío. «Otra vez será», y ya está barajando.", "da": {}}
+     ]
+    },
+    {
+     "texto": "Volcar la mesa",
+     "dice": "Seguro que hay algo debajo. También hay alguien",
+     "azar": [
+      {"peso": 50, "dice": "Sale corriendo y se deja la bolsa.", "da": {"ceniza": 20, "llaves": 1}},
+      {"peso": 50, "dice": "La mesa muerde. No era una mesa.", "da": {"dano": 0.3}}
+     ]
+    }
+   ],
+   "sale": "No jugar"
+  },
+  {
+   "id": "huevo",
+   "nombre": "El huevo tibio",
+   "figura": "huevo",
+   "icono": "huevo",
+   "color": "#fff0c8",
+   "texto": "Alguien lo ha dejado envuelto en una bufanda, y dentro algo da golpecitos.",
+   "opciones": [
+    {"texto": "Llevártelo", "dice": "Se abrirá después de tres combates. Lo que salga vendrá marcado", "da": {"huevo": 1}},
+    {"texto": "Venderlo", "dice": "Pagan 25 de ceniza, sin preguntar", "da": {"ceniza": 25}}
+   ]
+  },
+  {
+   "id": "viajera",
+   "nombre": "La viajera",
+   "figura": "ala",
+   "icono": "cambio",
+   "color": "#8af0dc",
+   "texto": "Lleva una criatura que no se entiende con ella. «Se le nota. Mira a la tuya como si la conociera. ¿Cambiamos?»",
+   "opciones": [
+    {
+     "texto": "Cambiar una de las tuyas por {trueque}",
+     "dice": "Viene marcada y con un nivel más que la que entregues",
+     "elige": "¿Quién se va con la viajera?",
+     "pide": {"equipo": 2},
+     "da": {"trueque": 1}
+    },
+    {"texto": "Pedirle consejo", "dice": "Te enseña en el mapa todas las salas de la planta", "da": {"mapa": 1}}
+   ]
+  },
+  {
+   "id": "pozo",
+   "nombre": "El pozo sin reflejo",
+   "figura": "pozo",
+   "icono": "agua",
+   "color": "#6a8af0",
+   "texto": "El agua es negra y está templada. Tus criaturas se asoman, y algo de abajo se asoma también.",
+   "opciones": [
+    {
+     "texto": "Que una se bañe",
+     "dice": "Sale marcada, al azar, y con la mitad de la vida",
+     "elige": "¿Quién se mete en el pozo?",
+     "da": {"marca": 1, "danoElegida": 0.5}
+    },
+    {
+     "texto": "Tirar una moneda",
+     "dice": "5 de ceniza. A veces el pozo devuelve algo",
+     "pide": {"ceniza": 5},
+     "azar": [
+      {"peso": 40, "dice": "Sube flotando una llave.", "da": {"llaves": 1}},
+      {"peso": 30, "dice": "Sube un farol encendido.", "da": {"faroles": 1}},
+      {"peso": 30, "dice": "Se oye caer, y caer, y caer.", "da": {}}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "estatua",
+   "nombre": "La estatua hambrienta",
+   "figura": "estatua",
+   "icono": "roca",
+   "color": "#c0b090",
+   "texto": "Tiene la boca abierta y huellas pequeñas que entran. Ninguna que salga.",
+   "opciones": [
+    {
+     "texto": "Dejarle una criatura",
+     "dice": "No vuelve. A cambio, una reliquia y una mecha",
+     "elige": "¿A quién dejas aquí?",
+     "pide": {"equipo": 3},
+     "da": {"despide": 1, "reliquia": 1, "mecha": 1}
+    },
+    {"texto": "Darle de tu vida", "dice": "Todo el equipo pierde un 30%. Eliges una reliquia", "da": {"dano": 0.3, "reliquia": 1}},
+    {
+     "texto": "Meter la mano",
+     "dice": "Puede salir bien",
+     "azar": [
+      {"peso": 40, "dice": "Hay una llave. Y la mano sigue entera.", "da": {"llaves": 1, "ceniza": 10}},
+      {"peso": 60, "dice": "Se cierra. Tiras hasta soltarte.", "da": {"dano": 0.2}}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campana",
+   "nombre": "La campana rajada",
+   "figura": "campana",
+   "icono": "acero",
+   "color": "#b8c8e0",
+   "texto": "Cuelga de nada. Debajo pone: «Una vez para sanar. No dos.»",
+   "opciones": [
+    {"texto": "Tocarla una vez", "dice": "Cura del todo al equipo. La próxima sala nueva estará a oscuras", "da": {"cura": 1, "oscura": 1}},
+    {"texto": "Descolgarla", "dice": "Vale 20 de ceniza a peso", "da": {"ceniza": 20}}
+   ]
+  },
+  {
+   "id": "maestra",
+   "nombre": "La maestra jubilada",
+   "figura": "torre",
+   "icono": "sube",
+   "color": "#ffe07a",
+   "texto": "«Sesenta años entrenando criaturas y todas acabaron mandando ellas. Siéntate, que te enseño.»",
+   "opciones": [
+    {
+     "texto": "Clase particular",
+     "dice": "20 de ceniza. Una criatura sube tres niveles",
+     "elige": "¿Quién da la clase?",
+     "pide": {"ceniza": 20},
+     "da": {"nivel": 3}
+    },
+    {"texto": "Escuchar gratis", "dice": "Una criatura sube un nivel", "elige": "¿Quién se queda a escuchar?", "da": {"nivel": 1}}
+   ]
+  },
+  {
+   "id": "cerero",
+   "nombre": "El cerero",
+   "figura": "brasa",
+   "icono": "mecha",
+   "color": "#ff9a5a",
+   "texto": "Funde mechas viejas y hace nuevas. Huele a miel y a pelo quemado.",
+   "opciones": [
+    {"texto": "Darle una mecha", "dice": "Pierdes un nivel de una al azar y eliges dos", "pide": {"mecha": 1}, "da": {"mecha": 2}},
+    {"texto": "Comprar un cabo", "dice": "18 de ceniza por una mecha", "pide": {"ceniza": 18}, "da": {"mecha": 1}},
+    {"texto": "Calentarse las manos", "dice": "La cera caliente cura un 20% al equipo", "da": {"cura": 0.2}}
+   ]
+  },
+  {
+   "id": "puerta",
+   "nombre": "La puerta con tres ojos",
+   "figura": "puerta",
+   "icono": "ojo",
+   "color": "#f58aa8",
+   "texto": "Un ojo llora, otro ríe y el tercero está cerrado. No hay pared alrededor.",
+   "opciones": [
+    {"texto": "El que llora", "dice": "Duele, pero compensa", "da": {"dano": 0.2, "faroles": 2}},
+    {
+     "texto": "El que ríe",
+     "dice": "Compensa, pero a saber",
+     "azar": [{"peso": 50, "dice": "Se ríe contigo.", "da": {"ceniza": 30}}, {"peso": 50, "dice": "Se ríe de ti.", "da": {"dano": 0.25}}]
+    },
+    {"texto": "El cerrado", "dice": "Hace falta una llave. Dentro, una reliquia", "pide": {"llaves": 1}, "da": {"reliquia": 1}}
+   ]
+  },
+  {
+   "id": "cuidadora",
+   "nombre": "La guardería de abajo",
+   "figura": "escarcha",
+   "icono": "caramelo",
+   "color": "#ff9ac0",
+   "texto": "Una fila de cestas, cada una con su manta. «Vienen cansadas. Déjame una tarde a la que quieras.»",
+   "opciones": [
+    {
+     "texto": "Dejar a una",
+     "dice": "Se cura del todo y sube dos niveles. Al resto le quita un 10% la espera",
+     "elige": "¿Quién se queda la tarde?",
+     "da": {"dano": 0.1, "curaElegida": 1, "nivel": 2}
+    },
+    {"texto": "Echar una mano", "dice": "Te lo agradece con provisiones", "da": {"objeto": 1, "faroles": 1}}
+   ]
+  }
+ ]
+}

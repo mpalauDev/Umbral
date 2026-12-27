@@ -26,7 +26,15 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Animación de un ataque | Cuál usa: `paquetes/umbral/assets.json` (`move_animation`). La animación: `combate/animaciones.js` | |
 | Colores, luz y ambiente del escenario; estilo nuevo | `escenario/estilos/<estilo>.json` | código |
 | Piezas de las salas: muros, suelo, vegetación, cofres | `escenario/world.js` (piezas), `escenario/salas.js` (salas y pasillos) | roguelike |
-| Mundos y plantas: cuántas, en qué orden, estilo, dificultad, barreras, qué números salen (`numeros`) | `roguelike/plantas.json` | |
+| Plantas: cuántas, en qué orden, a qué mundo van, estilo, dificultad, barreras, qué números salen (`numeros`), jefe fijo (`jefes`) y cómo aparece (`entrada`) | `roguelike/plantas.json` | |
+| Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
+| Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
+| Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
+| Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
+| Augurios entre plantas y sombras (dificultad tras terminar) | `roguelike/riesgos.json`. Un efecto nuevo se consulta con `riesgo(clave)` | |
+| Hoguera: descansar, entrenar, aprender | `hoguera` en `roguelike/encuentros.js` | |
+| Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
+| Noveno, el jefe del laboratorio (número 150) | Ficha: al final de `herramientas/generar-base.mjs`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Habilidades del personaje al vencer jefes: romper rocas, velocidad, ver el mapa | `roguelike/dones.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
@@ -79,7 +87,7 @@ Van en el mod, en `sprites/17.gif` para el número 17, sin ceros delante: un GIF
 - `17_accion.gif` (fotogramas 0-1 cargan, 2-3 reciben daño) es opcional.
 
 ## Estilos y plantas
-Un estilo nuevo es una copia de `escenario/estilos/ruinas.json` con otro nombre: `salas` son los ambientes que se reparten por la planta y `jefe` el de la sala final. Se pone en una planta con `"estilo"` en `roguelike/plantas.json`. Al vencer al jefe se baja a la siguiente; la última termina la partida.
+Un estilo nuevo es una copia de `escenario/estilos/ruinas.json` con otro nombre (`ruinas` no se quita: lo usa el Refugio): `salas` son los ambientes que se reparten por la planta y `jefe` el de la sala final. Se pone en una planta con `"estilo"` en `roguelike/plantas.json`. Al vencer al jefe se baja a la siguiente; la última termina la partida.
 
 ## Probar
 En Windows, doble clic en `JUGAR.bat`; el editor de fichas se abre desde el título o el Umbrario del Refugio, y también con `EDITOR.bat`. Los catálogos, con `CATALOGOS.bat`. En otro sistema, `python3 -m http.server` en esta carpeta. Abrir `index.html` directamente no funciona. Con `python3` no se leen las carpetas de `mods/`, solo los `.zip` importados desde el título. Marc prueba el juego: sin partidas automáticas ni simulaciones, basta con ver que carga. Al tocar `motor/`, `contenido/` o `paquetes/`, pasa `npm test` (Node 20 o más, unos segundos). `pruebas/legado/` es el motor y los datos de antes: sirve para comprobar que el combate da lo mismo y no se toca.

@@ -32,7 +32,8 @@
    "llama": "fuego",
    "motas": "luz",
    "calderos": false,
-   "telas": true
+   "telas": true,
+   "adornos": ["estatuas", "candelabros"]
   },
   "biblioteca": {
    "nombre": "Los Archivos",
@@ -62,7 +63,8 @@
    "llama": "fuego",
    "motas": "fuego",
    "calderos": false,
-   "telas": true
+   "telas": true,
+   "adornos": ["estatuas", "candelabros"]
   },
   "fundicion": {
    "nombre": "La Fundición",
@@ -92,7 +94,8 @@
    "llama": "fuego",
    "motas": "fuego",
    "calderos": true,
-   "telas": false
+   "telas": false,
+   "adornos": ["estatuas", "candelabros"]
   },
   "trono": {
    "nombre": "El Trono Apagado",
@@ -122,7 +125,8 @@
    "llama": "sangre",
    "motas": "sangre",
    "calderos": false,
-   "telas": true
+   "telas": true,
+   "adornos": ["estatuas", "candelabros"]
   }
  }
 }

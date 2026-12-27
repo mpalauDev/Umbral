@@ -134,6 +134,16 @@ export function validaJuego(juego, tablas) {
   mira('starters', juego.starters); mira('default_starters', juego.default_starters); mira('title_creature', juego.title_creature); for (const [k, v] of Object.entries(juego.first_encounters ?? {})) { mira('first_encounters', k); mira('first_encounters', v); } for (const [k, v] of Object.entries(juego.bosses ?? {})) { mira('bosses', k); mira('bosses', v?.escolta); if (!(v?.multVida > 0) || !v.escolta?.length) L.push({ nivel: 'error', tabla: 'game', id: 'bosses', texto: `Al jefe "${k}" le falta "multVida" (un número) o "escolta" (una lista de criaturas)` }); } for (const [k, v] of Object.entries(juego.trainers ?? {})) mira('trainers.' + k, v);
   for (const o of juego.starting_items ?? []) if (!(tablas.items ?? []).some(q => q.id === o)) L.push({ nivel: 'error', tabla: 'game', id: 'starting_items', texto: `Nombra el objeto "${o}", que no existe` });
   for (const [k, r] of Object.entries(juego.zone_numbers ?? {})) if (r !== null && !(Array.isArray(r) && r.length === 2 && r[0] >= 0 && r[1] >= r[0])) L.push({ nivel: 'error', tabla: 'game', id: 'zone_numbers', texto: `"${k}" tiene que ser [primero, último] o null` });
+  for (const [k, v] of Object.entries(juego.zone_bosses ?? {})) mira('zone_bosses.' + k, v);
+  if (juego.worlds !== undefined) {
+    const mal = (d, t) => L.push({ nivel: 'error', tabla: 'game', id: d, texto: t }), T = v => typeof v === 'string', G = v => v && typeof v === 'object' && !Array.isArray(v), lista = v => Array.isArray(v) && v.length > 0 && v.every(T);
+    if (!G(juego.worlds)) mal('worlds', 'Tiene que ser un grupo { "mundo_1": { … } }'); else for (const [k, w] of Object.entries(juego.worlds)) {
+      const d = 'worlds.' + k; if (!/^mundo_\d+$/.test(k) || !G(w)) { mal(d, 'Cada mundo se llama "mundo_1", "mundo_2"… y lleva un grupo { … }'); continue; }
+      for (const q of ['name', 'tagline', 'boss_line']) if (w[q] !== undefined && !T(w[q])) mal(d, `"${q}" tiene que ser un texto`); if (w.color !== undefined && !/^#[0-9a-f]{6}$/i.test(w.color)) mal(d, '"color" tiene que ser como "#ffd46a"');
+      for (const q of ['story', 'ending', 'floors']) if (w[q] !== undefined && !lista(w[q])) mal(d, `"${q}" tiene que ser una lista de textos`); if (w.rooms !== undefined && !(G(w.rooms) && Object.values(w.rooms).every(T))) mal(d, '"rooms" tiene que ser un grupo de textos');
+      if (w.inscriptions !== undefined && !(Array.isArray(w.inscriptions) && w.inscriptions.every(v => G(v) && T(v.title) && T(v.text) && v.floor > 0))) mal(d, 'Cada una de "inscriptions" lleva "floor" (1 o 2), "title" y "text"');
+    }
+  }
   return L;
 }
 export const ARCHIVOS_OBLIGATORIOS = ARCHIVOS;

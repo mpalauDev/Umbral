@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "assets": [
+    { "id": "bicho_150.idle", "role": "idle", "path": "/criaturas/sprites/150.gif", "creature_id": "bicho_150", "meta": {"pies":184,"alto":182,"ancho":176,"cara":[84,46],"aura":"#6ff0d0"} },
     { "id": "placeholder", "role": "placeholder", "path": "/criaturas/sprites/0.gif" },
     { "id": "move.golpe", "role": "move_animation", "move_id": "golpe", "meta": {"shape":"golpe"} },
     { "id": "move.llamarada", "role": "move_animation", "move_id": "llamarada", "meta": {"shape":"aliento","sound":"llamarada"} },
@@ -99,6 +100,8 @@
     { "id": "move.grunido_hondo", "role": "move_animation", "move_id": "grunido_hondo", "meta": {"shape":"onda"} },
     { "id": "move.afilar", "role": "move_animation", "move_id": "afilar", "meta": {"shape":"animo"} },
     { "id": "move.placaje_rapido", "role": "move_animation", "move_id": "placaje_rapido", "meta": {"shape":"melee"} },
-    { "id": "move.garra_metalica", "role": "move_animation", "move_id": "garra_metalica", "meta": {"shape":"melee"} }
+    { "id": "move.garra_metalica", "role": "move_animation", "move_id": "garra_metalica", "meta": {"shape":"melee"} },
+    { "id": "bicho_150.attack", "role": "attack", "path": "/criaturas/sprites/150_accion.gif", "creature_id": "bicho_150", "frames": [0,1] },
+    { "id": "bicho_150.hurt", "role": "hurt", "path": "/criaturas/sprites/150_accion.gif", "creature_id": "bicho_150", "frames": [2,3] }
   ]
 }

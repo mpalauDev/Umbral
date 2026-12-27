@@ -77,6 +77,7 @@
    "multAtaque": 0.8
   },
   "enemigos": {"nota": "Rivales de más según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. captura: salvajes por encima de dos. entrenador: criaturas por encima de su equipo. porPlanta: salvajes de más por cada planta, redondeando hacia abajo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada uno de más.", "captura": [[0, 0], [0.4, 1], [0.7, 2]], "entrenador": [[0, 0], [0.6, 1]], "porPlanta": 0.5, "max": 5, "vidaPorExtra": 0.9},
+  "sinCaidas": 15,
   "curaTrasCombate": 0.2,
   "vidaAlRevivir": 0.25,
   "curaHoguera": 0.4,

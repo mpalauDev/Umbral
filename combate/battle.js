@@ -16,7 +16,7 @@ const NOMBRE = { attack: 'Ataque', defense: 'Defensa', sp_attack: 'Ataque esp.',
 
 // Dos contra dos. Cada unidad: { c, act, s (+1 aliada, -1 rival), l (lado 0 o 1), i (hueco 0 delante, 1 detrás), home }
 export class Battle {
-  constructor(game, o) { Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
+  constructor(game, o) { Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big || u.c.jefe); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
   get A() { return this.L[0].filter(Boolean); } get F() { return this.L[1].filter(Boolean); } get all() { return [...this.A, ...this.F]; }
   put(l, i, u) { this.L[l][i] = u; this.b.lados[l][i] = u && u.c; }
   get zb() { return this.boss ? this.gfx.zE : this.gfx.zB; } // contra el jefe la cámara se aleja un paso entero para que quepa

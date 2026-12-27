@@ -207,6 +207,27 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 ```
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
 - `zone_numbers`: qué números salen en cada planta, de `planta_1` a `planta_6`. En la base, del 1 al 151 en todas.
+- `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
+- `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
+```json game.json
+{
+  "zone_bosses": { "planta_2": "bicho_150" },
+  "worlds": {
+    "mundo_1": {
+      "name": "Mi región", "tagline": "La frase que se lee al bajar", "color": "#ffd46a",
+      "floors": ["El camino", "El laboratorio"],
+      "boss_line": "Algo se mueve en el tanque",
+      "story": ["Se cuenta la primera vez que entras.", "Una frase por pantalla."],
+      "ending": ["Se cuenta al vencer a {jefe}, sea quien sea."],
+      "rooms": { "start": "La salida del pueblo", "capture": "Hierba alta", "shop": "La tienda" },
+      "inscriptions": [{ "floor": 1, "title": "Un cartel", "text": "Lo que se lee al acercarse." }]
+    }
+  }
+}
+```
+  - `floors`: el nombre de cada una de sus dos plantas. `rooms`: `start`, `capture`, `shop`, `campfire`, `altar`, `treasure`, `event` y `boss`.
+  - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 o 2. Se leen en las estelas y quedan en el Diario.
+  - `{jefe}` se cambia por el nombre del jefe vencido, así que no hace falta escribirlo.
 
 ## settings.json, trainers.json y relics.json
 ```json settings.json

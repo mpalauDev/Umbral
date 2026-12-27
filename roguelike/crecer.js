@@ -9,11 +9,11 @@ export const Crecer = {
   mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, multAtaque: 1 + this.mecha('ataque') / 100, ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
-    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: (1 + (c.rep || 0)) * (1 + this.mecha('ataque') / 100), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques });
+    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: (1 + (c.rep || 0)) * (1 + this.mecha('ataque') / 100), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
     for (const p of ['nombre', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
-  premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
+  premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; n = Math.round(n * (1 + this.riesgo('caramelos'))); this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
   premiaCombate(derrotadas) { for (const c of derrotadas) this.premia(c.id, this.prog.K.caramelos.derrota); },
   avisoCaramelos() { const L = Object.entries(this.run.car); this.run.car = {}; if (L.length) this.save(); return L; },
 

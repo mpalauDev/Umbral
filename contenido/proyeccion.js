@@ -69,6 +69,8 @@ export function repartoDe(juego, D) {
   const iniciales = J.starters ?? [...new Set([...R('inicial'), ...libres])].slice(0, 3), escolta = k => libres.filter(q => q !== k).slice(0, 2), jefes = R('jefe').length ? R('jefe') : [...K].sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 1);
   return { iniciales, porDefecto: J.default_starters ?? iniciales.slice(0, 2), portada: J.title_creature ?? iniciales[0], primeras: Object.fromEntries(iniciales.map(i => [i, J.first_encounters?.[i] ?? libres.filter(k => k !== i)])), jefes: J.bosses ?? Object.fromEntries(jefes.map(k => [k, { multVida: 2.5, escolta: escolta(k) }])), entrenadores: J.trainers ?? null, libres };
 }
+// Clases de sala tal como se escriben en game.json (worlds.<mundo>.rooms)
+export const SALA_DE = { start: 'inicio', capture: 'captura', shop: 'tienda', campfire: 'hoguera', altar: 'altar', treasure: 'tesoro', boss: 'jefe', event: 'encuentro' };
 // Une el reparto a los ajustes de la partida (roguelike/partida.json y entrenadores/equipos.json), que no nombran criaturas
 export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   const D = { ...ajustes, ...partida, ...resto, ...piezas }; if (juego?.starting_items) D.deSalida = juego.starting_items; const R = D.reparto = repartoDe(juego, D), P = partida.partidaDemo;
@@ -76,5 +78,9 @@ export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   D.entrenadores = { ...equipos, lista: Object.fromEntries(Object.entries(equipos.lista).map(([k, t]) => [k, { ...t, criaturas: R.entrenadores?.[k] ?? R.libres }])) };
   // Un catálogo o un mod puede cambiar qué números salen en cada planta
   if (juego?.zone_numbers && D.plantas) D.plantas = D.plantas.map((p, i) => { const k = p.id ?? `planta_${i + 1}`; return k in juego.zone_numbers ? { ...p, numeros: juego.zone_numbers[k] } : p; });
+  // …quién es el jefe fijo de una planta (id de criatura, varios o null)…
+  if (juego?.zone_bosses && D.plantas) D.plantas = D.plantas.map((p, i) => { const k = p.id ?? `planta_${i + 1}`; if (!(k in juego.zone_bosses)) return p; const { jefes, ...q } = p, L = [].concat(juego.zone_bosses[k] ?? []).map(id => D.criaturas[id]?.num).filter(n => n !== undefined); return L.length ? { ...q, jefes: L } : q; });
+  // …y cómo se llama y qué cuenta cada mundo. Se cambia solo lo que se escribe
+  if (juego?.worlds && D.mundos) D.mundos = D.mundos.map(m => { const w = juego.worlds[m.id]; if (!w) return m; const L = q => q?.map(seguro), pon = { nombre: seguro(w.name), texto: seguro(w.tagline), color: w.color, historia: L(w.story), desenlace: L(w.ending), jefe: seguro(w.boss_line), plantas: w.floors && m.plantas.map((q, i) => seguro(w.floors[i]) ?? q), salas: w.rooms && { ...m.salas, ...Object.fromEntries(Object.entries(SALA_DE).filter(([k]) => w.rooms[k]).map(([k, v]) => [v, seguro(w.rooms[k])])) }, voces: w.inscriptions?.map(v => ({ planta: v.floor, titulo: seguro(v.title), texto: seguro(v.text) })) }; return { ...m, ...Object.fromEntries(Object.entries(pon).filter(([, v]) => v !== undefined)) }; });
   return D;
 }

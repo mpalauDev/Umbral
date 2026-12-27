@@ -1,0 +1,129 @@
+{
+ "nota": "Los mundos, en orden. Cada planta dice a cuál pertenece (mundo, en plantas.json). historia: se cuenta la primera vez que entras. desenlace: al vencer al jefe de su última planta. {jefe} es el nombre del jefe vencido, sea quien sea. plantas: el nombre de cada una de las suyas. jefe: lo que se lee al ver al último. salas: cómo se llama aquí cada clase de sala. voces: lo que se puede leer en las inscripciones; planta, en cuál de las suyas. Un mod cambia todo esto con \"worlds\" en su game.json (MODS.md).",
+ "lista": [
+  {
+   "id": "mundo_1",
+   "nombre": "Albor",
+   "texto": "Un valle que se hundió una tarde de verano",
+   "color": "#ffd46a",
+   "historia": [
+    "Albor era un valle con un pueblo, un bosque, una playa y muchas ganas de irse de viaje.",
+    "Cada verano, quien cumplía la edad salía a recorrerlo con la primera criatura que quisiera seguirle.",
+    "El último verano no volvió nadie. La tarde se quedó quieta y el valle se hundió con ella.",
+    "En los mapas hay una casa de cristal que nadie recuerda haber visto construir."
+   ],
+   "desenlace": [
+    "El cristal se rompe, y la luz que guardaba sale por todas las ventanas.",
+    "{jefe} no pidió que lo hicieran. Quería ver el sol una vez, y se bebió cada lámpara del valle buscándolo.",
+    "En las libretas hay ocho nombres tachados y un sello: la corona de la Ciudadela.",
+    "Arriba, en Albor, se hace de día. Más abajo, alguien canta dentro de la piedra."
+   ],
+   "plantas": ["Los caminos de Albor", "La Casa de Cristal"],
+   "salas": {
+    "inicio": "El sendero",
+    "captura": "Hierba alta",
+    "tienda": "El colmado",
+    "hoguera": "La acampada",
+    "altar": "El árbol de los deseos",
+    "tesoro": "El escondite",
+    "jefe": "El final del camino",
+    "encuentro": "Alguien en el camino"
+   },
+   "voces": [
+    {
+     "planta": 1,
+     "titulo": "Cartel del pueblo",
+     "texto": "Bienvenidos a Albor. Si sales de viaje, avisa en casa. Si ya has salido, avisa cuando llegues."
+    },
+    {"planta": 1, "titulo": "Cuaderno mojado", "texto": "Día 3. La criatura no me hace caso, pero duerme encima de mis botas. Creo que eso es que sí."},
+    {"planta": 1, "titulo": "Marcas en un tronco", "texto": "Cada raya es un verano. La última está a medio hacer."},
+    {
+     "planta": 1,
+     "titulo": "Nota en una botella",
+     "texto": "Desde la playa se ve luz en la casa de cristal, también de noche. Mi abuela dice que no es una casa."
+    },
+    {
+     "planta": 2,
+     "titulo": "Libreta, ensayo primero",
+     "texto": "La luz de una sola criatura dura lo que ella quiera. No es suficiente. Hay que unir varias."
+    },
+    {
+     "planta": 2,
+     "titulo": "Libreta, ensayo sexto",
+     "texto": "Ha abierto los ojos y se ha apagado. He pedido más faroles al valle. No preguntan para qué."
+    },
+    {"planta": 2, "titulo": "Libreta, ensayo noveno", "texto": "Respira. Mira la ventana todo el día. Hemos tapado la ventana."},
+    {"planta": 2, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."}
+   ],
+   "jefe": "Algo despierta dentro del cristal"
+  },
+  {
+   "id": "mundo_2",
+   "nombre": "Las Grutas",
+   "texto": "La piedra aprendió a cantar, y ya no sabe callarse",
+   "color": "#c89cf8",
+   "historia": [
+    "Bajo Albor había una mina de cristal. El cristal se guarda lo que oye.",
+    "Los mineros cantaban para saber si sus compañeros seguían vivos.",
+    "Cuando se apagó la luz siguieron cantando. Cuando dejaron de cantar, siguió la piedra."
+   ],
+   "desenlace": [
+    "La última voz se calla. Después de tanto tiempo, la mina oye su propio silencio.",
+    "El cristal que sacaban de aquí iba en carros hacia arriba, a unas torres sin ventanas.",
+    "La Ciudadela está justo encima. Siempre lo ha estado."
+   ],
+   "plantas": ["La veta cantora", "El coro de piedra"],
+   "salas": {
+    "inicio": "El montacargas",
+    "captura": "Nido de ecos",
+    "tienda": "El economato",
+    "hoguera": "El turno de noche",
+    "altar": "La veta madre",
+    "tesoro": "Carga perdida",
+    "jefe": "La voz más honda",
+    "encuentro": "Un eco con forma"
+   },
+   "voces": [
+    {"planta": 1, "titulo": "Cincelado en la entrada", "texto": "Si cantas y te contestan, sigue. Si te contestan antes de cantar, sal."},
+    {"planta": 1, "titulo": "Tabla de turnos", "texto": "Turno de noche: once nombres. Debajo, con otra letra: doce voces."},
+    {"planta": 2, "titulo": "Cristal parlante", "texto": "Una voz de hace cien años pregunta si ya es la hora de comer."},
+    {"planta": 2, "titulo": "Albarán roto", "texto": "Doscientas arrobas de cristal para la casa del valle. Firmado con una corona."}
+   ],
+   "jefe": "La piedra toma aire"
+  },
+  {
+   "id": "mundo_3",
+   "nombre": "La Ciudadela",
+   "texto": "Aquí decidieron que era mejor no ver nada",
+   "color": "#ff9a6a",
+   "historia": [
+    "En la Ciudadela no había noche. Tenían la luz de todos los demás.",
+    "Un día alguien vio, a esa luz, de dónde salía.",
+    "La corte votó, y ganó apagarla."
+   ],
+   "desenlace": [
+    "La corona rueda escaleras abajo y no hay nadie para recogerla.",
+    "Uno a uno se encienden el trono, la mina, el valle.",
+    "Las criaturas no te siguen ya porque lleves una llama. Te siguen porque has bajado a buscarlas."
+   ],
+   "plantas": ["Las calles altas", "El trono apagado"],
+   "salas": {
+    "inicio": "La puerta de servicio",
+    "captura": "Jardín abandonado",
+    "tienda": "El último mercader",
+    "hoguera": "Las cocinas",
+    "altar": "La capilla de las llamas",
+    "tesoro": "La cámara real",
+    "jefe": "El trono",
+    "encuentro": "Alguien de la corte"
+   },
+   "voces": [
+    {"planta": 1, "titulo": "Bando en la plaza", "texto": "Por orden de la corte, queda prohibido encender luces y preguntar por qué."},
+    {"planta": 1, "titulo": "Carta sin enviar", "texto": "Me dicen que en Albor hicieron algo con vuestras lámparas. Yo firmé el recibo. No lo leí."},
+    {"planta": 2, "titulo": "Acta de la votación", "texto": "A favor de apagar: todos. En contra: la farolera. La farolera es expulsada."},
+    {"planta": 2, "titulo": "Placa junto al trono", "texto": "Aquí se sentó quien más luz tuvo, y no la usó para mirar."}
+   ],
+   "jefe": "El trono no estaba vacío"
+  }
+ ]
+}

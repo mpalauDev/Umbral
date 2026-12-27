@@ -1,13 +1,8 @@
 {
-  "nota": "Las plantas de la partida, en orden: al vencer al jefe de una se baja a la siguiente, y la última termina la partida. mundo: número de mundo (los nombres, en mundos); un atajo del Refugio deja empezar en la primera planta de cada mundo. estilo: ficha de escenario/estilos. nivelExtra: niveles de más para los rivales. barreras: qué cierra los atajos, sin repetir hasta agotarlos (rocas, zarzas, sello). id: el nombre que usan las fichas para decir cuánto sale cada bicho ahí; no se cambia. jefes y criaturas (opcionales): los ID que pueden salir; si faltan, salen todos. numeros: del primero al último que pueden aparecer ahí, como salvajes, de entrenador, escolta o jefe; un mod lo cambia con zone_numbers en su game.json (null: sin límite).",
-  "mundos": [
-    {"nombre": "Las Ruinas", "texto": "Donde la luz todavía llega, a ratos", "color": "#8af0dc"},
-    {"nombre": "Las Grutas", "texto": "Cristal, hongos y ecos que no son tuyos", "color": "#c89cf8"},
-    {"nombre": "La Ciudadela", "texto": "Alguien vivió aquí abajo. Alguien sigue", "color": "#ff9a6a"}
-  ],
+  "nota": "Las plantas de la partida, en orden: al vencer al jefe de una se baja a la siguiente, y la última termina la partida. mundo: número de mundo (mundos.json); un atajo del Refugio deja empezar en la primera planta de cada mundo. estilo: ficha de escenario/estilos. nivelExtra: niveles de más para los rivales. barreras: qué cierra los atajos, sin repetir hasta agotarlos (rocas, zarzas, sello). id: el nombre que usan las fichas para decir cuánto sale cada bicho ahí; no se cambia. jefes (opcional): los números de los jefes posibles aquí, aunque no estén en la lista de siempre; un mod lo cambia con zone_bosses. Si falta, cualquiera que quepa. entrada: cómo aparece el jefe la primera vez (tanque: rompe un cristal). numeros: del primero al último que pueden aparecer ahí, como salvajes, de entrenador, escolta o jefe; un mod lo cambia con zone_numbers en su game.json (null: sin límite).",
   "lista": [
-    {"id": "planta_1", "nombre": "Planta 1", "mundo": 1, "estilo": "ruinas", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["rocas"]},
-    {"id": "planta_2", "nombre": "Planta 2", "mundo": 1, "estilo": "ruinas", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["zarzas", "rocas"]},
+    {"id": "planta_1", "nombre": "Planta 1", "mundo": 1, "estilo": "albor", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["rocas"]},
+    {"id": "planta_2", "nombre": "Planta 2", "mundo": 1, "estilo": "laboratorio", "nivelExtra": 0, "numeros": [1, 151], "jefes": [150], "entrada": "tanque", "barreras": ["zarzas", "rocas"]},
     {"id": "planta_3", "nombre": "Planta 3", "mundo": 2, "estilo": "grutas", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["sello", "rocas"]},
     {"id": "planta_4", "nombre": "Planta 4", "mundo": 2, "estilo": "grutas", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["zarzas", "sello"]},
     {"id": "planta_5", "nombre": "Planta 5", "mundo": 3, "estilo": "ciudadela", "nivelExtra": 0, "numeros": [1, 151], "barreras": ["sello", "zarzas"]},

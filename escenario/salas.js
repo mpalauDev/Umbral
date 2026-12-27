@@ -5,9 +5,10 @@ import { surfaceNets, Sculpt } from '../render/sculpt.js';
 import { mat } from '../render/gfx.js';
 import { rng, noise, clamp, lerp, hex, smooth, TAU } from '../nucleo/util.js';
 import { THEMES, col, merge, block, at, jarG } from './world.js';
+import { adorna } from './adornos.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI2 = Math.PI / 2;
-export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, boveda: 0xffc040 };
+export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, boveda: 0xffc040, encuentro: 0xe0a0ff };
 export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
@@ -160,8 +161,9 @@ export function construirSala(s, { dark = false } = {}) {
   // hierba en las juntas
   const tuf = [], area = (lim.x1 - lim.x0) * (lim.z1 - lim.z0); for (let i = 0; i < area * 16; i++) { const x = R.r(lim.x0, lim.x1), z = R.r(lim.z0, lim.z1), k = R(); if (!C.dentro(x, z)) continue; const o = over(x, z); if (o < .35 || k > o * 1.1 - .15 || edge(x, z) > -.25 || inPool(x, z, -.05)) continue; tuf.push([x, z, R.r(.55, 1.15) * (.6 + o * .55), R() * TAU, R() < .03 ? 1 : 0]); }
   if (tuf.length) { const p = [], n = [], ix = []; for (let b = 0; b < 4; b++) { const a = b * 1.7, r = .05 + b * .012, bx = Math.cos(a) * r, bz = Math.sin(a) * r, w = .028, h = .22 + (b % 3) * .07, o = p.length / 3, lx = Math.cos(a) * .1, lz = Math.sin(a) * .1; p.push(bx - w * .7, 0, bz + w * .7, bx + w * .7, 0, bz - w * .7, bx + lx, h, bz + lz); n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); ix.push(o, o + 1, o + 2); } const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); gg.setIndex(ix); col(gg, 0xffffff); const gm = new THREE.InstancedMesh(gg, e.mat({ GRASS: 1 }, 1), tuf.length), gc = new Float32Array(tuf.length * 4), a = hex(th.f[0]), b = hex(th.f[1]); tuf.forEach(([x, z, q, r, fl], i) => { M.compose(V(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r, 0)), V(q, q, q)); gm.setMatrixAt(i, M); const k = R.r(.4, 1.25), h = fl ? hex(th.m2) : [0, 1, 2].map(j => lerp(a[j], b[j], k)); gc.set([...h, fl ? .5 : 0], i * 4); }); gg.setAttribute('icol', new THREE.InstancedBufferAttribute(gc, 4)); G.add(gm); }
+  const mGlow = []; adorna({ R: rng(s.semilla + 5), th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props: s.props, jefe });
   const junta = (L, defs, id, muro) => { if (!L.length) return; const m = e.mat(defs, id, muro); if (defs.STONE) m.uniforms.uMoss.value = .84 - th.over * .28; (muro ? muros : G).add(new THREE.Mesh(merge(L), m)); };
-  junta(stone, { STONE: 1 }, 0); junta(mStone, { STONE: 1 }, 0, true); junta(wood, {}, 0); junta(mWood, {}, 0, true); junta(glow, {}, 1);
+  junta(stone, { STONE: 1 }, 0); junta(mStone, { STONE: 1 }, 0, true); junta(wood, {}, 0); junta(mWood, {}, 0, true); junta(glow, {}, 1); junta(mGlow, {}, 1, true);
   for (const p of P('j')) for (let i = 0, n = 1 + R.i(3); i < n; i++) { const x = p.x + (n > 1 ? Math.cos(i * 2.1 + p.x) * .42 : 0), z = p.z + (n > 1 ? Math.sin(i * 2.1 + p.x) * .42 : 0), q = R.r(.8, 1.2), j = new THREE.Mesh(jarG(), e.mat({}, 0)); j.scale.setScalar(q); j.position.set(x, 0, z); j.rotation.y = R() * 6; G.add(j); room.jars.push({ m: j, x, z, r: .28 * q, on: true }); }
   for (const t of room.torches) room.lights.push(t.l = { p: t.p.clone().add(V(.1, .35, .1)), c: th.torch, r: 5, i: 1.6, base: 1.6, fl: R() * 9, muro: true });
   if (dark) for (const l of room.lights) if (l.base) l.base *= .28;

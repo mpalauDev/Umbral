@@ -32,7 +32,8 @@
    "llama": "fuego",
    "motas": "vinculo",
    "calderos": false,
-   "telas": false
+   "telas": false,
+   "adornos": ["cristales", "vagoneta", "puntales"]
   },
   "hongos": {
    "nombre": "El Bosque de Hongos",
@@ -62,7 +63,8 @@
    "llama": "fuego",
    "motas": "planta",
    "calderos": false,
-   "telas": false
+   "telas": false,
+   "adornos": ["cristales", "vagoneta", "puntales"]
   },
   "aguas": {
    "nombre": "El Lago Negro",
@@ -92,7 +94,8 @@
    "llama": "fuego",
    "motas": "vinculo",
    "calderos": false,
-   "telas": false
+   "telas": false,
+   "adornos": ["cristales", "vagoneta", "puntales"]
   },
   "nido": {
    "nombre": "El Corazón de la Veta",
@@ -122,7 +125,8 @@
    "llama": "sangre",
    "motas": "vinculo",
    "calderos": false,
-   "telas": true
+   "telas": true,
+   "adornos": ["cristales", "vagoneta", "puntales"]
   }
  }
 }

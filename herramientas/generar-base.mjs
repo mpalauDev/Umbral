@@ -1,4 +1,4 @@
-// Genera las 1000 criaturas del juego base: "Bicho 1" a "Bicho 1000". Con la misma semilla sale siempre lo mismo.
+// Genera las 1000 criaturas del juego base: "Bicho 1" a "Bicho 1000", con el Noveno en el 150. Con la misma semilla sale siempre lo mismo.
 // Escribe creatures.json, learnsets.json, evolutions.json, game.json, assets.json (solo las animaciones y el marcador) y la parte de abilities.json
 // que dice qué habilidad tiene cada una. No toca movimientos, tipos, habilidades, naturalezas ni objetos.
 // Uso: node herramientas/generar-base.mjs [cuántas] [semilla]
@@ -27,7 +27,15 @@ for (let n = 1; n <= N; n++) {
   pon(LISTA.filter(m => m.type_id === t1 && hace(m.id) && barato(m))); if (!suyos.length) pon(LISTA.filter(m => hace(m.id) && barato(m))); pon(de.filter(m => !suyos.includes(m)).length ? de : LISTA); while (suyos.length < 7) pon(rnd() < .5 && de.some(m => !suyos.includes(m)) ? de : LISTA);
   suyos.forEach((m, i) => X.learnsets.push({ id: `${id}.${m.id}${i < 4 ? '' : '.unlock'}`, creature_id: id, move_id: m.id, ...(i < 4 ? { acquisition_method: 'level_up', acquisition_level: [1, 1, 2, 3][i] } : { acquisition_method: 'species_unlock', acquisition_level: [4, 5, 6][i - 4], additional_conditions: { points: [2, 5, 9][i - 4] } }) }));
 }
+// La única con ficha y dibujo propios: el jefe del laboratorio, al final del primer mundo. Se pone encima de la genérica para no mover el sorteo de las demás
+if (N >= 150) {
+  const id = idDe(150), cambia = (t, L) => { const i = X[t].findIndex(f => f.creature_id === id), n = X[t].filter(f => f.creature_id === id).length; X[t].splice(i, n, ...L.map(f => ({ id: `${id}.${f.type_id ?? f.ability_id ?? f.move_id}${f.additional_conditions ? '.unlock' : ''}`, creature_id: id, ...f }))); };
+  Object.assign(X.creatures[149], { name: 'Noveno', basic_type_id: 'electrico', floats: true, description: 'Ocho luces distintas cosidas a un cuerpo de cristal. Las ocho primeras veces no salió bien' });
+  cambia('creature_types', ['electrico', 'siniestro'].map((type_id, i) => ({ type_id, ...(i ? { slot: 2 } : {}) }))); cambia('creature_abilities', [{ ability_id: 'reserva' }]);
+  cambia('learnsets', [...[['chispazo', 1], ['mirada_negra', 1], ['tanido', 2], ['eclipse', 3]].map(([move_id, n]) => ({ move_id, acquisition_method: 'level_up', acquisition_level: n })), ...[['astas_rayo', 4, 2], ['fractura', 5, 5], ['dentellada', 6, 9]].map(([move_id, n, points]) => ({ move_id, acquisition_method: 'species_unlock', acquisition_level: n, additional_conditions: { points } }))]);
+}
 X.abilities = H; X.assets = R.filter(a => ['placeholder', 'move_animation'].includes(a.role));
+if (N >= 150) X.assets.unshift({ id: 'bicho_150.idle', role: 'idle', creature_id: idDe(150), path: '/criaturas/sprites/150.gif', meta: { pies: 184, alto: 182, ancho: 176, cara: [84, 46], aura: '#6ff0d0' } }), X.assets.push(...[['attack', [0, 1]], ['hurt', [2, 3]]].map(([role, frames]) => ({ id: 'bicho_150.' + role, role, creature_id: idDe(150), path: '/criaturas/sprites/150_accion.gif', frames })));
 for (const a of ['creatures', 'learnsets', 'abilities', 'evolutions', 'assets']) writeFileSync(new URL(a + '.json', B), escribeArchivo(a, Object.fromEntries(tablasDe(a).map(t => [t, X[t]]))));
 const ini = INICIALES.map(idDe), todos = Array.from({ length: Math.min(N, 151) }, (_, i) => i + 1).filter(n => !JEFES.includes(n)), tanda = (a, k) => todos.filter(n => n > 3 && n % k === a % k).map(idDe);
 const juego = {

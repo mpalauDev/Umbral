@@ -35,7 +35,7 @@ export const Farol = {
   },
 
   // ---------- llaves, ceniza y faroles
-  gana(n, p) { const R = this.run, t = n * (1 + this.mecha('ceniza') / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.riesgo('ceniza')) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
   daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
   daFaroles(n, p) { if (!n) return; this.run.faroles += n; if (p) this.ui.float(p.clone().setY(2.2), n === 1 ? '+1 farol' : `+${n} faroles`, '#8af0dc'); this.ui.hud(); },
   // Gasta n llaves si las hay. Con la mecha adecuada, a veces no se gastan

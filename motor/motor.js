@@ -60,6 +60,7 @@ export function crearMotor(D, rnd = Math.random) {
     if (!m) return 0; // inmune
     const mov = { id, tipo, categoria: a.categoria, eficacia: m }; if (hab.inmuneTipo(def, tipo, { target: atq, campo, mov })) return 0;
     p = hab.multiplica(p, atq, 'damage_dealt', { target: def, campo, mov }, atq.tipos.includes(tipo), azar);
+    if (atq.mods) p *= 1 + (atq.mods['lazo.' + tipo] || 0) + (atq.mods['lazo.*'] || 0); // lo que suma el equipo entero (roguelike/lances.js)
     p = hab.multiplica(p, def, 'damage_taken', { target: atq, campo, mov }, false, azar);
     const [A, B] = a.categoria === 'especial' ? ['ate', 'dfe'] : ['atk', 'def'];
     return Math.max(1, Math.round(p * (atq[A] * etapa(atq, A) * hab.stat(atq, A, { target: def, campo, mov })) / (def[B] * etapa(def, B) * hab.stat(def, B, { target: atq, campo, mov })) * m * (reflejo ? 1 + regla(atq, 'combate.reflejoBonus') : 1) * estados.mult(atq, 'damage_dealt') * estados.mult(def, 'damage_taken') * estados.mult(atq, A === 'ate' ? 'special_dealt' : 'physical_dealt') * estados.mult(def, A === 'ate' ? 'special_taken' : 'physical_taken') * estados.multCampo(campo, tipo) * area * v));
