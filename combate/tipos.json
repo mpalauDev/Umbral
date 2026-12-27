@@ -1,0 +1,20 @@
+{
+  "normal": {"nombre":"Normal","color":"#a8a890","contra":{"roca":0.5,"fantasma":0,"acero":0.5}},
+  "lucha": {"nombre":"Lucha","color":"#e0605a","contra":{"normal":2,"volador":0.5,"veneno":0.5,"roca":2,"bicho":0.5,"fantasma":0,"acero":2,"psiquico":0.5,"hielo":2,"siniestro":2,"hada":0.5}},
+  "volador": {"nombre":"Volador","color":"#a8b8f8","contra":{"lucha":2,"roca":0.5,"bicho":2,"acero":0.5,"planta":2,"electrico":0.5}},
+  "veneno": {"nombre":"Veneno","color":"#c070d8","contra":{"veneno":0.5,"tierra":0.5,"roca":0.5,"fantasma":0.5,"acero":0,"planta":2,"hada":2}},
+  "tierra": {"nombre":"Tierra","color":"#dcb868","contra":{"volador":0,"veneno":2,"roca":2,"bicho":0.5,"acero":2,"fuego":2,"planta":0.5,"electrico":2}},
+  "roca": {"nombre":"Roca","color":"#c4b078","contra":{"lucha":0.5,"volador":2,"tierra":0.5,"bicho":2,"acero":0.5,"fuego":2,"hielo":2}},
+  "bicho": {"nombre":"Bicho","color":"#b0c838","contra":{"lucha":0.5,"volador":0.5,"veneno":0.5,"fantasma":0.5,"acero":0.5,"fuego":0.5,"planta":2,"psiquico":2,"siniestro":2,"hada":0.5}},
+  "fantasma": {"nombre":"Fantasma","color":"#9080d0","contra":{"normal":0,"fantasma":2,"psiquico":2,"siniestro":0.5}},
+  "acero": {"nombre":"Acero","color":"#b4b8d0","contra":{"roca":2,"acero":0.5,"fuego":0.5,"agua":0.5,"electrico":0.5,"hielo":2,"hada":2}},
+  "fuego": {"nombre":"Fuego","color":"#ff8a3c","contra":{"roca":0.5,"bicho":2,"acero":2,"fuego":0.5,"agua":0.5,"planta":2,"hielo":2,"dragon":0.5}},
+  "agua": {"nombre":"Agua","color":"#58b4f8","contra":{"tierra":2,"roca":2,"fuego":2,"agua":0.5,"planta":0.5,"dragon":0.5}},
+  "planta": {"nombre":"Planta","color":"#7cd05c","contra":{"volador":0.5,"veneno":0.5,"tierra":2,"roca":2,"bicho":0.5,"acero":0.5,"fuego":0.5,"agua":2,"planta":0.5,"dragon":0.5}},
+  "electrico": {"nombre":"Eléctrico","color":"#ffd84a","contra":{"volador":2,"tierra":0,"agua":2,"planta":0.5,"electrico":0.5,"dragon":0.5}},
+  "psiquico": {"nombre":"Psíquico","color":"#ff78a8","contra":{"lucha":2,"veneno":2,"acero":0.5,"psiquico":0.5,"siniestro":0}},
+  "hielo": {"nombre":"Hielo","color":"#90e0e0","contra":{"volador":2,"tierra":2,"acero":0.5,"fuego":0.5,"agua":0.5,"planta":2,"hielo":0.5,"dragon":2}},
+  "dragon": {"nombre":"Dragón","color":"#8060ff","contra":{"acero":0.5,"dragon":2,"hada":0}},
+  "siniestro": {"nombre":"Siniestro","color":"#8a7468","contra":{"lucha":0.5,"fantasma":2,"psiquico":2,"siniestro":0.5,"hada":0.5}},
+  "hada": {"nombre":"Hada","color":"#f8a8d8","contra":{"lucha":2,"veneno":0.5,"acero":0.5,"fuego":0.5,"dragon":2,"siniestro":2}}
+}

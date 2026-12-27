@@ -1,0 +1,195 @@
+{
+ "combate": {
+  "timerActivo": false,
+  "timerSeg": 3,
+  "timerElite": 2.5,
+  "timerJefe": 2.5,
+  "timerRelajado": 6,
+  "alAgotarse": "golpe",
+  "reflejoSeg": 1,
+  "reflejoBonus": 0.1,
+  "cargaInicial": 1,
+  "cargaMax": 5,
+  "cargaPorRonda": 1,
+  "cargaAlRecibirGolpe": 1,
+  "varianza": 0.05,
+  "nivelBonus": 0.06,
+  "quemaduraTurnos": 3,
+  "quemaduraPct": 0.05,
+  "oscuridadRondas": 2,
+  "muroRondas": 2,
+  "apagonContraJefe": 0.5,
+  "venenoPct": [
+   0.03,
+   0.05,
+   0.07
+  ],
+  "bloqueoRondas": 2,
+  "copiaCargas": 2,
+  "multArea": 0.75,
+  "iaDespiste": 0.25,
+  "enCampo": 2,
+  "animoRondas": 2,
+  "multAnimo": 1.3,
+  "frenoRondas": 2,
+  "multFreno": 0.5,
+  "debilRondas": 2,
+  "multDebilitado": 1.25,
+  "fatiga": 0.6
+ },
+ "genes": {
+  "ivMax": 31,
+  "ivPct": 0.1,
+  "naturalezaPct": 0.1,
+  "ivsPerfectosElite": 3
+ },
+ "naturalezas": {
+  "fuerte": {
+   "nombre": "Fuerte",
+   "sube": null,
+   "baja": null
+  },
+  "osada": {
+   "nombre": "Osada",
+   "sube": "defensa",
+   "baja": "ataque"
+  },
+  "modesta": {
+   "nombre": "Modesta",
+   "sube": "ataqueEsp",
+   "baja": "ataque"
+  },
+  "serena": {
+   "nombre": "Serena",
+   "sube": "defensaEsp",
+   "baja": "ataque"
+  },
+  "miedosa": {
+   "nombre": "Miedosa",
+   "sube": "velocidad",
+   "baja": "ataque"
+  },
+  "hurana": {
+   "nombre": "Huraña",
+   "sube": "ataque",
+   "baja": "defensa"
+  },
+  "docil": {
+   "nombre": "Dócil",
+   "sube": null,
+   "baja": null
+  },
+  "afable": {
+   "nombre": "Afable",
+   "sube": "ataqueEsp",
+   "baja": "defensa"
+  },
+  "amable": {
+   "nombre": "Amable",
+   "sube": "defensaEsp",
+   "baja": "defensa"
+  },
+  "activa": {
+   "nombre": "Activa",
+   "sube": "velocidad",
+   "baja": "defensa"
+  },
+  "firme": {
+   "nombre": "Firme",
+   "sube": "ataque",
+   "baja": "ataqueEsp"
+  },
+  "agitada": {
+   "nombre": "Agitada",
+   "sube": "defensa",
+   "baja": "ataqueEsp"
+  },
+  "timida": {
+   "nombre": "Tímida",
+   "sube": null,
+   "baja": null
+  },
+  "cauta": {
+   "nombre": "Cauta",
+   "sube": "defensaEsp",
+   "baja": "ataqueEsp"
+  },
+  "alocada": {
+   "nombre": "Alocada",
+   "sube": "ataqueEsp",
+   "baja": "defensaEsp"
+  },
+  "alegre": {
+   "nombre": "Alegre",
+   "sube": "velocidad",
+   "baja": "ataqueEsp"
+  },
+  "picara": {
+   "nombre": "Pícara",
+   "sube": "ataque",
+   "baja": "defensaEsp"
+  },
+  "floja": {
+   "nombre": "Floja",
+   "sube": "defensa",
+   "baja": "defensaEsp"
+  },
+  "rara": {
+   "nombre": "Rara",
+   "sube": null,
+   "baja": null
+  },
+  "ingenua": {
+   "nombre": "Ingenua",
+   "sube": "velocidad",
+   "baja": "defensaEsp"
+  },
+  "audaz": {
+   "nombre": "Audaz",
+   "sube": "ataque",
+   "baja": "velocidad"
+  },
+  "placida": {
+   "nombre": "Plácida",
+   "sube": "defensa",
+   "baja": "velocidad"
+  },
+  "mansa": {
+   "nombre": "Mansa",
+   "sube": "ataqueEsp",
+   "baja": "velocidad"
+  },
+  "grosera": {
+   "nombre": "Grosera",
+   "sube": "defensaEsp",
+   "baja": "velocidad"
+  },
+  "seria": {
+   "nombre": "Seria",
+   "sube": null,
+   "baja": null
+  }
+ },
+ "captura": {
+  "farolesIniciales": 3,
+  "base": {
+   "comun": 20,
+   "rara": 10
+  },
+  "porPuntoDeVida": 0.75,
+  "bonusEstado": 15,
+  "tope": 95,
+  "vidaAlUnirse": 0.5,
+  "equipoMax": 4,
+  "bonusRepetida": 0.15,
+  "ultimaLuz": {
+   "comun": 40,
+   "rara": 25
+  },
+  "farolesPorRonda": 1,
+  "pesoSalvaje": {
+   "comun": 3,
+   "rara": 1
+  }
+ }
+}

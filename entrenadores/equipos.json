@@ -1,0 +1,134 @@
+{
+ "nota": "Las criaturas de entrenador se crean con extra.entrenador = true y no se pueden capturar. Salen dos; al caer una, entra la siguiente de la reserva al final de la ronda.",
+ "porVictorias": [
+  {
+   "equipo": 2,
+   "multVida": 0.7,
+   "multAtaque": 0.75
+  },
+  {
+   "equipo": 3,
+   "multVida": 0.6,
+   "multAtaque": 0.8
+  },
+  {
+   "equipo": 3,
+   "multVida": 0.7,
+   "multAtaque": 0.85
+  }
+ ],
+ "capitan": {
+  "equipo": 4,
+  "multVida": 0.47,
+  "multAtaque": 0.85,
+  "nivelExtra": 1,
+  "ivsPerfectos": 3
+ },
+ "recompensa": {
+  "reliquia": true,
+  "ceniza": 5,
+  "cenizaCapitan": 15
+ },
+ "lista": {
+  "apagafaroles": {
+   "nombre": "Cerillo",
+   "criaturas": [
+    "candilo",
+    "gelmo",
+    "polibro",
+    "murciluna",
+    "fauceluz",
+    "teterror",
+    "panterrayo"
+   ]
+  },
+  "saqueador": {
+   "nombre": "Don Expolio",
+   "criaturas": [
+    "cofrejo",
+    "torrecol",
+    "geodillo",
+    "rubidon",
+    "rinoro",
+    "relojion"
+   ]
+  },
+  "alquimista": {
+   "nombre": "Doña Cicuta",
+   "criaturas": [
+    "calderana",
+    "polibro",
+    "borrasco",
+    "teterror",
+    "floriman",
+    "volcangrejo",
+    "ginkito"
+   ]
+  },
+  "campanero": {
+   "nombre": "Tañida",
+   "criaturas": [
+    "borrasco",
+    "gelmo",
+    "cofrejo",
+    "voltilope",
+    "nivuho",
+    "campanima",
+    "mantarola",
+    "jadragon"
+   ]
+  },
+  "capitan": {
+   "nombre": "Capitana Sinluz",
+   "elite": true,
+   "criaturas": [
+    "candilo",
+    "torrecol",
+    "cofrejo",
+    "calderana",
+    "gelmo",
+    "borrasco",
+    "geodillo",
+    "polibro",
+    "ginkito",
+    "jabrasa",
+    "mantarola",
+    "voltavispa",
+    "teterror",
+    "rubidon",
+    "floriman",
+    "pandascua",
+    "coralina",
+    "voltilope",
+    "murciluna",
+    "volcangrejo",
+    "nivuho",
+    "bambulin",
+    "petalis",
+    "rinoro",
+    "fauceluz",
+    "campanima",
+    "raptrino",
+    "algodalpa",
+    "relojion",
+    "otociervo",
+    "panterrayo",
+    "mesatuga",
+    "solalcon",
+    "jadragon"
+   ]
+  },
+  "picapedrero": {
+   "nombre": "Mazorro",
+   "criaturas": [
+    "geodillo",
+    "torrecol",
+    "calderana",
+    "mesatuga",
+    "jabrasa",
+    "bambulin",
+    "pandascua"
+   ]
+  }
+ }
+}

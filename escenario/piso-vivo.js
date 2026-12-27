@@ -1,0 +1,86 @@
+// Un piso en marcha: monta salas y pasillos, abre y cierra puertas, y deja caminar de una sala a otra sin cortes.
+// La sala actual está siempre en (0, 0). Al cruzar a otra, todo se desplaza de golpe y no se nota: así el combate,
+// las colisiones y los efectos siguen trabajando en coordenadas de sala, como hasta ahora.
+import { ENV } from '../render/gfx.js';
+import { hex, clamp, damp, easeOut } from '../nucleo/util.js';
+import { construirSala, construirPasillo, COLOR } from './salas.js';
+
+const HOSTIL = new Set(['entrenador', 'capitan', 'jefe']);
+export class PisoVivo {
+  // alMover(dx, dz): resta (dx, dz) a todo lo que esté suelto en el mundo. alEntrar(sala, room, enlace): acaba de pisar la sala.
+  constructor({ piso, gfx, fx, alMover, alEntrar, alDescubrir }) {
+    Object.assign(this, { piso, gfx, fx, alMover, alEntrar, alDescubrir }); this.t = 0;
+    this.sala = Object.fromEntries(piso.salas.map(s => [s.id, { s, room: null, dis: 1, muro: 0 }]));
+    this.paso = piso.enlaces.map(e => ({ e, pas: null, dis: 1, abierto: !e.secreto && !e.atajo }));
+    this.mapa = { piso, actual: null, visitadas: [], conocidas: [], limpias: [] };
+  }
+  get actual() { return this.mapa.actual; }
+  get room() { return this.sala[this.mapa.actual].room; }
+  hostil(id) { return HOSTIL.has(this.sala[id].s.tipo); }
+  limpia(id) { return this.mapa.limpias.includes(id); }
+  enlaces(id) { return this.paso.filter(p => p.e.a === id || p.e.b === id); }
+  otro(p, id) { return p.e.a === id ? p.e.b : p.e.a; }
+  construir(id) { const q = this.sala[id]; if (!q.room) { const r = q.room = construirSala(q.s); r.group.visible = false; this.gfx.scene.add(r.group); for (const l of r.lights) l.p0 = l.p.clone(); for (const d of r.doors) { const o = this.sala[d.puerta.destino].s; d.exit = { kind: o.tipo, foes: o.criaturas, id: o.id }; if (!d.tapa) d.light.c = hex(COLOR[o.tipo]); d.ab = 0; } r.move = (p, m) => this.mover(p, m); } return q.room; }
+  tender(p) { if (!p.pas) { p.pas = construirPasillo(p.e); p.pas.group.visible = false; this.gfx.scene.add(p.pas.group); for (const l of p.pas.lights) l.p0 = l.p.clone(); } return p.pas; }
+
+  empezar(id = this.piso.inicio) { this.construir(id); this.poner(id, null); this.sala[id].dis = 0; }
+  // Cambia la sala actual y recoloca el mundo
+  poner(id, enlace) {
+    const m = this.mapa, de = m.actual, s = this.sala[id].s, o = de ? this.sala[de].s : s, dx = s.x - o.x, dz = s.z - o.z;
+    m.actual = id; ENV.uOrg.value.set(s.x, 0, s.z); if (dx || dz) this.alMover?.(dx, dz); this.recolocar();
+    const nueva = !m.visitadas.includes(id); if (nueva) m.visitadas.push(id); m.conocidas = m.conocidas.filter(k => k !== id);
+    if (!this.hostil(id) && !this.limpia(id)) m.limpias.push(id);
+    if (this.limpia(id)) this.abrir(); this.ver(); this.alEntrar?.(s, this.room, enlace, nueva);
+  }
+  ver() { const m = this.mapa; for (const p of this.enlaces(m.actual)) { const k = this.otro(p, m.actual); if ((!p.e.secreto || p.abierto) && !m.visitadas.includes(k) && !m.conocidas.includes(k)) m.conocidas.push(k); } }
+  recolocar() {
+    const o = this.sala[this.mapa.actual].s, pon = (q, x, z) => { q.group.position.set(x - o.x, 0, z - o.z); for (const l of q.lights) { l.p0 ||= l.p.clone(); l.p.copy(l.p0); l.p.x += x - o.x; l.p.z += z - o.z; } };
+    for (const id in this.sala) { const q = this.sala[id]; if (q.room) pon(q.room, q.s.x, q.s.z); } for (const p of this.paso) if (p.pas) pon(p.pas, p.pas.x, p.pas.z);
+  }
+  // Se llama al vencer la sala: abre sus puertas, y los atajos que solo se abren desde aquí
+  abrir() { const id = this.mapa.actual; if (!this.limpia(id)) this.mapa.limpias.push(id); for (const p of this.enlaces(id)) if (p.e.atajo === id) p.abierto = true; this.ver(); }
+  abierta(d) { const p = this.paso[d.puerta.enlace]; return p.abierto && this.limpia(this.mapa.actual); }
+  // Golpe de farol en p: si hay un muro falso cerca, se viene abajo
+  golpear(p, r = 1.9) { for (const d of this.room.doors) { const q = this.paso[d.puerta.enlace]; if (d.tapa && !q.abierto && Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < r) { q.abierto = true; d.k = 1; this.ver(); const c = d.pos.clone().setY(1.3); this.fx?.burst(c, 60, 'piedra', 4, { up: 2, l: 1, x: { add: 0 } }); this.fx?.dust(d.pos, 24, 2.6); this.alDescubrir?.(this.sala[this.otro(q, this.mapa.actual)].s); return true; } } return false; }
+
+  // --- caminar: la sala, más los pasillos abiertos y lo que hay al otro lado
+  campo(x, z) {
+    const id = this.mapa.actual, o = this.sala[id].s, r = this.sala[id].room; let m = r.suelo(x, z); if (m < -1 || !this.limpia(id)) return m;
+    for (const d of r.doors) { if (d.ab < .6) continue; const p = this.paso[d.puerta.enlace]; if (!p.pas) continue; m = Math.min(m, p.pas.suelo(x + o.x - p.pas.x, z + o.z - p.pas.z)); const q = this.sala[this.otro(p, id)]; if (q.room) m = Math.min(m, q.room.suelo(x + o.x - q.s.x, z + o.z - q.s.z)); }
+    return m;
+  }
+  mover(p, r) {
+    this.room.choca(p, r); const o = this.sala[this.mapa.actual].s;
+    for (const d of this.room.doors) { const c = this.paso[d.puerta.enlace].pas; if (d.ab > .6 && c) { const q = { x: p.x + o.x - c.x, z: p.z + o.z - c.z }; c.choca(q, r); p.x = q.x - o.x + c.x; p.z = q.z - o.z + c.z; } }
+    for (let i = 0; i < 5; i++) { const e0 = this.campo(p.x, p.z) + r + .1; if (e0 <= 0) break; const h = .06, gx = this.campo(p.x + h, p.z) - this.campo(p.x - h, p.z), gz = this.campo(p.x, p.z + h) - this.campo(p.x, p.z - h), l = Math.hypot(gx, gz) || 1, e = Math.min(e0, 1.5); p.x -= gx / l * e * .9; p.z -= gz / l * e * .9; }
+  }
+  // Pasillo en el que está el punto, o null si está dentro de la sala
+  enPasillo(h) { const id = this.mapa.actual, o = this.sala[id].s; if (this.room.edge(h.x, h.z) < -.4) return null; for (const d of this.room.doors) { const p = this.paso[d.puerta.enlace]; if (p.pas && d.ab > .6 && p.pas.edge(h.x + o.x - p.pas.x, h.z + o.z - p.pas.z) < .3) return p; } return null; }
+
+  update(dt, h) {
+    this.t += dt; const id = this.mapa.actual, S = this.sala, o = S[id].s, limpia = this.limpia(id);
+    // cruzar: el jugador ya ha pasado la puerta del otro lado
+    const pas = limpia ? this.enPasillo(h) : null; this.dentroDe = pas;
+    if (limpia && this.room.edge(h.x, h.z) > .5) for (const d of this.room.doors) { const p = this.paso[d.puerta.enlace], k = this.otro(p, id), q = S[k]; if (d.ab < .6 || !q.room) continue; const x = h.x + o.x - q.s.x, z = h.z + o.z - q.s.z; if (q.room.suelo(x, z) < -.6) { this.poner(k, p.e.id); return this.update(0, h); } }
+    // construir con tiempo: como mucho una pieza por fotograma, lo más cercano primero
+    let falta = null, dm = 1e9; if (dt) { for (const d of this.room.doors) { const p = this.paso[d.puerta.enlace]; if (!p.abierto && !d.tapa) continue; const q = S[this.otro(p, id)], l = Math.hypot(h.x - d.pos.x, h.z - d.pos.z); if ((!p.pas || !q.room) && l < dm) { dm = l; falta = [p, q]; } } if (falta && this.t > (this.pausa || 0)) { const [p, q] = falta; if (!p.pas) this.tender(p); else this.construir(q.s.id); this.recolocar(); this.pausa = this.t + .12; } }
+    // qué se ve: esta sala, sus pasillos abiertos y las salas ya visitadas; las nuevas se revelan al pisar el pasillo
+    for (const k in S) { const q = S[k]; if (!q.room) continue; const p = this.enlaces(id).find(p => this.otro(p, id) === k), ve = k === id || (p && p.abierto && limpia && (this.mapa.visitadas.includes(k) || pas === p)); q.dis = damp(q.dis, ve ? 0 : 1, ve ? 7 : 5, dt); if (k === id) q.dis = Math.min(q.dis, .5); if (q.dis < .02) q.dis = 0; const r = q.room, e = r.env; e.uDis.value = q.dis > .98 ? 1 : q.dis; r.group.visible = q.dis < .97;
+      // los muros de una sala que queda entre la cámara y el jugador se deshacen
+      const tapa = k === id ? !!pas && this.room.edge(h.x, h.z) > -.2 && (() => { for (let t = 1; t < 8; t += .7) if (r.edge(h.x + t * .7, h.z + t * .7) < 0) return true; return false; })() : (q.s.x - o.x - h.x) + (q.s.z - o.z - h.z) > 0;
+      q.muro = damp(q.muro, tapa ? 1 : 0, 8, dt); if (q.muro < .02) q.muro = 0; const w = Math.max(q.muro, q.dis); e.uMuro.value = w; r.muros.visible = w < .97;
+      for (const d of r.doors) { const ab = k === id ? this.abierta(d) : this.paso[d.puerta.enlace].abierto; d.ab = clamp(d.ab + (ab ? 1 : -1) * dt * (ab ? 1.8 : 4)); const g = d.gate, z = easeOut(d.ab); if (d.tapa) g.visible = !this.paso[d.puerta.enlace].abierto; else if (d.atras) { g.position.y = 3.5 * z; g.scale.y = Math.max(.02, 1 - z); } else g.position.y = -1.25 * z; d.light.i = 0; d.brillo = (d.exit.kind === 'jefe' ? 2.4 : 1.5) * d.ab; }
+      this.luces(r, r.group.visible, 1 - q.dis, 1 - w);
+    }
+    for (const p of this.paso) { if (!p.pas) continue; const ve = p.abierto && limpia && (p.e.a === id || p.e.b === id); p.dis = damp(p.dis, ve ? 0 : 1, 5, dt); if (p.dis < .02) p.dis = 0; p.pas.env.uDis.value = p.dis; p.pas.group.visible = p.dis < .97; this.luces(p.pas, p.pas.group.visible, 1 - p.dis, 1); }
+    // la luz general pasa poco a poco de un tema a otro
+    const g = this.gfx.th, t = this.room.th, k = 1 - Math.exp(-2.5 * dt); for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = g[c].map((v, i) => v + (t[c][i] - v) * k); g.ray += (t.ray - g.ray) * k;
+  }
+  luces(q, ve, k, muro) { const L = this.gfx.lights; if (ve !== !!q.enc) { q.enc = ve; if (ve) L.push(...q.lights.filter(l => !L.includes(l))); else this.gfx.lights = L.filter(l => !q.lights.includes(l)); } if (ve) for (const l of q.lights) { const m = l.muro || l.puerta?.atras ? muro : 1, f = l.base ? l.base * (this.lampara ?? 1) * (l.slow ? .85 + .15 * Math.sin(this.t * 1.5 + l.fl) : .86 + .14 * Math.sin(this.t * 8.3 + l.fl) * Math.sin(this.t * 5.1 + l.fl * 2)) : l.puerta?.brillo || 0; l.i = f * k * m; } }
+  // Llamas: todas las antorchas a la vista, en coordenadas de la sala actual
+  *llamas() { const o = this.sala[this.mapa.actual].s; for (const k in this.sala) { const q = this.sala[k]; if (!q.room?.group.visible || q.dis > .3) continue; for (const t of q.room.torches) if (!t.muro || q.muro < .4) yield { x: t.p.x + q.s.x - o.x, y: t.p.y, z: t.p.z + q.s.z - o.z, s: t.s, ramp: q.room.th.ramp }; } }
+
+  puedeViajar(id) { return id !== this.mapa.actual && this.limpia(this.mapa.actual) && this.mapa.visitadas.includes(id); }
+  viajar(id) { if (!this.puedeViajar(id)) return false; this.construir(id); this.poner(id, null); this.sala[id].dis = 0; return true; }
+  destruir() { ENV.uOrg.value.set(0, 0, 0); for (const q of [...Object.values(this.sala).map(q => q.room), ...this.paso.map(p => p.pas)]) if (q) { this.gfx.scene.remove(q.group); this.gfx.lights = this.gfx.lights.filter(l => !q.lights.includes(l)); q.dispose(); } }
+}

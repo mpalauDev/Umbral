@@ -1,0 +1,12 @@
+#mini{position:absolute;right:14px;top:14px;width:252px;height:174px;padding:0;border:0;background:#120a1ab8;box-shadow:0 0 0 2px #3a2c50;pointer-events:auto;cursor:pointer;overflow:hidden}
+#mini[hidden]{display:none}#mini:hover,#mini:focus-visible{box-shadow:0 0 0 2px #ffb84a;outline:0}
+#mini canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#mini div{position:absolute;inset:0;pointer-events:none}#mini span{position:absolute;transform:translate(-50%,-50%);display:block;line-height:0}#mini span[hidden]{display:none}#mini img{width:22px;height:22px;image-rendering:pixelated}
+@media(max-width:640px){#mini{width:168px;height:116px;top:54px}#mini img{width:11px;height:11px}}
+/* En partida: el minimapa sustituye a la fila de salas y va debajo de los botones de arriba */
+#path{display:none}
+#mini{top:58px;z-index:2}
+.hub #mini,.title #mini{display:none}
+#rel{max-width:calc(100vw - 300px)}
+.door .no{color:#ff8a7a}.door b{display:flex;gap:4px;align-items:center}.door kbd{margin-right:2px}.door.cerca{z-index:2;box-shadow:0 -3px 0 #ffb84a,0 3px 0 #ffb84a,-3px 0 0 #ffb84a,3px 0 0 #ffb84a}.door span{color:#d8cfe8}
+@media(max-width:700px){#mini{top:52px;width:168px;height:116px}#mini img{width:11px;height:11px}#rel{max-width:calc(100vw - 210px)}.door{font-size:19px}}

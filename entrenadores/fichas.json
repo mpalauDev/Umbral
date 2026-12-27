@@ -1,0 +1,93 @@
+{
+ "apagafaroles": {
+  "id": "apagafaroles",
+  "nombre": "Cerillo",
+  "oficio": "Recluta apagafaroles",
+  "descripcion": "Es su primera semana en la banda. Usa un apagavelas de casco y otro de arma, y en el fondo le da miedo la oscuridad.",
+  "entrada": "¡Alto! Creo. ¿Tú también vienes a que apague tu luz?",
+  "derrota": "¡Vale, vale! ¡Pero no se lo cuentes a la Capitana!",
+  "elite": false,
+  "sprite": "apagafaroles.png",
+  "accion": "apagafaroles_accion.png",
+  "criaturas": [
+   "candilo",
+   "gelmo",
+   "polibro"
+  ]
+ },
+ "saqueador": {
+  "id": "saqueador",
+  "nombre": "Don Expolio",
+  "oficio": "Saqueador de ruinas",
+  "descripcion": "Dice que es anticuario. Todo lo que lleva en el saco tenía dueño, y casi todo mordía.",
+  "entrada": "Bonito farol, chaval. Te doy dos monedas y sales entero.",
+  "derrota": "¡Mi saco! ¡Mis preciosas antigüedades legítimas!",
+  "elite": false,
+  "sprite": "saqueador.png",
+  "accion": "saqueador_accion.png",
+  "criaturas": [
+   "cofrejo",
+   "torrecol",
+   "geodillo"
+  ]
+ },
+ "alquimista": {
+  "id": "alquimista",
+  "nombre": "Doña Cicuta",
+  "oficio": "Alquimista ahumada",
+  "descripcion": "La máscara no es para no contagiarse. Es para que nadie vea que se ríe de sus propios brebajes.",
+  "entrada": "Acércate, tesoro. Necesito a alguien que pruebe esto.",
+  "derrota": "Mmm. Demasiada cicuta. O demasiado poca.",
+  "elite": false,
+  "sprite": "alquimista.png",
+  "accion": "alquimista_accion.png",
+  "criaturas": [
+   "calderana",
+   "polibro",
+   "borrasco"
+  ]
+ },
+ "campanero": {
+  "id": "campanero",
+  "nombre": "Tañida",
+  "oficio": "Campanera de tormentas",
+  "descripcion": "Su falda es la campana de una torre que ya no existe. Cuando la hace sonar, siempre llueve.",
+  "entrada": "Una campanada por cada luz que se apaga. Esta es la tuya.",
+  "derrota": "Qué silencio. Ya no recordaba cómo sonaba.",
+  "elite": false,
+  "sprite": "campanero.png",
+  "accion": "campanero_accion.png",
+  "criaturas": [
+   "borrasco",
+   "gelmo",
+   "cofrejo"
+  ]
+ },
+ "picapedrero": {
+  "id": "picapedrero",
+  "nombre": "Mazorro",
+  "oficio": "Picapedrero",
+  "descripcion": "Derribó media ruina buscando la salida. Le dijeron que era por el otro lado, y siguió por este.",
+  "entrada": "Tú. Muro. Yo rompo muros.",
+  "derrota": "Muro duro. Muro gana. Mazorro respeta muro.",
+  "elite": false,
+  "sprite": "picapedrero.png",
+  "accion": "picapedrero_accion.png",
+  "criaturas": [
+   "geodillo",
+   "torrecol",
+   "calderana"
+  ]
+ },
+ "capitan": {
+  "id": "capitan",
+  "nombre": "Capitana Sinluz",
+  "oficio": "Mano derecha del Farolero",
+  "descripcion": "Lleva una vela por cada sala que ha dejado a oscuras. La luz que tiene enjaulada es la última que no quiso apagar.",
+  "entrada": "De rodillas, portador. Tu llama irá en mi corona.",
+  "derrota": "Entonces todavía hay quien sabe encender algo.",
+  "elite": true,
+  "sprite": "capitan.png",
+  "accion": "capitan_accion.png"
+ }
+}
