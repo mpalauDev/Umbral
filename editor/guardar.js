@@ -34,7 +34,7 @@ export async function conMods(P, reglas) {
   let mods = [], todas = []; try { ({ mods, todas } = await leeMods()); } catch { /* sin mods */ }
   const T0 = P.tablas, todo = aplicaMods(P, mods, reglas), u = todo.mods.filter(m => m.vale).at(-1), f = todas.find(q => q.nombre === u?.fuente), suyo = f?.suelto ? u.fuente : null, m = mods.find(q => q.fuente === suyo);
   P.originales = suyo ? aplicaMods({ ...P, tablas: T0 }, mods.filter(q => q !== m), reglas).p.tablas : todo.p.tablas; P.tablas = todo.p.tablas; P.juego = todo.p.juego;
-  const sirve = await fetch('mods/indice.json', { cache: 'no-cache' }).then(r => r.ok, () => false);
+  const sirve = await fetch('mods/indice.json', { cache: 'no-cache' }).then(async r => r.ok && !(await r.json()).solo_lectura).catch(() => false);
   P.mod = { nombre: suyo ?? PROPIO, donde: suyo ? f.donde : sirve ? 'carpeta' : 'navegador', json: { ...m?.json }, nuevo: !suyo, metas: new Set(Object.entries(m?.sprites ?? {}).filter(([, s]) => s.meta).map(([n]) => n)) }; P.cambiado = P.mod.donde === 'navegador' && !!suyo;
 }
 export const paraDescargar = P => [['manifest.json', MANIFEST], ...archivosDe(P.originales, P.tablas)];

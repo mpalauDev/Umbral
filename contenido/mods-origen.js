@@ -25,10 +25,10 @@ export const guardaZip = async (nombre, datos) => pide((await almacen('readwrite
 export async function guardaArchivos(nombre, L) { const z = await pide((await almacen('readonly')).get(nombre)); return pide((await almacen('readwrite')).put({ nombre, archivos: { ...z?.archivos, ...Object.fromEntries(L) } })); }
 export const borraZip = async nombre => pide((await almacen('readwrite')).delete(nombre));
 
-// Todas las fuentes que hay: { nombre, donde: 'carpeta' | 'navegador', abre() }
+// Todas las fuentes que hay: { nombre, donde: 'carpeta' | 'navegador', abre() }. En una web publicada nadie puede escribir en mods/: su indice.json lleva "solo_lectura": true y sus mods "fijo": true, y lo que se edite se queda en el navegador
 export async function fuentes() {
   let L = []; try { const r = await fetch('mods/indice.json', { cache: 'no-cache' }); if (r.ok) L = (await r.json()).mods ?? []; } catch { /* sin servidor que las cuente no hay carpeta de mods */ }
-  const F = L.filter(m => m && typeof m.nombre === 'string').map(m => ({ nombre: m.nombre, donde: 'carpeta', suelto: m.tipo !== 'zip', abre: async () => m.tipo === 'zip' ? deZip(m.nombre, await (await fetch('mods/' + ruta(m.nombre), { cache: 'no-cache' })).arrayBuffer()) : deCarpeta(m) })), hay = new Set(F.map(f => f.nombre));
+  const F = L.filter(m => m && typeof m.nombre === 'string').map(m => ({ nombre: m.nombre, donde: 'carpeta', suelto: m.tipo !== 'zip' && !m.fijo, abre: async () => m.tipo === 'zip' ? deZip(m.nombre, await (await fetch('mods/' + ruta(m.nombre), { cache: 'no-cache' })).arrayBuffer()) : deCarpeta(m) })), hay = new Set(F.map(f => f.nombre));
   for (const z of await importados()) if (!hay.has(z.nombre)) F.push({ nombre: z.nombre, donde: 'navegador', suelto: !!z.archivos, abre: async () => z.archivos ? deMemoria(z) : deZip(z.nombre, z.datos) }); return F;
 }
 // Lee las fuentes activas en orden. Devuelve { mods, todas: [{ nombre, donde, activo }] }
