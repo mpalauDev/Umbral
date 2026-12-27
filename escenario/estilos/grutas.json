@@ -1,0 +1,128 @@
+{
+ "nombre": "Grutas de cristal",
+ "nota": "Mismos campos que ruinas.json.",
+ "salas": ["cristal", "hongos", "aguas"],
+ "jefe": "nido",
+ "ambientes": {
+  "cristal": {
+   "nombre": "La Veta",
+   "hierba": ["#3a3c7a", "#5a58a8"],
+   "losa": ["#453a78", "#574a92"],
+   "junta": "#1c1640",
+   "canto": "#b49af0",
+   "musgo": "#5a4aa0",
+   "brillo": "#9ae0ff",
+   "muro": ["#5c4e98", "#7060ae", "#4a3e80"],
+   "hojas": ["#8a78e0", "#b0a0ff", "#5c4cb0"],
+   "tronco": "#4a3a6a",
+   "mapa": ["#3c3478", "#6a5cb8", "#a898f0"],
+   "luz": {
+    "sol": [0.6, 0.56, 0.92],
+    "arriba": [0.28, 0.27, 0.52],
+    "abajo": [0.14, 0.11, 0.32],
+    "antorcha": [0.75, 0.8, 1.35],
+    "rayos": 0.2
+   },
+   "abismo": [
+    [0.04, 0.03, 0.13],
+    [0.16, 0.14, 0.42]
+   ],
+   "vegetacion": 0.3,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "vinculo",
+   "calderos": false,
+   "telas": false
+  },
+  "hongos": {
+   "nombre": "El Bosque de Hongos",
+   "hierba": ["#2a5a5c", "#3e8a7c"],
+   "losa": ["#4a3a5e", "#5e4a72"],
+   "junta": "#221a34",
+   "canto": "#c8a0c0",
+   "musgo": "#2f7a78",
+   "brillo": "#7affc8",
+   "muro": ["#5e4a6c", "#725a80", "#4c3c5a"],
+   "hojas": ["#c8589a", "#f08ac0", "#8a3a78"],
+   "tronco": "#d8c8b0",
+   "mapa": ["#3a3458", "#5c7a80", "#90c8b8"],
+   "luz": {
+    "sol": [0.58, 0.7, 0.74],
+    "arriba": [0.27, 0.3, 0.46],
+    "abajo": [0.16, 0.12, 0.28],
+    "antorcha": [1.2, 0.7, 0.75],
+    "rayos": 0.18
+   },
+   "abismo": [
+    [0.04, 0.05, 0.1],
+    [0.14, 0.24, 0.32]
+   ],
+   "vegetacion": 0.95,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "planta",
+   "calderos": false,
+   "telas": false
+  },
+  "aguas": {
+   "nombre": "El Lago Negro",
+   "hierba": ["#1c4a5a", "#2c7080"],
+   "losa": ["#28405e", "#365478"],
+   "junta": "#101c34",
+   "canto": "#80b8d8",
+   "musgo": "#1e6078",
+   "brillo": "#58d8f8",
+   "muro": ["#3c5878", "#4a6a8c", "#304864"],
+   "hojas": ["#2e8a98", "#58b8c0", "#1e5c70"],
+   "tronco": "#4a4a5c",
+   "mapa": ["#243c5c", "#3c6488", "#78b0d0"],
+   "luz": {
+    "sol": [0.46, 0.6, 0.82],
+    "arriba": [0.2, 0.28, 0.5],
+    "abajo": [0.1, 0.12, 0.3],
+    "antorcha": [1.2, 0.78, 0.4],
+    "rayos": 0.2
+   },
+   "abismo": [
+    [0.015, 0.035, 0.1],
+    [0.06, 0.16, 0.34]
+   ],
+   "vegetacion": 0.45,
+   "charcos": 3,
+   "llama": "fuego",
+   "motas": "vinculo",
+   "calderos": false,
+   "telas": false
+  },
+  "nido": {
+   "nombre": "El Corazón de la Veta",
+   "hierba": ["#2e1e50", "#4a2c74"],
+   "losa": ["#342460", "#46307a"],
+   "junta": "#140c30",
+   "canto": "#a078e0",
+   "musgo": "#582c88",
+   "brillo": "#d880ff",
+   "muro": ["#4c3880", "#5c4694", "#3c2c68"],
+   "hojas": ["#9a50d0", "#c080f8", "#5c2c88"],
+   "tronco": "#4a3a6a",
+   "mapa": ["#402460", "#6c3c98", "#a868d8"],
+   "luz": {
+    "sol": [0.6, 0.48, 0.92],
+    "arriba": [0.28, 0.2, 0.5],
+    "abajo": [0.16, 0.07, 0.28],
+    "antorcha": [1.05, 0.5, 1.3],
+    "rayos": 0.22
+   },
+   "abismo": [
+    [0.04, 0.01, 0.1],
+    [0.22, 0.08, 0.38]
+   ],
+   "vegetacion": 0.25,
+   "charcos": 0,
+   "llama": "sangre",
+   "motas": "vinculo",
+   "calderos": false,
+   "telas": true
+  }
+ }
+}

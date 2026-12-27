@@ -3,7 +3,7 @@
  "reliquias": {
   "opcionesPorEleccion": 3, "cuando": ["combate ganado o capturado", "tesoro", "elite"], "repetibles": false,
   "notaTimer": "Si combate.timerActivo es false, no se ofrecen las reliquias con requiereTimer y no hay bono por decidir en menos de 1 segundo.",
-  "nota": "En combate van en criatura.mods de combate.mjs: mods[ruta] = valor, o mods[efecto] = true. Solo afectan al equipo del jugador. 'soloSi' evita ofrecer reliquias que el equipo no puede usar.",
+  "nota": "Las que solo afectan a la mazmorra llevan 'efecto' y se consultan por su id con has(). En combate van en criatura.mods de combate.mjs: mods[ruta] = valor, o mods[efecto] = true. Solo afectan al equipo del jugador. 'soloSi' evita ofrecer reliquias que el equipo no puede usar.",
   "lista": [
    {"id": "ascua_viva", "nombre": "Ascua viva", "texto": "La quemadura dura 4 turnos", "ruta": "combate.quemaduraTurnos", "valor": 4, "soloSi": "llamarada"},
    {"id": "carbon_negro", "nombre": "Carbón negro", "texto": "Tras Cometa te queda 1 carga", "efecto": "cometa_conserva_1", "soloSi": "cometa"},
@@ -16,17 +16,33 @@
    {"id": "pulso_firme", "requiereTimer": true, "nombre": "Pulso firme", "texto": "Decidir en menos de 1 s da +20% de daño", "ruta": "combate.reflejoBonus", "valor": 0.20},
    {"id": "farol_de_repuesto", "nombre": "Farol de repuesto", "texto": "+1 farol", "efecto": "farol_mas_1"},
    {"id": "vendas_de_musgo", "nombre": "Vendas de musgo", "texto": "Curas el 28% tras cada combate", "ruta": "partidaDemo.curaTrasCombate", "valor": 0.28},
-   {"id": "relevo", "nombre": "Relevo", "texto": "Quien entra al cambiar gana 1 carga", "efecto": "cambio_carga_1"}
+   {"id": "relevo", "nombre": "Relevo", "texto": "Quien entra al cambiar gana 1 carga", "efecto": "cambio_carga_1"},
+   {"id": "llavero_viejo", "nombre": "Llavero viejo", "texto": "+1 llave ahora y otra al empezar cada planta", "efecto": "llavero"},
+   {"id": "saco_hondo", "nombre": "Saco hondo", "texto": "Todas las vasijas sueltan ceniza, y el doble", "efecto": "saco"},
+   {"id": "moneda_de_canto", "nombre": "Moneda de canto", "texto": "Las tiendas te cobran un 25% menos", "efecto": "regateo", "valor": 0.25},
+   {"id": "pan_de_ceniza", "nombre": "Pan de ceniza", "texto": "Las hogueras curan del todo", "efecto": "hoguera_entera"},
+   {"id": "vela_de_vigilia", "nombre": "Vela de vigilia", "texto": "La Capitana y los jefes empiezan con un 12% menos de vida", "efecto": "vigilia", "valor": 0.12},
+   {"id": "cuarta_mecha", "nombre": "Cuarta mecha", "texto": "Eliges entre cuatro mechas en vez de tres", "efecto": "mecha_de_mas"},
+   {"id": "brujula_rota", "nombre": "Brújula rota", "texto": "Al llegar a una planta el mapa marca al jefe, la tienda y el altar", "efecto": "brujula"},
+   {"id": "manta_de_viaje", "nombre": "Manta de viaje", "texto": "Tras cada combate, las que esperan en reserva curan un 15% más", "efecto": "manta", "valor": 0.15},
+   {"id": "diente_de_cofre", "nombre": "Diente de cofre", "texto": "Los cofres malditos ya no te hacen daño", "efecto": "sin_maldicion"},
+   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Las debilitadas se levantan con la mitad de la vida tras el combate", "efecto": "campana", "valor": 0.5}
   ]
  },
  "permanentes": {
+  "nota": "llegar: planta a la que hay que haber llegado para poder comprarla. mundo: abre esa salida del Refugio.",
   "moneda": "Ceniza",
   "ganancia": {"porSalaSuperada": 5, "porCriaturaNueva": 15, "porJefe": 30},
   "lista": [
    {"id": "farol_extra", "nombre": "Cuarto farol", "coste": 40, "texto": "Empiezas con 4 faroles"},
    {"id": "volver_a_elegir", "nombre": "Volver a elegir", "coste": 80, "texto": "Una vez por partida cambias las tres reliquias ofrecidas"},
    {"id": "vitrina", "nombre": "Vitrina", "coste": 100, "texto": "Añade Relevo, Noche cerrada y Carbón negro a las posibles", "desbloquea": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]},
-   {"id": "reliquia_inicial", "nombre": "Reliquia de salida", "coste": 120, "texto": "Eliges 1 de 3 reliquias antes de la primera sala"}
+   {"id": "reliquia_inicial", "nombre": "Reliquia de salida", "coste": 120, "texto": "Eliges 1 de 3 reliquias antes de la primera sala"},
+   {"id": "llave_inicial", "nombre": "Llave de repuesto", "coste": 50, "texto": "Empiezas cada partida con una llave"},
+   {"id": "mecha_inicial", "nombre": "Mecha de salida", "coste": 90, "texto": "Eliges 1 de 3 mechas para tu farol antes de la primera sala"},
+   {"id": "buen_cliente", "nombre": "Buen cliente", "coste": 110, "texto": "En cada tienda hay dos cosas rebajadas en vez de una"},
+   {"id": "bajada_2", "nombre": "Montacargas a las Grutas", "coste": 100, "llegar": 3, "mundo": 2, "texto": "Puedes empezar la partida en el mundo 2, con el equipo a su nivel"},
+   {"id": "bajada_3", "nombre": "Montacargas a la Ciudadela", "coste": 180, "llegar": 5, "mundo": 3, "texto": "Puedes empezar la partida en el mundo 3, con el equipo a su nivel"}
   ]
  }
 }

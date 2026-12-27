@@ -1,0 +1,128 @@
+{
+ "nombre": "Ciudadela hundida",
+ "nota": "Mismos campos que ruinas.json.",
+ "salas": ["avenida", "biblioteca", "fundicion"],
+ "jefe": "trono",
+ "ambientes": {
+  "avenida": {
+   "nombre": "La Avenida",
+   "hierba": ["#6a6a44", "#98945a"],
+   "losa": ["#7a6a5c", "#94826e"],
+   "junta": "#3a2c2c",
+   "canto": "#f0d8a8",
+   "musgo": "#7c7a40",
+   "brillo": "#ffe08a",
+   "muro": ["#a08a74", "#b8a086", "#84705e"],
+   "hojas": ["#a8a048", "#d8c868", "#706c30"],
+   "tronco": "#6a4c3c",
+   "mapa": ["#6c5c4c", "#a08a6c", "#e0c898"],
+   "luz": {
+    "sol": [0.76, 0.66, 0.54],
+    "arriba": [0.33, 0.29, 0.42],
+    "abajo": [0.22, 0.14, 0.22],
+    "antorcha": [1.35, 0.85, 0.4],
+    "rayos": 0.2
+   },
+   "abismo": [
+    [0.09, 0.05, 0.08],
+    [0.36, 0.22, 0.2]
+   ],
+   "vegetacion": 0.4,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": true
+  },
+  "biblioteca": {
+   "nombre": "Los Archivos",
+   "hierba": ["#3c4a3a", "#5a6c4a"],
+   "losa": ["#5c3438", "#74444a"],
+   "junta": "#281418",
+   "canto": "#d8a07c",
+   "musgo": "#4a5c34",
+   "brillo": "#ffc86a",
+   "muro": ["#7a4a42", "#905a4c", "#623a36"],
+   "hojas": ["#5c8a48", "#88b060", "#3c5c34"],
+   "tronco": "#5a3a2c",
+   "mapa": ["#5c3030", "#8c5044", "#c88c68"],
+   "luz": {
+    "sol": [0.86, 0.66, 0.56],
+    "arriba": [0.34, 0.27, 0.4],
+    "abajo": [0.2, 0.1, 0.2],
+    "antorcha": [1.35, 0.78, 0.34],
+    "rayos": 0.13
+   },
+   "abismo": [
+    [0.08, 0.03, 0.06],
+    [0.28, 0.12, 0.16]
+   ],
+   "vegetacion": 0.3,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "fuego",
+   "calderos": false,
+   "telas": true
+  },
+  "fundicion": {
+   "nombre": "La Fundición",
+   "hierba": ["#4c3a34", "#6c4c3a"],
+   "losa": ["#46383e", "#584850"],
+   "junta": "#1c1218",
+   "canto": "#d0785a",
+   "musgo": "#6a3420",
+   "brillo": "#ff8a3c",
+   "muro": ["#64505a", "#78606a", "#4e3e48"],
+   "hojas": ["#c85a2c", "#f08a40", "#7c3420"],
+   "tronco": "#4a3434",
+   "mapa": ["#5c2c28", "#a04c30", "#f0904c"],
+   "luz": {
+    "sol": [0.86, 0.54, 0.42],
+    "arriba": [0.3, 0.24, 0.38],
+    "abajo": [0.26, 0.08, 0.12],
+    "antorcha": [1.5, 0.6, 0.2],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.12, 0.025, 0.03],
+    [0.42, 0.11, 0.06]
+   ],
+   "vegetacion": 0.15,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "fuego",
+   "calderos": true,
+   "telas": false
+  },
+  "trono": {
+   "nombre": "El Trono Apagado",
+   "hierba": ["#3a1c28", "#5c2838"],
+   "losa": ["#3c2030", "#54283c"],
+   "junta": "#1a0a14",
+   "canto": "#d86a78",
+   "musgo": "#6a1c30",
+   "brillo": "#ff5a5a",
+   "muro": ["#6a3448", "#803e52", "#54283a"],
+   "hojas": ["#a82c40", "#d84c58", "#6a1c2c"],
+   "tronco": "#4a2a34",
+   "mapa": ["#541c2c", "#902c40", "#d85860"],
+   "luz": {
+    "sol": [0.84, 0.46, 0.56],
+    "arriba": [0.32, 0.18, 0.36],
+    "abajo": [0.2, 0.05, 0.14],
+    "antorcha": [1.5, 0.4, 0.32],
+    "rayos": 0.18
+   },
+   "abismo": [
+    [0.08, 0.01, 0.035],
+    [0.34, 0.05, 0.12]
+   ],
+   "vegetacion": 0.12,
+   "charcos": 0,
+   "llama": "sangre",
+   "motas": "sangre",
+   "calderos": false,
+   "telas": true
+  }
+ }
+}

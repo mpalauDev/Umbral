@@ -1,0 +1,69 @@
+// Lo que el personaje gana y gasta durante la partida: mechas del farol, llaves, ceniza, barreras de los atajos, botín, y guardar la partida entre plantas.
+// Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en poderes.json y partida.json; las reglas de las mechas, en mechas.js.
+import { mechaDe, prendidas, nivelReal, valorDe, textoDe, ofrece } from './mechas.js';
+import { skinOf } from '../refugio/skins.js';
+import { rng } from '../nucleo/util.js';
+import { snd } from '../audio/audio.js';
+
+// Cómo se llama cada barrera y qué se dice cuando no la puedes abrir
+export const BARRERA = {
+  rocas: { nombre: 'Paso con rocas', icono: 'piedra', abre: 'rómpelo a golpes', falta: 'te falta una habilidad', no: 'Aún no sabes romper rocas', hecho: 'Atajo abierto' },
+  reja: { nombre: 'Atajo cerrado', icono: 'cerradura', abre: 'rómpelo a golpes', falta: 'se abre desde el otro lado', no: 'Se abre desde el otro lado', hecho: 'Atajo abierto' },
+  zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas con el farol', falta: 'necesitas fuego que las queme', no: 'Tu farol aún no quema zarzas', hecho: 'Atajo abierto' },
+  sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide un farol', no: 'El sello pide un farol y no te queda ninguno', hecho: 'Sello abierto' },
+  cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
+};
+const VERSION = 1, FUERA = ['mapa', 'puntos', 'hecho', 'car']; // lo que se rehace al volver a generar la planta
+
+export const Farol = {
+  // ---------- mechas
+  // Cuánto vale un efecto de poderes.json con lo que llevas; 0 si nada
+  mecha(efecto) { return this.run ? valorDe(this.D.poderes, this.run.pod, efecto) : 0; },
+  mechas() { const K = this.D.poderes, T = this.run?.pod || {}, P = prendidas(K, T); return K.lista.filter(m => T[m.id]).map(m => { const n = nivelReal(K, T, m); return { ...m, nivel: T[m.id], real: n, prendida: P.includes(m.llama), dice: textoDe(m, n), color: K.llamas[m.llama].color }; }); },
+  luzFarol() { const K = this.D.poderes, P = this.run ? prendidas(K, this.run.pod) : [], u = K.lista.find(m => m.id === this.run?.ultima)?.llama, l = P.includes(u) ? u : P[0]; this.lamp.c = (l ? K.llamas[l].luz : skinOf(this.meta.skin).luz).slice(); },
+  // Elegir una mecha. Barajar cuesta ceniza, cada vez más. Devuelve si se ha llevado alguna
+  async eligeMecha(titulo = 'Elige una mecha para tu farol') {
+    const R = this.run, K = this.D.poderes, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
+    if (!L.length) { this.gana(25, this.hero.position); this.ui.float(this.hero.position.clone().setY(2.4), 'Tu farol no admite más mechas', '#ffe08a'); return false; }
+    snd('reliquia', { gain: .5 }); let id; for (;;) {
+      const P = prendidas(K, R.pod), F = L.map(m => { const t = { ...R.pod, [m.id]: (R.pod[m.id] || 0) + 1 }, a = nivelReal(K, R.pod, m), d = nivelReal(K, t, m); return { ...m, tengo: R.pod[m.id] || 0, max: K.max, antes: a ? textoDe(m, a) : '', dice: textoDe(m, d), F: K.llamas[m.llama], prende: !P.includes(m.llama) && prendidas(K, t).includes(m.llama) }; });
+      id = await this.ui.mechas(F, titulo, R.ceniza >= precio ? precio : 0); if (id !== 'baraja') break;
+      R.ceniza -= precio; precio += K.barajar.sube; L = ofrece(K, R.pod, n, this.rnd, L.map(m => m.id)); snd('cambio'); this.ui.hud();
+    }
+    const m = mechaDe(K, id), antes = prendidas(K, R.pod); R.pod[id] = (R.pod[id] || 0) + 1; R.ultima = id; for (const c of this.team) this.setLevel(c, c.nivel); this.luzFarol(); const p = this.hero.position, nueva = !antes.includes(m.llama) && prendidas(K, R.pod).includes(m.llama);
+    snd('mejora'); this.fx.burst(p.clone().setY(1.4), nueva ? 90 : 45, 'luz', nueva ? 5 : 3.5, { up: 2 }); this.fx.ring(p, nueva ? 3.4 : 2, 'luz'); if (nueva) { this.gfx.shake = .2; this.gfx.flash = .3; this.ui.banner(`Prende la ${K.llamas[m.llama].nombre.toLowerCase()}`, 'Sus mechas valen un nivel más', '', true); } this.ui.hud(); return true;
+  },
+
+  // ---------- llaves, ceniza y faroles
+  gana(n, p) { const R = this.run, t = n * (1 + this.mecha('ceniza') / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
+  daFaroles(n, p) { if (!n) return; this.run.faroles += n; if (p) this.ui.float(p.clone().setY(2.2), n === 1 ? '+1 farol' : `+${n} faroles`, '#8af0dc'); this.ui.hud(); },
+  // Gasta n llaves si las hay. Con la mecha adecuada, a veces no se gastan
+  usaLlave(n = 1) { const R = this.run; if (R.llaves < n) return false; if (this.rnd() * 100 < this.mecha('ganzua')) this.ui.float(this.hero.position.clone().setY(2.4), 'La llave aguanta', '#9cf07c'); else R.llaves -= n; this.ui.hud(); return true; },
+  // Quita parte de la vida actual a todo el equipo, sin debilitar a nadie
+  pagaVida(k) { for (const [i, c] of this.team.entries()) { if (c.vida <= 0) continue; const v = c.vida; c.vida = Math.max(1, Math.round(v * (1 - k))); if (this.allies[i] && v > c.vida) { this.ui.dmg(this.allies[i].top, v - c.vida, '#ff8a7a'); this.allies[i].flash = 1; } } snd('golpe'); this.gfx.shake = .15; this.ui.hud(); },
+
+  // ---------- barreras de los atajos
+  // { ok, gasta }: si la puedes abrir ahora y qué te cuesta ('' si nada)
+  puedeAbrir(tipo) {
+    const p = this.mecha('paso'), R = this.run, K = this.D.piso.atajos; if (tipo === 'rocas' || tipo === 'reja') return { ok: !!this.don('rompe_rocas') || p >= 2, gasta: '' }; if (tipo === 'zarzas') return { ok: !!this.don('quema_zarzas') || p >= 1, gasta: '' };
+    if (tipo === 'sello') return this.don('abre_sellos') || p >= 3 ? { ok: true, gasta: '' } : { ok: R.faroles >= K.sello, gasta: 'farol' }; return p >= 4 ? { ok: true, gasta: '' } : { ok: R.llaves > 0, gasta: 'llave' };
+  },
+  abreBarrera(tipo) { const q = this.puedeAbrir(tipo); if (!q.ok) return false; if (q.gasta === 'farol') { this.run.faroles -= this.D.piso.atajos.sello; this.ui.hud(); } if (q.gasta === 'llave') this.usaLlave(); return true; },
+
+  // ---------- botín: provisiones para elegir junto a las reliquias
+  daBotin(b) { const p = this.hero.position; this.daLlaves(b.llaves, p); this.daFaroles(b.faroles, p); if (b.ceniza) this.gana(b.ceniza, p); if (b.cura) this.cura(b.cura); snd('recoger'); },
+
+  // La primera vez que aparece algo, un consejo. Se recuerda entre partidas
+  ensenaAviso(clave, texto) { const A = this.meta.avisos ||= []; if (A.includes(clave)) return; A.push(clave); this.save(); this.ui.tip(texto); const t = this.ui._tip; this.wait(7).then(() => { if (this.ui._tip === t) this.ui.tip(''); }); },
+
+  // ---------- guardar entre plantas: se anota al llegar a cada una y se retoma desde su entrada
+  guardaPartida() { const R = Object.fromEntries(Object.entries(this.run).filter(([k]) => !FUERA.includes(k))); this.meta.partida = JSON.parse(JSON.stringify({ v: VERSION, run: R, team: this.team.map(({ mods, ...c }) => c) })); this.save(); },
+  // La partida a medias, si sigue valiendo con los mods de ahora
+  get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && q.team?.length && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
+  async continuar() {
+    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ...q.run, car: {} }; this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
+  },
+  // Empezar una partida nueva con otra a medias: la ceniza que llevaba no se pierde
+  cierraAMedias() { const q = this.meta.partida; if (!q) return; this.meta.ceniza += q.run?.ceniza || 0; delete this.meta.partida; this.save(); }
+};

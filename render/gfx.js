@@ -261,7 +261,7 @@ export class Gfx {
   render(dt) {
     const r = this.r, th = this.th; T.value += dt;
     // cámara pegada a la rejilla de píxeles; el resto va al ampliado para que el scroll sea suave
-    const t = this.target.clone(); const s = this.shake; if (s > 0) { t.addScaledVector(RIGHT, (Math.random() - .5) * s).addScaledVector(UP, (Math.random() - .5) * s); this.shake = Math.max(0, s - dt * (1.2 + s * 6)); }
+    const t = this.target.clone(); const s = this.shake * (this.sacude ?? 1); if (this.shake > 0) { t.addScaledVector(RIGHT, (Math.random() - .5) * s).addScaledVector(UP, (Math.random() - .5) * s); this.shake = Math.max(0, s - dt * (1.2 + s * 6)); }
     t.addScaledVector(RIGHT, this.kick.x).addScaledVector(UP, this.kick.y); this.kick.multiplyScalar(Math.exp(-dt * 14));
     const a = t.dot(RIGHT) / U, b = t.dot(UP) / U, ra = Math.round(a), rb = Math.round(b), sn = t.clone().addScaledVector(RIGHT, (ra - a) * U).addScaledVector(UP, (rb - b) * U); this.snap = sn; this.off = { x: a - ra, y: b - rb };
     const c = this.cam; c.position.copy(sn).addScaledVector(VIEW, 45); c.up.set(0, 1, 0); c.lookAt(sn); c.updateMatrixWorld(); 

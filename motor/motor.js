@@ -252,9 +252,10 @@ export function crearMotor(D, rnd = Math.random) {
     const K = D.captura;
     if (c.jefe || c.entrenador || c.vida >= c.vidaMax) return 0;
     const q = capturaDe(D.criaturas[c.id], K);
-    if (c.vida <= 0) return q.ultima;
+    // c.facil: puntos de más que da el jugador (mecha Red de luz); no hace capturable a quien no lo es
+    const mas = c.facil || 0; if (c.vida <= 0) return q.ultima > 0 ? Math.min(100, q.ultima + mas) : q.ultima;
     const perdida = 100 * (1 - c.vida / c.vidaMax), ayuda = estados.activos(c).some(s => estados.def(s).helps_capture) || Object.keys(campo).some(k => campo[k] > 0 && estados.def(k).helps_capture);
-    return Math.min(q.tope, Math.round(q.base + perdida * q.porPunto + (ayuda && q.baja > 0 ? K.bonusEstado : 0)));
+    return Math.min(q.tope, Math.round(q.base + perdida * q.porPunto + (ayuda && q.baja > 0 ? K.bonusEstado : 0) + (q.baja > 0 ? mas : 0)));
   }
 
   // ---- Interfaz por huecos para el juego. b = {campo, lados: [[jugador0, jugador1], [rival0, rival1]]}; un hueco puede ser null.

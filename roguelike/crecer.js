@@ -6,10 +6,10 @@ import { snd } from '../audio/audio.js';
 
 export const Crecer = {
   // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
-  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
+  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, multAtaque: 1 + this.mecha('ataque') / 100, ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
-    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: 1 + (c.rep || 0), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques });
+    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: (1 + (c.rep || 0)) * (1 + this.mecha('ataque') / 100), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques });
     for (const p of ['nombre', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso

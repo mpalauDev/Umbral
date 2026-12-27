@@ -102,5 +102,17 @@ export function buildRoom(spec) {
 }
 
 // Cofre y hoguera para las salas de descanso
-export function chest(G) { const g = new THREE.Group(), m = mat({}, 0), B = (w, h, d, x, y, z, c, e = 0) => col(at(block(w, h, d, .04), x, y, z), c, e); const base = new THREE.Mesh(merge([B(1.3, .55, .85, 0, .3, 0, 0x8a4a2c), B(.12, .6, .92, -.5, .3, 0, 0xd8a040), B(.12, .6, .92, .5, .3, 0, 0xd8a040), B(1.36, .1, .92, 0, .55, 0, 0xd8a040), B(1.1, .06, .65, 0, .6, 0, 0xffe08a, 1)]), m); const lid = new THREE.Mesh(merge([B(1.3, .3, .85, 0, .15, .42, 0x9a5634), B(.12, .36, .92, -.5, .16, .42, 0xf0b850), B(.12, .36, .92, .5, .16, .42, 0xf0b850), B(1.0, .16, .6, 0, .34, .42, 0xa8623c), B(.22, .26, .1, 0, .06, .88, 0xffe08a, .5)]), m); lid.position.set(0, .6, -.42); g.add(base, lid); g.rotation.y = Math.PI / 4; G.add(g); return { g, lid }; }
+// Cofres: madera, hierro, maldito y dorado. Colores: caja, tapa, herrajes, brillo de dentro
+const COFRE = { madera: [0x8a4a2c, 0x9a5634, 0xd8a040, 0xffe08a], hierro: [0x5c6480, 0x707a98, 0xb8c0d8, 0x9ae0ff], maldito: [0x4a1c40, 0x642450, 0xc84a6a, 0xff5a8a], dorado: [0xc88a2c, 0xe0a83c, 0xfff0b0, 0xffffff] };
+export function chest(G, tipo = 'madera') { const [K, K2, F, Z] = COFRE[tipo] || COFRE.madera; const g = new THREE.Group(), m = mat({}, 0), B = (w, h, d, x, y, z, c, e = 0) => col(at(block(w, h, d, .04), x, y, z), c, e); const base = new THREE.Mesh(merge([B(1.3, .55, .85, 0, .3, 0, K), B(.12, .6, .92, -.5, .3, 0, F), B(.12, .6, .92, .5, .3, 0, F), B(1.36, .1, .92, 0, .55, 0, F), B(1.1, .06, .65, 0, .6, 0, Z, 1)]), m); const lid = new THREE.Mesh(merge([B(1.3, .3, .85, 0, .15, .42, K2), B(.12, .36, .92, -.5, .16, .42, F), B(.12, .36, .92, .5, .16, .42, F), B(1.0, .16, .6, 0, .34, .42, K2), B(.22, .26, .1, 0, .06, .88, Z, .5)]), m); lid.position.set(0, .6, -.42); g.add(base, lid); g.rotation.y = Math.PI / 4; G.add(g); return { g, lid }; }
 export function bonfire(G) { const L = []; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; L.push(col(at(block(.34, .24, .3, .05), Math.cos(a) * .72, .12, Math.sin(a) * .72, -a), i % 2 ? 0x7a7490 : 0x625c78)); } for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; L.push(col(at(new THREE.CylinderGeometry(.07, .09, .95, 6), Math.cos(a) * .24, .32, Math.sin(a) * .24, -a, 0, .75), 0x5a3428)); } L.push(col(at(new THREE.CylinderGeometry(.42, .5, .08, 9), 0, .05, 0), 0xff7a2e, 1)); const m = new THREE.Mesh(merge(L), mat({}, 0)); G.add(m); return m; }
+
+// Altar de las mechas: columna de piedra con un cuenco y, encima, una llama por cada color. Devuelve { g, llamas: [malla], alza(k) }
+export function altar(G, colores) {
+  const g = new THREE.Group(), P = []; P.push(col(at(new THREE.CylinderGeometry(1.15, 1.3, .22, 8), 0, .11, 0), 0x6a5c80), col(at(new THREE.CylinderGeometry(.92, 1.02, .2, 8), 0, .31, 0), 0x7c6c94), col(at(new THREE.CylinderGeometry(.34, .5, .75, 8), 0, .76, 0), 0x6a5c80), col(at(new THREE.CylinderGeometry(.66, .38, .3, 8), 0, 1.25, 0), 0x8c7ca4), col(at(new THREE.CylinderGeometry(.54, .54, .05, 8), 0, 1.4, 0), 0xffe08a, .3));
+  for (let i = 0; i < 4; i++) { const a = i * PI2q + PI2q / 2; P.push(col(at(block(.26, .5, .26, .05), Math.cos(a) * 1.02, .5, Math.sin(a) * 1.02, -a), 0x5c4e72)); }
+  g.add(new THREE.Mesh(merge(P), mat({}, 0)));
+  const llamas = colores.map(c => { const m = new THREE.Mesh(merge([col(at(new THREE.OctahedronGeometry(.2), 0, 0, 0, 0, 0, 0), c, .45), col(at(new THREE.ConeGeometry(.15, .42, 6), 0, .24, 0), c, .45), col(at(new THREE.OctahedronGeometry(.09), 0, 0, .12), 0xffffff, .5)]), mat({}, 1)); g.add(m); return m; });
+  G.add(g); return { g, llamas };
+}
+const PI2q = Math.PI / 2;

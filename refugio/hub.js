@@ -11,7 +11,7 @@ import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
-const ICO = { farol_extra: 'farol', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia' };
+const ICO = { farol_extra: 'farol', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
 // ---------- la presala en marcha
 const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -87,11 +87,16 @@ export async function enterHub(g) {
   async function forge() {
     const L = room.lamps.map(l => g.P.lista.find(p => p.id === l.id)); if (!L.length) return; const c = room.forge.clone().addScaledVector(BACK, -.2); cam = { p: c, y: 1.9, ry: -Math.PI * .75 }; snd('ui_confirmar'); let cur = 0; hang = 0;
     await panel({ title: 'Mejoras permanentes', sub: () => `Duran para siempre <span>${price(m.ceniza)}</span>`, on: i => { hang = i; },
-      items: () => L.map(p => { const o = m.buy.includes(p.id); return { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', o ? '#ffd45a' : '#b8a4cc', 3), dim: !o && m.ceniza < p.coste, tag: o ? 'Encendida' : price(p.coste), text: p.texto || p.requiere || '', btn: o ? 'Ya es tuya' : m.ceniza >= p.coste ? `Encender por ${p.coste}` : `Te falta${p.coste - m.ceniza === 1 ? '' : 'n'} ${p.coste - m.ceniza} de ceniza`, can: !o && m.ceniza >= p.coste }; }),
-      act: async i => { const p = L[i]; if (m.buy.includes(p.id) || m.ceniza < p.coste) return; m.ceniza -= p.coste; m.buy.push(p.id); g.save(); bag(); const l = room.lamps[i], q = l.g.position.clone().add(V(0, -.6, 0)), f = room.forge.clone().setY(.4); snd('potenciar'); for (let k = 0; k < 26; k++) g.fx.p(f.x, f.y, f.z, { to: q, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - .5) * 2, l: .35 + Math.random() * .35, s: 4, s2: 2, ramp: 'fuego' }); await g.wait(.55); lamps(); l.sw += 2; l.kick = 1; g.fx.burst(q, 46, 'luz', 3, { up: 1 }); g.fx.glow(q, 2.2, 'luz', .4); g.gfx.shake = .08; snd('reliquia'); } });
+      items: () => L.map(p => { const o = m.buy.includes(p.id), lejos = !o && p.llegar && (m.marca?.planta || 0) < p.llegar; return lejos ? { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', '#6a5a7a', 3), dim: true, tag: 'Bloqueada', text: p.texto, btn: `Llega a la planta ${p.llegar}`, can: false } : { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', o ? '#ffd45a' : '#b8a4cc', 3), dim: !o && m.ceniza < p.coste, tag: o ? 'Encendida' : price(p.coste), text: p.texto || p.requiere || '', btn: o ? 'Ya es tuya' : m.ceniza >= p.coste ? `Encender por ${p.coste}` : `Te falta${p.coste - m.ceniza === 1 ? '' : 'n'} ${p.coste - m.ceniza} de ceniza`, can: !o && m.ceniza >= p.coste }; }),
+      act: async i => { const p = L[i]; if (m.buy.includes(p.id) || m.ceniza < p.coste || p.llegar && (m.marca?.planta || 0) < p.llegar) return; m.ceniza -= p.coste; m.buy.push(p.id); g.save(); bag(); const l = room.lamps[i], q = l.g.position.clone().add(V(0, -.6, 0)), f = room.forge.clone().setY(.4); snd('potenciar'); for (let k = 0; k < 26; k++) g.fx.p(f.x, f.y, f.z, { to: q, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - .5) * 2, l: .35 + Math.random() * .35, s: 4, s2: 2, ramp: 'fuego' }); await g.wait(.55); lamps(); l.sw += 2; l.kick = 1; g.fx.burst(q, 46, 'luz', 3, { up: 1 }); g.fx.glow(q, 2.2, 'luz', .4); g.gfx.shake = .08; snd('reliquia'); } });
     cam = null; hang = -1; g.mode = 'explore';
   }
-  async function leave() { if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; snd('escaleras'); show(null); room.off(); done(m.starters.slice()); }
+  async function leave() {
+    if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; g.salida = 0; const B = g.P.lista.filter(p => p.mundo && m.buy.includes(p.id));
+    // Con un montacargas comprado se elige en qué mundo empezar
+    if (B.length) { const K = g.D.piso.bajada, W = [1, ...B.map(p => p.mundo)], v = +await g.ui.modal(`<h2>¿Hasta dónde bajas?</h2><div class="cards mun">${W.map((w, i) => { const q = g.D.mundos[w - 1], k = g.D.plantas.findIndex(p => p.mundo === w); return `<button class="card" style="--c:${q.color}" data-v="${k}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${icon(i ? 'escalera' : 'farol', q.color, 5)}<b>${q.nombre}</b><span>${i ? `Desde la planta ${k + 1}. Equipo a nivel ${1 + k * K.nivelPorPlanta}, ${K.reliquias} reliquias y una mecha` : 'Desde el principio, planta a planta'}</span></button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="Escape">Volver al Refugio</button>`); if (v < 0) { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } g.salida = v; }
+    snd('escaleras'); show(null); room.off(); done(m.starters.slice());
+  }
 
   // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
   const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (near.k === 'ped' && (k === '1' || k === '2')) { e.stopImmediatePropagation(); pick(near.q, k - 1); return; } if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);

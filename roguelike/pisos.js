@@ -14,18 +14,23 @@ const LADOS = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 export const OPUESTO = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
 
 // El capitán nunca se alcanza antes del tercer combate: es una condición del equilibrio.
-// Cada enlace es 'a-b'. 'a=b' cierra un bucle. 'a<b' también lo cierra, pero es un atajo que solo se abre desde b.
+// Cada enlace es 'a-b'. 'a=b' cierra un bucle. 'a<b' también lo cierra, pero es un atajo que solo se abre desde b. 'a#b' es una puerta con cerradura:
+// b tiene que ser una sala final a la que no haga falta entrar.
 // 'capturas' son las tres salas de bicho salvaje; las otras tres c son de entrenador malvado. La primera sala es
 // siempre de captura, la segunda siempre de entrenador, y toda ruta al jefe pasa por otra captura y dos entrenadores.
-// c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, h hoguera, j jefe, i inicio. P(...) marca las salas grandes.
+// c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, a altar, v cámara sellada, h hoguera, j jefe, i inicio. 'grandes' marca las salas grandes.
 export const FLUJOS = [
-  { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2' },
-  { nombre: 'Dos caminos', capturas: 'c1 c3 c6', grandes: ['c1', 'c6'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c6 c1-s s-c4 c4=c6 c2-e e-t1 c6-c5 c5-h h-j c5-t2' },
-  { nombre: 'El mercado', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-s s-c2 c2-c3 c3-t1 s<t1 s-c4 c4-c5 c5-c6 c6-h h-j c4-e e-t2' },
-  { nombre: 'La encrucijada', capturas: 'c1 c4 c6', grandes: ['c1', 'c4'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1-s c1-c3 c3-c4 c4-c6 c6-t2 c3<t2 c4-c5 c5-h h-j' },
-  { nombre: 'Doble bucle', capturas: 'c1 c4 c5', grandes: ['c3'], enlaces: 'i-c1 c1-c2 c2-c3 c1-s s=c3 c3-c4 c4-c5 c5-t1 c3<t1 c5-c6 c6-h h-j c2-e e-t2' }
+  { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2 c4-a1 s#v1' },
+  { nombre: 'Dos caminos', capturas: 'c1 c3 c6', grandes: ['c1', 'c6'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c6 c1-s s-c4 c4=c6 c2-e e-t1 c6-c5 c5-h h-j c5-t2 c3-a1 s#v1' },
+  { nombre: 'El mercado', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-s s-c2 c2-c3 c3-t1 s<t1 s-c4 c4-c5 c5-c6 c6-h h-j c4-e e-t2 c5-a1 c2#v1' },
+  { nombre: 'La encrucijada', capturas: 'c1 c4 c6', grandes: ['c1', 'c4'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1-s c1-c3 c3-c4 c4-c6 c6-t2 c3<t2 c4-c5 c5-h h-j c2-a1 s#v1' },
+  { nombre: 'Doble bucle', capturas: 'c1 c4 c5', grandes: ['c3'], enlaces: 'i-c1 c1-c2 c2-c3 c1-s s=c3 c3-c4 c4-c5 c5-t1 c3<t1 c5-c6 c6-h h-j c2-e e-t2 c4-a1 s#v1' },
+  { nombre: 'La espiral', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-s c3-c4 c4-e e-t1 c2<t1 c4-c5 c5-c6 c6-h h-j c5-a1 s-t2 s#v1' },
+  { nombre: 'Las tres ramas', capturas: 'c1 c3 c6', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c2-s s=c4 c4-c5 c4-e e-t1 c5-c6 c6-h h-j c5-t2 c3-a1 s#v1' },
+  { nombre: 'El anillo', capturas: 'c1 c3 c5', grandes: ['c1', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c4-c5 c1<c5 c5-c6 c6-h h-j c3-e e-t1 c4-s c2-a1 c6-t2 s#v1' },
+  { nombre: 'El patio partido', capturas: 'c1 c3 c4', grandes: ['c2', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c2-c4 c3-c5 c4=c5 c5-c6 c6-h h-j c5-e e-t1 c3-s c4-t2 c1-a1 s#v1' }
 ];
-const TIPO = n => ({ i: 'inicio', c: 'combate', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', x: 'secreta' })[n[0]];
+const TIPO = n => ({ i: 'inicio', c: 'combate', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta' })[n[0]];
 
 function azar(semilla) {
   let s = semilla >>> 0;
@@ -118,8 +123,8 @@ function caminar(plano, a, b, max = 18) {
   return null;
 }
 
-function intentar(R, flujo) {
-  const E = flujo.enlaces.split(' ').map(t => { const m = t.match(/^(\w+)([-=<])(\w+)$/); return { a: m[1], b: m[3], cierre: m[2] !== '-', atajo: m[2] === '<' ? m[3] : null }; });
+function intentar(R, flujo, barreras, secretos) {
+  const E = flujo.enlaces.split(' ').map(t => { const m = t.match(/^(\w+)([-=<#])(\w+)$/); return { a: m[1], b: m[3], cierre: '=<'.includes(m[2]), atajo: m[2] === '<' ? m[3] : null, ...(m[2] === '#' ? { barrera: 'cerradura' } : {}) }; });
   const nodos = [...new Set(E.flatMap(e => [e.a, e.b]))], grado = n => E.filter(e => e.a === n || e.b === n).length;
   // 3. plantilla para cada nodo, sin repetir
   const mazo = {}, saca = k => { if (!mazo[k]?.length) mazo[k] = R.baraja(PLANTILLAS[k]); return mazo[k].pop(); };
@@ -149,21 +154,24 @@ function intentar(R, flujo) {
   }
   for (let vuelta = 0; vuelta < 12; vuelta++) for (const n of Object.keys(S)) if (!crecer(n)) return null;
   if (nodos.some(n => !S[n])) return null;
-  // 2. sala secreta: 90% de los pisos; casi siempre en un callejón sin salida, 1 de cada 5 en cualquier sitio.
+  // 2. salas secretas: secretos trae la probabilidad de cada una; casi siempre en un callejón sin salida, 1 de cada 5 en cualquier sitio.
   // Solo detrás de un muro del fondo, que es donde se puede ver la grieta.
-  if (R() < .9) {
-    const fin = nodos.filter(n => grado(n) === 1 && !'ij'.includes(n[0])), otras = nodos.filter(n => !fin.includes(n) && !'ij'.includes(n[0]));
+  secretos.forEach((prob, k) => {
+    if (R() >= prob) return; const x = k ? `x${k + 1}` : 'x', con = n => !enl.some(e => e.secreto && e.a === n);
+    const fin = nodos.filter(n => grado(n) === 1 && con(n) && !'ijvx'.includes(n[0])), otras = nodos.filter(n => !fin.includes(n) && con(n) && !'ijvx'.includes(n[0]));
     for (const n of R() < .8 ? [...R.baraja(fin), ...R.baraja(otras)] : R.baraja([...fin, ...otras])) {
-      const C = candidatos(R, plano, S[n], variante(PLANTILLAS.secreta[0], 0), { cortos: true, lados: ['x-', 'z-'] }); if (!C.length) continue;
-      const { n: c, p, q, L } = R.uno(C); S[n].usadas.push(p); c.usadas.push(q); poner('x', c); plano.paso(L); enl.push({ a: n, b: 'x', de: n, a2: 'x', p, q, L, secreto: true }); nodos.push('x'); break;
+      const C = R.baraja(PLANTILLAS.secreta).flatMap(p => candidatos(R, plano, S[n], variante(p, 0), { cortos: true, lados: ['x-', 'z-'] })); if (!C.length) continue;
+      const { n: c, p, q, L } = R.uno(C); S[n].usadas.push(p); c.usadas.push(q); poner(x, c); plano.paso(L); enl.push({ a: n, b: x, de: n, a2: x, p, q, L, secreto: true }); nodos.push(x); break;
     }
-  }
-  // Paso con rocas: une dos salas que por el camino normal quedan lejos una de otra. Es un extra: si no cabe ninguno, el piso vale igual
-  const dist = { i: 0 }, cola = ['i']; while (cola.length) { const n = cola.shift(); for (const e of E) if (!e.atajo) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && dist[b] === undefined) { dist[b] = dist[n] + 1; cola.push(b); } }
-  const P = nodos.filter(n => !'ijhx'.includes(n[0])), pares = P.flatMap(a => P.filter(b => dist[b] - dist[a] >= 2 && !E.some(e => e.a === a && e.b === b || e.a === b && e.b === a)).map(b => [a, b])).sort((x, y) => (dist[y[1]] - dist[y[0]]) - (dist[x[1]] - dist[x[0]]));
+  });
+  // Atajos cerrados: cada uno une dos salas que por el camino normal quedan lejos y lleva una barrera (rocas, zarzas, sello...). Son un extra: si no caben, el piso vale igual
+  const dist = { i: 0 }, cola = ['i']; while (cola.length) { const n = cola.shift(); for (const e of E) if (!e.atajo && !e.barrera) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && dist[b] === undefined) { dist[b] = dist[n] + 1; cola.push(b); } }
+  const P = nodos.filter(n => !'ijhxv'.includes(n[0])), pares = P.flatMap(a => P.filter(b => dist[b] - dist[a] >= 2 && !E.some(e => e.a === a && e.b === b || e.a === b && e.b === a)).map(b => [a, b])).sort((x, y) => (dist[y[1]] - dist[y[0]]) - (dist[x[1]] - dist[x[0]]));
+  let puestas = 0; const con = new Set();
   for (const [a, b] of pares) {
+    if (puestas >= barreras.length) break; if (con.has(a) || con.has(b)) continue;
     let m = null; for (const p of libres(S[a])) for (const q of libres(S[b])) { const s = fuera(S[a], p), f = fuera(S[b], q); if (Math.abs(s[0] - f[0]) + Math.abs(s[1] - f[1]) > 26) continue; const L = caminar(plano, s, f, 32); if (L && L.length >= 3 && (!m || L.length < m.L.length)) m = { p, q, L }; }
-    if (m) { S[a].usadas.push(m.p); S[b].usadas.push(m.q); plano.paso(m.L); enl.push({ a, b, de: a, a2: b, ...m, rocas: true }); break; }
+    if (m) { S[a].usadas.push(m.p); S[b].usadas.push(m.q); plano.paso(m.L); enl.push({ a, b, de: a, a2: b, ...m, barrera: barreras[puestas++] }); con.add(a).add(b); }
   }
   return { S, enl, nodos };
 }
@@ -171,11 +179,12 @@ function intentar(R, flujo) {
 export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k >= desde ? v : n, 0);
 
 // cuantos(k): salvajes de una sala de captura a la altura k del piso. criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
+// barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2 } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9] } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
-  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F); }
+  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
@@ -188,15 +197,15 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   });
   const de = Object.fromEntries(salas.map(s => [s.id, s]));
   const enlaces = enl.map((e, k) => {
-    const pon = (n, p, otro) => { const c = S[n], [dx, dz] = LADOS[p.lado], q = { enlace: k, destino: otro, lado: p.lado, x: (p.i - c.ci) * T + dx * T / 2, z: (p.j - c.cj) * T + dz * T / 2, secreta: !!e.secreto, ...(e.rocas ? { rocas: true } : {}) }; de[n].puertas.push(q); return q; };
+    const pon = (n, p, otro) => { const c = S[n], [dx, dz] = LADOS[p.lado], q = { enlace: k, destino: otro, lado: p.lado, x: (p.i - c.ci) * T + dx * T / 2, z: (p.j - c.cj) * T + dz * T / 2, secreta: !!e.secreto, ...(e.barrera ? { barrera: e.barrera } : {}) }; de[n].puertas.push(q); return q; };
     pon(e.de, e.p, e.a2); pon(e.a2, e.q, e.de);
     const giro = e.L.filter((c, i) => i === 0 || i === e.L.length - 1 || (e.L[i + 1][0] - c[0] !== c[0] - e.L[i - 1][0]) || (e.L[i + 1][1] - c[1] !== c[1] - e.L[i - 1][1])).map(c => mundo(...c));
     const pa = de[e.de].puertas.at(-1), pb = de[e.a2].puertas.at(-1);
-    return { id: k, a: e.de, b: e.a2, camino: [[de[e.de].x + pa.x, de[e.de].z + pa.z], ...giro, [de[e.a2].x + pb.x, de[e.a2].z + pb.z]], secreto: !!e.secreto, atajo: e.atajo || null, ...(e.rocas ? { rocas: true } : {}) };
+    return { id: k, a: e.de, b: e.a2, camino: [[de[e.de].x + pa.x, de[e.de].z + pa.z], ...giro, [de[e.a2].x + pb.x, de[e.a2].z + pb.z]], secreto: !!e.secreto, atajo: e.atajo || null, ...(e.barrera ? { barrera: e.barrera } : {}) };
   });
   // distancia a la entrada, sin contar secretos ni atajos cerrados
-  const q = ['i']; de.i.prof = 0; let orden = 0; while (q.length) { const n = q.shift(); de[n].orden = orden++; for (const e of enlaces) if (!e.secreto && !e.atajo && !e.rocas) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; q.push(b); } }
-  if (de.x) { de.x.prof = de[enlaces.find(e => e.secreto).a].prof + 1; de.x.orden = orden++; }
+  const q = ['i']; de.i.prof = 0; let orden = 0; while (q.length) { const n = q.shift(); de[n].orden = orden++; for (const e of enlaces) if (!e.secreto && !e.atajo && !e.barrera) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; q.push(b); } }
+  for (const e of enlaces) if ((e.secreto || e.barrera === 'cerradura') && de[e.b].prof === undefined) { de[e.b].prof = de[e.a].prof + 1; de[e.b].orden = orden++; }
   const lejos = de.j.prof;
   for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;

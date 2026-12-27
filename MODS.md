@@ -206,7 +206,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 }
 ```
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
-- `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas.
+- `zone_numbers`: qué números salen en cada planta, de `planta_1` a `planta_6`. En la base, del 1 al 151 en todas.
 
 ## settings.json, trainers.json y relics.json
 ```json settings.json

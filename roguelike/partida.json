@@ -2,26 +2,39 @@
  "piso": {
   "nivelRival": "combates ganados + 1",
   "tienda": {
-   "moneda": "ceniza de la partida",
-   "unaVezPorPedestal": true,
+   "nota": "Se paga con la ceniza de la partida, una vez por pedestal. rebaja: en cada tienda, una cosa al azar cuesta esa parte menos.",
    "farol": 10,
-   "curarEquipo": {
-    "precio": 15,
-    "cura": 0.4
-   },
-   "reliquia": {
-    "precio": 20,
-    "opciones": 3
-   }
+   "llave": 12,
+   "mecha": 25,
+   "curarEquipo": {"precio": 15, "cura": 0.4},
+   "reliquia": {"precio": 20, "opciones": 3},
+   "rebaja": 0.4
   },
   "secreta": {
-   "faroles": 1,
-   "ceniza": 10
+   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso. alijo: provisiones; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
+   "alijo": {"peso": 5, "faroles": 1, "llaves": 1, "ceniza": 10},
+   "santuario": {"peso": 2},
+   "trato": {"peso": 3, "vida": 0.25}
   },
-  "tesoro": {
-   "faroles": 1,
-   "reliquia": true
+  "cofres": {
+   "nota": "En las cámaras del tesoro. El primero de cada planta es siempre de madera; los demás se sortean por peso. llaves: las que pide. vida: parte de la vida actual del equipo que te cuesta. Dentro: faroles, ceniza, objeto, y reliquia o mecha si llevan 1. El dorado está siempre en la cámara sellada.",
+   "madera": {"nombre": "Cofre", "peso": 3, "faroles": 1, "ceniza": 5, "objeto": true, "reliquia": 1},
+   "hierro": {"nombre": "Cofre de hierro", "peso": 4, "llaves": 1, "faroles": 1, "ceniza": 15, "objeto": true, "reliquia": 1, "mecha": 1},
+   "maldito": {"nombre": "Cofre maldito", "peso": 3, "vida": 0.2, "ceniza": 20, "mecha": 1},
+   "dorado": {"nombre": "Cofre dorado", "peso": 0, "faroles": 2, "ceniza": 25, "objeto": true, "reliquia": 1, "mecha": 1}
   },
+  "llaves": {"nota": "salida: con cuántas empiezas. vasijas: probabilidad por sala de que una vasija guarde una. capitan: las que suelta", "salida": 0, "vasijas": 0.12, "capitan": 1},
+  "atajos": {"nota": "Pasos cerrados de más en cada planta: cuántos y qué los abre. sello: faroles que cuesta abrir uno si no tienes la habilidad", "cuantos": 2, "sello": 1},
+  "botin": {
+   "nota": "Lo que se puede elegir al vencer a un entrenador, junto a una reliquia, o en vez de reliquias cuando ya no quedan",
+   "lista": [
+    {"id": "b_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "llaves": 1},
+    {"id": "b_faroles", "nombre": "Dos faroles", "texto": "Para capturar, o para abrir sellos", "icono": "farol", "faroles": 2},
+    {"id": "b_ceniza", "nombre": "Puñado de ceniza", "texto": "+18 de ceniza", "icono": "ceniza", "ceniza": 18},
+    {"id": "b_cura", "nombre": "Trago largo", "texto": "Cura un 50% a todo tu equipo", "icono": "hoguera", "cura": 0.5}
+   ]
+  },
+  "bajada": {"nota": "Empezar en otro mundo desde el Refugio: nivel de más por cada planta que te saltas, y con qué bajas", "nivelPorPlanta": 7, "faroles": 2, "reliquias": 2, "mechas": 1},
   "hoguera": {
    "cura": 0.4,
    "usos": 1
@@ -30,6 +43,8 @@
    "captura": 3,
    "entrenador": 3,
    "capitan": 1,
+   "altar": 1,
+   "boveda": 1,
    "tesoro": 2,
    "tienda": 1,
    "hoguera": 1,
@@ -61,7 +76,7 @@
    "multVida": 0.7,
    "multAtaque": 0.8
   },
-  "enemigos": {"nota": "Rivales de más según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. captura: salvajes por encima de dos. entrenador: criaturas por encima de su equipo. porPlanta: salvajes de más en cada planta. vidaPorExtra: por cuánto se multiplica la vida de todos por cada uno de más.", "captura": [[0, 0], [0.4, 1], [0.7, 2]], "entrenador": [[0, 0], [0.6, 1]], "porPlanta": 1, "max": 5, "vidaPorExtra": 0.9},
+  "enemigos": {"nota": "Rivales de más según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. captura: salvajes por encima de dos. entrenador: criaturas por encima de su equipo. porPlanta: salvajes de más por cada planta, redondeando hacia abajo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada uno de más.", "captura": [[0, 0], [0.4, 1], [0.7, 2]], "entrenador": [[0, 0], [0.6, 1]], "porPlanta": 0.5, "max": 5, "vidaPorExtra": 0.9},
   "curaTrasCombate": 0.2,
   "vidaAlRevivir": 0.25,
   "curaHoguera": 0.4,

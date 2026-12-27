@@ -12,3 +12,5 @@ export const endCombat = w => safe(() => A()?.endCombat(w));
 export const setDark = v => safe(() => A()?.setDark(v));
 export const setDanger = v => safe(() => A()?.setDanger(v));
 export const mute = m => safe(() => A()?.mute(m));
+// Volumen de 'master', 'music' o 'sfx', de 0 a 1. Sin v, lo devuelve
+export const volumen = (k, v) => safe(() => A()?.volume(k, v));

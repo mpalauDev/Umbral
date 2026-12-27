@@ -19,6 +19,7 @@ Object.assign(B, {
 });
 B.noche = '......###|.......#.|..##..###|.##......|##.......|##.....#.|###...##.|.#######.|..#####..'; B.mareo = '..#####..|.#.....#.|#..###..#|#.#...#.#|#.#.#.#.#|#.#..##.#|#..#....#|.#..####.|..#......';
 B.tesoro = B.cofre; B.caramelo = '.....##..|.....###.|..###.###|.#####.##|.#####...|.#####...|##.###...|###......|.##......';
+B.llave = '..###....|.#...#...|.#...#...|.#...#...|..###....|...#.....|...###...|...#.....|...###...'; B.cerradura = '...###...|..#...#..|..#...#..|.#######.|.#######.|.###.###.|.###.###.|.#######.|.#######.'; B.mecha = '....#....|...##....|...###...|..####...|..#.##...|..#..#...|...##....|....#....|....#....'; B.escalera = '#######..|#.....#..|#####.#..|....#.#..|....#.###|....#...#|....###.#|......#.#|......###';
 // Tipos del catálogo activo: nombre, color y dibujo. "icon" es el nombre de un icono de aquí o nueve filas de nueve, como las de arriba
 export function registraTipos(tipos) { for (const t in TN) if (!tipos[t]) delete TN[t]; for (const [id, t] of Object.entries(tipos)) { TN[id] = t.nombre; TC[id] = t.color || TC[id] || '#c8c4b0'; if (typeof t.icono === 'string') B[id] = B[t.icono] || (/^[.#|]+$/.test(t.icono) ? t.icono : B.duda); } }
 const memo = {};

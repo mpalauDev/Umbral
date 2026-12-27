@@ -26,11 +26,17 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Animación de un ataque | Cuál usa: `paquetes/umbral/assets.json` (`move_animation`). La animación: `combate/animaciones.js` | |
 | Colores, luz y ambiente del escenario; estilo nuevo | `escenario/estilos/<estilo>.json` | código |
 | Piezas de las salas: muros, suelo, vegetación, cofres | `escenario/world.js` (piezas), `escenario/salas.js` (salas y pasillos) | roguelike |
-| Plantas de la partida: cuántas, en qué orden, estilo, dificultad, qué números salen (`numeros`) | `roguelike/plantas.json` | |
+| Mundos y plantas: cuántas, en qué orden, estilo, dificultad, barreras, qué números salen (`numeros`) | `roguelike/plantas.json` | |
 | Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Habilidades del personaje al vencer jefes: romper rocas, velocidad, ver el mapa | `roguelike/dones.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
-| Pasos con rocas y rejas de atajo | Dónde salen: `roguelike/pisos.js`. Romperlos: `golpear` en `escenario/piso-vivo.js` | |
-| Escenas de primera vez vista y primera captura; cartel de planta | `primera` y `planta` en `interfaz/ui.js` | |
+| Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
+| Mechas del farol (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
+| Cofres, secretos, llaves, botín de los entrenadores, precios | `piso`, en `roguelike/partida.json`. Qué pasa al usarlos: `cofre`, `ara` y `monta_*` en `roguelike/mazmorra.js` | |
+| Guardar la partida y continuar | `guardaPartida`, `aMedias` y `continuar` en `roguelike/farol.js`. Se guarda al llegar a cada planta | |
+| Empezar en otro mundo desde el Refugio | `bajada_*` en `roguelike/mejoras.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
+| Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
+| Ajustes: volumen, sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
+| Escenas de primera vez vista y primera captura; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
