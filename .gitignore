@@ -7,3 +7,6 @@ node_modules/
 # Los mods de cada uno no van con el juego: los de ejemplo están en mods-ejemplo
 mods/*
 !mods/LEEME.txt
+
+# Copias de seguridad y paquetes para enviar: pueden llevar contenido de los mods
+_*/
