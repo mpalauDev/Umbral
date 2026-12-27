@@ -1,0 +1,13 @@
+{
+  "partida": {
+    "nota": "Experiencia dentro de la run. Cada nivel cuesta expNivel. Un combate da expCombate por (nivel medio rival / nivel propio), entre razonMin y razonMax.",
+    "expNivel": 100, "expCombate": 100, "razonMin": 0.5, "razonMax": 2, "reserva": 0.6, "capitan": 1.5, "huida": 0.5,
+    "ataquesMax": 3
+  },
+  "especie": {
+    "nota": "Experiencia permanente de cada especie; se cobra al terminar la run. Pasar del nivel n al n+1 cuesta base + paso*(n-1). Cada nivel da un punto. Lo que cuesta 0 puntos se desbloquea solo al llegar a su nivelEspecie. Sube mult para probar la progresion deprisa.",
+    "mult": 1, "base": 30, "paso": 5,
+    "combate": 10, "reserva": 6, "derrota": 5, "captura": 25, "repetida": 15, "evolucion": 15, "capitan": 10, "jefe": 40
+  },
+  "iv": {"tramos": [10, 20, 31], "puntos": 1}
+}

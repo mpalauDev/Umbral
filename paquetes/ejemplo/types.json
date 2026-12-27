@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "types": [
+    { "id": "forma", "name": "Forma", "color": "#c8c4b0", "icon": "normal" },
+    { "id": "sonido", "name": "Sonido", "color": "#40d8b0", "icon": "....#....|...##....|..###..#.|#####.#.#|#####.#.#|#####.#.#|..###..#.|...##....|....#...." },
+    { "id": "tinta", "name": "Tinta", "color": "#5868c8", "icon": "agua" }
+  ],
+  "type_effectiveness": [
+    { "id": "sonido.tinta", "attacking_type_id": "sonido", "defending_type_id": "tinta", "multiplier": 2 },
+    { "id": "tinta.forma", "attacking_type_id": "tinta", "defending_type_id": "forma", "multiplier": 2 },
+    { "id": "forma.sonido", "attacking_type_id": "forma", "defending_type_id": "sonido", "multiplier": 2 },
+    { "id": "sonido.sonido", "attacking_type_id": "sonido", "defending_type_id": "sonido", "multiplier": 0.5 },
+    { "id": "tinta.tinta", "attacking_type_id": "tinta", "defending_type_id": "tinta", "multiplier": 0.5 }
+  ]
+}

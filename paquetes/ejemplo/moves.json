@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "moves": [
+    { "id": "toque", "name": "Toque", "category": "physical", "power": 10, "target": "opponent" },
+    { "id": "canto_afilado", "name": "Canto afilado", "description": "puede fallar, pero pega fuerte", "type_id": "forma", "category": "physical", "power": 24, "accuracy": 80, "pp": 8, "target": "opponent", "charge_cost": 1 },
+    { "id": "rafaga", "name": "Ráfaga", "description": "golpea de dos a cuatro veces", "type_id": "forma", "category": "physical", "power": 6, "accuracy": 95, "pp": 10, "target": "opponent", "charge_cost": 1 },
+    { "id": "nota_grave", "name": "Nota grave", "description": "a veces duerme", "type_id": "sonido", "category": "special", "power": 13, "pp": 12, "target": "opponent", "charge_cost": 1 },
+    { "id": "acorde", "name": "Acorde", "description": "pega más si hay eco", "type_id": "sonido", "category": "special", "power": 13, "pp": 10, "target": "all_opponents", "charge_cost": 1 },
+    { "id": "sala_vacia", "name": "Sala vacía", "description": "llena el campo de eco y te hace más esquivo", "type_id": "sonido", "category": "status", "pp": 5, "target": "self", "charge_cost": 1 },
+    { "id": "nana_lenta", "name": "Nana lenta", "description": "duerme al rival", "type_id": "sonido", "category": "status", "accuracy": 75, "pp": 6, "target": "opponent", "charge_cost": 1 },
+    { "id": "borron", "name": "Borrón", "description": "mancha y baja la precisión", "type_id": "tinta", "category": "special", "power": 12, "pp": 12, "target": "opponent", "charge_cost": 1 },
+    { "id": "sorbo", "name": "Sorbo", "description": "recupera la mitad del daño hecho", "type_id": "tinta", "category": "special", "power": 14, "pp": 10, "target": "opponent", "charge_cost": 1 },
+    { "id": "goma", "name": "Goma", "description": "cura y borra los estados", "type_id": "tinta", "category": "status", "pp": 4, "target": "self", "charge_cost": 2 },
+    { "id": "desplegar", "name": "Desplegar", "description": "cambia de forma y se afila", "type_id": "forma", "category": "status", "pp": 3, "target": "self", "charge_cost": 1 }
+  ],
+  "move_effects": [
+    { "id": "toque.1", "move_id": "toque", "order": 1, "effect": "damage" },
+    { "id": "canto_afilado.1", "move_id": "canto_afilado", "order": 1, "effect": "damage" },
+    { "id": "rafaga.1", "move_id": "rafaga", "order": 1, "effect": "damage", "params": {"hits":[2,4]} },
+    { "id": "nota_grave.1", "move_id": "nota_grave", "order": 1, "effect": "damage" },
+    { "id": "nota_grave.2", "move_id": "nota_grave", "order": 2, "effect": "apply_status", "phase": "hit", "chance": 0.3, "params": {"status":"sueno"} },
+    { "id": "acorde.1", "move_id": "acorde", "order": 1, "effect": "damage", "params": {"multipliers":[{"when":{"field":"eco"},"multiply":1.5}]} },
+    { "id": "sala_vacia.1", "move_id": "sala_vacia", "order": 1, "effect": "set_field", "params": {"field":"eco"} },
+    { "id": "sala_vacia.2", "move_id": "sala_vacia", "order": 2, "effect": "modify_stat", "params": {"stat":"evasion","stages":1} },
+    { "id": "nana_lenta.1", "move_id": "nana_lenta", "order": 1, "effect": "apply_status", "phase": "hit", "params": {"status":"sueno"} },
+    { "id": "borron.1", "move_id": "borron", "order": 1, "effect": "damage" },
+    { "id": "borron.2", "move_id": "borron", "order": 2, "effect": "apply_status", "phase": "hit", "params": {"status":"mancha"} },
+    { "id": "borron.3", "move_id": "borron", "order": 3, "effect": "modify_stat", "phase": "hit", "chance": 0.5, "params": {"stat":"accuracy","stages":-1} },
+    { "id": "sorbo.1", "move_id": "sorbo", "order": 1, "effect": "damage" },
+    { "id": "sorbo.2", "move_id": "sorbo", "order": 2, "effect": "drain", "phase": "after", "params": {"fraction":0.5} },
+    { "id": "goma.1", "move_id": "goma", "order": 1, "effect": "heal", "params": {"fraction":0.25} },
+    { "id": "goma.2", "move_id": "goma", "order": 2, "effect": "remove_status", "params": {"status":"all"} },
+    { "id": "desplegar.1", "move_id": "desplegar", "order": 1, "effect": "change_form", "params": {"form":"abierto"} },
+    { "id": "desplegar.2", "move_id": "desplegar", "order": 2, "effect": "modify_stat", "params": {"stat":"attack","stages":1} }
+  ],
+  "status_conditions": [
+    { "id": "sueno", "name": "Sueño", "duration": 3, "skip_chance": 0.5, "helps_capture": true, "display": {"icon":"sombra","color":"#b896f0","applied":"Dormido"} },
+    { "id": "mancha", "name": "Mancha", "duration": 3, "tick": {"fraction":[0.04,0.06,0.08]}, "modifiers": {"accuracy":0.8}, "helps_capture": true, "display": {"icon":"agua","color":"#8898f8","applied":"Manchado","tick":"gotas"} },
+    { "id": "eco", "name": "Eco", "scope": "field", "duration": 4, "display": {"applied":"Hay eco","color":"#40d8b0"} }
+  ]
+}

@@ -39,133 +39,133 @@
  },
  "genes": {
   "ivMax": 31,
-  "ivPct": 0.1,
+  "equivale": { "vida": 0.85, "ataque": 4, "defensa": 4.5, "ataqueEsp": 4, "defensaEsp": 4.5, "velocidad": 6 },
   "naturalezaPct": 0.1,
   "ivsPerfectosElite": 3
  },
  "naturalezas": {
   "fuerte": {
-   "nombre": "Fuerte",
+   "nombre": "Neutra",
    "sube": null,
    "baja": null
   },
   "osada": {
-   "nombre": "Osada",
+   "nombre": "Terca",
    "sube": "defensa",
    "baja": "ataque"
   },
   "modesta": {
-   "nombre": "Modesta",
+   "nombre": "Reflexiva",
    "sube": "ataqueEsp",
    "baja": "ataque"
   },
   "serena": {
-   "nombre": "Serena",
+   "nombre": "Sosegada",
    "sube": "defensaEsp",
    "baja": "ataque"
   },
   "miedosa": {
-   "nombre": "Miedosa",
+   "nombre": "Esquiva",
    "sube": "velocidad",
    "baja": "ataque"
   },
   "hurana": {
-   "nombre": "Huraña",
+   "nombre": "Bruta",
    "sube": "ataque",
    "baja": "defensa"
   },
   "docil": {
-   "nombre": "Dócil",
+   "nombre": "Llana",
    "sube": null,
    "baja": null
   },
   "afable": {
-   "nombre": "Afable",
+   "nombre": "Soñadora",
    "sube": "ataqueEsp",
    "baja": "defensa"
   },
   "amable": {
-   "nombre": "Amable",
+   "nombre": "Paciente",
    "sube": "defensaEsp",
    "baja": "defensa"
   },
   "activa": {
-   "nombre": "Activa",
+   "nombre": "Nerviosa",
    "sube": "velocidad",
    "baja": "defensa"
   },
   "firme": {
-   "nombre": "Firme",
+   "nombre": "Tenaz",
    "sube": "ataque",
    "baja": "ataqueEsp"
   },
   "agitada": {
-   "nombre": "Agitada",
+   "nombre": "Recia",
    "sube": "defensa",
    "baja": "ataqueEsp"
   },
   "timida": {
-   "nombre": "Tímida",
+   "nombre": "Discreta",
    "sube": null,
    "baja": null
   },
   "cauta": {
-   "nombre": "Cauta",
+   "nombre": "Precavida",
    "sube": "defensaEsp",
    "baja": "ataqueEsp"
   },
   "alocada": {
-   "nombre": "Alocada",
+   "nombre": "Impulsiva",
    "sube": "ataqueEsp",
    "baja": "defensaEsp"
   },
   "alegre": {
-   "nombre": "Alegre",
+   "nombre": "Juguetona",
    "sube": "velocidad",
    "baja": "ataqueEsp"
   },
   "picara": {
-   "nombre": "Pícara",
+   "nombre": "Traviesa",
    "sube": "ataque",
    "baja": "defensaEsp"
   },
   "floja": {
-   "nombre": "Floja",
+   "nombre": "Despistada",
    "sube": "defensa",
    "baja": "defensaEsp"
   },
   "rara": {
-   "nombre": "Rara",
+   "nombre": "Peculiar",
    "sube": null,
    "baja": null
   },
   "ingenua": {
-   "nombre": "Ingenua",
+   "nombre": "Inquieta",
    "sube": "velocidad",
    "baja": "defensaEsp"
   },
   "audaz": {
-   "nombre": "Audaz",
+   "nombre": "Temeraria",
    "sube": "ataque",
    "baja": "velocidad"
   },
   "placida": {
-   "nombre": "Plácida",
+   "nombre": "Pausada",
    "sube": "defensa",
    "baja": "velocidad"
   },
   "mansa": {
-   "nombre": "Mansa",
+   "nombre": "Meditabunda",
    "sube": "ataqueEsp",
    "baja": "velocidad"
   },
   "grosera": {
-   "nombre": "Grosera",
+   "nombre": "Rezongona",
    "sube": "defensaEsp",
    "baja": "velocidad"
   },
   "seria": {
-   "nombre": "Seria",
+   "nombre": "Formal",
    "sube": null,
    "baja": null
   }
@@ -180,7 +180,8 @@
   "bonusEstado": 15,
   "tope": 95,
   "vidaAlUnirse": 0.5,
-  "equipoMax": 4,
+  "equipoMax": 6,
+  "equipoPorJugador": 3,
   "bonusRepetida": 0.15,
   "ultimaLuz": {
    "comun": 40,

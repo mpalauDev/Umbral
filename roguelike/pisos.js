@@ -7,6 +7,7 @@
 //  4. Primero se colocan los bucles, que son lo difícil, y luego las ramas.
 //  5. Los bucles se cierran con un pasillo que busca camino.
 import { PLANTILLAS } from './plantillas.js';
+import { sortea } from './zonas.js';
 
 export const LOSETA = 2;                       // unidades de mundo por loseta
 const LADOS = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
@@ -157,18 +158,28 @@ function intentar(R, flujo) {
       const { n: c, p, q, L } = R.uno(C); S[n].usadas.push(p); c.usadas.push(q); poner('x', c); plano.paso(L); enl.push({ a: n, b: 'x', de: n, a2: 'x', p, q, L, secreto: true }); nodos.push('x'); break;
     }
   }
+  // Paso con rocas: une dos salas que por el camino normal quedan lejos una de otra. Es un extra: si no cabe ninguno, el piso vale igual
+  const dist = { i: 0 }, cola = ['i']; while (cola.length) { const n = cola.shift(); for (const e of E) if (!e.atajo) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && dist[b] === undefined) { dist[b] = dist[n] + 1; cola.push(b); } }
+  const P = nodos.filter(n => !'ijhx'.includes(n[0])), pares = P.flatMap(a => P.filter(b => dist[b] - dist[a] >= 2 && !E.some(e => e.a === a && e.b === b || e.a === b && e.b === a)).map(b => [a, b])).sort((x, y) => (dist[y[1]] - dist[y[0]]) - (dist[x[1]] - dist[x[0]]));
+  for (const [a, b] of pares) {
+    let m = null; for (const p of libres(S[a])) for (const q of libres(S[b])) { const s = fuera(S[a], p), f = fuera(S[b], q); if (Math.abs(s[0] - f[0]) + Math.abs(s[1] - f[1]) > 26) continue; const L = caminar(plano, s, f, 32); if (L && L.length >= 3 && (!m || L.length < m.L.length)) m = { p, q, L }; }
+    if (m) { S[a].usadas.push(m.p); S[b].usadas.push(m.q); plano.paso(m.L); enl.push({ a, b, de: a, a2: b, ...m, rocas: true }); break; }
+  }
   return { S, enl, nodos };
 }
+// Enemigos de más a la altura k del piso (0 la entrada, 1 el jefe). tramos: [[desde, cuántos]], en orden
+export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k >= desde ? v : n, 0);
 
-// criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
+// cuantos(k): salvajes de una sala de captura a la altura k del piso. criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = ['aljibe', 'jardin', 'hornos'], criaturas = [], primeras = [], pesos = {}, jefes = [] } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2 } = {}) {
+  const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
   while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
-  const [t1, t2] = R.baraja(temas);
+  const [t1, t2 = t1] = R.baraja(temas);
   const salas = nodos.map(n => {
     const c = S[n], ci = (c.w - 1) >> 1, cj = (c.h - 1) >> 1, [x, z] = mundo(c.i + ci, c.j + cj), props = [];
     c.v.filas.forEach((l, j) => [...l].forEach((ch, i) => { if (ch !== '#' && ch !== '.') props.push({ t: ch, x: (i - ci) * T, z: (j - cj) * T }); }));
@@ -177,26 +188,25 @@ export function generarPiso({ semilla = 1, flujo = null, temas = ['aljibe', 'jar
   });
   const de = Object.fromEntries(salas.map(s => [s.id, s]));
   const enlaces = enl.map((e, k) => {
-    const pon = (n, p, otro) => { const c = S[n], [dx, dz] = LADOS[p.lado], q = { enlace: k, destino: otro, lado: p.lado, x: (p.i - c.ci) * T + dx * T / 2, z: (p.j - c.cj) * T + dz * T / 2, secreta: !!e.secreto }; de[n].puertas.push(q); return q; };
+    const pon = (n, p, otro) => { const c = S[n], [dx, dz] = LADOS[p.lado], q = { enlace: k, destino: otro, lado: p.lado, x: (p.i - c.ci) * T + dx * T / 2, z: (p.j - c.cj) * T + dz * T / 2, secreta: !!e.secreto, ...(e.rocas ? { rocas: true } : {}) }; de[n].puertas.push(q); return q; };
     pon(e.de, e.p, e.a2); pon(e.a2, e.q, e.de);
     const giro = e.L.filter((c, i) => i === 0 || i === e.L.length - 1 || (e.L[i + 1][0] - c[0] !== c[0] - e.L[i - 1][0]) || (e.L[i + 1][1] - c[1] !== c[1] - e.L[i - 1][1])).map(c => mundo(...c));
     const pa = de[e.de].puertas.at(-1), pb = de[e.a2].puertas.at(-1);
-    return { id: k, a: e.de, b: e.a2, camino: [[de[e.de].x + pa.x, de[e.de].z + pa.z], ...giro, [de[e.a2].x + pb.x, de[e.a2].z + pb.z]], secreto: !!e.secreto, atajo: e.atajo || null };
+    return { id: k, a: e.de, b: e.a2, camino: [[de[e.de].x + pa.x, de[e.de].z + pa.z], ...giro, [de[e.a2].x + pb.x, de[e.a2].z + pb.z]], secreto: !!e.secreto, atajo: e.atajo || null, ...(e.rocas ? { rocas: true } : {}) };
   });
   // distancia a la entrada, sin contar secretos ni atajos cerrados
-  const q = ['i']; de.i.prof = 0; let orden = 0; while (q.length) { const n = q.shift(); de[n].orden = orden++; for (const e of enlaces) if (!e.secreto && !e.atajo) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; q.push(b); } }
+  const q = ['i']; de.i.prof = 0; let orden = 0; while (q.length) { const n = q.shift(); de[n].orden = orden++; for (const e of enlaces) if (!e.secreto && !e.atajo && !e.rocas) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; q.push(b); } }
   if (de.x) { de.x.prof = de[enlaces.find(e => e.secreto).a].prof + 1; de.x.orden = orden++; }
   const lejos = de.j.prof;
-  for (const s of salas) s.tema = s.tipo === 'jefe' ? 'umbral' : s.prof > lejos / 2 ? t2 : t1;
+  for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;
-  // bichos salvajes: dos por sala, distintos. En la primera, uno de cada lista de 'primeras'; en las demás, sin repetir hasta agotar.
+  // bichos salvajes: tantos por sala como diga cuantos(k), con k de 0 (entrada) a 1 (jefe), y distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
   if (criaturas.length) {
-    // baraja con pesos: quien pesa más tiende a salir antes
-    const mezcla = () => criaturas.map(c => [R() ** (1 / (pesos[c] ?? 1)), c]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
-    let bolsa = []; const saca = no => { if (!bolsa.some(c => !no.includes(c))) bolsa = [...bolsa, ...mezcla()]; const k = bolsa.findIndex(c => !no.includes(c)); return k < 0 ? criaturas[0] : bolsa.splice(k, 1)[0]; };
+    // cada hueco es un sorteo aparte: la probabilidad es la del peso, sin repetir dentro de la misma sala
+    const saca = (L, no) => { const M = L.filter(c => !no.includes(c)); return M.length ? sortea(M, pesos, R) : null; };
     for (const s of salas.filter(s => s.tipo === 'captura').sort((a, b) => a.orden - b.orden)) {
-      s.criaturas = []; for (const L of s.prof === 1 ? primeras : []) { const c = R.baraja(L).find(c => !s.criaturas.includes(c)); if (c) { s.criaturas.push(c); bolsa = bolsa.filter(b => b !== c); } }
-      while (s.criaturas.length < 2) s.criaturas.push(saca(s.criaturas));
+      s.criaturas = []; for (const L of s.prof === 1 ? primeras : []) { const c = saca(L, s.criaturas); if (c) s.criaturas.push(c); }
+      const n = s.prof === 1 ? 2 : cuantos(s.prof / lejos); while (s.criaturas.length < n) s.criaturas.push(saca(criaturas, s.criaturas) ?? criaturas[0]);
     }
   }
   if (jefes.length) de.j.criatura = azar(semilla ^ 0x5f3759df).uno(jefes);

@@ -1,0 +1,13 @@
+{
+  "id": "ejemplo",
+  "name": "Ejemplo técnico",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "description": "Plantilla para hacer un catálogo nuevo. Usa lo que Umbral no usa: precisión, usos, probabilidades, formas, varias versiones y dibujos que faltan",
+  "basic_move": "toque",
+  "content_versions": [
+    "1.0",
+    "2.0"
+  ],
+  "default_content_version": "1.0"
+}

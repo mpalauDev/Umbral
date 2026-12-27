@@ -1,15 +1,7 @@
 {
  "max": 9,
- "nota": "Se usan solo fuera de combate. No hay objeto de revivir porque los caídos vuelven solos con el 25% de vida tras cada combate.",
- "lista": [
-  {"id": "unguento", "nombre": "Ungüento de musgo", "texto": "Cura el 30% a una criatura", "efecto": "curar", "valor": 0.3, "precio": 8},
-  {"id": "caldo", "nombre": "Caldo del camino", "texto": "Cura el 15% a todo el equipo", "efecto": "curar_equipo", "valor": 0.15, "precio": 10},
-  {"id": "piedra_genio", "nombre": "Piedra de genio", "texto": "Cambia la naturaleza de una criatura por otra al azar", "efecto": "naturaleza", "valor": 1, "precio": 12}
- ],
- "aparicion": {
-  "deSalida": ["unguento"],
-  "tesoro": {"cantidad": 1, "pesos": {"unguento": 50, "caldo": 25, "piedra_genio": 25}},
-  "vasijas": {"probabilidadPorSala": 0.1, "pesos": {"unguento": 65, "caldo": 35}},
-  "tienda": {"pedestales": 1, "pesos": {"unguento": 35, "caldo": 35, "piedra_genio": 30}}
+ "nota": "Reglas comunes de los objetos. Los objetos, sus efectos y sus pesos están en paquetes/<catálogo>/items.json, y los que llevas de salida en game.json (starting_items). vasijas: probabilidad por sala de que una vasija traiga algo.",
+ "probabilidadPorSala": {
+  "vasijas": 0.15
  }
 }

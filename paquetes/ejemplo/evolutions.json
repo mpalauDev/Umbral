@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "evolutions": [
+    { "id": "cubo.evo", "from_creature_id": "cubo", "to_creature_id": "gran_cubo" }
+  ],
+  "evolution_conditions": [
+    { "id": "cubo.evo.nivel", "evolution_id": "cubo.evo", "kind": "level", "value": 4 }
+  ]
+}

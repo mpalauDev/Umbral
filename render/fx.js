@@ -11,6 +11,8 @@ export const RAMP = {
   fuego: [0xfffbd8, 0xfff0a0, 0xffb838, 0xff7a2e, 0xc83a22, 0x5a1c30], sombra: [0xf0e0ff, 0xb896f0, 0x7a52c8, 0x4a2c8c, 0x2a1858, 0x160c34], luz: [0xffffff, 0xfff6d0, 0xffe08a, 0xffb84a, 0xd0782e, 0x70402c],
   piedra: [0xf0f0ff, 0xc4c8dc, 0x9298b4, 0x686c8c, 0x44445e, 0x2a2840], planta: [0xf4ffc0, 0xc9ec74, 0x7cba4c, 0x3f8c46, 0x1f5a40, 0x123430], vinculo: [0xffffff, 0xd8fff4, 0x8af0dc, 0x48c0c8, 0x2878a0, 0x1c3c68], polvo: [0xd8cfc8, 0xb0a4a4, 0x857a88, 0x5c5468, 0x3c364c, 0x262034], sangre: [0xffffff, 0xffd0c0, 0xff7060, 0xd03048, 0x801c40, 0x401030]
 };
+// Rampa para un tipo que no la tenga dibujada: de blanco a oscuro pasando por su color
+export function registraRampa(id, color) { if (RAMP[id] || !color) return; const n = parseInt(color.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], m = (d, k) => c.reduce((s, v, i) => s | Math.round(v + (d - v) * k) << 16 - 8 * i, 0); RAMP[id] = [0xffffff, m(255, .7), m(255, .3), m(0, .15), m(0, .45), m(0, .75)]; }
 export class Fx {
   constructor(gfx) {
     this.g = gfx; this.P = []; this.free = []; this.quads = []; this.lights = [];

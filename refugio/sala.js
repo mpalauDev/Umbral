@@ -7,7 +7,6 @@ import { TC } from '../interfaz/icons.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), H = 7.4;
 const TH = { name: 'El Refugio', f: [0x4a4a34, 0x6c6a40, 0x5e4658, 0x745668, 0x2a1830, 0xb88a80], m1: 0x5c6a34, m2: 0x5fe0d0, wall: [0x7c5a70, 0x8e687c, 0x644860], leaf: [0xd87a3a, 0xf0a848, 0xa84a38], sunC: [.6, .56, .78], aT: [.36, .3, .44], aB: [.2, .12, .24], s1: [.05, .03, .11], s2: [.24, .13, .3], ray: .13, torch: [1.3, .76, .34], ramp: 'fuego' };
-export const STARTERS = ['candilo', 'brasilla', 'torrecol'];
 
 // ---------- piezas
 const col = (g, c, em = 0) => { const n = g.attributes.position.count, a = new Float32Array(n * 4), h = hex(c); for (let i = 0; i < n; i++) a.set([...h, em], i * 4); g.setAttribute('acol', new THREE.BufferAttribute(a, 4)); return g; };
@@ -87,7 +86,7 @@ export function buildHub(game) {
     const g = new THREE.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('acol', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(X); G.add(new THREE.Mesh(g, mat({}, 3))); }
 
   // pedestales en arco, uno por starter
-  const ids = [...new Set([...STARTERS, ...game.P.lista.filter(p => p.id.endsWith('_inicial')).map(p => p.id.slice(0, -8))])].filter(i => game.D.criaturas[i]), m0 = (ids.length - 1) / 2;
+  const ids = [...new Set([...game.D.reparto.iniciales, ...game.P.lista.filter(p => p.id.endsWith('_inicial')).map(p => p.id.slice(0, -8))])].filter(i => game.D.criaturas[i]), m0 = (ids.length - 1) / 2;
   room.peds = ids.map((id, i) => { const k = i - m0, p = RIGHT.clone().multiplyScalar(k * 2.7).addScaledVector(BACK, .55 + .75 * (1 - Math.min(1, Math.abs(k)))), tc = parseInt(TC[game.D.criaturas[id].tipos[0]].slice(1), 16);
     stone.push(col(at(cyl(.98, 1.08, .18, 12), p.x, .09, p.z), th.wall[2]), col(at(cyl(.84, .92, .2, 12), p.x, .28, p.z), 0x7c5c70), col(at(cyl(.92, .86, .12, 12), p.x, .44, p.z), 0x927082));
     const ring = new THREE.Mesh(col(at(new THREE.RingGeometry(.66, .78, 16), p.x, .515, p.z, 0, -Math.PI / 2), tc, .9), mat({}, 1)); G.add(ring); coll(p.x, p.z, .92); return { id, p, ring, tc }; });
@@ -100,6 +99,11 @@ export function buildHub(game) {
   crate(5.3, -4.6, .85, .3); crate(5.9, -3.7, .7, -.2); crate(5.4, -4.5, .55, .8, .85); coll(5.4, -4.4, .75); coll(5.9, -3.7, .55);
   for (const [x, z] of [[-5.7, -2.1], [-5.2, -1.4]]) { wood.push(col(at(new THREE.LatheGeometry([[0, 0], [.34, 0], [.43, .4], [.34, .85], [0, .85]].map(p => new THREE.Vector2(...p)), 10), x, 0, z), 0x8a5438), col(at(cyl(.42, .42, .07, 10), x, .22, z), 0x4a4058), col(at(cyl(.42, .42, .07, 10), x, .62, z), 0x4a4058)); coll(x, z, .5); }
   { const x = 5.6, z = 2.6; wood.push(col(at(block(.55, .12, 1.7, .04), x, .5, z, -.5), 0x9a6040)); for (const q of [-.6, .6]) wood.push(col(at(block(.4, .45, .12, .03), x + Math.sin(-.5) * q, .22, z + Math.cos(-.5) * q, -.5), 0x6a4030)); coll(x, z, .65); }
+  // atril con el Umbrario abierto: aquí se mejoran las especies
+  { const x = 3.5, z = -4.1, r = Math.PI / 4, P = (g, a, y, d, c, e = 0, l = wood, rx = 0) => l.push(col(at(g.rotateX(rx), x + (a + d) * Math.SQRT1_2, y, z + (d - a) * Math.SQRT1_2, r), c, e));
+    P(block(.8, .14, .8, .04), 0, .07, 0, 0x5a3040); P(cyl(.11, .17, 1, 7), 0, .6, 0, 0x7c4a34); P(cyl(.2, .2, .08, 7), 0, 1.06, 0, 0xd89a38); P(block(1.25, .1, .9, .03), 0, 1.24, .02, 0x8a5438, 0, wood, .5); P(block(1.12, .09, .74, .03), 0, 1.31, .05, 0x6a3c9c, 0, wood, .5);
+    for (const q of [-1, 1]) { P(block(.5, .07, .64, .02), q * .265, 1.38, .08, 0xf4e4c0, .12, wood, .5); for (let k = 0; k < 4; k++) P(bx(.34, .02, .035), q * .265, 1.5 - k * .062, -.03 + k * .115, k ? 0xa8784e : 0x9a5cf0, k ? 0 : 1, k ? wood : glow, .5); }
+    P(bx(.07, .02, .5), 0, 1.36, .28, 0xc0394e, 0, wood, .9); room.lights.push({ p: V(x + .3, 2, z + .3), c: [.85, .55, 1.25], r: 3.6, i: 1, base: 1, fl: 5, slow: 1 }); room.atril = V(x, 0, z); coll(x, z, .55); }
   // farol de pie en el lado libre y velas
   const lantern = (x, z, a) => { const c = 0x3a2c40, dx = Math.cos(a), dz = Math.sin(a), lx = x + dx * .52, lz = z + dz * .52; wood.push(col(at(cyl(.05, .08, 2.5, 6), x, 1.25, z), c), col(at(block(.4, .16, .4, .04), x, .08, z), c), col(at(bx(.62, .06, .06), x + dx * .28, 2.42, z + dz * .28, -a), c), col(at(new THREE.ConeGeometry(.22, .16, 4), lx, 2.26, lz, .78), c), col(at(bx(.28, .05, .28), lx, 1.85, lz), c)); glow.push(col(at(bx(.2, .3, .2), lx, 2.02, lz), 0xffd45a, 1)); room.lights.push({ p: V(lx, 1.9, lz), c: [1.15, .78, .36], r: 5.5, i: 1.5, base: 1.5, fl: x }); coll(x, z, .3); };
   lantern(6.0, .3, 2.4); lantern(-1.5, 6.0, -2.2);

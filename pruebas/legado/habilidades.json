@@ -1,0 +1,14 @@
+{
+  "ultimo_aliento": {"nombre": "Último aliento", "texto": "Con menos de un tercio de la vida, los ataques de su tipo pegan un 30% más", "efecto": {"vidaBaja": 0.34, "multVidaBaja": 1.3}},
+  "afinidad": {"nombre": "Afinidad", "texto": "Los ataques de su propio tipo pegan un 12% más", "efecto": {"multPropio": 1.12}},
+  "veloz": {"nombre": "Veloz", "texto": "Un 20% más de velocidad", "efecto": {"multVelocidad": 1.2}},
+  "reserva": {"nombre": "Reserva", "texto": "Entra al combate con 1 carga más", "efecto": {"cargaExtra": 1}},
+  "segador": {"nombre": "Segador", "texto": "Gana 1 carga cada vez que derrota a un rival", "efecto": {"cargaAlDerrotar": 1}},
+  "oportunista": {"nombre": "Oportunista", "texto": "Pega un 20% más a rivales quemados, envenenados, débiles o frenados", "efecto": {"multContraEstado": 1.2}},
+  "sombrio": {"nombre": "Sombrío", "texto": "Pega un 25% más a oscuras", "efecto": {"multOscuras": 1.25}},
+  "espinas": {"nombre": "Espinas", "texto": "Quien le da un golpe físico pierde un 6% de su vida", "efecto": {"devuelve": 0.06}},
+  "piel_dura": {"nombre": "Piel dura", "texto": "Recibe un 12% menos de daño", "efecto": {"multRecibido": 0.88}},
+  "robustez": {"nombre": "Robustez", "texto": "Una vez por combate aguanta con 1 de vida un golpe mortal", "efecto": {"aguanta": true}},
+  "regeneracion": {"nombre": "Regeneración", "texto": "Recupera un 5% de vida al final de cada ronda", "efecto": {"curaRonda": 0.05}},
+  "inmunidad": {"nombre": "Inmunidad", "texto": "No se puede quemar ni envenenar", "efecto": {"sinQuemaNiVeneno": true}}
+}

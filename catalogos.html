@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umbral, catálogos de criaturas</title>
+<link rel="stylesheet" href="catalogos/pagina.css"><link rel="stylesheet" href="catalogos/catalogos.css">
+</head>
+<body>
+<header><h1>Catálogos de criaturas</h1><span id="estado" role="status"></span><a href="./">Volver al juego</a></header>
+<main>
+<div id="catalogos"></div>
+<section id="trae"><h2>Importar un catálogo</h2>
+<p>Elige sus archivos de una vez o arrástralos aquí: un único JSON, los .json de su carpeta, o un CSV por tabla junto a su manifest.json. Se revisa todo antes de guardarlo en este navegador.</p>
+<button id="elige">Elegir archivos</button><input id="archivos" type="file" multiple accept=".json,.csv" hidden>
+<div id="informe"></div></section>
+</main>
+<script type="module" src="catalogos/catalogos.js"></script>
+</body>
+</html>

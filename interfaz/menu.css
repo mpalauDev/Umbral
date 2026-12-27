@@ -34,8 +34,9 @@
 #menu footer button:hover{color:#fff}
 #menu .vt{display:grid;place-items:center;background:#241430;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--ln),inset 0 6px 0 #0000004d;flex:none;margin:6px}
 #menu .vt.gr{min-width:134px;min-height:134px;background:radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--c,#6e48a0) 46%,#241430) 0 18%,color-mix(in srgb,var(--c,#6e48a0) 24%,#241430) 18% 42%,#241430 42%)}
-#menu .spr{--n:64;--v:64;--x:0;--y:0;display:block;width:calc(1px*var(--v)*var(--z));height:calc(1px*var(--v)*var(--z));background-size:calc(4px*var(--n)*var(--z)) calc(1px*var(--n)*var(--z));background-position:calc(-1px*var(--x)*var(--z)) calc(-1px*var(--y)*var(--z));image-rendering:pixelated;animation:rep .8s steps(4) infinite;flex:none}
-#menu .spr.quieto{display:grid;place-items:center;animation:none}@keyframes rep{to{background-position:calc(-1px*(var(--x) + 4*var(--n))*var(--z)) calc(-1px*var(--y)*var(--z))}}
+#menu .spr{--n:64;--v:64;--x:0;--y:0;display:block;width:calc(1px*var(--v)*var(--z));height:calc(1px*var(--v)*var(--z));background-repeat:no-repeat;background-size:calc(1px*var(--n)*var(--z)) calc(1px*var(--n)*var(--z));background-position:calc(-1px*var(--x)*var(--z)) calc(-1px*var(--y)*var(--z));image-rendering:pixelated;flex:none}
+#menu .spr.cabe{width:calc(64px*var(--z));height:calc(64px*var(--z));background-size:contain;background-position:center bottom}
+#menu .spr.quieto{display:grid;place-items:center;animation:none}
 #menu .som,#menu .ig .spr{filter:brightness(0);animation:none;opacity:.75}
 #menu .un .som{filter:brightness(0) invert(.32);opacity:1}
 #menu .tps{display:flex;flex-wrap:wrap;gap:6px}
@@ -193,3 +194,45 @@
 #menu .us{grid-template-columns:64px 90px 1fr auto auto}}
 #menu.mov .mk{width:min(620px,calc(100vw - 8px))}
 #menu .cab{flex-wrap:wrap}#menu.mov .cab{flex-wrap:nowrap}#menu .cab>div{min-width:170px}#menu.mov .cab>div{min-width:0}
+/* Progreso de las especies (progreso-ui.js) */
+#menu .ne{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:10px}
+#menu .ne b{font-weight:400;font-size:24px;line-height:1}
+#menu .ne small{font-size:18px;color:var(--in2)}
+#menu .xb{flex:1;min-width:70px;height:12px;background:var(--ink);padding:3px}
+#menu .xb i{display:block;height:100%;background:#8af0dc}
+#menu .pu{padding:3px 9px;box-shadow:0 0 0 3px #a8784e88}
+#menu .pu.hay{background:var(--ink);color:#ffd45a;box-shadow:none}
+#menu .hb2{margin-top:6px!important;line-height:1.15;font-size:19px}
+#menu .hb2 b{font-weight:400;color:var(--red)}
+#menu .tb.pes{margin:14px 0 0}
+#menu .nd{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:3px solid #a8784e55}
+#menu .nd>div{flex:1;min-width:0}
+#menu .nd b,#menu .evo b{font-weight:400;font-size:23px;line-height:1}
+#menu .nd p,#menu .evo p{font-size:19px;line-height:1.1}
+#menu .nd small{font-size:18px;color:var(--in2);white-space:nowrap}
+#menu .nd.lk>div{color:var(--in2)}
+#menu .nd.on{background:#f4e0b8}
+#menu .nd .se,#menu .ivn .se{transform:none;border:0;padding:0;font-size:18px;color:var(--grn);white-space:nowrap}
+#menu .mj{background:var(--ink);color:#ffe2b0;padding:6px 12px;min-height:36px;white-space:nowrap;font-size:19px}
+#menu .mj:not(:disabled):hover{background:#6e2c3c}
+#menu .evo{display:flex;gap:14px;align-items:center}
+#menu .evo .som{filter:brightness(0);opacity:.7}
+#menu .ivs{display:grid;gap:6px;font-size:inherit;color:inherit}
+#menu .ivn{display:grid;grid-template-columns:86px 52px 1fr 92px;gap:8px;align-items:center;min-height:36px}
+#menu .ivn em{font-style:normal}
+#menu .ivn .xb{max-width:150px}
+#menu .mj .ic,#menu .pu .ic{margin-right:5px;vertical-align:-3px}
+#menu .pie{margin-top:16px!important}
+#menu .nv{position:absolute;right:3px;bottom:3px;min-width:20px;padding:1px 4px;background:#0c0612;color:#fff3e0;font-size:18px;line-height:1.05;text-align:center}
+#menu .nv.hay{background:#ffd45a;color:var(--ink)}
+#menu.mov .mj{min-height:44px}
+#menu.mov .ivn{grid-template-columns:76px 46px 1fr 92px}
+/* Mapa: planta y estadísticas; objetos equipados; habilidades del personaje */
+#menu[data-sec=mapa] #p1{width:226px}#menu[data-sec=mapa] #p1 h2 small{font-size:22px;color:var(--in2)}
+#menu .pisos{display:flex;align-items:center;margin:4px 0 8px}#menu .pisos span{width:32px;height:32px;display:grid;place-items:center;background:#b38358;color:#fff3e0;font-size:21px;box-shadow:0 0 0 3px var(--ink)}#menu .pisos i{width:22px;height:6px;background:var(--ink)}#menu .pisos .on{background:#c0503e}#menu .pisos .ok{background:#5a9a4c}
+#menu .cta{margin:10px 0 0;font-size:19px}#menu .cta div{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #a8784e66;line-height:1.25}#menu .cta dt{color:var(--in2)}#menu .cta dd{margin:0;text-align:right}
+#menu:not(.mov) .plano canvas,#menu:not(.mov) .plano .mc{left:232px}
+#menu .pu{margin:8px 0}#menu .pu .sl{width:48px;height:48px}#menu .h2b{margin-top:22px}#menu .niv{color:var(--red)!important}
+#menu .ca b{display:inline-block;font-weight:400;font-size:17px;line-height:16px;color:#ffe08a;margin-left:2px;vertical-align:middle}#menu .um button{content-visibility:auto;contain-intrinsic-size:92px}
+#menu.mov[data-sec=mapa] #p1{width:auto}#menu.mov .cta{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#menu .me.pu .bt{flex:none;width:auto;display:block;padding:7px 14px;margin:0}#menu .me.pu>div{min-width:0}

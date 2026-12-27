@@ -1,0 +1,11 @@
+{
+  "id": "umbral",
+  "game": true,
+  "name": "Umbral",
+  "version": "1.0.0",
+  "schema_version": 1,
+  "description": "El catálogo base del juego: criaturas genéricas para que cada mod ponga las suyas",
+  "basic_move": "golpe",
+  "content_versions": ["1.0"],
+  "default_content_version": "1.0"
+}

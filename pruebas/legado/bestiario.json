@@ -1,0 +1,2885 @@
+[
+  {
+    "id": 1, "clave": "brasilla", "estado": "lista",
+    "nombre": "Brasilla", "tipos": ["fuego"], "rareza": "inicial",
+    "descripcion": "Tiene las patas de carbón, y las grietas del costado se encienden cuando se enfada. Es rápida, impulsiva y aguanta poco.",
+    "vida": 80, "ataque": 27, "defensa": 15, "ataqueEsp": 27, "defensaEsp": 17, "velocidad": 18,
+    "tipoGolpe": "fuego", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "llamarada" },
+      { "nivel": 2, "ataque": "cometa" }
+    ],
+    "habilidades": ["ultimo_aliento"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "embestida_ignea", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "hervor", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "erupcion", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "activa", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "hurana", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[1.3,0.6,0.2]}
+  },
+  {
+    "id": 2, "clave": "candilo", "estado": "lista",
+    "nombre": "Candilo", "tipos": ["siniestro","hada"], "rareza": "rara",
+    "descripcion": "Mitad búho, mitad murciélago. Roba la luz de los pasillos: con él en el equipo ves más mapa.",
+    "vida": 82, "ataque": 17, "defensa": 17, "ataqueEsp": 21, "defensaEsp": 19, "velocidad": 14,
+    "tipoGolpe": "siniestro", "vuela": true, "huyeEnRonda": 6,
+    "aprende": [
+      { "nivel": 1, "ataque": "destello" },
+      { "nivel": 2, "ataque": "apagon" }
+    ],
+    "habilidades": ["sombrio"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "mirada_negra", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "nana", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "media_luna", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "reserva", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,34],"luz":[1.2,0.85,0.4]}
+  },
+  {
+    "id": 3, "clave": "torrecol", "estado": "lista",
+    "nombre": "Torrecol", "tipos": ["roca","planta"], "rareza": "comun",
+    "descripcion": "Lleva siglos cargando una torre de guardia. Alguien sigue encendiendo la luz de dentro, y nadie sabe quién.",
+    "vida": 86, "ataque": 18, "defensa": 18, "ataqueEsp": 14, "defensaEsp": 15, "velocidad": 6,
+    "tipoGolpe": "planta", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "derrumbe" },
+      { "nivel": 2, "ataque": "almena" }
+    ],
+    "habilidades": ["robustez"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "mordisco_floral", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "savia", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "caparazon", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "piel_dura", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "osada", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "placida", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,28],"luz":[0.9,0.7,0.3]}
+  },
+  {
+    "id": 4, "clave": "cofrejo", "estado": "lista",
+    "nombre": "Cofrejo", "tipos": ["agua","roca"], "rareza": "comun",
+    "descripcion": "Un cangrejo que cambió su concha por un cofre. Las monedas no son suyas, y el cofre todavía muerde.",
+    "vida": 94, "ataque": 19, "defensa": 21, "ataqueEsp": 17, "defensaEsp": 17, "velocidad": 7,
+    "tipoGolpe": "agua", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "marejada" },
+      { "nivel": 2, "ataque": "tapazo" }
+    ],
+    "habilidades": ["robustez"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "tenaza", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "burbujas", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "coraza", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "espinas", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "osada", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "modesta", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[0.4,0.5,0.8]}
+  },
+  {
+    "id": 5, "clave": "calderana", "estado": "lista",
+    "nombre": "Calderana", "tipos": ["veneno","fuego"], "rareza": "comun",
+    "descripcion": "Vive en su propio caldo y prueba todo con la lengua. Mientras el fuego no se apague, está de buen humor.",
+    "vida": 101, "ataque": 20, "defensa": 16, "ataqueEsp": 23, "defensaEsp": 18, "velocidad": 11,
+    "tipoGolpe": "fuego", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "caldo_espeso" },
+      { "nivel": 2, "ataque": "hervor" }
+    ],
+    "habilidades": ["oportunista"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "erupcion", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "vaho", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "llamarada", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "inmunidad", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "mansa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[1.1,0.55,0.2]}
+  },
+  {
+    "id": 6, "clave": "gelmo", "estado": "lista",
+    "nombre": "Gelmo", "tipos": ["agua","fantasma"], "rareza": "rara",
+    "descripcion": "El frío ocupó un yelmo vacío y aprendió a hacer guardia. Solo se ablanda si le devuelves la bufanda.",
+    "vida": 82, "ataque": 21, "defensa": 17, "ataqueEsp": 17, "defensaEsp": 17, "velocidad": 16,
+    "tipoGolpe": "fantasma", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "estocada_helada" },
+      { "nivel": 2, "ataque": "juramento" }
+    ],
+    "habilidades": ["veloz"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "siega", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "ventisca", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "vaho", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "segador", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "alegre", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[0.35,0.7,1.1]}
+  },
+  {
+    "id": 7, "clave": "borrasco", "estado": "lista",
+    "nombre": "Borrasco", "tipos": ["electrico","agua"], "rareza": "comun",
+    "descripcion": "Su lana es una tormenta a medio hacer. Si oyes el cencerro, cuenta los segundos hasta el trueno.",
+    "vida": 72, "ataque": 14, "defensa": 16, "ataqueEsp": 17, "defensaEsp": 18, "velocidad": 12,
+    "tipoGolpe": "agua", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "chispazo" },
+      { "nivel": 2, "ataque": "tormenta" }
+    ],
+    "habilidades": ["reserva"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "oleaje", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "lana", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "estatica", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "regeneracion", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[0.9,0.85,0.4]}
+  },
+  {
+    "id": 8, "clave": "geodillo", "estado": "lista",
+    "nombre": "Geodillo", "tipos": ["roca","hada"], "rareza": "rara",
+    "descripcion": "Por fuera es un pedrusco. Por dentro es una geoda, y no le hace gracia que se la mires.",
+    "vida": 77, "ataque": 17, "defensa": 21, "ataqueEsp": 15, "defensaEsp": 18, "velocidad": 5,
+    "tipoGolpe": "roca", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "rodar" },
+      { "nivel": 2, "ataque": "fractura" }
+    ],
+    "habilidades": ["espinas"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "nube_dulce", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "alud", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "caparazon", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "piel_dura", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "osada", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "agitada", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "placida", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,30],"luz":[1,0.4,0.9]}
+  },
+  {
+    "id": 9, "clave": "polibro", "estado": "lista",
+    "nombre": "Polibro", "tipos": ["bicho","psiquico"], "rareza": "rara",
+    "descripcion": "Se comió tantos libros prohibidos que le salieron páginas. Lo que lee en tus ataques, lo aprende.",
+    "vida": 98, "ataque": 22, "defensa": 16, "ataqueEsp": 26, "defensaEsp": 18, "velocidad": 17,
+    "tipoGolpe": "bicho", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "tachon" },
+      { "nivel": 2, "ataque": "pasar_pagina" }
+    ],
+    "habilidades": ["afinidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "media_luna", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "danza", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "nana", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "reserva", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":64,"pies":61,"alto":55,"ancho":52,"cara":[32,28],"luz":[0.3,0.8,0.8]}
+  },
+  {
+    "id": 10, "clave": "ginkito", "estado": "lista",
+    "nombre": "Ginkito", "tipos": ["planta"], "rareza": "comun",
+    "descripcion": "Ratón con hojas de ginkgo por orejas.",
+    "vida": 113, "ataque": 22, "defensa": 16, "ataqueEsp": 26, "defensaEsp": 18, "velocidad": 15,
+    "tipoGolpe": "planta", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "abanico" },
+      { "nivel": 2, "ataque": "savia" }
+    ],
+    "habilidades": ["regeneracion"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "mordisco_floral", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "polen", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "planeo", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "afinidad", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":64,"ancho":70,"cara":[48,54],"aura":"#b8e04a"}
+  },
+  {
+    "id": 11, "clave": "jabrasa", "estado": "lista",
+    "nombre": "Jabrasa", "tipos": ["fuego","lucha"], "rareza": "comun",
+    "descripcion": "Jabalí con la crin en llamas.",
+    "vida": 94, "ataque": 23, "defensa": 16, "ataqueEsp": 17, "defensaEsp": 14, "velocidad": 13,
+    "tipoGolpe": "fuego", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "embestida_ignea" },
+      { "nivel": 2, "ataque": "pisoton" }
+    ],
+    "habilidades": ["ultimo_aliento"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "coletazo", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "abrazo", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "alud", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "segador", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "hurana", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":79,"ancho":87,"cara":[32,58],"aura":"#ff9a3c"}
+  },
+  {
+    "id": 12, "clave": "mantarola", "estado": "lista",
+    "nombre": "Mantarola", "tipos": ["agua","volador"], "rareza": "comun",
+    "descripcion": "Manta con olas en las alas y una perla en la cola.",
+    "vida": 86, "ataque": 16, "defensa": 16, "ataqueEsp": 20, "defensaEsp": 20, "velocidad": 16,
+    "tipoGolpe": "agua", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "oleaje" },
+      { "nivel": 2, "ataque": "planeo" }
+    ],
+    "habilidades": ["veloz"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "burbujas", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "ventisca", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "canto_coral", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "regeneracion", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":73,"ancho":82,"cara":[40,58],"aura":"#6ac8f0"}
+  },
+  {
+    "id": 13, "clave": "voltavispa", "estado": "lista",
+    "nombre": "Voltavispa", "tipos": ["bicho","electrico"], "rareza": "rara",
+    "descripcion": "Avispa con rayos por aguijones.",
+    "vida": 81, "ataque": 25, "defensa": 14, "ataqueEsp": 22, "defensaEsp": 15, "velocidad": 19,
+    "tipoGolpe": "bicho", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "aguijon_doble" },
+      { "nivel": 2, "ataque": "filo_voltio" }
+    ],
+    "habilidades": ["veloz"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "zarpazo_rayo", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "danza", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "picado", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "oportunista", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "alegre", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "ingenua", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":80,"ancho":81,"cara":[47,38],"aura":"#ffe04a"}
+  },
+  {
+    "id": 14, "clave": "teterror", "estado": "lista",
+    "nombre": "Teterror", "tipos": ["fantasma","veneno"], "rareza": "rara",
+    "descripcion": "Tetera agrietada con algo dentro.",
+    "vida": 85, "ataque": 14, "defensa": 17, "ataqueEsp": 20, "defensaEsp": 18, "velocidad": 9,
+    "tipoGolpe": "fantasma", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "te_amargo" },
+      { "nivel": 2, "ataque": "vaho" }
+    ],
+    "habilidades": ["inmunidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "siega", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "hervor", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "nana", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "oportunista", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "osada", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":72,"ancho":68,"cara":[47,46],"aura":"#b07ce0"}
+  },
+  {
+    "id": 15, "clave": "rubidon", "estado": "lista",
+    "nombre": "Rubidón", "tipos": ["roca","dragon"], "rareza": "rara",
+    "descripcion": "Lagarto de piedra con el lomo de rubíes.",
+    "vida": 99, "ataque": 20, "defensa": 20, "ataqueEsp": 15, "defensaEsp": 15, "velocidad": 5,
+    "tipoGolpe": "roca", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "colmillo_rubi" },
+      { "nivel": 2, "ataque": "alud" }
+    ],
+    "habilidades": ["espinas"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "zarpas", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "derrumbe", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "coraza", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "robustez", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "agitada", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":75,"ancho":88,"cara":[34,46],"aura":"#e8584a"}
+  },
+  {
+    "id": 16, "clave": "floriman", "estado": "lista",
+    "nombre": "Florimán", "tipos": ["planta","agua"], "rareza": "comun",
+    "descripcion": "Caimán que asoma por un hibisco.",
+    "vida": 99, "ataque": 22, "defensa": 18, "ataqueEsp": 17, "defensaEsp": 16, "velocidad": 8,
+    "tipoGolpe": "planta", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "mordisco_floral" },
+      { "nivel": 2, "ataque": "polen" }
+    ],
+    "habilidades": ["regeneracion"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "dentellada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "marejada", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "brote", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "ultimo_aliento", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "cauta", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":74,"ancho":79,"cara":[45,44],"aura":"#ff8a4a"}
+  },
+  {
+    "id": 17, "clave": "pandascua", "estado": "lista",
+    "nombre": "Pandascua", "tipos": ["fuego"], "rareza": "comun",
+    "descripcion": "Panda rojo con la cola encendida.",
+    "vida": 96, "ataque": 22, "defensa": 16, "ataqueEsp": 22, "defensaEsp": 16, "velocidad": 14,
+    "tipoGolpe": "fuego", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "coletazo" },
+      { "nivel": 2, "ataque": "abrazo" }
+    ],
+    "habilidades": ["ultimo_aliento"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "llamarada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "vara_bambu", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "embestida_ignea", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "afinidad", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "hurana", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "activa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":72,"ancho":76,"cara":[26,64],"aura":"#ff8a2e"}
+  },
+  {
+    "id": 18, "clave": "coralina", "estado": "lista",
+    "nombre": "Coralina", "tipos": ["agua","hada"], "rareza": "comun",
+    "descripcion": "Babosa marina con antenas de coral.",
+    "vida": 101, "ataque": 15, "defensa": 15, "ataqueEsp": 21, "defensaEsp": 21, "velocidad": 7,
+    "tipoGolpe": "agua", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "burbujas" },
+      { "nivel": 2, "ataque": "canto_coral" }
+    ],
+    "habilidades": ["regeneracion"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "oleaje", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "nube_dulce", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "nana", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "inmunidad", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "placida", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":68,"ancho":70,"cara":[46,50],"aura":"#7ab8ff"}
+  },
+  {
+    "id": 19, "clave": "voltilope", "estado": "lista",
+    "nombre": "Voltílope", "tipos": ["electrico"], "rareza": "comun",
+    "descripcion": "Antílope con cuernos en espiral de tormenta.",
+    "vida": 98, "ataque": 21, "defensa": 15, "ataqueEsp": 26, "defensaEsp": 16, "velocidad": 18,
+    "tipoGolpe": "normal", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "cornada_chispa" },
+      { "nivel": 2, "ataque": "estatica" }
+    ],
+    "habilidades": ["reserva"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "chispazo", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "destello", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "cornamenta", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":80,"ancho":75,"cara":[46,38],"aura":"#ffd23c"}
+  },
+  {
+    "id": 20, "clave": "murciluna", "estado": "lista",
+    "nombre": "Murciluna", "tipos": ["psiquico","volador"], "rareza": "rara",
+    "descripcion": "Murciélago con lunas en las alas.",
+    "vida": 91, "ataque": 19, "defensa": 15, "ataqueEsp": 24, "defensaEsp": 17, "velocidad": 18,
+    "tipoGolpe": "volador", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "media_luna" },
+      { "nivel": 2, "ataque": "nana" }
+    ],
+    "habilidades": ["sombrio"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "picado", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "vaho", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "destello", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "ingenua", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":68,"ancho":77,"cara":[47,50],"aura":"#a08cf0"}
+  },
+  {
+    "id": 21, "clave": "volcangrejo", "estado": "lista",
+    "nombre": "Volcangrejo", "tipos": ["fuego","roca"], "rareza": "comun",
+    "descripcion": "Cangrejo con un volcán por caparazón.",
+    "vida": 103, "ataque": 22, "defensa": 20, "ataqueEsp": 20, "defensaEsp": 14, "velocidad": 5,
+    "tipoGolpe": "roca", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "erupcion" },
+      { "nivel": 2, "ataque": "tenaza" }
+    ],
+    "habilidades": ["robustez"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "coletazo", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "alud", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "hervor", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "ultimo_aliento", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "modesta", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "placida", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":73,"ancho":86,"cara":[42,58],"aura":"#ff6a2e"}
+  },
+  {
+    "id": 22, "clave": "nivuho", "estado": "lista",
+    "nombre": "Nivúho", "tipos": ["hielo","volador"], "rareza": "rara",
+    "descripcion": "Búho de escarcha.",
+    "vida": 101, "ataque": 22, "defensa": 14, "ataqueEsp": 27, "defensaEsp": 18, "velocidad": 17,
+    "tipoGolpe": "hielo", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "ventisca" },
+      { "nivel": 2, "ataque": "picado" }
+    ],
+    "habilidades": ["afinidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "estocada_helada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "nana", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "destello", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "miedosa", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":68,"ancho":74,"cara":[47,50],"aura":"#a8d4ff"}
+  },
+  {
+    "id": 23, "clave": "bambulin", "estado": "lista",
+    "nombre": "Bambulín", "tipos": ["planta","lucha"], "rareza": "comun",
+    "descripcion": "Lémur panda que no suelta su bambú.",
+    "vida": 107, "ataque": 25, "defensa": 16, "ataqueEsp": 20, "defensaEsp": 16, "velocidad": 16,
+    "tipoGolpe": "planta", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "vara_bambu" },
+      { "nivel": 2, "ataque": "brote" }
+    ],
+    "habilidades": ["segador"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "pisoton", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "mordisco_floral", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "acecho", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "alegre", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "hurana", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":70,"ancho":76,"cara":[47,48],"aura":"#9cd83c"}
+  },
+  {
+    "id": 24, "clave": "petalis", "estado": "lista",
+    "nombre": "Petalis", "tipos": ["bicho","hada"], "rareza": "rara",
+    "descripcion": "Mantis orquídea.",
+    "vida": 104, "ataque": 30, "defensa": 14, "ataqueEsp": 25, "defensaEsp": 16, "velocidad": 18,
+    "tipoGolpe": "bicho", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "tajo_petalo" },
+      { "nivel": 2, "ataque": "danza" }
+    ],
+    "habilidades": ["segador"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "aguijon_doble", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "mordisco_floral", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "nube_dulce", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "afinidad", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "alegre", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "hurana", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":75,"ancho":82,"cara":[34,40],"aura":"#ff8ac0"}
+  },
+  {
+    "id": 25, "clave": "rinoro", "estado": "lista",
+    "nombre": "Rinoro", "tipos": ["acero","tierra"], "rareza": "rara",
+    "descripcion": "Rinoceronte con un taladro de oro.",
+    "vida": 93, "ataque": 19, "defensa": 21, "ataqueEsp": 10, "defensaEsp": 14, "velocidad": 5,
+    "tipoGolpe": "acero", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "taladro" },
+      { "nivel": 2, "ataque": "coraza" }
+    ],
+    "habilidades": ["piel_dura"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "temblor", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "cornamenta", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "alud", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "robustez", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "osada", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":73,"ancho":88,"cara":[34,54],"aura":"#e8b03c"}
+  },
+  {
+    "id": 26, "clave": "fauceluz", "estado": "lista",
+    "nombre": "Fauceluz", "tipos": ["agua","siniestro"], "rareza": "rara",
+    "descripcion": "Rape abisal con farol propio.",
+    "vida": 104, "ataque": 24, "defensa": 17, "ataqueEsp": 19, "defensaEsp": 15, "velocidad": 8,
+    "tipoGolpe": "siniestro", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "dentellada" },
+      { "nivel": 2, "ataque": "senuelo" }
+    ],
+    "habilidades": ["sombrio"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "marejada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "mirada_negra", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "espiral", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "segador", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "picara", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":73,"ancho":84,"cara":[48,45],"aura":"#ffd84a"}
+  },
+  {
+    "id": 27, "clave": "campanima", "estado": "lista",
+    "nombre": "Campánima", "tipos": ["fantasma","acero"], "rareza": "rara",
+    "descripcion": "Campana poseída.",
+    "vida": 86, "ataque": 16, "defensa": 19, "ataqueEsp": 20, "defensaEsp": 18, "velocidad": 6,
+    "tipoGolpe": "acero", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "tanido" },
+      { "nivel": 2, "ataque": "toque_difuntos" }
+    ],
+    "habilidades": ["inmunidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "siega", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "nana", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "coraza", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "piel_dura", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "mansa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":78,"ancho":80,"cara":[48,40],"aura":"#b866e0"}
+  },
+  {
+    "id": 28, "clave": "raptrino", "estado": "lista",
+    "nombre": "Raptrino", "tipos": ["dragon","volador"], "rareza": "rara",
+    "descripcion": "Raptor emplumado.",
+    "vida": 83, "ataque": 23, "defensa": 15, "ataqueEsp": 17, "defensaEsp": 14, "velocidad": 19,
+    "tipoGolpe": "volador", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "zarpas" },
+      { "nivel": 2, "ataque": "acecho" }
+    ],
+    "habilidades": ["veloz"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "dentellada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "danza", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "filo_voltio", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "segador", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "alegre", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "ingenua", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":80,"ancho":84,"cara":[32,40],"aura":"#38b8b0"}
+  },
+  {
+    "id": 29, "clave": "algodalpa", "estado": "lista",
+    "nombre": "Algodalpa", "tipos": ["hada","normal"], "rareza": "comun",
+    "descripcion": "Alpaca de algodón de azúcar.",
+    "vida": 110, "ataque": 16, "defensa": 17, "ataqueEsp": 21, "defensaEsp": 20, "velocidad": 9,
+    "tipoGolpe": "normal", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "nube_dulce" },
+      { "nivel": 2, "ataque": "lana" }
+    ],
+    "habilidades": ["regeneracion"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "destello", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "nana", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "canto_coral", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "piel_dura", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "serena", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "modesta", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "osada", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":74,"ancho":81,"cara":[32,42],"aura":"#ffb8dc"}
+  },
+  {
+    "id": 30, "clave": "relojion", "estado": "lista",
+    "nombre": "Relojión", "tipos": ["tierra","veneno"], "rareza": "rara",
+    "descripcion": "Escorpión con un reloj de arena en la cola.",
+    "vida": 83, "ataque": 19, "defensa": 19, "ataqueEsp": 15, "defensaEsp": 15, "velocidad": 10,
+    "tipoGolpe": "tierra", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "aguijon_lento" },
+      { "nivel": 2, "ataque": "arena_tiempo" }
+    ],
+    "habilidades": ["oportunista"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "temblor", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "tenaza", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "acecho", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "espinas", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "alegre", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "osada", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":79,"ancho":84,"cara":[42,56],"aura":"#f0b83c"}
+  },
+  {
+    "id": 31, "clave": "otociervo", "estado": "lista",
+    "nombre": "Otociervo", "tipos": ["planta","normal"], "rareza": "comun",
+    "descripcion": "Ciervo con el otoño a cuestas.",
+    "vida": 101, "ataque": 23, "defensa": 17, "ataqueEsp": 20, "defensaEsp": 17, "velocidad": 13,
+    "tipoGolpe": "normal", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "hojarasca" },
+      { "nivel": 2, "ataque": "cornamenta" }
+    ],
+    "habilidades": ["regeneracion"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "mordisco_floral", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "savia", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "temblor", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "ultimo_aliento", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "firme", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "hurana", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "audaz", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":86,"ancho":81,"cara":[46,32],"aura":"#f07030"}
+  },
+  {
+    "id": 32, "clave": "panterrayo", "estado": "lista",
+    "nombre": "Panterrayo", "tipos": ["electrico","siniestro"], "rareza": "rara",
+    "descripcion": "Pantera con rayos en el pelaje.",
+    "vida": 84, "ataque": 23, "defensa": 14, "ataqueEsp": 21, "defensaEsp": 14, "velocidad": 20,
+    "tipoGolpe": "siniestro", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "zarpazo_rayo" },
+      { "nivel": 2, "ataque": "mirada_negra" }
+    ],
+    "habilidades": ["sombrio"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "dentellada", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "chispazo", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "apagon", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "veloz", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "alegre", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "ingenua", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":86,"ancho":87,"cara":[32,54],"aura":"#58d0ff"}
+  },
+  {
+    "id": 33, "clave": "mesatuga", "estado": "lista",
+    "nombre": "Mesatuga", "tipos": ["tierra","roca"], "rareza": "comun",
+    "descripcion": "Tortuga con una meseta encima.",
+    "vida": 110, "ataque": 19, "defensa": 22, "ataqueEsp": 12, "defensaEsp": 14, "velocidad": 4,
+    "tipoGolpe": "roca", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "temblor" },
+      { "nivel": 2, "ataque": "caparazon" }
+    ],
+    "habilidades": ["piel_dura"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "alud", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "rodar", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "almena", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "robustez", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "osada", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "agitada", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "firme", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":79,"ancho":88,"cara":[40,56],"aura":"#e0a860"}
+  },
+  {
+    "id": 34, "clave": "solalcon", "estado": "lista",
+    "nombre": "Solalcón", "tipos": ["fuego","volador"], "rareza": "rara",
+    "descripcion": "Halcón con el sol en el pecho.",
+    "vida": 86, "ataque": 23, "defensa": 14, "ataqueEsp": 23, "defensaEsp": 15, "velocidad": 19,
+    "tipoGolpe": "volador", "vuela": true,
+    "aprende": [
+      { "nivel": 1, "ataque": "llama_solar" },
+      { "nivel": 2, "ataque": "caida_sol" }
+    ],
+    "habilidades": ["afinidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "embestida_ignea", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "destello", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "danza", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "ultimo_aliento", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "hurana", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "afable", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "activa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":83,"ancho":86,"cara":[47,35],"aura":"#ffb02e"}
+  },
+  {
+    "id": 35, "clave": "jadragon", "estado": "lista",
+    "nombre": "Jadragón", "tipos": ["agua","dragon"], "rareza": "rara",
+    "descripcion": "Dragón de jade que cabalga una ola.",
+    "vida": 80, "ataque": 16, "defensa": 16, "ataqueEsp": 19, "defensaEsp": 17, "velocidad": 13,
+    "tipoGolpe": "normal", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "marea_jade" },
+      { "nivel": 2, "ataque": "aliento_jade" }
+    ],
+    "habilidades": ["afinidad"],
+    "desbloquea": {
+      "ataques": [
+        { "ataque": "oleaje", "nivel": 3, "nivelEspecie": 2, "puntos": 1 },
+        { "ataque": "espiral", "nivel": 4, "nivelEspecie": 5, "puntos": 1 },
+        { "ataque": "canto_coral", "nivel": 6, "nivelEspecie": 9, "puntos": 1 }
+      ],
+      "habilidades": [
+        { "id": "regeneracion", "nivelEspecie": 4, "puntos": 2 }
+      ],
+      "naturalezas": [
+        { "id": "modesta", "nivelEspecie": 3, "puntos": 1 },
+        { "id": "serena", "nivelEspecie": 6, "puntos": 1 },
+        { "id": "mansa", "nivelEspecie": 10, "puntos": 1 }
+      ]
+    },
+    "evolucion": null,
+    "sprite": {"celda":96,"pies":91,"alto":86,"ancho":89,"cara":[52,32],"aura":"#40b888"}
+  },
+  {
+    "id": 36, "clave": "magmaton", "estado": "lista",
+    "nombre": "Magmatón", "tipos": ["fuego","lucha"], "rareza": "jefe",
+    "descripcion": "Coloso de magma.",
+    "vida": 94, "ataque": 20, "defensa": 18, "ataqueEsp": 18, "defensaEsp": 16, "velocidad": 7,
+    "tipoGolpe": "lucha", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "puno_volcan" },
+      { "nivel": 1, "ataque": "mar_lava" },
+      { "nivel": 1, "ataque": "nucleo" }
+    ],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": {"celda":192,"pies":184,"alto":184,"ancho":98,"cara":[98,44],"aura":"#ff7a2e","accion":true}
+  },
+  {
+    "id": 37, "clave": "eclipsar", "estado": "lista",
+    "nombre": "Eclipsar", "tipos": ["hada","volador"], "rareza": "jefe",
+    "descripcion": "Ave del eclipse.",
+    "vida": 94, "ataque": 17, "defensa": 16, "ataqueEsp": 20, "defensaEsp": 18, "velocidad": 15,
+    "tipoGolpe": "volador", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "corona_solar" },
+      { "nivel": 1, "ataque": "eclipse" },
+      { "nivel": 1, "ataque": "pluma_filo" }
+    ],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": {"celda":192,"pies":184,"alto":184,"ancho":109,"cara":[95,43],"aura":"#ffd45a","accion":true}
+  },
+  {
+    "id": 38, "clave": "abismar", "estado": "lista",
+    "nombre": "Abismar", "tipos": ["agua","dragon"], "rareza": "jefe",
+    "descripcion": "Leviatán con astas de tormenta.",
+    "vida": 94, "ataque": 18, "defensa": 16, "ataqueEsp": 20, "defensaEsp": 17, "velocidad": 11,
+    "tipoGolpe": "dragon", "vuela": false,
+    "aprende": [
+      { "nivel": 1, "ataque": "astas_rayo" },
+      { "nivel": 1, "ataque": "maremoto" },
+      { "nivel": 1, "ataque": "espiral" }
+    ],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": {"celda":192,"pies":184,"alto":184,"ancho":98,"cara":[99,38],"aura":"#7a5cff","accion":true}
+  },
+  {
+    "id": 39, "clave": "bicho_039", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 40, "clave": "bicho_040", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 41, "clave": "bicho_041", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 42, "clave": "bicho_042", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 43, "clave": "bicho_043", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 44, "clave": "bicho_044", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 45, "clave": "bicho_045", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 46, "clave": "bicho_046", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 47, "clave": "bicho_047", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 48, "clave": "bicho_048", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 49, "clave": "bicho_049", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 50, "clave": "bicho_050", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 51, "clave": "bicho_051", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 52, "clave": "bicho_052", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 53, "clave": "bicho_053", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 54, "clave": "bicho_054", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 55, "clave": "bicho_055", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 56, "clave": "bicho_056", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 57, "clave": "bicho_057", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 58, "clave": "bicho_058", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 59, "clave": "bicho_059", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 60, "clave": "bicho_060", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 61, "clave": "bicho_061", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 62, "clave": "bicho_062", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 63, "clave": "bicho_063", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 64, "clave": "bicho_064", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 65, "clave": "bicho_065", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 66, "clave": "bicho_066", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 67, "clave": "bicho_067", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 68, "clave": "bicho_068", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 69, "clave": "bicho_069", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 70, "clave": "bicho_070", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 71, "clave": "bicho_071", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 72, "clave": "bicho_072", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 73, "clave": "bicho_073", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 74, "clave": "bicho_074", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 75, "clave": "bicho_075", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 76, "clave": "bicho_076", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 77, "clave": "bicho_077", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 78, "clave": "bicho_078", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 79, "clave": "bicho_079", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 80, "clave": "bicho_080", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 81, "clave": "bicho_081", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 82, "clave": "bicho_082", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 83, "clave": "bicho_083", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 84, "clave": "bicho_084", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 85, "clave": "bicho_085", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 86, "clave": "bicho_086", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 87, "clave": "bicho_087", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 88, "clave": "bicho_088", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 89, "clave": "bicho_089", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 90, "clave": "bicho_090", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 91, "clave": "bicho_091", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 92, "clave": "bicho_092", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 93, "clave": "bicho_093", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 94, "clave": "bicho_094", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 95, "clave": "bicho_095", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 96, "clave": "bicho_096", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 97, "clave": "bicho_097", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 98, "clave": "bicho_098", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 99, "clave": "bicho_099", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 100, "clave": "bicho_100", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 101, "clave": "bicho_101", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 102, "clave": "bicho_102", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 103, "clave": "bicho_103", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 104, "clave": "bicho_104", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 105, "clave": "bicho_105", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 106, "clave": "bicho_106", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 107, "clave": "bicho_107", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 108, "clave": "bicho_108", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 109, "clave": "bicho_109", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 110, "clave": "bicho_110", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 111, "clave": "bicho_111", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 112, "clave": "bicho_112", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 113, "clave": "bicho_113", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 114, "clave": "bicho_114", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 115, "clave": "bicho_115", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 116, "clave": "bicho_116", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 117, "clave": "bicho_117", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 118, "clave": "bicho_118", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 119, "clave": "bicho_119", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 120, "clave": "bicho_120", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 121, "clave": "bicho_121", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 122, "clave": "bicho_122", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 123, "clave": "bicho_123", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 124, "clave": "bicho_124", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 125, "clave": "bicho_125", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 126, "clave": "bicho_126", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 127, "clave": "bicho_127", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 128, "clave": "bicho_128", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 129, "clave": "bicho_129", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 130, "clave": "bicho_130", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 131, "clave": "bicho_131", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 132, "clave": "bicho_132", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 133, "clave": "bicho_133", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 134, "clave": "bicho_134", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 135, "clave": "bicho_135", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 136, "clave": "bicho_136", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 137, "clave": "bicho_137", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 138, "clave": "bicho_138", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 139, "clave": "bicho_139", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 140, "clave": "bicho_140", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 141, "clave": "bicho_141", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 142, "clave": "bicho_142", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 143, "clave": "bicho_143", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 144, "clave": "bicho_144", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 145, "clave": "bicho_145", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 146, "clave": "bicho_146", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 147, "clave": "bicho_147", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 148, "clave": "bicho_148", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 149, "clave": "bicho_149", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 150, "clave": "bicho_150", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  },
+  {
+    "id": 151, "clave": "bicho_151", "estado": "vacia",
+    "nombre": "", "tipos": [], "rareza": "comun",
+    "descripcion": "",
+    "vida": 0, "ataque": 0, "defensa": 0, "ataqueEsp": 0, "defensaEsp": 0, "velocidad": 0,
+    "tipoGolpe": "", "vuela": false,
+    "aprende": [],
+    "habilidades": [],
+    "desbloquea": {
+      "ataques": [],
+      "habilidades": [],
+      "naturalezas": []
+    },
+    "evolucion": null,
+    "sprite": null
+  }
+]

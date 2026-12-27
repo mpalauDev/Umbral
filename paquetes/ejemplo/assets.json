@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "assets": [
+    { "id": "placeholder", "role": "placeholder", "path": "/criaturas/sprites/0.gif" },
+    { "id": "cubo.idle", "role": "idle", "path": "sprites/cubo.png", "creature_id": "cubo", "meta": {"columns":2,"ms":400,"aura":"#e8e0c8"} },
+    { "id": "cubo.back", "role": "back", "path": "sprites/cubo_dorso.png", "creature_id": "cubo" },
+    { "id": "cubo.attack", "role": "attack", "path": "sprites/cubo_ataque.png", "creature_id": "cubo" },
+    { "id": "cubo.hurt", "role": "hurt", "path": "sprites/cubo_dano.png", "creature_id": "cubo" },
+    { "id": "cubo.victory", "role": "victory", "path": "sprites/cubo_victoria.png", "creature_id": "cubo" },
+    { "id": "cubo:abierto.idle", "role": "idle", "path": "sprites/cubo_abierto.png", "creature_id": "cubo", "form_id": "cubo:abierto" },
+    { "id": "cubo.idle.azul", "role": "idle", "path": "sprites/cubo_azul.png", "creature_id": "cubo", "variant": "azul", "fallback_asset_id": "cubo.idle" },
+    { "id": "esfera.main", "role": "main", "path": "sprites/no_existe.png", "creature_id": "esfera" },
+    { "id": "move.acorde", "role": "move_animation", "move_id": "acorde", "meta": {"shape":"onda"} },
+    { "id": "move.sala_vacia", "role": "move_animation", "move_id": "sala_vacia", "meta": {"shape":"aura"} },
+    { "id": "move.borron", "role": "move_animation", "move_id": "borron", "meta": {"shape":"proy","finish":"nube"} },
+    { "id": "move.goma", "role": "move_animation", "move_id": "goma", "meta": {"shape":"cura"} },
+    { "id": "move.toque", "role": "move_animation", "move_id": "toque", "meta": {"shape":"golpe"} }
+  ]
+}

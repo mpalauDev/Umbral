@@ -1,0 +1,1 @@
+Iconos de los objetos y reliquias, en PNG o GIF. El nombre es el id del objeto: broche_certero.png.

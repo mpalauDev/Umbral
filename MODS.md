@@ -1,0 +1,233 @@
+# Mods de Umbral
+
+El juego trae 1000 criaturas genéricas («Bicho 1», «Bicho 2»…) sin dibujo propio. Un **mod** les pone nombre, datos y dibujo, y puede cambiar también movimientos, objetos, entrenadores y reglas. No hace falta programar ni tocar los archivos del juego.
+
+- [Instalar un mod](#instalar-un-mod)
+- [Hacer tu primer mod](#hacer-tu-primer-mod)
+- [Dibujos](#dibujos)
+- [Compartir un mod](#compartir-un-mod)
+- [Si algo no funciona](#si-algo-no-funciona)
+- [Referencia completa](#referencia-completa), también para otro agente de IA que te ayude
+
+## Instalar un mod
+**Copiándolo:** pon la carpeta del mod, o su `.zip` sin descomprimir, dentro de la carpeta `mods` del juego. Cierra el juego y vuelve a abrir `JUGAR.bat`.
+
+**Desde el juego:** en la pantalla de título, «Mods» e «Importar .zip». Ahí también se activan, se desactivan, se ordenan y se quitan. Los cambios se ven al pulsar «Aplicar y recargar».
+
+Si dos mods cambian lo mismo, manda el que está **más abajo** en la lista. Quitar un mod no lo borra: lo mueve a `mods/_quitados`.
+
+Tu partida guardada va por número de criatura. Si desactivas un mod, conservas los caramelos y las mejoras de cada número. Al actualizar el juego, la carpeta `mods` no se toca.
+
+## Hacer tu primer mod
+1. Copia `mods-ejemplo/plantilla-vacia` dentro de `mods` y cámbiale el nombre a la carpeta, por ejemplo `mods/mi_mod`. Usa minúsculas, números y guiones, sin espacios.
+2. Abre `manifest.json` con el Bloc de notas y cambia `id` y `name`.
+3. Pon tus GIF en `sprites`, con el número de la criatura: `sprites/1.gif`, `sprites/2.gif`…
+4. Abre el juego y entra en «Editar fichas». Ahí pones nombres, tipos, características y movimientos, y se guardan en tu mod.
+
+«Editar fichas» guarda en el último mod de la lista si es una carpeta. Si no hay ninguno, crea `mods/mis_fichas`. Arriba te dice en cuál está guardando.
+
+Hay un mod completo para mirar en `mods-ejemplo/criaturas-de-umbral`.
+
+## Dibujos
+| Archivo | Qué es |
+|---|---|
+| `sprites/25.gif` | El dibujo de la criatura número 25. Sin ceros delante |
+| `sprites/25_accion.gif` | Opcional. Cuatro fotogramas: los dos primeros al atacar, los otros dos al recibir daño |
+| `sprites/25.json` | Opcional. Ajustes de ese dibujo |
+| `sprites/0.gif` | La silueta que sale cuando una criatura no tiene dibujo |
+| `iconos/<objeto>.png` | El icono de un objeto o una reliquia, de unos 24 × 24 píxeles |
+
+El GIF lleva el fondo transparente y la criatura mirando a la **izquierda**, recortada al cuerpo. Puede tener cualquier número de fotogramas. Pesa como mucho 8 MB.
+
+Si falta un GIF o está roto, sale la silueta y el juego sigue.
+
+## Compartir un mod
+Comprime la carpeta del mod en un `.zip` y envíalo. En Windows: botón derecho en la carpeta, «Comprimir en archivo ZIP». Quien lo reciba lo copia en su carpeta `mods` o lo importa desde el juego.
+
+Comparte solo dibujos y nombres que puedas compartir.
+
+## Si algo no funciona
+Un mod con errores no se carga, y el juego sigue sin él. La pantalla de título lo avisa y «Mods» dice qué falla.
+
+| Aviso | Qué hacer |
+|---|---|
+| «no se puede leer: hay un error en la línea 12» | Falta o sobra una coma o unas comillas cerca de esa línea |
+| «Falta manifest.json» | El `.zip` o la carpeta no lleva ese archivo |
+| «no existe en types» (o `moves`, `abilities`…) | Has escrito un `id` que no hay. Mira la lista en `paquetes/umbral/` |
+| «lleva el número 5, que es de "bicho_005"» | Para cambiar esa criatura usa `"id": "bicho_005"`. Para añadir otra, usa un número libre, desde 1001 |
+| La criatura sale como silueta | El GIF tiene que llamarse con su número, sin ceros: `7.gif` |
+| El mod no aparece | La carpeta no puede empezar por `_`. Con otro servidor que no sea `JUGAR.bat`, usa «Importar .zip» |
+
+---
+
+# Referencia completa
+Todo es opcional menos `manifest.json`. Escribe solo lo que cambias.
+
+```
+mi_mod/
+  manifest.json
+  creatures.json  learnsets.json  abilities.json  evolutions.json
+  moves.json  types.json  natures.json  items.json  assets.json
+  game.json  settings.json  trainers.json  relics.json
+  sprites/N.gif  sprites/N_accion.gif  sprites/N.json
+  iconos/ID.png
+```
+
+Los datos del juego base están en `paquetes/umbral/`, con los mismos nombres de archivo y de tabla. Las columnas y los valores permitidos de cada tabla están en `contenido/esquema.js`.
+
+## Reglas de seguridad
+Un mod solo lleva JSON, GIF y PNG. Cualquier otro archivo se ignora y nunca se ejecuta nada. Se rechaza un `.zip` con rutas que salgan de su carpeta, enlaces, contraseña o más de: 6000 archivos, 300 MB comprimido, 400 MB descomprimido, 25 MB por JSON o 8 MB por GIF.
+
+## manifest.json
+```json manifest.json
+{ "id": "mi_mod", "name": "Mi mod", "version": "1.0.0", "schema_version": 1, "game": false }
+```
+- `id`: minúsculas, números, `-` y `_`. No puede haber dos mods con el mismo.
+- `former_ids`: opcional. `{ "id_antiguo": "bicho_001" }` pasa el progreso guardado de un nombre a otro.
+
+## Cómo se junta con la base
+- **Por fila.** `creatures`, `moves`, `abilities`, `types`, `natures`, `items`, `status_conditions`: se busca la fila con el mismo `id` y se cambian solo los campos que escribas. Un campo a `null` se borra. Un `id` nuevo añade una fila.
+- **Por dueño.** `creature_stats`, `creature_types`, `creature_abilities`, `creature_encounters` y `learnsets` (por criatura), `move_effects` (por movimiento) y `evolutions` (por la criatura que evoluciona): si nombras a un dueño, **todas** sus filas de esa tabla se cambian por las tuyas.
+- Para dejar a un dueño sin filas: `"empty": { "evolutions": ["bicho_004"] }` en el archivo de esa tabla.
+- En las tablas por dueño puedes omitir el `id` de la fila.
+
+Las criaturas de la base son `bicho_001` a `bicho_1000`. **Conserva esos `id`** y cambia `name`: así la partida guardada sirve con cualquier mod. Las nuevas empiezan en el número 1001.
+
+## creatures.json
+```json creatures.json
+{
+  "schema_version": 1,
+  "creatures": [
+    { "id": "bicho_004", "name": "Lumino", "description": "Vive en las lámparas viejas.", "rarity": "rara", "basic_type_id": "fuego", "floats": true }
+  ],
+  "creature_stats": [
+    { "creature_id": "bicho_004", "hp": 84, "attack": 18, "defense": 15, "sp_attack": 24, "sp_defense": 17, "speed": 21 }
+  ],
+  "creature_types": [
+    { "creature_id": "bicho_004", "type_id": "fuego", "slot": 1 },
+    { "creature_id": "bicho_004", "type_id": "hada", "slot": 2 }
+  ],
+  "creature_encounters": [
+    { "creature_id": "bicho_004", "zone_id": "planta_1", "weight": 12 }
+  ]
+}
+```
+- `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes.
+- `basic_type_id`: el tipo de su Golpe. `floats`: flota.
+- `capture_rate`, `capture_rate_low`, `last_light_rate`: probabilidad de captura de 0 a 100 con casi toda la vida, con casi nada y tras vencerla. Vacío, la de su rareza.
+- `flees_at_round`: huye en esa ronda.
+- Escala de las características de la base: vida entre 70 y 115, ataques y defensas entre 14 y 30, velocidad entre 4 y 20. Si traes cifras de otro juego, redúcelas a esa escala.
+- Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
+
+Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `acero` `fuego` `agua` `planta` `electrico` `psiquico` `hielo` `dragon` `siniestro` `hada`.
+
+## learnsets.json
+```json learnsets.json
+{
+  "schema_version": 1,
+  "learnsets": [
+    { "creature_id": "bicho_004", "move_id": "llamarada", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "creature_id": "bicho_004", "move_id": "destello", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "creature_id": "bicho_004", "move_id": "savia", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "creature_id": "bicho_004", "move_id": "chispa_guia", "acquisition_method": "level_up", "acquisition_level": 3 },
+    { "creature_id": "bicho_004", "move_id": "cometa", "acquisition_method": "species_unlock", "acquisition_level": 5, "additional_conditions": { "points": 5 } }
+  ]
+}
+```
+- `level_up`: lo aprende sola al llegar a ese nivel de la partida. En combate lleva cuatro como mucho, además de Golpe. Dale al menos cuatro, dos de ellos a nivel 1.
+- `species_unlock`: se compra en el Umbrario con `points` caramelos, y luego lo aprende a ese nivel.
+- `learnable`: queda apuntado, sin usarse todavía.
+- Se sube más o menos un nivel por combate ganado, así que usa niveles bajos, no de 1 a 100.
+
+## moves.json
+```json moves.json
+{
+  "schema_version": 1,
+  "moves": [
+    { "id": "chispa_guia", "name": "Chispa guía", "description": "A veces paraliza", "type_id": "electrico", "category": "special", "power": 14, "accuracy": 95, "target": "opponent", "charge_cost": 1 }
+  ],
+  "move_effects": [
+    { "move_id": "chispa_guia", "effect": "damage" },
+    { "move_id": "chispa_guia", "effect": "apply_status", "phase": "hit", "chance": 0.3, "params": { "status": "paralisis" } }
+  ]
+}
+```
+- `category`: `physical`, `special`, `status`. `target`: `opponent`, `all_opponents`, `random_opponent`, `self`, `all_allies`.
+- `power`: en la base va de 9 a 38. `charge_cost`: carga que gasta, de 0 a 5. `accuracy` vacío: no falla. `pp` vacío: sin límite. `priority`: mayor va antes.
+- Un movimiento que pega necesita su efecto `damage`. Los efectos, las fases y las condiciones están explicados en [contenido/LEEME.md](contenido/LEEME.md#movimientos-efectos-que-se-combinan).
+- Estados: `quema` `veneno` `veneno_grave` `paralisis` `sueno` `congelado` `confusion` `aturdido` `parasito` `provoca` `animo` `debil` `freno`. Climas, con `set_field`: `aguacero` `canicula` `polvareda` `granizo` `oscuras`.
+
+## abilities.json
+```json abilities.json
+{
+  "schema_version": 1,
+  "abilities": [
+    { "id": "luz_calida", "name": "Luz cálida", "description": "Sus ataques de fuego pegan un 20% más", "effects": [{ "hook": "damage_dealt", "when": { "move.type": "fuego" }, "multiply": 1.2 }] }
+  ],
+  "creature_abilities": [
+    { "creature_id": "bicho_004", "ability_id": "luz_calida", "slot": "natural" }
+  ]
+}
+```
+- `slot`: `natural` (nace con una de ellas al azar) o `unlock` (se compra; `points` es su precio).
+- Los ganchos (`hook`) y sus campos están en `GANCHOS`, en `motor/habilidades.js`. Copia de `paquetes/umbral/abilities.json` uno que se parezca.
+
+## evolutions.json
+```json evolutions.json
+{
+  "schema_version": 1,
+  "evolutions": [{ "id": "lumino_evo", "from_creature_id": "bicho_004", "to_creature_id": "bicho_005" }],
+  "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
+}
+```
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos. Las evoluciones no salen salvajes.
+
+## items.json, natures.json y types.json
+```json items.json
+{
+  "schema_version": 1,
+  "items": [
+    { "id": "musgo_tibio", "name": "Musgo de cueva" },
+    { "id": "anillo_guia", "name": "Anillo guía", "description": "Quien lo lleva es un 10% más rápido", "price": 9, "icon": "pluma_serena", "held": [{ "hook": "speed", "multiply": 1.1 }], "weights": { "treasure": 1, "shop": 1 } }
+  ]
+}
+```
+- Para cambiar solo el nombre o el icono de un objeto de la base, usa su `id` (lista en `paquetes/umbral/items.json`) y pon el dibujo en `iconos/<id>.png`.
+- `held`: lo que hace al llevarlo equipado, con los mismos ganchos que las habilidades. `uses`: cuántas veces por combate.
+- `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`) y con cuánto peso.
+- `natures`: `{ "id", "name", "raises", "lowers" }`. `types`: `{ "id", "name", "color" }`, y `type_effectiveness`: `{ "attacking_type_id", "defending_type_id", "multiplier" }`.
+
+## game.json
+Quién sale en la partida. Escribe solo las claves que cambies; cada una sustituye a la de la base entera.
+```json game.json
+{
+  "starters": ["bicho_001", "bicho_002", "bicho_004"],
+  "zone_numbers": { "planta_1": [1, 40], "planta_2": [1, 80], "planta_3": [1, 151] }
+}
+```
+- `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
+- `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas.
+
+## settings.json, trainers.json y relics.json
+```json settings.json
+{ "genes": { "ivMax": 31 } }
+```
+`settings.json` cambia números de `combate/ajustes.json`, más `progreso` para los de `criaturas/progreso.json`. Solo claves que ya existen y con la misma forma.
+```json trainers.json
+{ "apagafaroles": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" } }
+```
+```json relics.json
+{ "ascua_viva": { "nombre": "Brasa eterna" } }
+```
+`trainers.json` cambia `nombre`, `oficio`, `descripcion`, `entrada` y `derrota` (los `id`, en `entrenadores/fichas.json`). `relics.json`, `nombre` y `texto` (en `roguelike/mejoras.json`).
+
+## sprites/N.json
+`pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). Las medidas salen solas del GIF: esto es para corregirlas.
+
+## Para un agente de IA
+1. Trabaja solo dentro de `mods/<tu mod>/`. No cambies `paquetes/`, `criaturas/` ni el código para meter contenido.
+2. Lee antes `paquetes/umbral/*.json`: los `id` de movimientos, habilidades, objetos y tipos tienen que existir ahí o en el propio mod.
+3. Genera los archivos con un programa si son muchas criaturas, y escribe UTF-8 sin BOM.
+4. Comprueba el mod antes de entregarlo: `node herramientas/revisa-mod.mjs mods/<tu mod>`. Dice los mismos errores que el juego.
+5. Para pasar un catálogo entero (`creatures.json`, `learnsets.json`…) a mod: `node herramientas/paquete-a-mod.mjs`, que explica su uso al principio.
+6. Los nombres o dibujos de otras marcas no van en el repositorio del juego. `mods/` está fuera de Git a propósito.

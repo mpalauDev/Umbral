@@ -4,82 +4,76 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 
 | Si Marc pide cambiar... | Toca | No hace falta abrir |
 |---|---|---|
-| Vida, tipos, ataques o texto de un bicho; añadir un bicho | `criaturas/bestiario.json` (una línea por bicho) | código |
-| Dibujo de un bicho | `criaturas/sprites/<ID>.png` | código |
+| Cualquier cosa de una especie concreta: nombre, tipos, características, movimientos, habilidades, evolución, dibujo | Un mod, en `mods/`. Se edita dentro del juego con «Editar fichas». Formato: `MODS.md` | código |
+| Las 1000 criaturas genéricas | `herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
+| Leer, juntar o validar mods / escribirlos desde el editor | `contenido/mods.js`, `mods-origen.js`, `zip.js` / `contenido/mods-escribe.js`, `editor/guardar.js` | |
+| Pantalla «Mods» y avisos del título | `interfaz/mods-ui.js` | |
+| Cuánto cuesta capturar cada especie, dónde sale y con qué peso | La ficha (`creatures.json`). Reglas: `motor/captura.js`, `roguelike/zonas.js`, `criaturas/progreso.js` | |
+| Quién sale de inicial, jefe, primer rival o en el equipo de un entrenador | `paquetes/umbral/game.json` | código |
+| Catálogo nuevo, o importar uno | Lee `contenido/LEEME.md`. Pantalla: `CATALOGOS.bat` (`catalogos/`) | motor |
+| Cuánta experiencia hace falta dentro de la run; caramelos que se ganan fuera; IV máximo | `criaturas/progreso.json` | |
+| Reglas de niveles, caramelos, IV, desbloqueos y naturalezas / subir de nivel y evolucionar en la partida | `criaturas/progreso.js` / `roguelike/crecer.js` | |
+| Hierba alta de las salas de captura: dibujo / qué pasa al pisarla | `escenario/mata.js` / `rivales_captura` y `asalta` en `roguelike/mazmorra.js` | |
+| Habilidades | `paquetes/umbral/abilities.json`; un gancho nuevo, en `motor/habilidades.js` | |
+| Dibujo de un bicho / silueta de los que no tienen | `sprites/<número>.gif` del mod / `criaturas/sprites/0.gif` | código |
 | Cómo se mueve o brilla un bicho en pantalla | `criaturas/actor.js` | combate |
-| Potencia, coste, efecto o texto de un ataque | `combate/ataques.json` | `battle.js` |
-| Tabla de 18 tipos | `combate/tipos.json` | |
+| Potencia, coste, efecto o texto de un ataque; estados alterados | `paquetes/umbral/moves.json`; una clase de efecto nueva, en `motor/efectos.js` | `battle.js` |
+| Tabla de 18 tipos, su color y su icono | `paquetes/umbral/types.json` | |
 | Carga, quemadura, IVs, naturalezas, % de captura, timer | `combate/ajustes.json` | |
-| Reglas del combate, daño, IA rival | `combate/reglas.js` (sin gráficos) | `battle.js` |
+| Reglas del combate y daño / IA rival | `motor/motor.js` / `motor/ia.js` (sin gráficos y sin nombres propios) | `battle.js` |
+| Leer, validar o activar catálogos | `contenido/cargador.js`, `contenido/validador.js`; tablas y columnas, en `contenido/esquema.js` | |
 | Desarrollo del combate en pantalla, cámara, captura | `combate/battle.js` | |
-| Animación de un ataque | `combate/animaciones.js` | |
-| Aspecto de las salas: muros, suelo, vegetación, cofres | `escenario/world.js` (temas y piezas), `escenario/salas.js` (salas y pasillos) | roguelike |
+| Animación de un ataque | Cuál usa: `paquetes/umbral/assets.json` (`move_animation`). La animación: `combate/animaciones.js` | |
+| Colores, luz y ambiente del escenario; estilo nuevo | `escenario/estilos/<estilo>.json` | código |
+| Piezas de las salas: muros, suelo, vegetación, cofres | `escenario/world.js` (piezas), `escenario/salas.js` (salas y pasillos) | roguelike |
+| Plantas de la partida: cuántas, en qué orden, estilo, dificultad, qué números salen (`numeros`) | `roguelike/plantas.json` | |
+| Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
+| Habilidades del personaje al vencer jefes: romper rocas, velocidad, ver el mapa | `roguelike/dones.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
+| Pasos con rocas y rejas de atajo | Dónde salen: `roguelike/pisos.js`. Romperlos: `golpear` en `escenario/piso-vivo.js` | |
+| Escenas de primera vez vista y primera captura; cartel de planta | `primera` y `planta` en `interfaz/ui.js` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
-| Dificultad, precios de la tienda, jefes, primeros rivales | `roguelike/partida.json` | |
+| Dificultad y precios de la tienda | `roguelike/partida.json` | |
 | Reliquias y mejoras permanentes | `roguelike/mejoras.json` | |
-| Objetos de la mochila | `roguelike/objetos.json` | |
-| Entrenadores: frases y nombre / equipos y dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
+| Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
+| Naturalezas | `paquetes/umbral/natures.json` | |
+| Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
 | Placas, órdenes de combate, avisos | `interfaz/ui.js`, `interfaz/style.css` | |
-| Menú: mochila, mapa, equipo, mejoras, Umbrario | `interfaz/menu.js`, `interfaz/menu.css`; dibujos en `interfaz/menu-arte.js` | |
-| Minimapa; iconos y colores de tipo | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
+| Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
+| Menú: mochila, mapa, equipo, mejoras, Umbrario | `interfaz/menu.js`, `interfaz/menu.css`; árbol de progreso en `interfaz/progreso-ui.js`; dibujos en `interfaz/menu-arte.js` | |
+| Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Presala: elegir starter, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins de la farolera | `refugio/sala.js`; `refugio/skins.js` | |
+| Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |
 | Movimiento, controles, arranque, partida nueva | `nucleo/game.js` | |
 | Luz, píxeles, bloom / partículas / la protagonista | `render/gfx.js` / `render/fx.js` / `render/models.js` | |
 
-Otros: `nucleo/datos.js` junta los JSON en `game.D`; `nucleo/util.js` son utilidades; `render/sculpt.js` esculpe las mallas; `vendor/` es Three.js (no abrir).
+Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSON en `game.D`; `nucleo/util.js` son utilidades; `render/sculpt.js` esculpe las mallas; `vendor/` es Three.js (no abrir).
 
-## Bestiario
-`criaturas/bestiario.json` es la única lista de bichos. `id` es el número; `clave` es el nombre que usa el código y las partidas guardadas, no lo cambies.
-- Sprite: `criaturas/sprites/017.png` para el ID 17. Tira de 4 fotogramas en fila, mirando a la izquierda. `017_accion.png` (0-1 cargan, 2-3 reciben daño) se usa si en `sprite` pone `"accion": true`.
-- `criaturas/sprites/gif/017.gif` es la misma animación para verla con doble clic. El juego no la usa.
-- `sprite`: `celda` es el lado del fotograma, `pies` la línea del suelo, `alto` y `ancho` el cuerpo, `cara` el centro del retrato, `aura` el color de su luz (`luz` en los nueve primeros).
-- Bicho nuevo: línea con el siguiente ID, su PNG, y sus ataques en `combate/ataques.json`. Si es jefe, también en `roguelike/partida.json`. Los IDs no se reutilizan ni se reordenan.
+## Base, mods y quién lleva qué
+**El juego base solo lleva contenido genérico o propio.** Ningún archivo del repositorio contiene nombres, textos o imágenes de otras marcas.
+- `paquetes/umbral/`: 1000 criaturas `bicho_001`… generadas por `herramientas/generar-base.mjs`, con movimientos, habilidades, objetos y naturalezas propios. No se editan a mano. Los `id` no se cambian: las partidas guardadas dependen de ellos.
+- `mods/`: los de cada uno. Git la ignora. **Al actualizar la carpeta de alguien, `mods/` no se toca nunca.** Marc lleva sus criaturas en su mod; Claude lleva la lógica. Si un cambio pide otro formato, se convierte su mod tal como está allí, con copia antes, y se le dice.
+- `mods-ejemplo/`: las 38 criaturas originales de Umbral y una plantilla vacía.
+- Antes de subir nada, comprueba que no va contenido ajeno.
 
-| ID | Nombre | Clave | Tipos | Rareza |
-|---|---|---|---|---|
-| 001 | Brasilla | `brasilla` | fuego | inicial |
-| 002 | Candilo | `candilo` | siniestro, hada | rara |
-| 003 | Torrecol | `torrecol` | roca, planta | comun |
-| 004 | Cofrejo | `cofrejo` | agua, roca | comun |
-| 005 | Calderana | `calderana` | veneno, fuego | comun |
-| 006 | Gelmo | `gelmo` | agua, fantasma | rara |
-| 007 | Borrasco | `borrasco` | electrico, agua | comun |
-| 008 | Geodillo | `geodillo` | roca, hada | rara |
-| 009 | Polibro | `polibro` | bicho, psiquico | rara |
-| 010 | Ginkito | `ginkito` | planta | comun |
-| 011 | Jabrasa | `jabrasa` | fuego, lucha | comun |
-| 012 | Mantarola | `mantarola` | agua, volador | comun |
-| 013 | Voltavispa | `voltavispa` | bicho, electrico | rara |
-| 014 | Teterror | `teterror` | fantasma, veneno | rara |
-| 015 | Rubidón | `rubidon` | roca, dragon | rara |
-| 016 | Florimán | `floriman` | planta, agua | comun |
-| 017 | Pandascua | `pandascua` | fuego | comun |
-| 018 | Coralina | `coralina` | agua, hada | comun |
-| 019 | Voltílope | `voltilope` | electrico | comun |
-| 020 | Murciluna | `murciluna` | psiquico, volador | rara |
-| 021 | Volcangrejo | `volcangrejo` | fuego, roca | comun |
-| 022 | Nivúho | `nivuho` | hielo, volador | rara |
-| 023 | Bambulín | `bambulin` | planta, lucha | comun |
-| 024 | Petalis | `petalis` | bicho, hada | rara |
-| 025 | Rinoro | `rinoro` | acero, tierra | rara |
-| 026 | Fauceluz | `fauceluz` | agua, siniestro | rara |
-| 027 | Campánima | `campanima` | fantasma, acero | rara |
-| 028 | Raptrino | `raptrino` | dragon, volador | rara |
-| 029 | Algodalpa | `algodalpa` | hada, normal | comun |
-| 030 | Relojión | `relojion` | tierra, veneno | rara |
-| 031 | Otociervo | `otociervo` | planta, normal | comun |
-| 032 | Panterrayo | `panterrayo` | electrico, siniestro | rara |
-| 033 | Mesatuga | `mesatuga` | tierra, roca | comun |
-| 034 | Solalcón | `solalcon` | fuego, volador | rara |
-| 035 | Jadragón | `jadragon` | agua, dragon | rara |
-| 036 | Magmatón | `magmaton` | fuego, lucha | jefe |
-| 037 | Eclipsar | `eclipsar` | hada, volador | jefe |
-| 038 | Abismar | `abismar` | agua, dragon | jefe |
+Reglas de los datos (el detalle, en `MODS.md`):
+- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` está apuntado sin usarse. Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
+- Toda la familia comparte los caramelos y los desbloqueos de la primera forma. Las evoluciones no salen salvajes.
+- Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
+- `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.
+
+## Sprites
+Van en el mod, en `sprites/17.gif` para el número 17, sin ceros delante: un GIF con fondo transparente, mirando a la izquierda, recortado al cuerpo. Los nuevos, de unos 40 píxeles de lado y 16 colores. Vale cualquier número de fotogramas y se respeta la duración de cada uno.
+- Las medidas salen del GIF. `sprites/17.json` las corrige con `pies` (línea del suelo), `alto`, `ancho`, `cara` (centro del retrato), `escala`, y `aura` es el color de su luz.
+- Sin archivo, o roto: sale la silueta de `criaturas/sprites/0.gif`.
+- `17_accion.gif` (fotogramas 0-1 cargan, 2-3 reciben daño) es opcional.
+
+## Estilos y plantas
+Un estilo nuevo es una copia de `escenario/estilos/ruinas.json` con otro nombre: `salas` son los ambientes que se reparten por la planta y `jefe` el de la sala final. Se pone en una planta con `"estilo"` en `roguelike/plantas.json`. Al vencer al jefe se baja a la siguiente; la última termina la partida.
 
 ## Probar
-En Windows, doble clic en `JUGAR.bat`. En otro sistema, `python3 -m http.server` en esta carpeta. Abrir `index.html` directamente no funciona. Marc prueba el juego: sin partidas automáticas ni simulaciones, basta con ver que carga.
+En Windows, doble clic en `JUGAR.bat`; el editor de fichas se abre desde el título o el Umbrario del Refugio, y también con `EDITOR.bat`. Los catálogos, con `CATALOGOS.bat`. En otro sistema, `python3 -m http.server` en esta carpeta. Abrir `index.html` directamente no funciona. Con `python3` no se leen las carpetas de `mods/`, solo los `.zip` importados desde el título. Marc prueba el juego: sin partidas automáticas ni simulaciones, basta con ver que carga. Al tocar `motor/`, `contenido/` o `paquetes/`, pasa `npm test` (Node 20 o más, unos segundos). `pruebas/legado/` es el motor y los datos de antes: sirve para comprobar que el combate da lo mismo y no se toca.

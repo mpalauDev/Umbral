@@ -2,44 +2,71 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { U, sheet, sprite, RIGHT, BACK } from '../render/gfx.js';
 import { clamp, damp, lerp, hex } from '../nucleo/util.js';
-const GLOW = {
-  brasilla: (r, g, b, x, y) => r > 225 && g > 105 && b < 170 && x > 38 && y < 46 ? .8 : r > 240 && g > 170 && b < 170 ? .55 : 0,
-  candilo: (r, g, b, x, y) => y > 50 && r > 230 && g > 140 ? .95 : r > 240 && g > 200 && b < 170 ? .7 : 0,
-  torrecol: (r, g, b, x, y) => x > 38 && x < 48 && y > 18 && y < 31 && r > 220 ? .95 : 0,
-  calderana: (r, g, b, x, y) => y > 49 && r > 200 && g > 60 ? .9 : g > 200 && r < 190 && b < 120 ? .4 : 0, borrasco: (r, g, b) => r > 230 && g > 205 && b < 130 ? .8 : 0, gelmo: (r, g, b, x) => b > 240 && r > 150 && x < 32 ? .5 : 0, geodillo: (r, g, b) => r > 220 && b > 190 && g < 190 ? .4 : 0, polibro: (r, g, b) => g > 200 && b > 190 && r < 150 ? .6 : 0, cofrejo: (r, g, b, x) => x > 36 && r > 240 && g > 200 && b < 120 ? .3 : 0
-};
+import { TC } from '../interfaz/icons.js';
+import { leerGif, mideGif, tira } from './gif.js';
+import { crearRecursos } from '../motor/recursos.js';
+// Lo que brilla solo en un dibujo: lista "glow" de su recurso. Vale la primera regla que cumple el píxel (r, g, b, x, y)
+const deReglas = L => (r, g, b, x, y) => { const p = { r, g, b, x, y }; for (const q of L) if (Object.entries(q.above || {}).every(([k, v]) => p[k] > v) && Object.entries(q.below || {}).every(([k, v]) => p[k] < v)) return q.v; return 0; }, GLOW = {};
 const BASE = { celda: 64, pies: 61, alto: 55, ancho: 52, cara: [32, 30] };   // para lo que no es un bicho (entrenadores)
-export const AURA = {}, SPR = {}, medidas = id => SPR[id] || BASE;
-// Archivo del bicho: criaturas/sprites/<ID de tres cifras>.png, y _accion.png si en el bestiario lleva "accion": true
-export const rutaSprite = (id, accion) => `criaturas/sprites/${String(SPR[id].num).padStart(3, '0')}${accion ? '_accion' : ''}.png`;
-// Medidas y luz de cada hoja, del campo "sprite" del bestiario. "luz" es la luz tal cual; si no hay, sale de "aura"
-export function registra(criaturas) { for (const [id, { num, sprite: s }] of Object.entries(criaturas)) { SPR[id] = { ...s, num }; if (s.luz) { AURA[id] = s.luz; continue; } const c = hex(parseInt(s.aura.slice(1), 16)), m = Math.max(...c); AURA[id] = c.map(v => v / m * 1.15); GLOW[id] = brillo(c); } }
+// Los dibujos salen de assets.json (motor/recursos.js decide cuál toca). Medidas, luz y brillo van en "meta" y son opcionales: si faltan, salen del propio dibujo
+export const AURA = {}, SPR = {}, medidas = id => SPR[id]?.pies ? SPR[id] : { ...BASE, ...SPR[id] };
+let R = null, base = ''; const rutaDe = a => /^(data|blob):/.test(a.path) ? a.path : a.path.startsWith('/') ? a.path.slice(1) : base + a.path;
+export const rutaSprite = id => { const s = SPR[id]; return s.tira ? fullPortrait(id) : s.foto ? rutaDe(s.foto) : PUNTO; };
+const PUNTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// variantes: { especie: variante } que se quiere ver; sin ella, el dibujo normal
+export function registra(D, recursos, carpeta, variantes = {}) {
+  R = crearRecursos(recursos); base = carpeta;
+  for (const id of [...Object.keys(D.criaturas), ...D.formas]) {
+    const { num, tipos, formaDe } = D.criaturas[id], op = { especie: formaDe, variante: variantes?.[formaDe ?? id] }, L = R.candidatos(id, 'idle', op), s = { aura: TC[tipos[0]] || '#ffffff', ...L[0]?.meta };
+    SPR[id] = { ...s, num, op, L, foto: L[0] ?? R.silueta, falta: !L.length };
+    if (s.glow) GLOW[id] = deReglas(s.glow); if (s.luz) { AURA[id] = s.luz; continue; } const c = hex(parseInt(s.aura.slice(1), 16)), m = Math.max(...c); AURA[id] = c.map(v => v / m * 1.15); GLOW[id] ||= brillo(c);
+  }
+}
 // Lo que brilla solo en las criaturas nuevas: lo muy vivo que se parece al color de su aura
 const brillo = c => { const l = Math.hypot(...c); return (r, g, b) => { const M = Math.max(r, g, b), m = Math.min(r, g, b); if (M < 225 || M - m < 95) return 0; const k = (r * c[0] + g * c[1] + b * c[2]) / (Math.hypot(r, g, b) * l); return k > .965 ? .7 : k > .93 ? .4 : 0; }; };
 const sheets = {}, imgs = {}, cola = {};
+// GIF animado, o una imagen quieta o en tira: meta.columns dice cuántos fotogramas trae y meta.ms cuánto dura cada uno
+const pide = async a => {
+  const src = rutaDe(a), r = await fetch(src); if (!r.ok) throw new Error('No se encuentra ' + src); const b = await r.arrayBuffer(); if (String.fromCharCode(...new Uint8Array(b, 0, 3)) === 'GIF') return leerGif(b);
+  const i = await createImageBitmap(new Blob([b])), n = a.meta?.columns || 1, w = Math.floor(i.width / n), h = i.height, c = document.createElement('canvas'); c.width = i.width; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }), ms = a.meta?.ms || 200; x.drawImage(i, 0, 0);
+  return { w, h, cuadros: Array.from({ length: n }, (_, k) => x.getImageData(k * w, 0, w, h).data), orden: Array.from({ length: n }, (_, k) => [k, ms]), total: n * ms, tira: true };
+};
+// El primer candidato que se pueda leer. Un dibujo que falta o está roto se anota en la consola y se pasa al siguiente
+const primero = async L => { for (const a of L) try { return [a, await pide(a)]; } catch (e) { console.warn(e.message); } return []; };
+// Sin dibujo ni silueta en el paquete sale este bulto oscuro: un bicho nunca puede quedar invisible
+const vacio = () => { const q = new Uint8ClampedArray(64 * 64 * 4); for (let y = 22; y < 62; y++) for (let x = 0; x < 64; x++) { const d = Math.hypot((x - 31.5) / 17, (y - 44) / (y < 44 ? 22 : 18)); if (d < 1) q.set(d > .88 ? [132, 104, 176, 255] : [52, 38, 78, 255], (y * 64 + x) * 4); } return { w: 64, h: 64, cuadros: [q], orden: [[0, 1000]], total: 1000 }; };
 const imagen = async (k, src) => { if (imgs[k]) return imgs[k]; const i = new Image(); i.src = src; await i.decode(); return imgs[k] = i; };
-const hoja = (k, img, glow, pies) => { sheets[k] = sheet(img, 4, glow); if (pies) sheets[k].foot = img.height - pies; };
-// Carga perezosa: cada criatura se pide una sola vez, y el jefe trae también su hoja de acción
-export const loadCreature = id => cola[id] ||= (async () => { const s = medidas(id), g = GLOW[id] || (() => 0), i = await imagen(id, rutaSprite(id)), a = s.accion && await imagen(id + '_a', rutaSprite(id, true)); hoja(id, i, g, s.pies); if (a) { await new Promise(r => setTimeout(r, 0)); hoja(id + '_a', a, g, s.pies); } })();
+const hoja = (k, img, glow, pies, g) => { const s = sheets[k] = sheet(img, g ? g.cuadros.length : 4, glow); if (pies) s.foot = img.height - pies; if (g) { s.orden = g.orden; s.total = g.total; } };
+// Fotograma que toca a los t segundos, con la duración que trae cada uno en el GIF
+const cuadro = (s, t) => { let m = t * 1000 % s.total; for (const [n, d] of s.orden) if ((m -= d) < 0) return n; return 0; };
+// Carga perezosa: cada criatura se pide una sola vez. Reposo primero y después lo demás: ataque, daño, victoria y espalda, si los tiene
+export const loadCreature = id => cola[id] ||= (async () => {
+  const s = SPR[id], g = GLOW[id] || (() => 0); let [a, f] = await primero(s.L); if (!f) { [a, f] = await primero(R.silueta ? [R.silueta] : []); s.falta = true; } if (!f) f = vacio(); s.foto = a ?? null; s.tira = !!f.tira && f.cuadros.length > 1 || !a;
+  // Las medidas de la ficha solo valen si son de este dibujo; si se cambió el GIF por otro de distinto tamaño, manda el dibujo
+  const suyas = s.celda === undefined || s.celda === f.h; for (const [k, v] of Object.entries(mideGif(f))) s[k] = suyas ? s[k] ?? v : v; imgs[id] = tira(f); hoja(id, imgs[id], g, s.pies, f); if (s.falta) return;
+  const hechas = new Map(), H = s.hojas = {};
+  for (const p of ['attack', 'hurt', 'victory', 'back']) { const [q, d] = await primero(R.candidatos(id, p, s.op)); if (!d) continue; const k = `${id}|${rutaDe(q)}`; if (!hechas.has(k)) { await new Promise(r => setTimeout(r, 0)); hoja(k, tira(d), g, d.h === f.h ? s.pies : mideGif(d).pies, d); hechas.set(k, 1); } H[p] = { s: sheets[k], f: q.frames?.map(i => d.orden[Math.min(i, d.orden.length - 1)][0]) }; }
+})();
 export const necesita = ids => Promise.all([...new Set(ids.filter(Boolean))].map(loadCreature));
 export const cargada = id => !!imgs[id];
-const recorte = (id, x, y, n) => { const c = document.createElement('canvas'); c.width = c.height = n; if (imgs[id]) c.getContext('2d').drawImage(imgs[id], x, y, n, n, 0, 0, n, n); return c.toDataURL(); };
+const recorte = (id, x, y, n) => { const c = document.createElement('canvas'); c.width = c.height = n; if (imgs[id]) { const W = SPR[id]?.celdaX || imgs[id].height, a = Math.max(0, x), b = Math.min(W, x + n); c.getContext('2d').drawImage(imgs[id], a, 0, b - a, imgs[id].height, a - x, -y, b - a, imgs[id].height); } return c.toDataURL(); };
 // Retrato de la cabeza, siempre a escala 1 en su lienzo
-export function portrait(id, w) { const s = medidas(id), n = w || (s.celda === 64 ? 40 : s.celda === 96 ? 48 : 72), k = v => Math.round(Math.max(0, Math.min(s.celda - n, v - n / 2))); return recorte(id, k(s.cara[0]), k(s.cara[1]), n); }
-export const fullPortrait = id => recorte(id, 0, 0, medidas(id).celda);
+export function portrait(id, w) { const s = medidas(id), W = s.celdaX || s.celda, H = s.celda, L = Math.max(W, H), n = w || (L < 48 ? L : L < 96 ? 40 : L < 128 ? 48 : 72), k = (v, m) => m <= n ? Math.round((m - n) / 2) : Math.round(Math.max(0, Math.min(m - n, v - n / 2))); return recorte(id, k(s.cara[0], W), k(s.cara[1], H), n); }
+export const fullPortrait = id => { const s = medidas(id), W = s.celdaX || s.celda, n = Math.max(W, s.celda); return recorte(id, (W - n) >> 1, (s.celda - n) >> 1, n); };
 let vacia; const blanco = () => vacia ||= (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 2; return sheet(c, 4, () => 0); })();
 let nid = 200;
 export class Actor {
   constructor(game, id, def) {
-    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; const M = this.md = medidas(id); this.w = M.ancho * U; this.rs = this.big ? 1.75 : Math.max(.78, this.w * .36); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fly = def.vuela ? .28 : 0; this.fps = M.fps || (def.vuela ? 8 : 5); this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.wob = 0;
-    this.m = sprite(sheets[id] || blanco(), nid = nid >= 250 ? 201 : nid + 1); this.h = M.celda === 64 ? 1.95 : M.alto * U * 1.155; if (!sheets[id]) loadCreature(id).then(() => this.viste()); // si aún no ha llegado su hoja, aparece en cuanto llegue
+    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fly = def.vuela ? .28 : 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
+    this.m = sprite(sheets[id] || blanco(), nid = nid >= 250 ? 201 : nid + 1); if (!sheets[id]) loadCreature(id).then(() => this.viste()); // si aún no ha llegado su hoja, aparece en cuanto llegue
     this.u = this.m.material.uniforms; game.gfx.scene.add(this.m); this.sh = game.fx.quad(7, { p: this.pos, s: this.rs, flat: 1, d: 1e9, ramp: 'polvo', order: -1 });
     this.light = { p: new THREE.Vector3(), c: AURA[id] || [1, .8, .5], r: this.big ? 7 : 3.8, i: 0, pri: 2 }; game.gfx.lights.push(this.light);
   }
+  medir() { const M = this.md = medidas(this.id), e = this.esc = M.escala || 1; this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.celda === 64 ? 1.95 : M.alto * U * 1.155) * e; }
   get mid() { return this.pos.clone().setY(this.y + this.fly + this.h * (this.big ? .44 : .487)); }
   get top() { return this.pos.clone().setY(this.y + this.fly + this.h); }
-  viste() { if (this.off) return; const s = sheets[this.id], n = sprite(s, 0); this.m.geometry.dispose(); this.m.geometry = n.geometry; n.material.dispose(); this.hojaDe(s); }
-  hojaDe(s) { this.u.tC.value = s.tC; this.u.tN.value = s.tN; }
+  viste() { if (this.off) return; this.medir(); const s = sheets[this.id], n = sprite(s, 0); this.m.geometry.dispose(); this.m.geometry = n.geometry; n.material.dispose(); this.hojaDe(s); }
+  hojaDe(s) { if (this.hj === s) return; if (this.hj && (this.hj.fw !== s.fw || this.hj.h !== s.h || this.hj.foot !== s.foot)) { this.m.geometry.dispose(); this.m.geometry = sprite(s, 0).geometry; } this.u.tC.value = s.tC; this.u.tN.value = s.tN; this.u.uFrames.value = s.frames; this.hj = s; }
   face(d) { this.flip = d > 0 ? 1 : 0; }              // +1 mira a la derecha de la pantalla
   squash(x, y) { this.sx = x; this.sy = y; }
   hit(power = 1) { this.flash = this.big ? .45 : this.md.celda > 64 ? .8 : 1; this.wob = .28 * power; this.squash(1.25, .75); this.hitp = 1; this.hurt = .42; }
@@ -49,12 +76,12 @@ export class Actor {
     this.sx = damp(this.sx, this.tx, 16, dt); this.sy = damp(this.sy, this.ty, 16, dt); u.uFlash.value = this.flash; u.uDis.value = this.dis; this.m.visible = this.vis && this.dis < 1;
     const bob = this.fly ? Math.round(Math.sin(this.t * 2.2) * 2.5) * U : 0, w = Math.sin(this.t * 60) * this.wob;
     this.m.position.copy(this.pos); this.m.position.y = this.y + this.fly + bob; this.m.position.addScaledVector(RIGHT, w);
-    this.hurt = Math.max(0, this.hurt - dt); const al = sheets[this.id + '_a'], ac = al && !this.trainer && (this.hurt > 0 ? 2 : this.wind > 0 || this.cast > 0 ? 0 : -1); // el jefe tiene fotogramas de carga y de dolor
-    if (al && !this.trainer && sheets[this.id]) this.hojaDe(ac < 0 ? sheets[this.id] : al);
-    { u.uFrame.value = al && !this.trainer && ac >= 0 ? ac + Math.floor(this.t * 9) % 2 : Math.floor(this.t * this.fps) % 4; u.uFlip.value = this.flip; u.uXf.value.set(this.sx, this.sy, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
+    // Animación que toca: daño, ataque, victoria o reposo. Las que la criatura no tiene se ven como el reposo
+    this.hurt = Math.max(0, this.hurt - dt); this.celebra = Math.max(0, this.celebra - dt); const H = !this.trainer && SPR[this.id]?.hojas, S = sheets[this.id], al = S && H ? this.hurt > 0 && H.hurt || (this.wind > 0 || this.cast > 0) && H.attack || this.celebra > 0 && H.victory || this.flip && H.back : null, dorso = !!al && al === H.back; if (S && !this.trainer) this.hojaDe(al ? al.s : S);
+    { u.uFrame.value = al ? al.f ? al.f[Math.floor(this.t * 9) % al.f.length] : cuadro(al.s, this.t) : S?.orden ? cuadro(S, this.t) : Math.floor(this.t * this.fps) % 4; u.uFlip.value = dorso ? 0 : this.flip; u.uXf.value.set(this.sx * this.esc, this.sy * this.esc, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
     const s = this.sh; s.m.position.set(this.pos.x, .035, this.pos.z); const k = this.rs * clamp(1 - this.y * .16, .35, 1) * (this.fly ? .8 : 1); s.m.scale.set(k, k, k); s.o.a = this.vis ? 1 - this.dis : 0;
-    this.light.p.copy(this.mid); if (!this.big) this.light.p.addScaledVector(BACK, -.4).addScaledVector(RIGHT, this.id === 'brasilla' ? (this.flip ? -.6 : .6) : 0); this.light.i = this.vis ? (this.big ? 1.3 : this.id === 'brasilla' || this.id === 'candilo' ? 1 : .55) * (1 - this.dis) * this.lit * (.92 + .08 * Math.sin(this.t * 11)) : 0;
-    if (this.id === 'brasilla' && this.vis && this.dis < .1 && Math.random() < dt * 9) { const p = this.m.position.clone().addScaledVector(RIGHT, (this.flip ? -1 : 1) * .6); this.g.fx.p(p.x, p.y + 1.1 + Math.random() * .5, p.z, { vy: .8, vx: (Math.random() - .5) * .5, l: .7, s: 2, s2: 1, ramp: 'fuego', sw: 3 }); }
+    this.light.p.copy(this.mid); if (!this.big) this.light.p.addScaledVector(BACK, -.4).addScaledVector(RIGHT, (this.flip ? -1 : 1) * (this.md.light_side || 0)); this.light.i = this.vis ? (this.big ? 1.3 : this.md.light_power ?? .55) * (1 - this.dis) * this.lit * (.92 + .08 * Math.sin(this.t * 11)) : 0;
+    if (this.md.embers && this.vis && this.dis < .1 && Math.random() < dt * 9) { const p = this.m.position.clone().addScaledVector(RIGHT, (this.flip ? -1 : 1) * .6); this.g.fx.p(p.x, p.y + 1.1 + Math.random() * .5, p.z, { vy: .8, vx: (Math.random() - .5) * .5, l: .7, s: 2, s2: 1, ramp: this.md.embers, sw: 3 }); }
   }
   dispose() { if (this.off) return; this.off = true; this.g.actors.delete(this); this.g.gfx.scene.remove(this.m); this.sh.kill = true; const L = this.g.gfx.lights, i = L.indexOf(this.light); if (i >= 0) L.splice(i, 1); this.m.geometry.dispose(); this.m.material.dispose(); }
 }

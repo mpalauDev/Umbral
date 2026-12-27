@@ -54,11 +54,6 @@
    "jefe"
   ],
   "primera": {
-   "criaturas": [
-    "torrecol",
-    "polibro",
-    "gelmo"
-   ],
    "multVida": 0.55,
    "multAtaque": 0.6
   },
@@ -66,6 +61,7 @@
    "multVida": 0.7,
    "multAtaque": 0.8
   },
+  "enemigos": {"nota": "Rivales de más según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. captura: salvajes por encima de dos. entrenador: criaturas por encima de su equipo. porPlanta: salvajes de más en cada planta. vidaPorExtra: por cuánto se multiplica la vida de todos por cada uno de más.", "captura": [[0, 0], [0.4, 1], [0.7, 2]], "entrenador": [[0, 0], [0.6, 1]], "porPlanta": 1, "max": 5, "vidaPorExtra": 0.9},
   "curaTrasCombate": 0.2,
   "vidaAlRevivir": 0.25,
   "curaHoguera": 0.4,
@@ -75,80 +71,8 @@
    "multVida": 1.2,
    "multAtaque": 0.95
   },
-  "segunda": {
-   "criaturas": [
-    "torrecol",
-    "polibro",
-    "gelmo",
-    "candilo"
-   ]
-  },
-  "starters": {
-   "brasilla": {
-    "primera": [
-     "polibro",
-     "ginkito",
-     "voltavispa",
-     "floriman",
-     "voltilope",
-     "nivuho",
-     "bambulin",
-     "petalis",
-     "campanima",
-     "algodalpa",
-     "otociervo"
-    ]
-   },
-   "candilo": {
-    "primera": [
-     "torrecol",
-     "cofrejo",
-     "gelmo",
-     "borrasco",
-     "polibro",
-     "ginkito",
-     "jabrasa",
-     "mantarola",
-     "rubidon",
-     "pandascua",
-     "coralina",
-     "voltilope",
-     "murciluna",
-     "volcangrejo",
-     "bambulin",
-     "fauceluz",
-     "raptrino",
-     "otociervo",
-     "panterrayo",
-     "mesatuga",
-     "jadragon"
-    ]
-   },
-   "torrecol": {
-    "primera": [
-     "torrecol",
-     "cofrejo",
-     "calderana",
-     "borrasco",
-     "geodillo",
-     "ginkito",
-     "mantarola",
-     "floriman",
-     "coralina",
-     "voltilope",
-     "murciluna",
-     "volcangrejo",
-     "fauceluz",
-     "raptrino",
-     "algodalpa",
-     "otociervo",
-     "mesatuga",
-     "solalcon"
-    ]
-   }
-  },
   "startersElegidos": 2,
-  "notaPrimera": "Primera sala de captura: un salvaje de starters[a].primera y otro de starters[b].primera, distintos y que no tengas. Después, dos al azar que no tengas, sin Brasilla.",
+  "notaPrimera": "Primera sala de captura: un salvaje de la lista de cada inicial (first_encounters en game.json del catálogo), distintos y que no tengas. Después, dos al azar que no tengas.",
   "jefes": {
    "multAtaque": 1.1,
    "nivelExtra": 0,
@@ -156,30 +80,7 @@
     "multVida": 0.65,
     "multAtaque": 0.85
    },
-   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres.",
-   "lista": {
-    "magmaton": {
-     "multVida": 2.5,
-     "escolta": [
-      "volcangrejo",
-      "jabrasa"
-     ]
-    },
-    "eclipsar": {
-     "multVida": 3.2,
-     "escolta": [
-      "solalcon",
-      "nivuho"
-     ]
-    },
-    "abismar": {
-     "multVida": 3.3,
-     "escolta": [
-      "fauceluz",
-      "mantarola"
-     ]
-    }
-   }
+   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres. Quiénes son, en bosses de game.json."
   }
  }
 }

@@ -1,0 +1,8 @@
+{
+  "nota": "Las plantas de la partida, en orden: al vencer al jefe de una se baja a la siguiente, y la última termina la partida. estilo: ficha de escenario/estilos. nivelExtra: niveles de más para los rivales. id: el nombre que usan las fichas para decir cuánto sale cada bicho ahí; no se cambia. jefes y criaturas (opcionales): los ID que pueden salir; si faltan, salen todos. numeros: del primero al último que pueden aparecer ahí, como salvajes, de entrenador, escolta o jefe; un mod lo cambia con zone_numbers en su game.json (null: sin límite).",
+  "lista": [
+    {"id": "planta_1", "nombre": "Planta 1", "estilo": "ruinas", "nivelExtra": 0, "numeros": [1, 151]},
+    {"id": "planta_2", "nombre": "Planta 2", "estilo": "ruinas", "nivelExtra": 0, "numeros": [1, 151]},
+    {"id": "planta_3", "nombre": "Planta 3", "estilo": "ruinas", "nivelExtra": 0, "numeros": [1, 151]}
+  ]
+}

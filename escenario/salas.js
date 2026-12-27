@@ -8,7 +8,7 @@ import { THEMES, col, merge, block, at, jarG } from './world.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI2 = Math.PI / 2;
 export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0 };
-const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
+export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
 function entorno(th) {
@@ -94,8 +94,9 @@ export function construirSala(s, { dark = false } = {}) {
       for (const q of [-1, 1]) for (let k = 0; k < 3; k++) (k ? mStone : stone).push(col(at(block(.72, .6, 1.0), ...W(u + q * 1.7, .32 + k * .6, .12), ry), th.wall[k % 2 ? 0 : 1]));
       stone.push(col(at(block(3.0, .1, 1.3), ...W(u, .02, .3), ry), th.wall[0]));
       const bars = []; for (let k = -3; k <= 3; k++) bars.push(col(at(new THREE.CylinderGeometry(.07, .07, 3.4, 5), ...W(u + k * .42, 1.7)), 0x4a4058), col(at(new THREE.ConeGeometry(.12, .25, 5), ...W(u + k * .42, .1), 0, Math.PI), 0x8a7a98)); for (const y of [.9, 2.2]) bars.push(col(at(new THREE.BoxGeometry(2.9, .12, .1), ...W(u, y), ry), 0x5a4e6c));
+      if (p.rocas) { bars.length = 0; for (let k = 0; k < 13; k++) { const h = R.r(.45, .85); bars.push(col(at(block(h * 1.25, h, h), ...W(u + R.r(-1.25, 1.25), .25 + (k / 13) * 2.3, R.r(-.1, .3)), R.r(0, 3), R.r(-.4, .4), R.r(-.4, .4)), R.pick([0x6a6078, 0x7c7088, 0x564c66]))); } }
       const gate = new THREE.Mesh(merge(bars), e.mat({}, 0, true)); muros.add(gate);
-      room.doors.push({ puerta: p, pos: V(...W(u, 0, 1.1)), gate, k: 0, side: X ? 'x' : 'z', atras: true, light: { p: V(...W(u, 1.5, 1)), c: [1, 1, 1], r: 4.5, i: 0 } });
+      room.doors.push({ rocas: !!p.rocas, puerta: p, pos: V(...W(u, 0, 1.1)), gate, k: 0, side: X ? 'x' : 'z', atras: true, light: { p: V(...W(u, 1.5, 1)), c: [1, 1, 1], r: 4.5, i: 0 } });
     }
     // antorchas junto a las puertas, o una pareja en los muros largos sin puerta
     const ant = ps.filter(q => !q.p.secreta).flatMap(q => [q.u - 2.75, q.u + 2.75]); if (!ps.length && largo >= 8) ant.push((t.a + t.b) / 2 - 2.5, (t.a + t.b) / 2 + 2.5);
@@ -114,8 +115,9 @@ export function construirSala(s, { dark = false } = {}) {
       for (const q of [-1, 1]) { for (let k = 0; k < 2; k++) stone.push(col(at(block(.74, .5, .74), ...W(u + q * 1.75, .25 + k * .5, .35), ry), th.wall[k])); stone.push(col(at(block(.92, .16, .92), ...W(u + q * 1.75, 1.06, .35), ry), th.wall[1])); const l = W(u + q * 1.75, 1.3, .35); glow.push(col(at(new THREE.BoxGeometry(.22, .3, .22), ...l), 0xffd45a, 1)); wood.push(col(at(new THREE.ConeGeometry(.24, .18, 4), l[0], 1.53, l[2], .78), 0x3a2c40)); coll(l[0], l[2], .42); }
       stone.push(col(at(block(3.0, .1, 1.2), ...W(u, .02, .3), ry), th.wall[0]));
       const bars = []; for (let k = -3; k <= 3; k++) bars.push(col(at(new THREE.CylinderGeometry(.06, .06, .95, 5), ...W(u + k * .4, .47, .35)), 0x5a4e6c), col(at(new THREE.ConeGeometry(.1, .24, 5), ...W(u + k * .4, 1.05, .35)), 0x9a8aa8)); for (const y of [.3, .75]) bars.push(col(at(new THREE.BoxGeometry(2.8, .1, .09), ...W(u, y, .35), ry), 0x6a5c7c));
+      if (p.rocas) { bars.length = 0; for (let k = 0; k < 11; k++) { const h = R.r(.4, .75); bars.push(col(at(block(h * 1.25, h, h), ...W(u + R.r(-1.25, 1.25), .2 + (k / 11) * .8, .35 + R.r(-.2, .2)), R.r(0, 3), R.r(-.4, .4), R.r(-.4, .4)), R.pick([0x6a6078, 0x7c7088, 0x564c66]))); } }
       const gate = new THREE.Mesh(merge(bars), e.mat({}, 0)); G.add(gate);
-      room.doors.push({ puerta: p, pos: V(...W(u, 0, .9)), gate, k: 0, side: X ? 'x' : 'z', atras: false, light: { p: V(...W(u, 1.3, .6)), c: [1, .8, .45], r: 4, i: 0 } });
+      room.doors.push({ rocas: !!p.rocas, puerta: p, pos: V(...W(u, 0, .9)), gate, k: 0, side: X ? 'x' : 'z', atras: false, light: { p: V(...W(u, 1.3, .6)), c: [1, .8, .45], r: 4, i: 0 } });
     }
   }
   for (const d of room.doors) { room.lights.push(d.light); d.light.puerta = d; }
@@ -136,7 +138,7 @@ export function construirSala(s, { dark = false } = {}) {
   const leaves = vides, hojasMuro = vides.length;
   const mata = (c, r, n, sz) => { for (let i = 0; i < n; i++) { const v = V(R() - .5, R() - .5, R() - .5).normalize(), q = v.clone().multiplyScalar(r * R.r(.65, 1.05)); q.y *= .72; leaves.push([c.x + q.x, c.y + q.y, c.z + q.z, sz * R.r(.75, 1.2), v.x, v.y + .25, v.z, v.y > .35 ? th.leaf[1] : v.y < -.25 ? th.leaf[2] : th.leaf[0]]); } };
   for (const p of P('a')) {
-    const { x, z } = p, t = new Sculpt({ a: [null, 0, 0, 0] }), B = s.tema === 'jardin' ? 0x6a3c50 : 0x5a4238, Q = [[0, 2.0, 0], [.35, 3.1, .25], [-.5, 3.2, -.3], [.9, 3.7, -.2], [-.2, 4.1, .4]];
+    const { x, z } = p, t = new Sculpt({ a: [null, 0, 0, 0] }), B = th.tronco, Q = [[0, 2.0, 0], [.35, 3.1, .25], [-.5, 3.2, -.3], [.9, 3.7, -.2], [-.2, 4.1, .4]];
     t.cone('a', [0, 0, 0], .42, [.12, 1.1, .05], .26, B, .2).cone('a', [.12, 1.1, .05], .27, Q[0], .22, B, .15); for (let i = 1; i < 5; i++) t.cone('a', Q[0], .17, Q[i], .07, B, .12); for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; t.cone('a', [0, .2, 0], .17, [Math.cos(a) * .95, 0, Math.sin(a) * .95], .05, B, .16); }
     const m = new THREE.Mesh(t.build(.07), e.mat({ STONE: 1 }, 0, true)); m.material.uniforms.uMoss.value = .7; m.position.set(x, 0, z); muros.add(m); coll(x, z, .85); const o = V(x, 0, z);
     for (const [c, r, n] of [[[0, 4.1, 0], 1.25, 190], [[1.1, 3.8, -.2], .95, 120], [[-1, 3.6, -.3], .95, 120], [[.2, 3.6, 1.0], .95, 130], [[-.2, 4.9, -.1], .85, 100]]) mata(o.clone().add(V(...c)), r, n, .27); room.petals = { p: o.clone().setY(3.8), r: 1.8 };

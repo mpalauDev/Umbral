@@ -1,5 +1,6 @@
 // Arte del menú: iconos de 16x16, el cuaderno y el mapa isométrico. Todo se dibuja en lienzos a baja resolución.
 import { noise } from '../nucleo/util.js';
+import { MAPAS } from '../escenario/estilos.js';
 
 const PAL = { k: '#1a0d20', r: '#7a2c34', R: '#c0503e', o: '#a04c24', O: '#e8863a', y: '#ffc04a', Y: '#ffe89a', w: '#fffaf0', b: '#4e2c22', B: '#8a5634', n: '#c08a54', N: '#ecc890', g: '#2e5a3c', G: '#5a9a4c', l: '#a8dc62', c: '#1c5a68', C: '#38a4a2', a: '#8af0dc', p: '#38225c', P: '#6e48a0', v: '#b48ce4', s: '#322c44', S: '#6c6684', t: '#b0aec6', T: '#eceaf6', e: '#a03058', E: '#f07898' };
 // Sin contorno: se añade solo al pintar
@@ -30,8 +31,12 @@ const S = {
 };
 S.farol_de_repuesto = S.farol_extra = S.farol; S.volver_a_elegir = S.relevo; S.reliquia_inicial = S.mejoras; S.pulso_firme = S.umbrario;
 const memo = {};
-export const hayArte = id => !!S[id];
+// Iconos que trae un mod (iconos/<id>.png): mandan sobre los dibujados aquí
+const suyos = {}; export const registraArte = L => Object.assign(suyos, L);
+export const tieneSuyo = id => !!suyos[id], dibujoDe = o => suyos[o?.id] ? o.id : o?.dibujo || o?.id;
+export const hayArte = id => !!S[id] || !!suyos[id];
 export function arte(id, s = 3, cls = '') {
+  if (suyos[id]) return `<img class="art suyo ${cls}" alt="" src="${suyos[id]}" style="--s:${s}">`;
   if (!memo[id]) {
     const R = (S[id] || S.mejoras).split('|'), w = R[0].length, h = R.length, c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'), ox = (16 - w) >> 1, oy = (16 - h) >> 1;
     x.fillStyle = PAL.k; R.forEach((l, j) => [...l].forEach((q, i) => { if (q !== '.') for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) x.fillRect(ox + i + a, oy + j + b, 1, 1); }));
@@ -71,7 +76,6 @@ export function libro(cv, w, h, doble) {
 }
 
 // ---------- mapa isométrico
-export const TEMAS = { aljibe: ['#2c5c66', '#4c8c8c', '#78b8ac'], jardin: ['#3a5c34', '#648c44', '#98b85c'], hornos: ['#7c3428', '#b85c34', '#e0924c'], umbral: ['#4a2450', '#7c3c74', '#b0608c'] };
 const INK = [52, 24, 40], GRIS = ['#8a6248', '#b08860', '#c8a274'];
 const casillas = s => s.celdas || (() => { const L = []; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) L.push([s.x + i, s.y + j]); return L; })();
 export function centro(s) { const L = casillas(s); let a = 0, b = 0; for (const [x, y] of L) { a += x + .5; b += y + .5; } return [a / L.length, b / L.length]; }
@@ -90,11 +94,11 @@ export function mapa(cv, w, h, salas, enlaces, sel, { pad = 14, umax = 24 } = {}
   const to = (a, b) => [cx + (a - b) * u, cy + (a + b) * u / 2], inv = (i, j) => { const p = (i - cx) / u, q = (j - cy) * 2 / u; return [(p + q) / 2, (q - p) / 2]; };
   const at = (a, b) => { const g = get(Math.floor(a), Math.floor(b)); if (g) return g; for (const [p, r, q, t, k] of seg) if (a > p && a < r && b > q && b < t) return k; return null; };
   const im = x.createImageData(w, h), D = im.data, ids = new Array(w * h), put = (i, j, c, a = 255) => { const o = (j * w + i) * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = a; };
-  const T = {}; for (const k in TEMAS) T[k] = TEMAS[k].map(rgb); const gr = GRIS.map(rgb), key = new Array(w * h).fill('');
+  const T = {}; for (const k in MAPAS) T[k] = MAPAS[k].map(rgb); const gr = GRIS.map(rgb), key = new Array(w * h).fill('');
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const o = j * w + i; let hit = null, face = 0, K = 0;
     for (let d = 0; d <= H; d++) { const [a, b] = inv(i + .5, j + .5 + H - d), q = at(a, b); if (!q) continue; if (typeof q === 'string' ? d < H - 1 : q.estado === 'conocida' && d < H) continue; hit = q; if (d && typeof q !== 'string' && q.estado !== 'conocida') { face = at(a + 1.2 / u, b) !== q ? 2 : 1; } K = d; const c = [a, b]; ids[o] = typeof q === 'string' ? undefined : q.id;
-      const R = q === 'c' || q === 'g' || q.estado === 'conocida' ? gr : T[q.tema] || T.aljibe;
+      const R = q === 'c' || q === 'g' || q.estado === 'conocida' ? gr : T[q.tema] || Object.values(T)[0];
       if (q === 'c') put(i, j, pick(gr, .4, i, j)); else if (q === 'g') { if (bay(i, j) < .42) put(i, j, gr[0]); }
       else if (q.estado === 'conocida') { if (bay(i, j) < .3) put(i, j, gr[0]); }
       else if (face) put(i, j, face === 1 ? R[0].map(v => v * .82 | 0) : R[0].map(v => v * .58 | 0));

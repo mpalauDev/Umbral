@@ -1,0 +1,185 @@
+{
+ "piso": {
+  "nivelRival": "combates ganados + 1",
+  "tienda": {
+   "moneda": "ceniza de la partida",
+   "unaVezPorPedestal": true,
+   "farol": 10,
+   "curarEquipo": {
+    "precio": 15,
+    "cura": 0.4
+   },
+   "reliquia": {
+    "precio": 20,
+    "opciones": 3
+   }
+  },
+  "secreta": {
+   "faroles": 1,
+   "ceniza": 10
+  },
+  "tesoro": {
+   "faroles": 1,
+   "reliquia": true
+  },
+  "hoguera": {
+   "cura": 0.4,
+   "usos": 1
+  },
+  "salas": {
+   "captura": 3,
+   "entrenador": 3,
+   "capitan": 1,
+   "tesoro": 2,
+   "tienda": 1,
+   "hoguera": 1,
+   "jefe": 1
+  },
+  "captura": {
+   "reliquia": false,
+   "subeNivel": true,
+   "opcional": true
+  }
+ },
+ "partidaDemo": {
+  "salas": [
+   "combate",
+   "combate",
+   "tesoro",
+   "combate",
+   "hoguera",
+   "elite",
+   "combate",
+   "hoguera",
+   "jefe"
+  ],
+  "primera": {
+   "criaturas": [
+    "torrecol",
+    "polibro",
+    "gelmo"
+   ],
+   "multVida": 0.55,
+   "multAtaque": 0.6
+  },
+  "salvaje": {
+   "multVida": 0.7,
+   "multAtaque": 0.8
+  },
+  "curaTrasCombate": 0.2,
+  "vidaAlRevivir": 0.25,
+  "curaHoguera": 0.4,
+  "nivelPorCombate": 1,
+  "elite": {
+   "nivelExtra": 1,
+   "multVida": 1.2,
+   "multAtaque": 0.95
+  },
+  "segunda": {
+   "criaturas": [
+    "torrecol",
+    "polibro",
+    "gelmo",
+    "candilo"
+   ]
+  },
+  "starters": {
+   "brasilla": {
+    "primera": [
+     "polibro",
+     "ginkito",
+     "voltavispa",
+     "floriman",
+     "voltilope",
+     "nivuho",
+     "bambulin",
+     "petalis",
+     "campanima",
+     "algodalpa",
+     "otociervo"
+    ]
+   },
+   "candilo": {
+    "primera": [
+     "torrecol",
+     "cofrejo",
+     "gelmo",
+     "borrasco",
+     "polibro",
+     "ginkito",
+     "jabrasa",
+     "mantarola",
+     "rubidon",
+     "pandascua",
+     "coralina",
+     "voltilope",
+     "murciluna",
+     "volcangrejo",
+     "bambulin",
+     "fauceluz",
+     "raptrino",
+     "otociervo",
+     "panterrayo",
+     "mesatuga",
+     "jadragon"
+    ]
+   },
+   "torrecol": {
+    "primera": [
+     "torrecol",
+     "cofrejo",
+     "calderana",
+     "borrasco",
+     "geodillo",
+     "ginkito",
+     "mantarola",
+     "floriman",
+     "coralina",
+     "voltilope",
+     "murciluna",
+     "volcangrejo",
+     "fauceluz",
+     "raptrino",
+     "algodalpa",
+     "otociervo",
+     "mesatuga",
+     "solalcon"
+    ]
+   }
+  },
+  "startersElegidos": 2,
+  "notaPrimera": "Primera sala de captura: un salvaje de starters[a].primera y otro de starters[b].primera, distintos y que no tengas. Después, dos al azar que no tengas, sin Brasilla.",
+  "jefes": {
+   "multAtaque": 1.1,
+   "nivelExtra": 0,
+   "escoltaMult": {
+    "multVida": 0.65,
+    "multAtaque": 0.85
+   },
+   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres.",
+   "lista": {
+    "magmaton": {
+     "multVida": 2.5,
+     "escolta": [
+      "volcangrejo",
+      "jabrasa"
+     ]
+    },
+    "eclipsar": {
+     "multVida": 3.2,
+     "escolta": [
+      "solalcon",
+      "nivuho"
+     ]
+    },
+    "abismar": {
+     "multVida": 3.3,
+     "escolta": [
+      "fauceluz",
+      "mantarola"
+     ]
+    }
+   }
+  }
+ }
+}

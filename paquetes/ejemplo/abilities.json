@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "abilities": [
+    { "id": "cantos_vivos", "name": "Cantos vivos", "description": "Quien le da un golpe físico pierde un 5% de su vida", "effects": [{"hook":"contact_damage","fraction":0.05}] },
+    { "id": "oido_fino", "name": "Oído fino", "description": "Pega un 20% más si hay eco, y no se duerme", "effects": [{"hook":"damage_dealt","when":{"field":"eco"},"multiply":1.2},{"hook":"status_immunity","status":["sueno"]}] },
+    { "id": "papel_secante", "name": "Papel secante", "description": "Recupera un 4% de vida cada ronda", "effects": [{"hook":"round_end","heal_fraction":0.04}] }
+  ],
+  "creature_abilities": [
+    { "id": "cubo.cantos_vivos", "creature_id": "cubo", "ability_id": "cantos_vivos" },
+    { "id": "esfera.oido_fino", "creature_id": "esfera", "ability_id": "oido_fino" },
+    { "id": "cono.papel_secante", "creature_id": "cono", "ability_id": "papel_secante" },
+    { "id": "prisma.cantos_vivos", "creature_id": "prisma", "ability_id": "cantos_vivos" },
+    { "id": "ovoide.oido_fino", "creature_id": "ovoide", "ability_id": "oido_fino" },
+    { "id": "gran_cubo.cantos_vivos", "creature_id": "gran_cubo", "ability_id": "cantos_vivos" },
+    { "id": "poliedro.oido_fino", "creature_id": "poliedro", "ability_id": "oido_fino" }
+  ]
+}

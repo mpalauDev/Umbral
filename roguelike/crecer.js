@@ -1,0 +1,60 @@
+// Cómo crecen tus bichos durante la partida: experiencia, niveles, ataques nuevos y evolución.
+// Son métodos de Game (se añaden a su prototipo en game.js). Las reglas y los números están en criaturas/progreso.js y .json.
+import { TC } from '../interfaz/icons.js';
+import { necesita, AURA } from '../criaturas/actor.js';
+import { snd } from '../audio/audio.js';
+
+export const Crecer = {
+  // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
+  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
+  // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
+  setLevel(c, n) {
+    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: 1 + (c.rep || 0), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques });
+    for (const p of ['nombre', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
+  },
+  // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
+  premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
+  premiaCombate(derrotadas) { for (const c of derrotadas) this.premia(c.id, this.prog.K.caramelos.derrota); },
+  avisoCaramelos() { const L = Object.entries(this.run.car); this.run.car = {}; if (L.length) this.save(); return L; },
+
+  // Sube a c un nivel: características y ataques nuevos. Los que no caben van a cola para preguntar cuál olvida
+  subeUno(c, cola, nuevos = []) { this.setLevel(c, c.nivel + 1); this.premia(c.id, this.prog.K.caramelos.nivel); this.ensena(c, this.prog.nuevos(c.id, c.nivel, c), cola, nuevos); },
+  ensena(c, L, cola, nuevos = []) { for (const a of L) if (!c.ataques.includes(a)) { if (c.ataques.length - 1 < this.prog.K.partida.ataquesMax) { c.ataques.push(a); nuevos.push(a); } else cola.push([c, a]); } },
+  async preguntaYEvoluciona(cola, equipo) {
+    for (const [c, a] of cola) { const v = +await this.ui.aprende(c, a); if (v > 0) c.ataques[v] = a; }
+    for (const c of equipo) { const e = this.prog.evoluciona(c.id, c.nivel, null, c); if (e) await this.evoluciona(c, e); }
+  },
+  // Objetos que suben de nivel o hacen evolucionar
+  async creceCon(o, c) {
+    this.mode = 'choice'; const de = c.nivel, exp0 = (c.exp || 0) / this.prog.K.partida.expNivel, cola = [], nuevos = []; for (let i = 0; i < (o.nivel || 0); i++) this.subeUno(c, cola, nuevos);
+    if (o.nivel) { this.ui.exp([{ c, de, exp0, exp: exp0, sube: o.nivel, nuevos }], this.avisoCaramelos()); snd('mejora', { gain: .6 }); await this.wait(.7); }
+    if (o.evoluciona) { const e = this.prog.evoluciona(c.id, c.nivel, o.id, c); if (e) await this.evoluciona(c, e); }
+    if (o.ensena) this.ensena(c, this.prog.porMetodo(c, 'training_item', { item: o.id }), cola); await this.preguntaYEvoluciona(cola, [c]); this.ui.hud(); this.mode = 'explore';
+  },
+
+  // Tras un combate: reparte experiencia, sube niveles, aprende y evoluciona
+  async crece(equipo, jugaron, nivelRival, mult) {
+    const K = this.prog.K.partida, filas = [], cola = [];
+    for (const c of equipo) {
+      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [] }; filas.push(f);
+      for (let i = 0; i < n; i++) { this.subeUno(c, cola, f.nuevos); }
+    }
+    this.ui.exp(filas, this.avisoCaramelos()); if (filas.some(f => f.sube)) snd('mejora', { gain: .6 }); for (const [i, a] of this.allies.entries()) if (a && filas.some(f => f.sube && f.c === this.team[i])) { this.fx.burst(a.mid, 24, 'planta', 2.4, { g: -1 }); this.fx.ring(a.pos, 1.5, 'planta'); }
+    await this.wait(.9);
+    await this.preguntaYEvoluciona(cola, equipo);
+  },
+  async evoluciona(c, e) {
+    await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
+    if (a && !a.off) await this.tween(1.1, k => { a.flash = Math.max(a.flash, .35 + .65 * Math.abs(Math.sin(k * k * 22))); a.y = k * .5; a.sy = 1 + Math.sin(k * 40) * .06 * k; const p = a.pos, g = k * 16; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.5 * (1 - k) + .3; this.fx.p(p.x + Math.cos(q) * r, .1 + k * 1.8, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: t }); } });
+    const L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
+    c.id = e; this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
+    const cola = []; this.ensena(c, this.prog.porMetodo(c, 'evolution'), cola);
+    this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
+    snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(c.nombre, `${antes} evoluciona en`, t, true); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
+  },
+  // Fin de la partida: lo ganado por cada especie. Aquí se desbloquean las naturalezas de lo capturado que aún no tuvieras
+  cobraEspecies() {
+    const R = this.run, L = Object.keys({ ...R.esp, ...R.nat }).map(id => ({ id, n: R.esp[id] || 0, total: this.prog.caramelos(id), nat: [...new Set(R.nat[id] || [])].filter(v => this.prog.consigue(id, v)) }));
+    R.esp = {}; R.nat = {}; R.car = {}; return L.filter(f => f.n || f.nat.length).sort((a, b) => b.n - a.n);
+  }
+};

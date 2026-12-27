@@ -8,12 +8,7 @@
   "derrota": "¡Vale, vale! ¡Pero no se lo cuentes a la Capitana!",
   "elite": false,
   "sprite": "apagafaroles.png",
-  "accion": "apagafaroles_accion.png",
-  "criaturas": [
-   "candilo",
-   "gelmo",
-   "polibro"
-  ]
+  "accion": "apagafaroles_accion.png"
  },
  "saqueador": {
   "id": "saqueador",
@@ -24,12 +19,7 @@
   "derrota": "¡Mi saco! ¡Mis preciosas antigüedades legítimas!",
   "elite": false,
   "sprite": "saqueador.png",
-  "accion": "saqueador_accion.png",
-  "criaturas": [
-   "cofrejo",
-   "torrecol",
-   "geodillo"
-  ]
+  "accion": "saqueador_accion.png"
  },
  "alquimista": {
   "id": "alquimista",
@@ -40,12 +30,7 @@
   "derrota": "Mmm. Demasiada cicuta. O demasiado poca.",
   "elite": false,
   "sprite": "alquimista.png",
-  "accion": "alquimista_accion.png",
-  "criaturas": [
-   "calderana",
-   "polibro",
-   "borrasco"
-  ]
+  "accion": "alquimista_accion.png"
  },
  "campanero": {
   "id": "campanero",
@@ -56,12 +41,7 @@
   "derrota": "Qué silencio. Ya no recordaba cómo sonaba.",
   "elite": false,
   "sprite": "campanero.png",
-  "accion": "campanero_accion.png",
-  "criaturas": [
-   "borrasco",
-   "gelmo",
-   "cofrejo"
-  ]
+  "accion": "campanero_accion.png"
  },
  "picapedrero": {
   "id": "picapedrero",
@@ -72,12 +52,7 @@
   "derrota": "Muro duro. Muro gana. Mazorro respeta muro.",
   "elite": false,
   "sprite": "picapedrero.png",
-  "accion": "picapedrero_accion.png",
-  "criaturas": [
-   "geodillo",
-   "torrecol",
-   "calderana"
-  ]
+  "accion": "picapedrero_accion.png"
  },
  "capitan": {
   "id": "capitan",

@@ -4,7 +4,7 @@
 #mini div{position:absolute;inset:0;pointer-events:none}#mini span{position:absolute;transform:translate(-50%,-50%);display:block;line-height:0}#mini span[hidden]{display:none}#mini img{width:22px;height:22px;image-rendering:pixelated}
 @media(max-width:640px){#mini{width:168px;height:116px;top:54px}#mini img{width:11px;height:11px}}
 /* En partida: el minimapa sustituye a la fila de salas y va debajo de los botones de arriba */
-#path{display:none}
+
 #mini{top:58px;z-index:2}
 .hub #mini,.title #mini{display:none}
 #rel{max-width:calc(100vw - 300px)}

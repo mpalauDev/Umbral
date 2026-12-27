@@ -1,0 +1,57 @@
+// Registro de efectos componibles. Un movimiento es una lista de efectos en datos; aquí está qué hace cada clase de efecto, una vez.
+// Fases: 'use' al lanzarlo, 'hit' en cada rival al que acierta, 'after' cuando ya ha pegado. "damage" lo resuelve el motor (motor.js).
+// Cada efecto recibe (x, e): x = { m: piezas del motor, atq, def, blancos, campo, aliados, hecho, ev, golpe, id }; e = { effect, target, ...params }.
+import { CAMPO, sumaEtapa } from './estadisticas.js';
+const mitad = c => c.jefe ? 2 : 1;
+export const EFECTOS = {
+  damage: { params: ['power', 'terms', 'multipliers', 'hits', 'pierce_shield', 'delay'] },
+
+  // Cura una parte de la vida. fatigue: cada uso de una misma criatura en el combate cura menos que el anterior
+  heal: { params: ['fraction', 'fatigue'], pide: ['fraction'], ia: 5, usa: (x, e, c) => 1 - c.vida / c.vidaMax > .3 ? .7 : 0,
+    antes(x, e) { e.fatigue !== false && (x.fuerza = x.m.C.fatiga ** x.atq.apoyos++); },
+    aplica(x, e, c) { const v = Math.min(c.vidaMax - c.vida, Math.round(x.m.valor(x.atq, e.fraction) * (e.fatigue !== false ? x.fuerza : 1) * c.vidaMax / mitad(c))); c.vida += v; x.ev.efectos.push({ c, tipo: 'cura', valor: v }); } },
+
+  // Estados: ponerlos y quitarlos
+  apply_status: { params: ['status', 'duration'], pide: ['status'], ia: 4, usa: (x, e, c) => x.m.estados.tiene(c, e.status) ? 0 : .4,
+    aplica(x, e, c) {
+      if (c !== x.atq && x.m.hab.inmune(c, e.status) || !x.m.estados.pon(c, e.status, x.atq, e.duration)) return;
+      if (x.golpe) (x.golpe.estados ??= []).push(e.status); else x.ev.efectos.push({ c, tipo: 'estado', estado: e.status });
+      if (c !== x.atq) x.m.reacciona(c, 'on_status', { estado: e.status, campo: x.campo }, x.ev);
+    } },
+  remove_status: { params: ['status'], aplica(x, e, c) { if (x.m.estados.quita(c, e.status === 'all' ? null : [].concat(e.status))) x.ev.efectos.push({ c, tipo: 'limpia' }); } },
+
+  // Estadísticas, precisión y evasión: por etapas (stages, de -6 a 6) o por una parte de su valor de base (fraction, con tope limit)
+  modify_stat: { params: ['stat', 'stages', 'fraction', 'limit'], pide: ['stat'], ia: 0, usa: () => .3,
+    aplica(x, e, c) {
+      const k = CAMPO[e.stat], menos = (e.stages ?? e.fraction) < 0; if (!k || menos && c !== x.atq && x.m.hab.tiene(c, 'stat_drop_immunity')) return;
+      if (e.stages) { const d = sumaEtapa(c, k, e.stages); x.ev.efectos.push({ c, tipo: 'etapa', stat: e.stat, valor: d }); if (d < 0) x.m.reacciona(c, 'on_drop', { campo: x.campo }, x.ev); return; }
+      const b = c.base[k], q = Math.abs(e.fraction); c[k] = e.fraction < 0 ? Math.max(b * (e.limit ?? .5), c[k] - b * q) : Math.min(b * (e.limit ?? 2), c[k] + b * q);
+    } },
+
+  // Defensas
+  shield: { params: ['fraction'], pide: ['fraction'], ia: 2, usa: (x, e, c) => c.muro ? 0 : .35,
+    aplica(x, e, c) { x.ev.muro = true; c.muro = Math.round(x.m.valor(x.atq, e.fraction) * c.vidaMax * (x.aliados.length > 1 ? x.m.C.multArea : 1) / mitad(c)); c.muroRondas = x.m.C.muroRondas + x.m.hab.suma(x.atq, 'shield_rounds', 'add', { campo: x.campo }); } },
+  dodge: { params: [], ia: 0, usa: () => .3, aplica(x, e, c) { c.esquiva = true; } },
+  counter: { params: ['power'], pide: ['power'], aplica(x, e, c) { c.contra = x.id; } },
+
+  // Carga
+  gain_charge: { params: ['amount'], pide: ['amount'], ia: 3, usa: (x, e, c) => c.carga < 3 ? .35 : 0, aplica(x, e, c) { c.carga = Math.min(x.m.C.cargaMax, c.carga + e.amount); x.ev.efectos.push({ c, tipo: 'carga', valor: e.amount }); } },
+  steal_charge: { params: ['amount'], aplica(x, e, c) { const n = Math.min(c.carga, e.amount ?? 1); if (n > 0) { c.carga -= n; x.atq.carga = Math.min(x.m.C.cargaMax, x.atq.carga + n); } } },
+
+  // Campo de batalla: afecta a los dos bandos
+  set_field: { params: ['field', 'duration'], pide: ['field'], global: true, ia: 1, usa: (x, e) => x.campo[e.field] ? 0 : .5, aplica(x, e) { x.m.estados.ponCampo(x.campo, e.field, x.atq, e.duration, x.m.hab.suma(x.atq, 'field_rounds', 'add', { field: e.field })); (x.ev.campo ??= []).push(e.field); } },
+  clear_field: { params: ['field'], global: true, aplica(x, e) { for (const k of e.field ? [e.field] : Object.keys(x.campo)) x.campo[k] = 0; } },
+
+  // Según el daño hecho
+  drain: { params: ['fraction'], pide: ['fraction'], aplica(x, e, c) { if (!x.hecho || c.vida <= 0) return; const v = Math.min(c.vidaMax - c.vida, Math.round(x.hecho * e.fraction / mitad(c))); c.vida += v; x.ev.efectos.push({ c, tipo: 'cura', valor: v }); } },
+  recoil: { params: ['fraction'], pide: ['fraction'], aplica(x, e, c) { if (!x.hecho || c.vida <= 1) return; const v = Math.min(c.vida - 1, Math.max(1, Math.round(x.hecho * e.fraction))); c.vida -= v; x.ev.efectos.push({ c, tipo: 'retroceso', valor: v }); } },
+
+  // Sobre los movimientos del rival. disable_move bloquea el que ha elegido o el último; copy_move lo resuelve el motor
+  disable_move: { params: [], aplica(x, e, c) { const B = x.m.basico, o = c.eleccion && c.eleccion !== B ? c.eleccion : c.ultimo; if (o && o !== B) { c.bloqueo = o; c.bloqueoRondas = x.m.C.bloqueoRondas + 1; if (x.golpe) x.golpe.bloquea = o; } } },
+  copy_move: { params: [] },
+  change_form: { params: ['form'], pide: ['form'], aplica(x, e, c) { if (x.m.cambiarForma(c, e.form)) x.ev.efectos.push({ c, tipo: 'forma', forma: c.id }); } }
+};
+// Una clase de efecto nueva se registra aquí; los paquetes la usan por su nombre
+export const registraEfecto = (nombre, def) => { EFECTOS[nombre] = { params: [], ...def }; };
+// De dónde sale la potencia variable: "terms": [{ "source": "hp_missing", "factor": 26 }]
+export const FUENTES = { defense: x => x.atq.def, speed: x => x.atq.vel, charge: x => x.carga, hp_missing: x => 1 - x.atq.vida / x.atq.vidaMax, target_hp: x => x.def.vida / x.def.vidaMax, streak: x => x.atq.racha, level: x => x.atq.nivel };

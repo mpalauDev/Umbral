@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "learnsets": [
+    { "id": "cubo.canto_afilado.level_up", "creature_id": "cubo", "move_id": "canto_afilado", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "cubo.desplegar.level_up", "creature_id": "cubo", "move_id": "desplegar", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "id": "cubo.rafaga.level_up", "creature_id": "cubo", "move_id": "rafaga", "acquisition_method": "level_up", "acquisition_level": 3 },
+    { "id": "cubo.goma.tutor", "creature_id": "cubo", "move_id": "goma", "acquisition_method": "tutor", "additional_conditions": {"tutor":"refugio"} },
+    { "id": "esfera.nota_grave.level_up", "creature_id": "esfera", "move_id": "nota_grave", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "esfera.sala_vacia.level_up", "creature_id": "esfera", "move_id": "sala_vacia", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "id": "esfera.acorde.level_up", "creature_id": "esfera", "move_id": "acorde", "acquisition_method": "level_up", "acquisition_level": 3 },
+    { "id": "esfera.nana_lenta.level_up.2.0", "creature_id": "esfera", "move_id": "nana_lenta", "acquisition_method": "level_up", "acquisition_level": 4, "content_version": "2.0" },
+    { "id": "cono.borron.level_up", "creature_id": "cono", "move_id": "borron", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "cono.sorbo.level_up", "creature_id": "cono", "move_id": "sorbo", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "id": "cono.goma.level_up", "creature_id": "cono", "move_id": "goma", "acquisition_method": "level_up", "acquisition_level": 4 },
+    { "id": "prisma.rafaga.level_up", "creature_id": "prisma", "move_id": "rafaga", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "prisma.borron.level_up", "creature_id": "prisma", "move_id": "borron", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "id": "ovoide.acorde.level_up", "creature_id": "ovoide", "move_id": "acorde", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "ovoide.canto_afilado.level_up", "creature_id": "ovoide", "move_id": "canto_afilado", "acquisition_method": "level_up", "acquisition_level": 3 },
+    { "id": "gran_cubo.canto_afilado.level_up", "creature_id": "gran_cubo", "move_id": "canto_afilado", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "gran_cubo.desplegar.level_up", "creature_id": "gran_cubo", "move_id": "desplegar", "acquisition_method": "level_up", "acquisition_level": 2 },
+    { "id": "gran_cubo.rafaga.level_up", "creature_id": "gran_cubo", "move_id": "rafaga", "acquisition_method": "level_up", "acquisition_level": 3 },
+    { "id": "gran_cubo.acorde.evolution", "creature_id": "gran_cubo", "move_id": "acorde", "acquisition_method": "evolution" },
+    { "id": "poliedro.rafaga.level_up", "creature_id": "poliedro", "move_id": "rafaga", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "poliedro.acorde.level_up", "creature_id": "poliedro", "move_id": "acorde", "acquisition_method": "level_up", "acquisition_level": 1 },
+    { "id": "poliedro.nota_grave.level_up", "creature_id": "poliedro", "move_id": "nota_grave", "acquisition_method": "level_up", "acquisition_level": 2 }
+  ]
+}

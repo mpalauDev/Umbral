@@ -5,15 +5,18 @@ import { clamp, lerp, hex, easeOut, easeBack } from '../nucleo/util.js';
 import { RAMP } from '../render/fx.js';
 import { snd, enterCombat, setDark } from '../audio/audio.js';
 import { TC } from '../interfaz/icons.js';
+import { arte, dibujoDe } from '../interfaz/menu-arte.js';
+import { noSirve, aplicar } from '../roguelike/objetos.js';
 
-import { KIND, FORMA, sfx, rockG, blockG } from './animaciones.js';
+import { KIND, VAR, FIN, CAE, FORMA, sfx, rockG, blockG } from './animaciones.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const CH = t => hex(parseInt(TC[t].slice(1), 16));
 const rampOf = t => RAMP[t] ? t : 'normal';
+const NOMBRE = { attack: 'Ataque', defense: 'Defensa', sp_attack: 'Ataque esp.', sp_defense: 'Defensa esp.', speed: 'Velocidad', accuracy: 'Precisión', evasion: 'Evasión' };
 
 // Dos contra dos. Cada unidad: { c, act, s (+1 aliada, -1 rival), l (lado 0 o 1), i (hueco 0 delante, 1 detrás), home }
 export class Battle {
-  constructor(game, o) { Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
+  constructor(game, o) { Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
   get A() { return this.L[0].filter(Boolean); } get F() { return this.L[1].filter(Boolean); } get all() { return [...this.A, ...this.F]; }
   put(l, i, u) { this.L[l][i] = u; this.b.lados[l][i] = u && u.c; }
   get zb() { return this.boss ? this.gfx.zE : this.gfx.zB; } // contra el jefe la cámara se aleja un paso entero para que quepa
@@ -36,7 +39,8 @@ export class Battle {
     await this.tw(.42, t => { const e = easeOut(t); for (const u of this.all) { u.act.pos.lerpVectors(u.from, u.home, e); u.act.y = Math.sin(t * Math.PI) * (u.act.big ? 0 : 1); if (u.s > 0 && Math.random() < .4) u.act.ghost(0xffb838, .6); } G.hero.position.lerpVectors(H0, this.ph, e); if (this.tr) this.tr.act.pos.lerpVectors(T0, this.pt, e); this.circle.o.k1 = .93 * easeBack(t); });
     G.heroSpd = 0; G.hero.rotation.y = Math.atan2(RIGHT.x, RIGHT.z); for (const u of this.all) { u.act.squash(1.25, .72); fx.dust(u.home, 10); } snd('golpe', { gain: .4, rate: 1.4 });
     if (this.o.ambush) { const u = this.A[0]; u.c.carga = Math.min(5, u.c.carga + 1); ui.float(u.act.top, '¡Emboscada! +1 carga', '#ffe08a'); }
-    ui.battle(this); await this.wait(.18); return this.loop();
+    if (this.res.length && !this.boss) ui.float(this.center.clone().setY(2.6), `Son ${this.F.length + this.res.length} en total`, '#ffb35c');
+    ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
   }
   camHome() { return this.center.clone().addScaledVector(UP, this.boss ? (this.narrow ? 1 : 2.35) : this.narrow ? -.1 : .45); }
   // Centro de la sala donde caben las cuatro criaturas con menos estorbos
@@ -50,46 +54,54 @@ export class Battle {
   async loop() {
     const { M: E, G, ui, b } = this;
     for (;;) {
-      this.round++; const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
+      this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
       const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0);
       for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
-      for (const o of ch) if (o.k === 'farol') { const t = this.L[1][o.obj] || this.F[0]; if (!t) continue; if (await this.lantern(E.probCaptura(t.c, this.field), t)) { this.caught.push(t.c); this.drop(t); } }
+      for (const o of ch) if (o.k === 'obj') await this.objeto(o);
+      for (const o of ch) if (o.k === 'farol') { const t = this.L[1][o.obj] || this.F[0]; if (!t) continue; if (await this.lantern(E.probCaptura(t.c, this.field), t)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } }
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
-        const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = x.c.carga, d0 = this.field.oscuras; x.int = null; ui.refresh(this);
+        const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = x.c.carga, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
         const ev = E.actuar(b, q); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
       if (this.A.length && this.F.length) for (const e of E.finRonda(b)) { n++; await this.tick(e); } for (const u of this.all) if (this.walls.has(u) && !u.c.muro) this.dropWall(u);
-      if (this.dark && !this.field.oscuras) this.setDark(false); ui.refresh(this); if (n) await this.wait(.2); await this.fallen();
+      if (this.dark && !this.M.aOscuras(this.field)) this.setDark(false); ui.refresh(this); if (n) await this.wait(.2); await this.fallen();
       // quien huye, quien entra de la reserva
       for (const u of this.F) { const hi = G.D.criaturas[u.c.id].huyeEnRonda; if (hi && this.round >= hi && !u.c.elite && !u.c.entrenador) { await this.flee(u); this.fled++; this.drop(u); } }
       for (const i of [0, 1]) if (!this.L[1][i] && this.res.length) await this.enter(this.res.shift(), i);
       if (!this.F.length) return this.end(this.beaten.length || this.caught.length ? 'win' : 'flee');
-      for (const i of [0, 1]) if (!this.L[0][i]) { const nx = this.bench(); if (!nx.length) break; const c = nx.length === 1 ? nx[0] : await ui.pickSwap(this, nx); await this.swap({ l: 0, i, s: 1, home: this.spot(0, i) }, c, true); }
+      for (const i of [0, 1]) if (!this.L[0][i]) { const nx = this.bench(i); if (!nx.length) continue; const c = nx.length === 1 ? nx[0] : await ui.pickSwap(this, nx); await this.swap({ l: 0, i, s: 1, home: this.spot(0, i) }, c, true); }
       if (!this.A.length) return this.end('lose'); ui.refresh(this);
     }
   }
-  bench() { const on = this.A.map(u => u.c); return this.G.team.filter(c => c.vida > 0 && !on.includes(c)); }
+  // Quién puede salir al hueco i. Con dos jugadores, cada hueco es de uno y solo saca a las suyas
+  bench(i) { const on = this.A.map(u => u.c); return this.G.suyas(i).filter(c => c.vida > 0 && !on.includes(c)); }
   drop(u) { this.dropWall(u); this.put(u.l, u.i, null); u.act.vis = false; const a = u.act; a.dispose(); this.ui.refresh(this); }
   async fallen() { for (const u of this.all) if (u.c.vida <= 0) { await this.ko(u); if (u.l) this.beaten.push(u); this.drop(u); } }
   async tick(e) {
     const u = this.L[e.lado]?.[e.hueco]; if (!u) return; const { fx, ui } = this;
-    if (e.tipo === 'tormenta') return this.bolt(u, e);
-    if (e.tipo === 'quema') { fx.flame(u.act.pos, 1, 16); u.act.flash = .6; ui.dmg(u.act.top, e.dano, '#ff8a3c'); snd('quemadura', { gain: .7 }); await this.wait(.07); }
-    if (e.tipo === 'veneno') { fx.burst(u.act.mid, 16, 'veneno', 1.6, { g: 2 }); u.act.flash = .4; ui.dmg(u.act.top, e.dano, '#d890f0'); snd('quemadura', { gain: .4, rate: .7 }); await this.wait(.07); }
+    if (e.tipo === 'aplazado') return this.bolt(u, e);
+    if (e.tipo === 'estado') {
+      const d = this.M.estados.def(e.estado).display, llama = d.tick === 'llama', gotas = d.tick === 'gotas'; if (llama) fx.flame(u.act.pos, 1, 16); else fx.burst(u.act.mid, 16, gotas ? 'veneno' : 'polvo', 1.6, { g: 2 });
+      u.act.flash = llama ? .6 : .4; ui.dmg(u.act.top, e.dano, d.color); snd('quemadura', llama ? { gain: .7 } : { gain: .4, rate: .7 }); await this.wait(.07);
+    }
+    if (e.tipo === 'pasiva') return this.efectos(u, { efectos: [{ ...e, tipo: e.que }] }, [], g => this.L[g.lado]?.[g.hueco], 'luz');
+    if (e.tipo === 'regenera') { fx.rise(u.act.pos, u.act.w * .5, 'planta', 14); ui.dmg(u.act.top, `+${e.dano}`, '#9cf07c'); await this.wait(.07); }
   }
   // Una orden por criatura, sin límite de tiempo; se puede volver a la anterior
   async decide() {
-    const ui = this.ui, A = this.A, out = []; this.dec = true;
-    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => ui.openCommands(this, A[k], out, k > 0, res)); snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ ...o, u: A[k], obj: this.mark }); k++; }
-    this.dec = null; this.cur = null; ui.closeCommands(); return out;
+    const ui = this.ui, A = this.A, out = this.ordenes = []; this.dec = true;
+    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => ui.openCommands(this, A[k], out, k > 0, res)); snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
+    this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out;
   }
-  aim(i) { if (!this.dec || !this.L[1][i] || i === this.mark) return; this.mark = i; snd('ui_mover'); this.ui.reopen?.(); this.ui.refresh(this); }
+  // Señalar a un rival. Solo cuenta cuando ya has elegido movimiento y falta decir contra quién
+  aim(i) { if (!this.dec || !this.L[1][i]) return; if (this.ui.apunta) return this.ui.apunta(i); if (this.F.length > 1) this.ui.tipCombate('Elige primero un movimiento y después a quién'); }
+  marca1(i) { if (this.L[1][i] && i !== this.mark) { this.mark = i; snd('ui_mover'); this.ui.refresh(this); } }
   update(dt) {
     const g = this.gfx, T = this.cam || this.camHome(); g.target.lerp(T, 1 - Math.exp(-9 * dt)); g.zoom = lerp(g.zoom, this.zb * (this.zk || 1), 1 - Math.exp(-11 * dt)); if (Math.abs(g.zoom - this.zb) < .015 && !this.zk) g.zoom = this.zb; g.dim = lerp(g.dim, this.hush || (this.dark ? .3 : .82), 1 - Math.exp(-7 * dt)); this.G.lampMul = lerp(this.G.lampMul, this.hush ? .2 : this.dark ? .07 : .8, 1 - Math.exp(-8 * dt));
-    for (const s of this.all) { if (s.c.quema > 0 && s.act.vis && Math.random() < dt * 22) this.fx.flame(s.act.pos.clone().addScaledVector(RIGHT, (Math.random() - .5)), .3, 1, 'fuego', .8); if (s.c.esquiva && Math.random() < dt * 20) { const p = s.act.mid; this.fx.p(p.x + (Math.random() - .5) * 1.6, p.y - .8, p.z + (Math.random() - .5), { vy: 1.1, l: .8, s: 5, s2: 1, ramp: 'sombra', add: 0, a: .7, r0: .3 }); } }
-    if (this.rA) { const at = (q, u) => { q.m.position.copy(u ? u.act.pos : V(0, -9, 0)); if (u) { q.m.position.y = .05; q.m.scale.setScalar(Math.max(1.2, u.act.w * (u.act.big ? .62 : .5)) + Math.sin(this.G.time * 6) * .06); } }; at(this.rA, this.dec && this.cur); at(this.rT, this.dec && this.target()); }
+    for (const s of this.all) { if (s.act.vis && this.M.estados.activos(s.c).some(e => this.M.estados.def(e).display.tick === 'llama') && Math.random() < dt * 22) this.fx.flame(s.act.pos.clone().addScaledVector(RIGHT, (Math.random() - .5)), .3, 1, 'fuego', .8); if (s.c.esquiva && Math.random() < dt * 20) { const p = s.act.mid; this.fx.p(p.x + (Math.random() - .5) * 1.6, p.y - .8, p.z + (Math.random() - .5), { vy: 1.1, l: .8, s: 5, s2: 1, ramp: 'sombra', add: 0, a: .7, r0: .3 }); } }
+    if (this.rA) { const at = (q, u) => { q.m.position.copy(u ? u.act.pos : V(0, -9, 0)); if (u) { q.m.position.y = .05; q.m.scale.setScalar(Math.max(1.2, u.act.w * (u.act.big ? .62 : .5)) + Math.sin(this.G.time * 6) * .06); } }; at(this.rA, this.dec && this.cur); at(this.rT, this.dec && this.ui.apunta && this.target()); }
     this.ui.track(this);
   }
 
@@ -105,31 +117,32 @@ export class Battle {
   }
   async anim(x, ev, pre, dark) {
     const at = g => this.L[g.lado]?.[g.hueco], G = (ev.golpes || []).filter(g => at(g)), y = G.length ? at(G[0]) : this.L[1 - x.l].find(Boolean) || x, many = G.length > 1;
-    if (ev.copiado) { this.ui.call(x, 'Pasar página', this.G.D.ataques.pasar_pagina.tipo); snd('pasar_pagina'); this.fx.ring(x.act.pos, 1.6, 'sombra'); await this.wait(.16); }
+    if (ev.pierde) { this.ui.float(x.act.top, ev.efectos?.some(e => e.tipo === 'retroceso') ? `${this.M.estados.def(ev.pierde).name}: se golpea a sí misma` : `${this.M.estados.def(ev.pierde).name}: pierde el turno`, this.M.estados.def(ev.pierde).display.color); x.act.squash(1.15, .85); if (ev.efectos?.length) await this.efectos(x, ev, [], at, 'normal'); return this.wait(.35); }
+    if (ev.copiado) { this.ui.call(x, this.G.D.ataques[ev.ataque].nombre, this.type(x, ev.ataque)); snd(sfx(ev.ataque)); this.fx.ring(x.act.pos, 1.6, 'sombra'); await this.wait(.16); }
     const { fx, gfx, ui } = this, id = ev.copiado || ev.ataque, D = this.G.D.ataques[id], ty = this.type(x, id), rp = RAMP[ty] ? ty : rampOf(ty), s = x.s, act = x.act, home = x.home, avg = f => G.length ? G.reduce((v, g) => v.add(f(at(g))), V(0, 0, 0)).multiplyScalar(1 / G.length) : f(y).clone(), tgt = avg(u => u.home), R = RIGHT, hit = (pw = 1) => { for (const g of G) this.impact(at(g), g, ty, many ? pw * .85 : pw); };
     ui.call(x, D.nombre, ty); const mid = () => avg(u => u.act.mid), from = () => act.mid.addScaledVector(R, s * (act.big ? 1.1 : Math.max(.7, act.w * .4))).addScaledVector(UP, act.big ? 1.4 : -.05), ghost = c => act.ghost(RAMP[rp][2], .7);
     const near = tgt.clone().addScaledVector(R, -s * Math.max(1.25, (act.w + y.act.w) * .42)); this.cam = this.camHome().addScaledVector(R, s * .35); this.zk = 1;
     const back = async () => { const p = act.pos.clone(); await this.tw(.17, t => { act.pos.lerpVectors(p, home, easeOut(t)); act.y = Math.sin(t * Math.PI) * .55; act.shear = 0; act.rot = 0; }); act.y = 0; act.pos.copy(home); act.squash(1.14, .88); fx.dust(home, 4); };
     const dash = async (col) => { act.squash(1.22, .8); act.shear = -.22 * s; act.wind = 1; await this.tw(.1, t => { act.pos.copy(home).addScaledVector(R, -s * .35 * easeOut(t)); }); fx.dust(home, 8, 2.2); const p = act.pos.clone(); act.shear = .3 * s; act.squash(1.3, .85); let n = 0; await this.tw(.085, t => { act.pos.lerpVectors(p, near, t); act.y = Math.sin(t * Math.PI) * .25; if (++n % 2) ghost(); }); act.wind = 0; };
-    if (act.big && (id === 'golpe' || KIND[id] === 'melee' || KIND[id] === 'picado')) { // el jefe no corre: carga y descarga desde su sitio
-      act.wind = 1; fx.star(act.top.addScaledVector(UP, -1), 1.6, rp, .3); snd('jefe_carga'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3, p = act.mid; fx.p(p.x + Math.cos(a) * 2, p.y + (Math.random() - .3) * 3, p.z + Math.sin(a) * 2, { to: p, l: .16 + Math.random() * .14, s: 4, s2: 2, ramp: rp }); } await this.wait(id === 'golpe' ? .2 : .3); act.wind = 0; act.hitp = .9; const p = act.pos.clone(); await this.tw(.08, t => act.pos.copy(home).addScaledVector(R, s * .9 * t)); snd(id === 'golpe' ? 'tachon' : sfx(id)); for (let i = 0; i < (id === 'golpe' ? 1 : 3); i++) fx.slash(mid().addScaledVector(UP, id === 'golpe' ? 0 : (i - 1) * .45), 1.7, rp, (s > 0 ? .4 : Math.PI - .4) + i * .2, .28, i % 2 ? -s : s); if (id === 'puno_volcan') { fx.pillar(tgt, 1.1, rp, 40); gfx.shock = { t: 0, p: mid(), a: 7 }; } hit(1.25); await this.adorno(id, mid(), rp, s, x, G.map(at)); await this.wait(.1); await this.tw(.14, t => act.pos.copy(home).addScaledVector(R, s * .9 * (1 - t)));
-    } else if (id === 'golpe' || KIND[id] === 'melee') {
-      snd(id === 'golpe' ? 'paso' : sfx(id)); if (id === 'rodar' || id === 'taladro') { act.rot = 0; this.tw(.2, t => { act.rot = -s * t * 6.28; }).then(() => { act.rot = 0; }); } await dash(); fx.slash(mid(), 1.35, rp, s > 0 ? .5 : Math.PI - .5, .24, s); if (KIND[id] === 'melee') fx.slash(mid(), 1.5, rp, s > 0 ? -.7 : Math.PI + .7, .28, -s); if (D.golpes > 1) { fx.star(mid(), .9, rp); snd(sfx(id), { rate: 1.15 }); act.shear = -.2 * s; for (const g of G) at(g).act.hit(.4); await this.wait(.09); act.shear = .3 * s; fx.slash(mid(), 1.5, rp, s > 0 ? .1 : Math.PI - .1, .24, -s); } hit(); await this.adorno(id, mid(), rp, s, x, G.map(at)); await this.wait(.03); await back();
-    } else if (id === 'llamarada' || KIND[id] === 'aliento') {
+    if (act.big && (KIND[id] === 'golpe' || KIND[id] === 'melee' || KIND[id] === 'picado')) { // el jefe no corre: carga y descarga desde su sitio
+      act.wind = 1; fx.star(act.top.addScaledVector(UP, -1), 1.6, rp, .3); snd('jefe_carga'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3, p = act.mid; fx.p(p.x + Math.cos(a) * 2, p.y + (Math.random() - .3) * 3, p.z + Math.sin(a) * 2, { to: p, l: .16 + Math.random() * .14, s: 4, s2: 2, ramp: rp }); } await this.wait(KIND[id] === 'golpe' ? .2 : .3); act.wind = 0; act.hitp = .9; const p = act.pos.clone(); await this.tw(.08, t => act.pos.copy(home).addScaledVector(R, s * .9 * t)); snd(KIND[id] === 'golpe' ? 'tachon' : sfx(id)); for (let i = 0; i < (KIND[id] === 'golpe' ? 1 : 3); i++) fx.slash(mid().addScaledVector(UP, KIND[id] === 'golpe' ? 0 : (i - 1) * .45), 1.7, rp, (s > 0 ? .4 : Math.PI - .4) + i * .2, .28, i % 2 ? -s : s); if (FIN[id] === 'volcan') { fx.pillar(tgt, 1.1, rp, 40); gfx.shock = { t: 0, p: mid(), a: 7 }; } hit(1.25); await this.adorno(id, mid(), rp, s, x, G.map(at)); await this.wait(.1); await this.tw(.14, t => act.pos.copy(home).addScaledVector(R, s * .9 * (1 - t)));
+    } else if (KIND[id] === 'golpe' || KIND[id] === 'melee') {
+      snd(KIND[id] === 'golpe' ? 'paso' : sfx(id)); if (VAR[id] === 'rueda') { act.rot = 0; this.tw(.2, t => { act.rot = -s * t * 6.28; }).then(() => { act.rot = 0; }); } await dash(); fx.slash(mid(), 1.35, rp, s > 0 ? .5 : Math.PI - .5, .24, s); if (KIND[id] === 'melee') fx.slash(mid(), 1.5, rp, s > 0 ? -.7 : Math.PI + .7, .28, -s); if (D.golpes > 1) { fx.star(mid(), .9, rp); snd(sfx(id), { rate: 1.15 }); act.shear = -.2 * s; for (const g of G) at(g).act.hit(.4); await this.wait(.09); act.shear = .3 * s; fx.slash(mid(), 1.5, rp, s > 0 ? .1 : Math.PI - .1, .24, -s); } hit(); await this.adorno(id, mid(), rp, s, x, G.map(at)); await this.wait(.03); await back();
+    } else if (KIND[id] === 'aliento') {
       snd(sfx(id), { delay: .15 }); act.squash(.86, 1.2); act.wind = act.big ? 1 : 0; act.shear = -.25 * s; await this.tw(.13, t => { const p = from(); if (Math.random() < .9) { const a = Math.random() * 6.3; fx.p(p.x + Math.cos(a) * .9, p.y + Math.sin(a) * .9, p.z, { to: p, l: .13, s: 3, ramp: rp }); } }); act.shear = .3 * s; act.squash(1.25, .85); gfx.kick.x -= s * .06; const L = fx.light(from(), hex(RAMP[rp][2]), 8, 2.4, .45); let hitd = false;
       await this.tw(.3, t => { const p = from(), q = mid(); L.p.lerpVectors(p, q, Math.min(1, t * 2)); for (let i = 0; i < 9; i++) { const j = V((Math.random() - .5) * .9, (Math.random() - .5) * .8, (Math.random() - .5) * .9), d = q.clone().add(j).sub(p).multiplyScalar(4.4); fx.p(p.x, p.y, p.z, { vx: d.x, vy: d.y, vz: d.z, dr: .8, l: .26 + Math.random() * .12, s: 4, s2: 9, ramp: rp, r0: 0, r1: .92 }); } if (!hitd && t > .55) { hitd = true; hit(); for (const g of G) fx.flame(at(g).act.pos, 1.3, 26, rp); } }); act.shear = act.wind = 0; await this.wait(.05);
-    } else if (id === 'cometa' || KIND[id] === 'meteoro') {
-      const pw = .8 + pre * .16; snd(id, { gain: 1 }); act.squash(1.35, .6); await this.tw(.14, t => { fx.flame(home, 1.2, 3); }); act.squash(.7, 1.4); fx.ring(home, 1.8, rp); fx.dust(home, 14, 2.5); this.cam = this.camHome().addScaledVector(UP, .9);
+    } else if (KIND[id] === 'meteoro') {
+      const pw = .8 + pre * .16; snd(sfx(id), { gain: 1 }); act.squash(1.35, .6); await this.tw(.14, t => { fx.flame(home, 1.2, 3); }); act.squash(.7, 1.4); fx.ring(home, 1.8, rp); fx.dust(home, 14, 2.5); this.cam = this.camHome().addScaledVector(UP, .9);
       await this.tw(.25, t => { act.y = 3.6 * easeOut(t); act.flash = t * .8; ghost(); fx.flame(act.mid, .7, 4); }); const L = fx.light(act.mid, [1.6, .8, .3], 11, 3, .5), p0 = act.pos.clone(); this.cam = this.camHome().addScaledVector(R, s * .5); await this.wait(.09);
       await this.tw(.14, t => { act.pos.lerpVectors(p0, near.clone().addScaledVector(R, s * .7), t * t); act.y = 3.6 * (1 - t * t) + .1; act.flash = .9; act.rot = -s * .9; L.p.copy(act.mid); fx.flame(act.mid.addScaledVector(UP, -.6), .8, 9, rp, .4); ghost(); });
       act.flash = 0; act.rot = 0; gfx.flash = .28; gfx.flashC = [1, .7, .35]; hit(1.1 + pre * .12); gfx.shock = { t: 0, p: mid(), a: 6 + pre * 1.6 }; gfx.shake = .3 + pre * .07; for (let i = 0; i < 2 + pre; i++) fx.flame(y.act.pos.clone().add(V((Math.random() - .5) * 2, 0, (Math.random() - .5) * 2)), .9, 14, rp, 1.7); fx.ring(y.act.pos, 2 + pw * 1.4, rp, .5); fx.burst(mid(), 40 + pre * 10, rp, 5 + pre, { up: 2, l: .9 }); fx.glow(mid(), 2.6 + pw, rp, .3); await this.wait(.06); await back();
-    } else if (id === 'apagon' || KIND[id] === 'oscuro') {
-      snd(sfx(id)); act.squash(1.3, .8); await this.wait(.05); act.squash(.85, 1.25); act.cast = 1; const p = act.mid; for (let i = 0; i < 50; i++) { const a = Math.random() * 6.3, r = 3 + Math.random() * 3; fx.p(p.x + Math.cos(a) * r, p.y + (Math.random() - .3) * 2, p.z + Math.sin(a) * r, { to: p, vx: (Math.random() - .5) * 2, vy: 1, l: .25 + Math.random() * .25, s: 5, s2: 2, ramp: 'luz' }); } await this.wait(.34); this.setDark(true, x); fx.ring(home, 3.4, 'sombra', .55); await this.wait(.16); act.cast = 0;
-    } else if (id === 'destello' || KIND[id] === 'rayo') {
-      snd(id === 'destello' && dark ? 'destello_oscuras' : sfx(id), { delay: .07 }); act.squash(.88, 1.15); act.cast = 1; const p = from(); fx.glow(p, 1.3, rp, .3); for (let i = 0; i < 22; i++) { const a = Math.random() * 6.3; fx.p(p.x + Math.cos(a) * 1.4 * .7, p.y + Math.sin(a) * 1.4, p.z - Math.cos(a) * 1.4 * .7, { to: p, l: .1 + Math.random() * .1, s: 3, s2: 2, ramp: rp }); } await this.wait(act.big ? .3 : .17); const q = mid(), d = q.clone().sub(p), len = d.length() + .5; const ang = Math.atan2(d.dot(UP), d.dot(R)); fx.quad(3, { p: p.clone().addScaledVector(d, .55).addScaledVector(VIEW, .5), s: 1, sx: len * .58, sy: dark ? .95 : .55, rot: ang, ramp: rp, d: .26, order: 6, top: 1 }); if (dark) { gfx.flash = .32; gfx.flashC = [1, .92, .7]; } fx.light(q, [1.4, 1.2, .8], 14, dark ? 3.2 : 2.4, .4); act.squash(1.2, .85); hit(dark ? 1.35 : 1); await this.wait(.18); act.cast = 0;
-    } else if (id === 'almena' || KIND[id] === 'muro') {
-      snd(sfx(id)); act.squash(1.2, .75); act.cast = 1; if (rp !== 'roca') { fx.ring(home, 1.7, rp, .5); fx.burst(act.mid, 26, rp, 2.6, { g: 1 }); } await this.wait(.08); if (ev.oscurece) this.setDark(true, x); for (const u of this.L[x.l]) if (u && u.c.muro > 0) this.raiseWall(u, u.s); await this.wait(.24); act.cast = 0;
-    } else if (id === 'derrumbe' || KIND[id] === 'caida') {
+    } else if (KIND[id] === 'oscuro') {
+      snd(sfx(id)); act.squash(1.3, .8); await this.wait(.05); act.squash(.85, 1.25); act.cast = 1; const p = act.mid; for (let i = 0; i < 50; i++) { const a = Math.random() * 6.3, r = 3 + Math.random() * 3; fx.p(p.x + Math.cos(a) * r, p.y + (Math.random() - .3) * 2, p.z + Math.sin(a) * r, { to: p, vx: (Math.random() - .5) * 2, vy: 1, l: .25 + Math.random() * .25, s: 5, s2: 2, ramp: 'luz' }); } await this.wait(.34); if (this.M.aOscuras(this.field)) this.setDark(true, x); fx.ring(home, 3.4, 'sombra', .55); await this.wait(.16); act.cast = 0;
+    } else if (KIND[id] === 'rayo') {
+      snd(VAR[id] === 'luz' && dark ? 'destello_oscuras' : sfx(id), { delay: .07 }); act.squash(.88, 1.15); act.cast = 1; const p = from(); fx.glow(p, 1.3, rp, .3); for (let i = 0; i < 22; i++) { const a = Math.random() * 6.3; fx.p(p.x + Math.cos(a) * 1.4 * .7, p.y + Math.sin(a) * 1.4, p.z - Math.cos(a) * 1.4 * .7, { to: p, l: .1 + Math.random() * .1, s: 3, s2: 2, ramp: rp }); } await this.wait(act.big ? .3 : .17); const q = mid(), d = q.clone().sub(p), len = d.length() + .5; const ang = Math.atan2(d.dot(UP), d.dot(R)); fx.quad(3, { p: p.clone().addScaledVector(d, .55).addScaledVector(VIEW, .5), s: 1, sx: len * .58, sy: dark ? .95 : .55, rot: ang, ramp: rp, d: .26, order: 6, top: 1 }); if (dark) { gfx.flash = .32; gfx.flashC = [1, .92, .7]; } fx.light(q, [1.4, 1.2, .8], 14, dark ? 3.2 : 2.4, .4); act.squash(1.2, .85); hit(dark ? 1.35 : 1); await this.wait(.18); act.cast = 0;
+    } else if (KIND[id] === 'muro') {
+      snd(sfx(id)); act.squash(1.2, .75); act.cast = 1; if (rp !== 'roca') { fx.ring(home, 1.7, rp, .5); fx.burst(act.mid, 26, rp, 2.6, { g: 1 }); } await this.wait(.08); if (ev.campo && this.M.aOscuras(this.field)) this.setDark(true, x); for (const u of this.L[x.l]) if (u && u.c.muro > 0) this.raiseWall(u, u.s); await this.wait(.24); act.cast = 0;
+    } else if (KIND[id] === 'caida') {
       snd(x.c.vida < x.c.vidaMax * .4 ? 'derrumbe_fuerte' : sfx(id)); act.squash(1.2, .8); act.cast = 1; const rocks = []; for (let i = 0; i < (many ? 12 : 7); i++) { const g = rockG(), m = new THREE.Mesh(g, this.rockM ||= mat({}, 0)); m.scale.setScalar(.7 + Math.random() * .8); m.rotation.set(Math.random() * 3, Math.random() * 3, 0); gfx.scene.add(m); const o = V((Math.random() - .5) * 1.7, 0, (Math.random() - .5) * 1.7); rocks.push({ m, p: (G.length ? at(G[i % G.length]) : y).act.pos.clone().add(o), d: i * .025, r: Math.random() * 6 }); } this.cam = this.camHome().addScaledVector(UP, .3); let hitd = false;
       await this.tw(.56, t => { for (const k of rocks) { const q = clamp((t * .56 - k.d) / .34); k.m.position.copy(k.p).setY(lerp(5.5, .15, q * q)); k.m.rotation.x += .2; if (q >= 1 && !k.on) { k.on = 1; fx.dust(k.p, 6, 2.2); fx.burst(k.p.clone().setY(.3), 6, 'piedra', 2.5); gfx.shake = Math.max(gfx.shake, .16); if (!hitd) { hitd = true; hit(1.15); } } } }); act.cast = 0; this.tw(.5, t => { for (const k of rocks) { k.m.position.y -= .02; k.m.scale.multiplyScalar(.94); } }).then(() => rocks.forEach(k => gfx.scene.remove(k.m)));
     } else if (FORMA[KIND[id]]) { snd(sfx(id)); await FORMA[KIND[id]].call(this, { x, act, s, home, rp, G, at, y, hit, mid, from, tgt, back, near, ghost, id, D, many, ev });
@@ -137,59 +150,82 @@ export class Battle {
     } else { // proyectil genérico
       snd(sfx(id)); act.squash(.88, 1.15); act.shear = -.2 * s; await this.wait(.09); act.shear = .2 * s; const p = from(), q = mid(); const L = fx.light(p, hex(RAMP[rp][2]), 6, 2, .4), n = D.golpes || 1; for (let j = 0; j < n; j++) await this.tw(n > 1 ? .13 : .2, t => { const k = p.clone().lerp(q, t); k.y += Math.sin(t * Math.PI) * .8; L.p.copy(k); for (let i = 0; i < 6; i++) fx.p(k.x + (Math.random() - .5) * .25, k.y + (Math.random() - .5) * .25, k.z, { vx: (Math.random() - .5), vy: (Math.random() - .5), l: .28, s: 7, s2: 1, ramp: rp }); }); act.shear = 0; hit(); await this.adorno(id, mid(), rp, s, x, G.map(at)); await this.wait(.1);
     }
-    for (const g of G) { const u = at(g); if (g.quema) ui.float(u.act.mid, 'Quemado', '#ff8a3c'); if (g.envenena) ui.float(u.act.mid, 'Envenenado', '#d890f0'); if (g.bloquea) ui.float(u.act.mid, `${this.G.D.ataques[g.bloquea]?.nombre || 'Ataque'} bloqueado`, '#b896f0'); }
-    if (D.retraso) ui.float(act.top, `${D.nombre} en camino`, TC[ty]); if (ev.efectos?.length || G.some(g => g.frena || g.debilita)) await this.efectos(x, ev, G, at, rp); const vuelta = G.reduce((n, g) => n + (g.contra || 0), 0); if (vuelta) { await this.wait(.08); const tc = this.G.D.ataques.juramento.tipo; fx.slash(act.mid, 1.7, tc, s > 0 ? Math.PI : 0, .3); this.impact(x, { dano: vuelta }, tc); await this.wait(.14); } act.shear = 0; this.cam = null; this.zk = 0;
+    for (const g of G) { const u = at(g); if (g.aguanta) ui.float(u.act.top, '¡Aguanta!', '#ffd45a'); if (g.espinas) { act.hit(.4); ui.dmg(act.top, g.espinas, '#ff9a6a', .3); } for (const e of g.estados || []) { const d = this.M.estados.def(e).display; if (!d.fx) ui.float(u.act.mid, d.applied || this.M.estados.def(e).name, d.color); } if (g.despierta) ui.float(u.act.mid, 'El golpe le quita el estado', '#9cf07c'); if (g.bloquea) ui.float(u.act.mid, `${this.G.D.ataques[g.bloquea]?.nombre || 'Ataque'} bloqueado`, '#b896f0'); }
+    if (D.retraso) ui.float(act.top, `${D.nombre} en camino`, TC[ty]); this.campo(ev.campo, x);
+    if (ev.efectos?.length || G.some(g => g.estados?.some(e => this.M.estados.def(e).display.fx))) await this.efectos(x, ev, G, at, rp); const vuelta = G.reduce((n, g) => n + (g.contra || 0), 0); if (vuelta) { await this.wait(.08); const q = G.find(g => g.contra), tc = this.type(at(q), q.con); fx.slash(act.mid, 1.7, tc, s > 0 ? Math.PI : 0, .3); this.impact(x, { dano: vuelta }, tc); await this.wait(.14); } act.shear = 0; this.cam = null; this.zk = 0;
   }
+  campo(L, x) { for (const k of L || []) { const d = this.M.estados.def(k); if (d.display.fx !== 'dark') this.ui.float(this.center.clone().setY(3), d.display.applied || d.name, d.display.color || '#ffe08a'); else if (!this.dark) this.setDark(true, x); } }
+  // Lo que hacen la habilidad y el objeto de quien acaba de salir al campo
+  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad]; if (h && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); }
   // Lo que deja un ataque además del daño: curas, ánimo, carga, provocación, retroceso, freno y debilidad
   async efectos(x, ev, G, at, rp) {
     const { fx, ui } = this;
-    for (const g of G) { const u = at(g); if (g.debilita) { ui.float(u.act.mid, 'Debilitado', '#ff9a8a'); fx.fall(u.act.pos, 1, 'sangre', 12, u.act.h); } if (g.frena) { ui.float(u.act.mid, 'Más lento', '#8ad0f8'); fx.ring(u.act.pos, 1.5, 'hielo', .5); } }
+    for (const g of G) { const u = at(g); for (const e of g.estados || []) if (this.M.estados.def(e).display.fx) this.marca(u, e); }
     for (const e of ev.efectos || []) {
       const u = e.lado === undefined ? x : at(e); if (!u) continue; const a = u.act, p = a.pos;
       if (e.tipo === 'cura') { if (!e.valor) continue; if (G.length) for (let i = 0; i < 26; i++) { const o = at(G[0]).act.mid; fx.p(o.x, o.y, o.z, { to: a.mid, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.6, vz: (Math.random() - .5) * 2, l: .16 + Math.random() * .2, s: 5, s2: 2, ramp: rp }); } fx.rise(p, a.w * .5, 'planta', 26); fx.ring(p, 1.4, 'planta', .5); ui.dmg(a.top, `+${e.valor}`, '#9cf07c'); snd('curar', { gain: .5 }); }
-      else if (e.tipo === 'anima') { fx.rise(p, a.w * .5, 'electrico', 30); a.squash(.8, 1.3); ui.float(a.top, 'Más daño', '#ffd45a'); }
+      else if (e.tipo === 'estado') this.marca(u, e.estado);
+      else if (e.tipo === 'etapa') { if (!e.valor) continue; fx[e.valor > 0 ? 'rise' : 'fall'](p, a.w * .5, e.valor > 0 ? 'electrico' : 'hielo', 16, a.h); ui.float(a.top, `${NOMBRE[e.stat]} ${e.valor > 0 ? 'sube' : 'baja'}`, e.valor > 0 ? '#ffd45a' : '#8ad0f8'); }
+      else if (e.tipo === 'limpia') { fx.rise(p, a.w * .5, 'planta', 20); ui.float(a.top, e.estado ? `Se le pasa: ${this.M.estados.def(e.estado).name.toLowerCase()}` : 'Se recupera', '#9cf07c'); }
+      else if (e.tipo === 'objeto') { const o = this.G.menu.def(e.objeto); if (o) ui.float(a.top, `${arte(dibujoDe(o), 1.5)} ${o.nombre}`, '#ffe08a'); }
+      else if (e.tipo === 'forma') this.cambiaForma(u);
       else if (e.tipo === 'carga') { fx.rise(p, a.w * .4, 'electrico', 14); ui.float(a.top, `+${e.valor} de carga`, '#ffe08a'); }
-      else if (e.tipo === 'provoca') { fx.ring(p, 2.2, 'sangre', .5); fx.star(a.top, 1, 'sangre', .3); ui.float(a.top, '¡A por mí!', '#ff8a7a'); }
       else if (e.tipo === 'retroceso') { a.hit(.4); fx.burst(a.mid, 12, 'polvo', 2); ui.dmg(a.top, e.valor, '#ff9a6a', .3); }
       ui.refresh(this); await this.wait(.08);
     }
     await this.wait(.08);
   }
+  // Cómo se ve que ha entrado un estado: "display.fx" de su ficha
+  marca(u, id) {
+    const { fx, ui } = this, a = u.act, p = a.pos, { name, display: d } = this.M.estados.def(id), t = d.applied || name, c = d.color || '#ffe08a';
+    if (d.fx === 'animo') { fx.rise(p, a.w * .5, 'electrico', 30); a.squash(.8, 1.3); ui.float(a.top, t, c); }
+    else if (d.fx === 'provoca') { fx.ring(p, 2.2, 'sangre', .5); fx.star(a.top, 1, 'sangre', .3); ui.float(a.top, t, c); }
+    else { ui.float(a.mid, t, c); if (d.fx === 'caida') fx.fall(p, 1, 'sangre', 12, a.h); else if (d.fx === 'anillo') fx.ring(p, 1.5, 'hielo', .5); }
+  }
+  // Cambia el dibujo por el de su forma nueva, en el mismo sitio
+  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); u.c.nombre = this.G.D.criaturas[u.c.id].nombre; this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
   // Remate propio de algunos ataques, encima del golpe de su forma
   async adorno(id, p, rp, s, x, T) {
     const { fx, gfx } = this, o = T[0]?.act; if (!o) return; const q = o.pos;
-    if (['tenaza', 'dentellada', 'colmillo_rubi', 'mordisco_floral', 'abrazo'].includes(id)) { fx.slash(p.clone().addScaledVector(UP, .35), 1.3, rp, Math.PI / 2, .22, 1); fx.slash(p.clone().addScaledVector(UP, -.35), 1.3, rp, -Math.PI / 2, .22, 1); } // cierra por arriba y por abajo
-    else if (id === 'pisoton' || id === 'cornamenta' || id === 'embestida_ignea') { fx.ring(q, 2.2, rp, .4); fx.dust(q, 16, 3); gfx.shake = Math.max(gfx.shake, .22); if (rp === 'fuego') fx.flame(q, 1.6, 26, rp, 1.3); }
-    else if (id === 'taladro') { for (let i = 0; i < 40; i++) { const a = i * .5, k = 1.2 * (1 - i / 40); fx.p(p.x + Math.cos(a) * k, p.y + Math.sin(a) * k, p.z, { vx: -s * 3 * RIGHT.x, vz: -s * 3 * RIGHT.z, l: .3, s: 4, s2: 1, ramp: rp }); } }
-    else if (id === 'coletazo') fx.flame(q, 1.4, 30, rp, 1.2);
-    else if (id === 'filo_voltio' || id === 'zarpazo_rayo') fx.zap(p.clone().addScaledVector(UP, 1.6), q, 'electrico');
-    else if (id === 'espiral' || id === 'tajo_petalo') for (let i = 0; i < 36; i++) { const a = i * .45; fx.p(q.x + Math.cos(a) * 1.1, i * .06, q.z + Math.sin(a) * 1.1, { vx: -Math.sin(a) * 2, vz: Math.cos(a) * 2, vy: .6, l: .3 + i * .008, s: 5, s2: 1, ramp: rp }); }
-    else if (id === 'aguijon_lento' || id === 'te_amargo' || id === 'polen') { for (let i = 0; i < 26; i++) fx.p(q.x + (Math.random() - .5) * 1.8, .3 + Math.random() * 1.6, q.z + (Math.random() - .5) * 1.8, { vy: .5, l: .7 + Math.random() * .5, s: 7, s2: 2, ramp: 'veneno', add: 0, a: .6, r0: .15 }); }
-    else if (id === 'nube_dulce') { for (let i = 0; i < 30; i++) fx.p(q.x + (Math.random() - .5) * 2, .4 + Math.random() * 1.4, q.z + (Math.random() - .5) * 2, { vy: .25, l: .8 + Math.random() * .4, s: 10, s2: 3, ramp: rp, add: 0, a: .7, r1: .5 }); }
-    else if (id === 'burbujas') fx.rise(q, .9, rp, 24);
-    else if (id === 'puno_volcan') fx.ring(q, 2.6, 'fuego', .5);
+    if (FIN[id] === 'mordisco') { fx.slash(p.clone().addScaledVector(UP, .35), 1.3, rp, Math.PI / 2, .22, 1); fx.slash(p.clone().addScaledVector(UP, -.35), 1.3, rp, -Math.PI / 2, .22, 1); } // cierra por arriba y por abajo
+    else if (FIN[id] === 'impacto') { fx.ring(q, 2.2, rp, .4); fx.dust(q, 16, 3); gfx.shake = Math.max(gfx.shake, .22); if (rp === 'fuego') fx.flame(q, 1.6, 26, rp, 1.3); }
+    else if (FIN[id] === 'taladro') { for (let i = 0; i < 40; i++) { const a = i * .5, k = 1.2 * (1 - i / 40); fx.p(p.x + Math.cos(a) * k, p.y + Math.sin(a) * k, p.z, { vx: -s * 3 * RIGHT.x, vz: -s * 3 * RIGHT.z, l: .3, s: 4, s2: 1, ramp: rp }); } }
+    else if (FIN[id] === 'llamas') fx.flame(q, 1.4, 30, rp, 1.2);
+    else if (FIN[id] === 'descarga') fx.zap(p.clone().addScaledVector(UP, 1.6), q, 'electrico');
+    else if (FIN[id] === 'petalos') for (let i = 0; i < 36; i++) { const a = i * .45; fx.p(q.x + Math.cos(a) * 1.1, i * .06, q.z + Math.sin(a) * 1.1, { vx: -Math.sin(a) * 2, vz: Math.cos(a) * 2, vy: .6, l: .3 + i * .008, s: 5, s2: 1, ramp: rp }); }
+    else if (FIN[id] === 'nube_veneno') { for (let i = 0; i < 26; i++) fx.p(q.x + (Math.random() - .5) * 1.8, .3 + Math.random() * 1.6, q.z + (Math.random() - .5) * 1.8, { vy: .5, l: .7 + Math.random() * .5, s: 7, s2: 2, ramp: 'veneno', add: 0, a: .6, r0: .15 }); }
+    else if (FIN[id] === 'nube') { for (let i = 0; i < 30; i++) fx.p(q.x + (Math.random() - .5) * 2, .4 + Math.random() * 1.4, q.z + (Math.random() - .5) * 2, { vy: .25, l: .8 + Math.random() * .4, s: 10, s2: 3, ramp: rp, add: 0, a: .7, r1: .5 }); }
+    else if (FIN[id] === 'burbujas') fx.rise(q, .9, rp, 24);
+    else if (FIN[id] === 'volcan') fx.ring(q, 2.6, 'fuego', .5);
   }
   // Un golpe que se lanzó la ronda anterior cae ahora, con su propia forma
   async bolt(t, ev) {
-    const id = ev.ataque || 'tormenta', a = this.G.D.ataques[id], { fx, gfx, ui } = this; if (id === 'tormenta') return this.rayo(t, ev); ui.float(t.act.top.addScaledVector(UP, .3), a.nombre, TC[a.tipo]); const q = t.act.pos, m = t.act.mid;
-    if (id === 'maremoto') { snd('marejada', { rate: .8 }); const L = q.clone().addScaledVector(RIGHT, 3.2); await this.tw(.34, k => { const c = L.clone().lerp(q, k); fx.wave(c, 2.2, 'agua', 1.4 + k * 1.2, 16); }); fx.pillar(q, 1.2, 'agua', 50); gfx.shake = .35; gfx.flash = .2; gfx.flashC = [.5, .8, 1]; }
+    const id = ev.ataque, a = this.G.D.ataques[id], { fx, gfx, ui } = this; if (CAE[id] === 'relampago') return this.rayo(t, ev, a.tipo); ui.float(t.act.top.addScaledVector(UP, .3), a.nombre, TC[a.tipo]); const q = t.act.pos, m = t.act.mid;
+    if (CAE[id] === 'ola') { snd('marejada', { rate: .8 }); const L = q.clone().addScaledVector(RIGHT, 3.2); await this.tw(.34, k => { const c = L.clone().lerp(q, k); fx.wave(c, 2.2, 'agua', 1.4 + k * 1.2, 16); }); fx.pillar(q, 1.2, 'agua', 50); gfx.shake = .35; gfx.flash = .2; gfx.flashC = [.5, .8, 1]; }
     else { snd('juramento', { rate: .6 }); for (let i = 0; i < 3; i++) { fx.ring(q, 2.6 - i * .6, a.tipo, .35); fx.fall(q, 1.2, a.tipo, 12, 4); await this.wait(.1); } fx.star(m, 2, a.tipo, .3); gfx.shock = { t: 0, p: m, a: 5 }; }
     this.impact(t, ev, a.tipo, 1.3); await this.wait(.16);
   }
-  async rayo(t, ev) { const { fx, gfx } = this, p = t.act.mid; snd('derrumbe_fuerte'); for (let i = 0; i < 20; i++) fx.p(p.x + (Math.random() - .5) * 1.8, 4 + Math.random() * .6, p.z + (Math.random() - .5) * 1.8, { l: .5, s: 10, s2: 6, ramp: 'piedra', add: 0, a: .8, r0: .4 }); await this.wait(.16); let x = 0; for (let y = 4.2; y > .1; y -= .1) { x += (Math.random() - .5) * .35; fx.p(p.x + x, y, p.z - x, { l: .25, s: 6, s2: 2, ramp: 'luz' }); } gfx.flash = .5; gfx.flashC = [.8, .9, 1]; this.impact(t, ev, this.G.D.ataques.tormenta.tipo, 1.3); await this.wait(.16); }
+  async rayo(t, ev, tipo) { const { fx, gfx } = this, p = t.act.mid; snd('derrumbe_fuerte'); for (let i = 0; i < 20; i++) fx.p(p.x + (Math.random() - .5) * 1.8, 4 + Math.random() * .6, p.z + (Math.random() - .5) * 1.8, { l: .5, s: 10, s2: 6, ramp: 'piedra', add: 0, a: .8, r0: .4 }); await this.wait(.16); let x = 0; for (let y = 4.2; y > .1; y -= .1) { x += (Math.random() - .5) * .35; fx.p(p.x + x, y, p.z - x, { l: .25, s: 6, s2: 2, ramp: 'luz' }); } gfx.flash = .5; gfx.flashC = [.8, .9, 1]; this.impact(t, ev, tipo, 1.3); await this.wait(.16); }
   setDark(on, x) { this.dark = on; if (on) { this.gfx.shock = { t: 0, p: x ? x.act.mid : this.center, a: 4 }; this.ui.float(this.center.clone().setY(3), 'A oscuras', '#b896f0'); } else { this.gfx.flash = .12; this.gfx.flashC = [1, .8, .5]; } this.ui.dark(on); setDark(on); }
   raiseWall(x, s) { this.dropWall(x); const G = new THREE.Group(), p = x.home.clone().addScaledVector(RIGHT, s * Math.max(1.12, x.act.w * .56)); const m = mat({ STONE: 1 }, 0); m.uniforms.uMoss.value = .62; for (let i = -2; i <= 2; i++) for (let j = 0; j < 3; j++) { if (j === 2 && i % 2) continue; const b = new THREE.Mesh(blockG(), m); b.position.set(0, j * .4 + .2, i * .42 + (j % 2 ? .1 : 0)); G.add(b); } G.position.copy(p); G.rotation.y = Math.PI / 4; this.gfx.scene.add(G); const w = { G, m, shake: 0 }; this.walls.set(x, w); this.tw(.2, t => { G.position.y = lerp(-1.4, 0, easeBack(t)); }); this.fx.dust(p, 20, 2.4); this.fx.burst(p.clone().setY(.2), 20, 'piedra', 3); this.gfx.shake = .2; this.ui.float(x.act.top, `Muro ${x.c.muro}`, '#c4c8dc'); }
   dropWall(x) { const w = this.walls.get(x); if (!w) return; this.walls.delete(x); this.fx.burst(w.G.position.clone().setY(.6), 34, 'piedra', 4, { s: 5 }); this.tw(.22, t => { w.G.position.y = -1.5 * t; }).then(() => this.gfx.scene.remove(w.G)); snd('muro_roto'); }
 
   // La criatura vuelve al farol y sale otra; u puede ser un hueco recién vaciado
+  // Objeto de la mochila: gasta el turno de quien lo usa. Si ya no hace falta, no se gasta
+  async objeto({ id, c }) {
+    const { G, fx, ui } = this, o = G.menu.def(id), L = (c ? [c] : G.team).filter(x => !noSirve(o, x, G)); if (!L.length) return;
+    G.menu.gasta(id); G.heroCast = 1; ui.float(this.ph.clone().setY(2.3), o.nombre, '#c9ec74'); await this.wait(.2); G.heroCast = 0; snd(o.carga || o.anima ? 'potenciar' : 'curar');
+    for (const x of L) { const r = aplicar(o, x, G), u = this.A.find(q => q.c === x), rp = o.anima || o.carga ? 'luz' : 'planta'; if (!u) { ui.float(this.ph.clone().setY(1.9), `${x.nombre} ${r.texto}`, '#c9ec74'); continue; } fx.rise(u.act.pos, u.act.w * .5, rp, 26); fx.ring(u.act.pos, 1.4, rp, .5); u.act.squash(.85, 1.2); if (r.vida) ui.dmg(u.act.top, `+${r.vida}`, '#9cf07c'); else ui.float(u.act.top, r.texto, '#ffe08a'); }
+    ui.refresh(this); await this.wait(.45);
+  }
   async swap(u, c, forced) {
     const { G, fx, ui } = this, old = u.act; if (old && !forced) { fx.burst(old.mid, 24, 'vinculo', 2.5, { g: 0 }); snd('cambio'); old.u.uFlashC?.value.set(.6, 1, .95); await this.tw(.14, t => { old.flash = 1; old.dis = t; old.ty = 1.4; }); }
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
-    this.M.entrar(c); if (G.has('relevo')) c.carga = Math.min(5, c.carga + 1); await this.arrive(c, u, 'vinculo');
+    this.M.entrar(c); if (G.has('relevo')) c.carga = Math.min(5, c.carga + 1); await this.arrive(c, u, 'vinculo'); await this.llega(this.L[u.l][u.i]);
   }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(c.id); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }
   // El entrenador rival saca a la siguiente
-  async enter(c, i) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); await this.arrive(c, u, 'sombra'); }
+  async enter(c, i) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
 
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña el farol
   async lantern(prob, f, last) {
@@ -226,11 +262,11 @@ export class Battle {
   async ko(s) { const { fx, gfx, G } = this, a = s.act; snd('ko'); G.slow(.25, .22); this.cam = this.camHome().addScaledVector(RIGHT, -s.s * .8); this.zk = 1; a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
   async flee(u) { const { fx, ui } = this, a = u.act; ui.float(a.top, '¡Huye con la luz!', '#b896f0'); snd('huida'); const p = a.pos.clone(); await this.tw(.5, t => { a.y = t * t * 6; a.pos.copy(p).addScaledVector(RIGHT, t * t * 5); if (Math.random() < .5) a.ghost(0x7a52c8); }); a.vis = false; }
   async end(why) {
-    const { G, ui } = this; ui.battle(null);
+    const { G, ui } = this; ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;
     // Última luz: un solo farol, para la derrotada que elijas
-    if (why === 'win' && !this.boss && !this.tr && this.beaten.length && G.run.faroles > 0) { const L = this.beaten.map(u => [u, this.M.probCaptura(u.c, this.field)]), v = await ui.ask('Última luz: ¿a quién lanzas un farol?', L.map(([u, p]) => `${u.c.nombre} (${p}%)`)); if (v >= 0) { const [u, p] = L[v], act = G.spawnAct(u.c.id); act.pos.copy(u.home); act.face(-1); act.dis = .5; if (await this.lantern(p, { ...u, act }, true)) this.caught.push(u.c); act.dispose(); } }
+    if (why === 'win' && !this.boss && !this.tr && this.beaten.length && G.run.faroles > 0) { const L = this.beaten.map(u => [u, this.M.probCaptura(u.c, this.field)]), v = await ui.ask('Última luz: ¿a quién lanzas un farol?', L.map(([u, p]) => `${u.c.nombre} (${p}%)`)); if (v >= 0) { const [u, p] = L[v], act = G.spawnAct(u.c.id); act.pos.copy(u.home); act.face(-1); act.dis = .5; if (await this.lantern(p, { ...u, act }, true)) { if (G.run.dos) u.c.j = await ui.quien(u.c); this.caught.push(u.c); } act.dispose(); } }
     if (this.tr && why === 'win') { this.tr.act.pose?.('derrota'); if (this.tr.derrota) { ui.float(this.tr.act.top, this.tr.derrota, '#ffe08a'); await this.wait(1.1); } }
     for (const u of this.all) this.dropWall(u); if (this.dark) this.setDark(false); for (const q of [this.circle, this.rA, this.rT]) q.kill = true; this.rA = null; ui.bars(false);
-    const on = this.A.map(u => u.c); const at = c => on.indexOf(c) < 0 ? 9 : on.indexOf(c); G.team.sort((p, q) => at(p) - at(q)); return { why, caught: this.caught, fled: this.fled, allies: this.A };
+    const on = this.A.map(u => u.c); const at = c => on.indexOf(c) < 0 ? 9 : on.indexOf(c); G.team.sort((p, q) => at(p) - at(q)); return { why, caught: this.caught, fled: this.fled, allies: this.A, jugaron: this.jugaron, derrotadas: this.beaten.map(u => u.c).filter(c => !this.caught.includes(c)) };
   }
 }

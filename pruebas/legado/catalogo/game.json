@@ -1,0 +1,24 @@
+{
+  "note": "Quién sale en la partida. Opcional: lo que falte se deduce de las criaturas del paquete.",
+  "starters": ["candilo","brasilla","torrecol"],
+  "default_starters": ["brasilla","candilo"],
+  "title_creature": "brasilla",
+  "first_encounters": {
+    "brasilla": ["polibro","ginkito","voltavispa","floriman","voltilope","nivuho","bambulin","petalis","campanima","algodalpa","otociervo"],
+    "candilo": ["torrecol","cofrejo","gelmo","borrasco","polibro","ginkito","jabrasa","mantarola","rubidon","pandascua","coralina","voltilope","murciluna","volcangrejo","bambulin","fauceluz","raptrino","otociervo","panterrayo","mesatuga","jadragon"],
+    "torrecol": ["torrecol","cofrejo","calderana","borrasco","geodillo","ginkito","mantarola","floriman","coralina","voltilope","murciluna","volcangrejo","fauceluz","raptrino","algodalpa","otociervo","mesatuga","solalcon"]
+  },
+  "bosses": {
+    "magmaton": {"multVida":2.5,"escolta":["volcangrejo","jabrasa"]},
+    "eclipsar": {"multVida":3.2,"escolta":["solalcon","nivuho"]},
+    "abismar": {"multVida":3.3,"escolta":["fauceluz","mantarola"]}
+  },
+  "trainers": {
+    "apagafaroles": ["candilo","gelmo","polibro","murciluna","fauceluz","teterror","panterrayo"],
+    "saqueador": ["cofrejo","torrecol","geodillo","rubidon","rinoro","relojion"],
+    "alquimista": ["calderana","polibro","borrasco","teterror","floriman","volcangrejo","ginkito"],
+    "campanero": ["borrasco","gelmo","cofrejo","voltilope","nivuho","campanima","mantarola","jadragon"],
+    "capitan": ["candilo","torrecol","cofrejo","calderana","gelmo","borrasco","geodillo","polibro","ginkito","jabrasa","mantarola","voltavispa","teterror","rubidon","floriman","pandascua","coralina","voltilope","murciluna","volcangrejo","nivuho","bambulin","petalis","rinoro","fauceluz","campanima","raptrino","algodalpa","relojion","otociervo","panterrayo","mesatuga","solalcon","jadragon"],
+    "picapedrero": ["geodillo","torrecol","calderana","mesatuga","jabrasa","bambulin","pandascua"]
+  }
+}

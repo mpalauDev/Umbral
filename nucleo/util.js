@@ -7,6 +7,12 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return 
 export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 export const easeOut = t => 1 - (1 - t) ** 3;
 export const easeBack = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+/** Camino más corto de a hasta b por una rejilla de media unidad. libre(x, z) dice si se puede pisar. Si no llega, va al punto alcanzable más cercano */
+export function camino(a, b, libre, tope = 5000) {
+  const S = .5, q = [[0, 0, -1]], vistos = new Set(['0,0']), D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], ok = (i, j) => libre(a.x + i * S, a.z + j * S); let mejor = 0, md = Math.hypot(b.x - a.x, b.z - a.z);
+  for (let k = 0; k < q.length && q.length < tope && md > .3; k++) { const [i, j] = q[k]; for (const [u, v] of D) { const n = (i + u) + ',' + (j + v); if (vistos.has(n) || !ok(i + u, j + v) || (u && v && !(ok(i + u, j) && ok(i, j + v)))) continue; vistos.add(n); q.push([i + u, j + v, k]); const d = Math.hypot(b.x - a.x - (i + u) * S, b.z - a.z - (j + v) * S); if (d < md) { md = d; mejor = q.length - 1; } } }
+  const L = []; for (let k = mejor; k > 0; k = q[k][2]) L.unshift({ x: a.x + q[k][0] * S, z: a.z + q[k][1] * S }); return L;
+}
 export const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 export const mixc = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export function rng(seed) {

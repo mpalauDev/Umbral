@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "creatures": [
+    { "id": "cubo", "number": 1, "name": "Cubo", "description": "Criatura técnica para probar el sistema de catálogos", "rarity": "inicial", "basic_type_id": "forma" },
+    { "id": "esfera", "number": 2, "name": "Esfera", "description": "Criatura técnica para probar el sistema de catálogos", "rarity": "inicial", "basic_type_id": "sonido" },
+    { "id": "cono", "number": 3, "name": "Cono", "description": "Criatura técnica para probar el sistema de catálogos", "rarity": "inicial", "basic_type_id": "tinta" },
+    { "id": "prisma", "number": 4, "name": "Prisma", "description": "Criatura técnica para probar el sistema de catálogos", "basic_type_id": "forma" },
+    { "id": "ovoide", "number": 5, "name": "Ovoide", "description": "Criatura técnica para probar el sistema de catálogos", "basic_type_id": "sonido" },
+    { "id": "gran_cubo", "number": 6, "name": "Gran cubo", "description": "Criatura técnica para probar el sistema de catálogos", "basic_type_id": "forma" },
+    { "id": "poliedro", "number": 7, "name": "Poliedro", "description": "Criatura técnica para probar el sistema de catálogos", "rarity": "jefe", "basic_type_id": "forma" }
+  ],
+  "creature_stats": [
+    { "id": "cubo.stats", "creature_id": "cubo", "hp": 90, "attack": 22, "defense": 20, "sp_attack": 12, "sp_defense": 16, "speed": 8 },
+    { "id": "esfera.stats", "creature_id": "esfera", "hp": 80, "attack": 14, "defense": 15, "sp_attack": 24, "sp_defense": 18, "speed": 14 },
+    { "id": "cono.stats", "creature_id": "cono", "hp": 86, "attack": 14, "defense": 17, "sp_attack": 22, "sp_defense": 19, "speed": 10 },
+    { "id": "prisma.stats", "creature_id": "prisma", "hp": 84, "attack": 20, "defense": 18, "sp_attack": 18, "sp_defense": 16, "speed": 12 },
+    { "id": "ovoide.stats", "creature_id": "ovoide", "hp": 88, "attack": 18, "defense": 17, "sp_attack": 19, "sp_defense": 17, "speed": 11 },
+    { "id": "gran_cubo.stats", "creature_id": "gran_cubo", "hp": 104, "attack": 26, "defense": 24, "sp_attack": 14, "sp_defense": 20, "speed": 9 },
+    { "id": "poliedro.stats", "creature_id": "poliedro", "hp": 110, "attack": 24, "defense": 22, "sp_attack": 24, "sp_defense": 22, "speed": 12 },
+    { "id": "cubo:abierto.stats", "creature_id": "cubo", "form_id": "cubo:abierto", "hp": 90, "attack": 28, "defense": 12, "sp_attack": 12, "sp_defense": 12, "speed": 16 },
+    { "id": "gran_cubo:abierto.stats", "creature_id": "gran_cubo", "form_id": "gran_cubo:abierto", "hp": 104, "attack": 33, "defense": 15, "sp_attack": 14, "sp_defense": 14, "speed": 18 }
+  ],
+  "creature_types": [
+    { "id": "cubo.forma", "creature_id": "cubo", "type_id": "forma" },
+    { "id": "esfera.sonido", "creature_id": "esfera", "type_id": "sonido" },
+    { "id": "cono.tinta", "creature_id": "cono", "type_id": "tinta" },
+    { "id": "prisma.forma", "creature_id": "prisma", "type_id": "forma" },
+    { "id": "prisma.tinta", "creature_id": "prisma", "type_id": "tinta", "slot": 2 },
+    { "id": "ovoide.sonido", "creature_id": "ovoide", "type_id": "sonido" },
+    { "id": "ovoide.forma", "creature_id": "ovoide", "type_id": "forma", "slot": 2 },
+    { "id": "gran_cubo.forma", "creature_id": "gran_cubo", "type_id": "forma" },
+    { "id": "poliedro.forma", "creature_id": "poliedro", "type_id": "forma" },
+    { "id": "poliedro.sonido", "creature_id": "poliedro", "type_id": "sonido", "slot": 2 }
+  ],
+  "creature_forms": [
+    { "id": "cubo:abierto", "creature_id": "cubo", "name": "Cubo abierto", "description": "Desplegado: pega más y aguanta menos" },
+    { "id": "gran_cubo:abierto", "creature_id": "gran_cubo", "name": "Gran cubo abierto", "description": "Desplegado: pega más y aguanta menos" }
+  ],
+  "creature_encounters": []
+}

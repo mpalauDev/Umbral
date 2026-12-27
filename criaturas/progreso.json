@@ -1,0 +1,12 @@
+{
+  "partida": {
+    "nota": "Experiencia dentro de la run. Cada nivel cuesta expNivel. Un combate da expCombate por (nivel medio rival / nivel propio), entre razonMin y razonMax.",
+    "expNivel": 100, "expCombate": 100, "razonMin": 0.5, "razonMax": 2, "reserva": 0.6, "capitan": 1.5, "huida": 0.5,
+    "ataquesMax": 4
+  },
+  "caramelos": {
+    "nota": "Progreso permanente de cada especie: caramelos que da capturar uno, derrotar uno (salvaje o de entrenador) y que suba un nivel uno de tu equipo. Se gastan en el Umbrario del Refugio.",
+    "captura": 5, "derrota": 1, "nivel": 1
+  },
+  "iv": {"nota": "Suben de uno en uno; llegar al IV n cuesta n caramelos.", "max": 31}
+}
