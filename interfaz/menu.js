@@ -4,6 +4,7 @@ import { icon, TC, TN } from './icons.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
 import { medidas, rutaSprite, SPR } from '../criaturas/actor.js';
 import { snd } from '../audio/audio.js';
+import { panelVolumen, nivelSonido } from './volumen.js';
 import { arte, dibujoDe, hayArte, libro, mapa } from './menu-arte.js';
 import { registro, entrada, repasa, marca, filtradas, dexNuevo, PAGINAS } from './umbrario.js';
 import { equipo, mochila, RESUMEN } from './equipo-ui.js';
@@ -93,7 +94,7 @@ export class Menu {
     const L = filtradas(this), i = L.indexOf(this.sel.umbrario); if (L.length) this.act('umbrario', L[i < 0 ? 0 : (i + d + L.length) % L.length]);
   }
   act(a, v, ev) {
-    const g = this.g; if (a === 'x') return this.close(); if (a === 'sec') return this.ir(v); if (a === 'mute') { g.toggleMute(); return this.pinta(); } if (a === 'ajustes') { this.close(); return g.ajustes(); }
+    const g = this.g; if (a === 'x') return this.close(); if (a === 'sec') return this.ir(v); if (a === 'mute') return panelVolumen(g).then(() => { if (this.on) this.pinta(); }); if (a === 'ajustes') { this.close(); return g.ajustes(); }
     if (a === 'usar') return this.usar(this.sel.mochila, +v); if (a === 'cambia') return this.cambia(+v); if (a === 'quitar') return this.equipa(null, g.team[+v]); if (a === 'llevar') { this.sel.mochila = v; this.bolsillo = 'equipar'; this.ir('mochila'); if (this.movil) { this.dentro = true; this.pinta(); } return; } if (a === 'paso') return this.paso(+v); const F = this.dex; if (a === 'viajar') return this.viaja(v); if (['nodo', 'elige', 'reinicia'].includes(a)) return this.mejora(a, v); if (a === 'editar') { this.close(); return abreFichas(g, v, 'refugio').catch(() => { }); } if (a === 'fuera') this.dentro = false; else if (a === 'vista') this.vista = v; else if (a === 'ver') F.ver = F.ver === v ? 'todas' : v; else if (a === 'orden') F.orden = F.orden === 'num' ? 'abc' : 'num'; else if (a === 'modo') F.modo = F.modo === 'lista' ? 'cuadros' : 'lista'; else if (a === 'abretipos') F.abre = !F.abre; else if (a === 'filtipo') { F.tipo = F.tipo === v ? '' : v; F.abre = false; } else if (a === 'bolsillo') { this.bolsillo = v; this.sel.mochila = null; this.aviso = ''; } else if (a === 'pagina') { this.pagina = v; this.sel.mov = null; } else if (a === 'plano') { const r = ev.currentTarget && this.el.querySelector('.plano canvas').getBoundingClientRect(), id = this.M?.sala((ev.clientX - r.left) / r.width * this.mw, (ev.clientY - r.top) / r.height * this.mh); if (id === undefined) return; this.sel.mapa = id; } else if (a === 'hoja') { this.hoja = v; this.sel.mov = null; } else { this.sel[a] = a === 'equipo' ? +v : v; this.aviso = ''; if (['equipo', 'umbrario', 'mochila'].includes(a)) { this.dentro = true; this.sel.mov = null; } } snd('ui_mover'); this.pinta();
   }
   // Gasta caramelos, pone o quita lo desbloqueado, o devuelve los caramelos gastados
@@ -113,7 +114,7 @@ export class Menu {
   }
   pinta() {
     const e = this.el, f = document.activeElement?.closest?.('#menu [data-a]'), fa = f && [f.dataset.a, f.dataset.v], [p1, p2] = e.querySelectorAll('.pg'), sc = [p1.scrollTop, p2.scrollTop, e.querySelector('.sc').scrollTop], misma = this._sec === this.sec && this._el === e;
-    e.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.sec); b.setAttribute('aria-current', b.dataset.v === this.sec); }); e.querySelector('[data-a=mute]').textContent = 'Sonido: ' + (this.g.meta.mute ? 'no' : 'sí');
+    e.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.v === this.sec); b.setAttribute('aria-current', b.dataset.v === this.sec); }); e.querySelector('[data-a=mute]').textContent = 'Sonido: ' + nivelSonido(this.g);
     e.dataset.sec = this.sec; const [a, b] = this[this.sec](), clave = [this.sel.umbrario, this.hoja, this.vista, this.sec === 'equipo' && this.sel.equipo + this.pagina, this.bolsillo, this.dentro].join(); const li = e.querySelector('.dxl, .obs'), ly = li?.scrollTop, mls = e.querySelector('.mls')?.scrollTop, pgn = e.querySelector('.pgn')?.scrollTop;
     // En el móvil, la lista y la ficha son dos pantallas: se entra tocando una fila y se vuelve con su botón
     const dos = this.movil && (['equipo', 'mochila'].includes(this.sec) || this.sec === 'umbrario' && this.vista === 'criaturas'); e.classList.toggle('lista', dos && !this.dentro); e.classList.toggle('den', dos && this.dentro);

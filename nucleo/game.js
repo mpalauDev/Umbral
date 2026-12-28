@@ -1,5 +1,7 @@
 // Umbral: exploración, partida y bucle principal
 import { apunta, resumen } from '../roguelike/records.js';
+import { Trucos } from '../roguelike/trucos.js';
+import { preparaTrucos } from '../interfaz/trucos-ui.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
 import { Fx, registraRampa } from '../render/fx.js';
@@ -22,6 +24,7 @@ import { clamp, lerp, damp, angDiff, hex, rng, easeOut, camino } from './util.js
 import { escenaCaptura, escenaPremio } from '../interfaz/festejos.js';
 import { escenaBotin, escenaMuerte } from '../interfaz/caida.js';
 import { alEmpezar, deCaramelos, deEntrenador, deFragua, mejora } from '../roguelike/metas.js';
+import { panelVolumen, nivelSonido } from '../interfaz/volumen.js';
 import { enterHub } from '../refugio/hub.js';
 import { wear } from '../refugio/skins.js';
 import { Menu } from '../interfaz/menu.js';
@@ -65,7 +68,7 @@ class Game {
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
     this.prog = new Progreso(D, this.meta);
-    wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
+    wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
     this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
   }
   leeMeta() { try { this.meta = JSON.parse(localStorage.getItem(this.clave) || 'null'); } catch { /* */ } this.meta = { ceniza: 0, buy: [], seen: [], ...(this.meta || {}) }; }
@@ -86,8 +89,8 @@ class Game {
     this.gfx.sacude = this.meta.quieto ? 0 : 1; const letras = [...'UMBRAL'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join(''); let primera = true;
     for (;;) {
       const q = this.aMedias, mu = q && this.D.mundos?.[this.D.plantas[q.run.planta].mundo - 1], marca = this.meta.marca;
-      const v = await this.ui.modal(`<h1 aria-label="Umbral">${letras}</h1><small class="edi">RIVALES · 16 · CAPTURA ADAPTATIVA</small><p>Baja con tu farol. Lo que captures lucha contigo. Lo que pierdas, se queda abajo.</p><div class="bts">${q ? `<button class="go" data-v="cont" data-k="1" data-enter>Continuar<small>${this.D.plantas[q.run.planta].nombre}${mu ? `, ${mu.nombre}` : ''}</small></button><button class="go ot" data-v="go" data-k="2">Partida nueva</button>` : '<button class="go" data-v="go" data-k="1" data-enter>Jugar</button>'}</div><div class="r2"><button class="lnk" data-v="aj">Ajustes</button><button class="lnk" data-v="mut">Sonido: ${this.meta.mute ? 'no' : 'sí'}</button>${K.id !== POR_DEFECTO ? `<button class="lnk" data-v="cat">Catálogo: ${K.nombre}</button>` : ''}<button class="lnk" data-v="mods">Mods${this.mods.some(m => m.vale) ? `: ${this.mods.filter(m => m.vale).length}` : ''}</button><button class="lnk" data-v="fichas">Editar fichas</button>${globalThis.umbralWeb ? '<button class="lnk" data-v="act">Buscar actualizaciones</button>' : ''}</div>${marca ? `<p class="mar">Tu mejor partida: ${this.D.plantas[marca.planta - 1]?.nombre ?? `planta ${marca.planta}`}, ${marca.wins} combates</p>` : ''}${avisoMods(this.mods)}${K.nota ? `<p>${K.nota}.</p>` : ''}${K.aviso ? `<p>${K.aviso}. Se juega con el de siempre.</p>` : ''}`, 0, primera ? 'tt entra' : 'tt'); primera = false;
-      if (v === 'cont') { await this.adentro(); return this.continuar(); } if (v === 'go') break; if (v === 'aj' && await this.ui.ajustes() === 'intro') await this.historia(); if (v === 'mut') this.toggleMute(); if (v === 'cat') location.href = 'catalogos.html'; if (v === 'mods') await panelMods(this); if (v === 'fichas') await abreFichas(this).catch(() => { }); if (v === 'act') globalThis.umbralWeb.actualizaciones();
+      const v = await this.ui.modal(`<h1 aria-label="Umbral">${letras}</h1><small class="edi">RIVALES · 16 · CAPTURA ADAPTATIVA</small><p>Baja con tu farol. Lo que captures lucha contigo. Lo que pierdas, se queda abajo.</p><div class="bts">${q ? `<button class="go" data-v="cont" data-k="1" data-enter>Continuar<small>${this.D.plantas[q.run.planta].nombre}${mu ? `, ${mu.nombre}` : ''}</small></button><button class="go ot" data-v="go" data-k="2">Partida nueva</button>` : '<button class="go" data-v="go" data-k="1" data-enter>Jugar</button>'}</div><div class="r2"><button class="lnk" data-v="aj">Ajustes</button><button class="lnk" data-v="mut">Sonido: ${nivelSonido(this)}</button>${K.id !== POR_DEFECTO ? `<button class="lnk" data-v="cat">Catálogo: ${K.nombre}</button>` : ''}<button class="lnk" data-v="mods">Mods${this.mods.some(m => m.vale) ? `: ${this.mods.filter(m => m.vale).length}` : ''}</button><button class="lnk" data-v="fichas">Editar fichas</button>${globalThis.umbralWeb ? '<button class="lnk" data-v="act">Buscar actualizaciones</button>' : ''}</div>${marca ? `<p class="mar">Tu mejor partida: ${this.D.plantas[marca.planta - 1]?.nombre ?? `planta ${marca.planta}`}, ${marca.wins} combates</p>` : ''}${avisoMods(this.mods)}${K.nota ? `<p>${K.nota}.</p>` : ''}${K.aviso ? `<p>${K.aviso}. Se juega con el de siempre.</p>` : ''}`, 0, primera ? 'tt entra' : 'tt'); primera = false;
+      if (v === 'cont') { await this.adentro(); return this.continuar(); } if (v === 'go') break; if (v === 'aj' && await this.ui.ajustes() === 'intro') await this.historia(); if (v === 'mut') await panelVolumen(this); if (v === 'cat') location.href = 'catalogos.html'; if (v === 'mods') await panelMods(this); if (v === 'fichas') await abreFichas(this).catch(() => { }); if (v === 'act') globalThis.umbralWeb.actualizaciones();
     }
     if (!this.meta.prologo) { this.meta.prologo = 1; this.save(); await this.historia(); } await this.adentro(); this.toHub();
   }
@@ -106,7 +109,8 @@ class Game {
   }
   vacia() { $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
   async toHub() { this.run = null; this.newRun(await enterHub(this), this.salida || 0); }
-  toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); $('#mu').textContent = this.meta.mute ? 'Sin sonido' : 'Sonido'; }
+  pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
+  toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
 
   // ---------- partida
   mk(id, nivel, { marca, ...ex } = {}) { const c = this.M.crear(id, nivel, { ataques: this.prog.ataques(id, nivel), habilidad: this.prog.habilidadDeSerie(id), ...ex }); c.nombre = this.D.criaturas[id].nombre; return ponMarca(this.D.marcas, c, marca); }
@@ -193,7 +197,7 @@ class Game {
   }
   // Se acaba la partida. caido: { por: quién te ha vencido }; sin él y sin ganar, la has abandonado. Todo queda guardado antes de enseñar nada
   async over(win, caido) {
-    const R = this.run, m = this.meta, q = m.marca, r = this.recorrido, antes = m.ceniza; this.mode = 'choice'; const marca = { planta: R.planta + 1, wins: R.wins }, record = mejora(marca, q); if (record) m.marca = marca; m.ceniza += R.ceniza; this.anota('partidas'); const puesto = apunta(m, resumen(R, this.team, win)); this.abreMejoras(); const S = this.D.riesgos.sombras.lista, mas = win && R.sombra >= (m.sombras || 0) && (m.sombras || 0) < S.length; if (mas) m.sombras = R.sombra + 1; delete m.partida; const esp = this.cobraEspecies(); this.save();
+    const R = this.run, m = this.meta, q = m.marca, r = this.recorrido, antes = m.ceniza; this.mode = 'choice'; const marca = { planta: R.planta + 1, wins: R.wins }, record = mejora(marca, q); if (record) m.marca = marca; m.ceniza += R.ceniza; this.anota('partidas'); const puesto = R.trucos ? 0 : apunta(m, resumen(R, this.team, win)); this.abreMejoras(); const S = this.D.riesgos.sombras.lista, mas = win && R.sombra >= (m.sombras || 0) && (m.sombras || 0) < S.length; if (mas) m.sombras = R.sombra + 1; delete m.partida; const esp = this.cobraEspecies(); this.save();
     const donde = `planta ${r.i + 1} de ${r.n}`, C = this.cuenta(), tope = q ? q.planta - r.desde : 0, fragua = deFragua(this.enVenta(), antes, m.ceniza);
     const viaje = { icono: 'escalera', nombre: win ? 'Recorrido completo' : `Has llegado a la ${donde}`, dice: win || !q ? 'Cada planta cuenta' : r.i + 1 > tope ? 'Más lejos que nunca' : tope > r.i + 1 ? `Tu récord está en la planta ${tope}` : 'Igualas tu mejor planta', de: 0, a: r.i + 1, max: r.n, hecha: !!win, marca: tope > r.i + 1 && tope <= r.n ? tope : 0 };
     if (caido) await escenaMuerte(this, { por: caido.por, donde }); else if (!win) { this.gfx.sat = .25; await this.wait(.6); }
@@ -215,7 +219,7 @@ class Game {
     // Un toque corto en el suelo camina hasta ese punto; mantener el dedo sigue llevando hacia él
     c.addEventListener('pointerup', e => { const t = this.toque; this.toque = null; if (t && this.mode === 'explore' && performance.now() - t[2] < 260 && Math.hypot(e.clientX - t[0], e.clientY - t[1]) < 14) this.destino = { p: this.gfx.unproject(e.clientX, e.clientY).setY(0) }; });
     for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { this.ptr = null; }); c.addEventListener('contextmenu', e => e.preventDefault());
-    $('#act').addEventListener('pointerdown', e => { e.preventDefault(); this.swipe(); }); $('#mu').onclick = () => this.toggleMute(); $('#fs').onclick = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.().catch(() => {}); }; $('#mu').textContent = this.meta.mute ? 'Sin sonido' : 'Sonido';
+    $('#act').addEventListener('pointerdown', e => { e.preventDefault(); this.swipe(); }); $('#mu').onclick = () => panelVolumen(this); $('#fs').onclick = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.().catch(() => {}); }; this.pintaSonido();
   }
   item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); }
   swipe() { if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(.9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && !this.clear && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
@@ -278,4 +282,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol))
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

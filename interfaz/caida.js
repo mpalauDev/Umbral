@@ -46,7 +46,7 @@ export async function escenaMuerte(g, { por, donde }) {
     if (!cae && s > 1.57) { cae = true; S.desplome(); G.shake = .22; const p = h.position.clone().setY(.15); g.fx.burst(p, 34, 'polvo', 2.6, { up: .6 }); g.fx.ring(p, 1.6, 'polvo'); }
     if (s > 1.7 && s - humo > .05) { humo = s; const p = g.lampPos(); g.fx.p(p.x, p.y + .2, p.z, { vy: .9, l: 1.6, s: 3, s2: 5, ramp: 'polvo', sw: 1.2, fade: 1 }); }
   });
-  G.wipe = .38; e.classList.add('ya'); pavesas(() => viva);
+  G.wipe = .38; e.classList.add('sal'); pavesas(() => viva);
   // Las letras se encienden como faroles y se van apagando una a una. Después cae el equipo
   await R.anda(1.35, (n => t => { while (n < L.length && t * 1.35 > n * .075) { if (L[n] !== ' ') S.letra(n); n++; } })(0));
   S.soplo(); e.classList.add('frio'); const alma = h.position.clone().setY(.4), sp = setInterval(() => { if (!viva || quieto() || document.hidden) return; g.fx.p(alma.x + azar(-.2, .2), alma.y, alma.z + azar(-.2, .2), { vy: azar(.5, 1), l: 2.4, s: 3, s2: 1, ramp: 'vinculo', sw: 1.6, fade: 1 }); }, 110);
@@ -69,11 +69,11 @@ export async function escenaBotin(g, { titulo, frase, record, ceniza, cifras, me
   if (n) { const m = monedas([innerWidth / 2, innerHeight * .72], () => { const r = cu.getBoundingClientRect(); return [r.left + 24, r.top + r.height / 2]; }, n, i => { S.moneda(i); van((i + 1) / n); }); let vivo = true; m.fin.then(() => { vivo = false; }); R.anda(9, () => { if (vivo && R.veloz > 1) m.prisa(); }); await m.fin; S.caja(); brillos(cu, 16); } else van(1);
   await R.anda(.2);
   // Las cifras, una a una
-  const su = [...e.querySelectorAll('.su span')]; for (const [i, q] of su.entries()) { q.classList.add('ya'); S.toc(i, 1); const [v] = cifras[i]; if (num(v)) { const b = q.firstElementChild; R.anda(.35, t => { b.textContent = Math.round(v * t); }); } if (v) brillos(q, 3); await R.anda(.11); }
+  const su = [...e.querySelectorAll('.su span')]; for (const [i, q] of su.entries()) { q.classList.add('sal'); S.toc(i, 1); const [v] = cifras[i]; if (num(v)) { const b = q.firstElementChild; R.anda(.35, t => { b.textContent = Math.round(v * t); }); } if (v) brillos(q, 3); await R.anda(.11); }
   await R.anda(.25);
   // Una barra: se llena, suelta chispas por la punta y, si se completa, estalla
   const llena = async (q, m, d, i, alir) => {
-    ve(q); q.classList.add('ya'); if (!m) { await R.anda(.16, alir); return; } const s = q.querySelector('s'), ba = s.parentNode; let son = 0; await R.anda(.14); q.classList.add('va');
+    ve(q); q.classList.add('sal'); if (!m) { await R.anda(.16, alir); return; } const s = q.querySelector('s'), ba = s.parentNode; let son = 0; await R.anda(.14); q.classList.add('va');
     if (m.a > m.de) await R.anda(d, t => { const k = 1 - (1 - t) ** 2, v = m.de + (m.a - m.de) * k; s.style.width = pct(v, m.max); alir?.(k, v); const ya = performance.now(); if (t < 1 && ya - son > 50) { son = ya; S.tic(v / m.max); const r = ba.getBoundingClientRect(); if (!quieto()) brillo(r.left + r.width * v / m.max, r.top + azar(0, r.height), ORO[son % 4 | 0], 2 + Math.random() * 2 | 0); } }); else alir?.(1, m.a);
     q.classList.remove('va'); if (m.hecha) { q.classList.add('ok'); late(q, 'pum'); S.nivel(i); brillos(q, 12); confeti(...medio(q), 34, ORO, { fuerza: .9 }); await R.anda(.34); }
   };

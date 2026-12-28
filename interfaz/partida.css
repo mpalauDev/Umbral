@@ -18,6 +18,13 @@
 @media(max-width:700px){.mechas,.cards.mun{grid-template-columns:1fr;gap:12px;margin-top:4px}.mechas .card{display:grid;grid-template-columns:52px minmax(0,1fr);text-align:left;column-gap:12px;row-gap:1px;align-items:start;justify-items:start;padding:8px 12px}.mechas .hal{grid-row:1/7}.mechas .hal .ic{--s:4!important}.mechas kbd{display:none}.modal.mch .in{padding:14px}}
 /* ajustes */
 .ajus .in{width:min(520px,100%)}.aj{display:grid;grid-template-columns:minmax(0,1fr) 44px 150px 44px;gap:10px;align-items:center;text-align:left;font-size:23px;margin-bottom:12px}.aj button{background:#3a2550;height:44px;font-size:26px}.aj button:hover{background:#58387a}.aj i{display:flex;gap:4px}.aj u{flex:1;height:22px;background:#120a1a}.aj u.on{background:#ffb35c}.aj .an2{grid-column:2/5}.ajus .go{margin-top:8px}.r2.ce{justify-content:center}.lnk.mal{color:#ff9a8a}
+/* Volumen: barras de Ajustes y panel del botón «Sonido», que va por encima de cualquier escena */
+.pvol{z-index:50}.aj.vol{grid-template-columns:104px minmax(0,1fr) 66px;gap:14px;margin-bottom:4px}.vol output{text-align:right;color:#ffcf8a}.mudo .vol{opacity:.45}.ajus .vols{margin-bottom:12px}
+.vol input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+.vol input::-webkit-slider-runnable-track{height:14px;background:linear-gradient(90deg,#ffb35c var(--v),#120a1a var(--v))}.vol input::-moz-range-track{height:14px;background:linear-gradient(90deg,#ffb35c var(--v),#120a1a var(--v))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:32px;margin-top:-9px;background:#ffe2b0;box-shadow:0 0 0 3px #120a1a}.vol input::-moz-range-thumb{width:18px;height:32px;border:0;border-radius:0;background:#ffe2b0;box-shadow:0 0 0 3px #120a1a}
+.vol input:focus-visible{outline:3px solid #ffe2b0;outline-offset:-3px}
+@media(max-width:700px){.aj.vol{grid-template-columns:80px minmax(0,1fr) 58px;gap:10px}}
 @media(prefers-reduced-motion:reduce){.fa2.va,.mechas .hal,.tt.entra h1 span{animation:none}}
 @media(max-width:700px){.aj{grid-template-columns:minmax(0,1fr) 42px 104px 42px;gap:7px;font-size:20px;line-height:1.1}.aj i{gap:2px}}
 @media(max-width:700px){.aj{grid-template-columns:minmax(0,1fr) 42px 104px 42px;gap:7px;font-size:20px;line-height:1.1}.aj i{gap:2px}}
@@ -33,3 +40,9 @@
 @media(max-width:700px){.enc .ec{grid-template-columns:1fr;gap:8px;justify-items:center;text-align:center}.enc .ec .ic{--s:4!important}.ops{margin-top:14px;gap:12px}.ops b{font-size:22px}.ops button{font-size:18px;padding:9px 12px}.lap p{font-size:22px}#rel .laz{font-size:16px;padding:2px 4px}}
 .modal .mkj{color:var(--c);margin:0 0 8px}.mkj b{font-weight:400;margin:0 6px}.mkj .ic{vertical-align:-3px}@media(max-width:700px){#path:has(.aug) i{display:none}#path .aug{margin-left:6px}.fight #path .aug{display:none}.cards.el{grid-template-columns:1fr 1fr;gap:12px}.cards.el .card{padding:10px 8px;gap:4px}.cards.el b{font-size:20px}.cards.el span{font-size:17px}}
 .mch .nt2{margin:18px 0 0}
+/* trucos */
+#sys #tru{opacity:.3;padding:0 7px;letter-spacing:1px}#sys #tru:hover,#sys #tru:focus-visible{opacity:1}#sys #tru.on{opacity:.75;color:#ffd45a}#tru[hidden]{display:none}
+#trucos{position:fixed;right:14px;top:58px;z-index:45;width:min(300px,calc(100vw - 28px));max-height:calc(100dvh - 72px);overflow:auto;display:grid;gap:6px;padding:10px 12px 12px;background:#1b1026f5;font-size:18px;line-height:1.1;touch-action:pan-y;box-shadow:0 -3px 0 #0c0612,0 3px 0 #0c0612,-3px 0 0 #0c0612,3px 0 0 #0c0612}#trucos[hidden]{display:none}
+#trucos header{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#ffd45a}#trucos b{font-weight:400}#trucos header button{width:36px;height:32px;font-size:24px;line-height:1;background:none}
+#trucos .tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;text-align:left;padding:6px 10px 7px;background:#2c1b3c}#trucos .tr:hover,#trucos .ac button:not(:disabled):hover{background:#4a2f64}#trucos .tr i{font-style:normal;color:#a890bc}#trucos .tr span{grid-column:1/-1;font-size:16px;color:#b8a4cc}#trucos .tr[aria-checked=true]{box-shadow:inset 5px 0 0 #9cf07c}#trucos .tr[aria-checked=true] i{color:#9cf07c}#trucos .dios b{color:#ffd45a}
+#trucos .ac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}#trucos .ac button{min-height:38px;padding:4px 6px;background:#3a2550;font-size:17px;line-height:1.05}#trucos .ac button:first-child{grid-column:1/-1;background:#8a3a2a}#trucos .ac button:disabled{opacity:.4}

@@ -44,7 +44,7 @@ export const EFECTOS = {
 
   // Según el daño hecho
   drain: { params: ['fraction'], pide: ['fraction'], aplica(x, e, c) { if (!x.hecho || c.vida <= 0) return; const v = Math.min(c.vidaMax - c.vida, Math.round(x.hecho * e.fraction / mitad(c))); c.vida += v; x.ev.efectos.push({ c, tipo: 'cura', valor: v }); } },
-  recoil: { params: ['fraction'], pide: ['fraction'], aplica(x, e, c) { if (!x.hecho || c.vida <= 1) return; const v = Math.min(c.vida - 1, Math.max(1, Math.round(x.hecho * e.fraction))); c.vida -= v; x.ev.efectos.push({ c, tipo: 'retroceso', valor: v }); } },
+  recoil: { params: ['fraction'], pide: ['fraction'], aplica(x, e, c) { if (!x.hecho || c.vida <= 1 || x.m.truco(c, 'inmortal')) return; const v = Math.min(c.vida - 1, Math.max(1, Math.round(x.hecho * e.fraction))); c.vida -= v; x.ev.efectos.push({ c, tipo: 'retroceso', valor: v }); } },
 
   // Sobre los movimientos del rival. disable_move bloquea el que ha elegido o el último; copy_move lo resuelve el motor
   disable_move: { params: [], aplica(x, e, c) { const B = x.m.basico, o = c.eleccion && c.eleccion !== B ? c.eleccion : c.ultimo; if (o && o !== B) { c.bloqueo = o; c.bloqueoRondas = x.m.C.bloqueoRondas + 1; if (x.golpe) x.golpe.bloquea = o; } } },
