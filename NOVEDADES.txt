@@ -1,8 +1,8 @@
-UMBRAL · Menú del Refugio
+UMBRAL · Cartas
 
-En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+Cuando eliges entre varias opciones, ahora son cartas de verdad: se inclinan hacia donde pasas el ratón, el dibujo se despega del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen. Vale para reliquias, mechas, mejoras, augurios, criaturas y evoluciones.
 
-El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
+
 
 UMBRAL · Pueblo Candil
 
@@ -22,6 +22,13 @@ Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus pa
 Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conserva.
 
 Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
+
+
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
 
 
 UMBRAL · Cofres
