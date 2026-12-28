@@ -18,7 +18,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Bolas de captura: nombre, probabilidad, precio, dónde salen, colores / dibujo | Filas con `capture_power` en `paquetes/umbral/items.json` (un mod las cambia: `MODS.md`) / `iconos/<id>.png` del mod, o `bola_*` en `interfaz/menu-arte.js` | |
 | Reglas de las bolas: cuándo se puede capturar, sorteo, con cuántas se empieza | `roguelike/bolas.js`; números, `captura` en `combate/ajustes.json` | |
 | Una mejora que ayude a capturar (bolas de más, más probabilidad) | `punteria()` en `roguelike/farol.js`: es el único sitio donde se suman | |
-| Hierba alta de las salas de captura: dibujo / qué pasa al pisarla | `escenario/mata.js` / `rivales_captura` y `asalta` en `roguelike/mazmorra.js` | |
+| Salas de captura: qué sitios hay donde elegir (hierbas, charcas, pesca), cuántos, qué tipos salen en cada uno y qué habilidad piden | `piso.captura.sitios` en `roguelike/partida.json`. Reglas: `roguelike/sitios.js`; en la partida, `roguelike/capturas.js`. En las zonas, una hierba por cada letra `h` del mapa. Solo se pelea en un sitio por sala y siempre salen dos salvajes (`encuentro`, en `roguelike/equilibrio.js`) | |
+| Dibujo de la hierba alta / de las charcas y el embarcadero / qué pasa al entrar en un sitio | `escenario/mata.js` / `escenario/charca.js` / `asalta` en `roguelike/mazmorra.js` | |
 | Habilidades | `paquetes/umbral/abilities.json`; un gancho nuevo, en `motor/habilidades.js` | |
 | Dibujo de un bicho / silueta de los que no tienen | `sprites/<número>.gif` del mod / `criaturas/sprites/0.gif` | código |
 | Cómo se mueve o brilla un bicho en pantalla | `criaturas/actor.js` | combate |
@@ -59,7 +60,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Hoguera: descansar, entrenar, aprender | `hoguera` en `roguelike/encuentros.js` | |
 | Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
 | Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
-| Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
+| Cuántas criaturas de más lleva un entrenador según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Habilidades del personaje, una por medalla o jefe: romper rocas, cruzar el agua, gancho, pescar, trepar | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
 | Mechas (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |

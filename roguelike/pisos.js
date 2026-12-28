@@ -181,11 +181,11 @@ function intentar(R, flujo, barreras, secretos, guardian, guarida) {
 // Enemigos de más a la altura k del piso (0 la entrada, 1 el jefe). tramos: [[desde, cuántos]], en orden
 export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k >= desde ? v : n, 0);
 
-// cuantos(k): salvajes de una sala de captura a la altura k del piso. criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
+// criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
 // guardian: si hay sala de guardián. guarida: la barrera que cierra la guarida de los bandidos ('cerradura', 'rocas'...), o '' si no hay.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
   while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos, guardian, guarida); }
@@ -214,13 +214,13 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;
   if (temaInicio) de.i.tema = temaInicio;
-  // bichos salvajes: tantos por sala como diga cuantos(k), con k de 0 (entrada) a 1 (jefe), y distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
+  // bichos salvajes: siempre dos por sala, distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
   if (criaturas.length) {
     // cada hueco es un sorteo aparte: la probabilidad es la del peso, sin repetir dentro de la misma sala
     const saca = (L, no) => { const M = L.filter(c => !no.includes(c)); return M.length ? sortea(M, pesos, R) : null; };
     for (const s of salas.filter(s => s.tipo === 'captura' || s.mapa?.some(l => l.includes('h'))).sort((a, b) => a.orden - b.orden)) {
       s.criaturas = []; for (const L of s.prof === 1 ? primeras : []) { const c = saca(L, s.criaturas); if (c) s.criaturas.push(c); }
-      const n = s.prof === 1 ? 2 : cuantos(s.prof / lejos); while (s.criaturas.length < n) s.criaturas.push(saca(criaturas, s.criaturas) ?? criaturas[0]);
+      while (s.criaturas.length < 2) s.criaturas.push(saca(criaturas, s.criaturas) ?? criaturas[0]);
     }
   }
   if (jefes.length) de.j.criatura = azar(semilla ^ 0x5f3759df).uno(jefes);

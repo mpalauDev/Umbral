@@ -75,7 +75,18 @@
   "captura": {
    "reliquia": false,
    "subeNivel": true,
-   "opcional": false
+   "opcional": false,
+   "sitios": {
+    "nota": "Sitios donde probar suerte en una sala de captura; al pelear en uno, los demás se vacían. hierbas: cuántas, de a. forma: hierba se pisa; agua se pisa con la habilidad de su efecto (don); pesca se usa desde la orilla. prob: con qué probabilidad sale en la sala. tipos: solo salen criaturas de esos tipos; sin: de esos no. raras: por cuánto se multiplica el peso de las raras. En las zonas, las hierbas van donde diga su mapa (letra h).",
+    "hierbas": [2, 3],
+    "clases": [
+     {"id": "hierba", "forma": "hierba", "nombre": "Hierba alta", "pista": "sale de todo", "icono": "planta", "tinte": "#a8dc5c", "radio": 1.25, "sin": ["agua"]},
+     {"id": "seca", "forma": "hierba", "nombre": "Hierba seca", "icono": "planta", "tinte": "#f0c050", "color": "#d8a040", "radio": 1.25, "tipos": ["fuego", "tierra", "roca", "electrico", "lucha"]},
+     {"id": "umbria", "forma": "hierba", "nombre": "Hierba umbría", "icono": "planta", "tinte": "#b8a0f8", "color": "#7058c0", "radio": 1.25, "tipos": ["bicho", "veneno", "fantasma", "siniestro", "psiquico"]},
+     {"id": "charca", "forma": "agua", "nombre": "Charca", "icono": "agua", "tinte": "#78c8ff", "radio": 1.45, "don": "surf", "prob": 0.55, "tipos": ["agua"]},
+     {"id": "pesca", "forma": "pesca", "nombre": "Punto de pesca", "icono": "agua", "tinte": "#8af0dc", "radio": 1.45, "don": "cana", "prob": 0.55, "tipos": ["agua"], "raras": 3}
+    ]
+   }
   }
  },
  "partidaDemo": {
@@ -98,7 +109,7 @@
    "multVida": 0.7,
    "multAtaque": 0.8
   },
-  "enemigos": {"nota": "Rivales de más según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. captura: salvajes por encima de dos. entrenador: criaturas por encima de su equipo. porPlanta: salvajes de más por cada planta, redondeando hacia abajo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada uno de más.", "captura": [[0, 0], [0.4, 1], [0.7, 2]], "entrenador": [[0, 0], [0.6, 1]], "porPlanta": 0.25, "max": 5, "vidaPorExtra": 0.9},
+  "enemigos": {"nota": "Criaturas de más de un entrenador según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. entrenador: criaturas por encima de su equipo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada una de más. Los salvajes son siempre dos.", "entrenador": [[0, 0], [0.6, 1]], "vidaPorExtra": 0.9},
   "sinCaidas": 15,
   "curaTrasCombate": 0.2,
   "vidaAlRevivir": 0.25,

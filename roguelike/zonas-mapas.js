@@ -4,7 +4,7 @@
 //   / rampa   H escalera de mano   T pared para trepar   Z y z principio y final de una tirolina   G poste para el gancho
 //   X fuego que da vueltas   ^ pinchos   % suelo que se cae   P plataforma, que va y vuelve por los : que la siguen
 //   V palanca   * losa y Q bloque que se empuja   1 2 3 4 antorchas   $ cofre   y orilla para pescar   R rocas   B zarzas
-//   h hierba alta   d rival dormido   g rival de guardia, que recorre los ;   O o f j a r s, lo mismo que en plantillas.js
+//   h hierba alta (varias por zona: solo se pelea en una)   d rival dormido   g rival de guardia, que recorre los ;   O o f j a r s, lo mismo que en plantillas.js
 // alturas: un número por loseta (0 si falta); cada piso son 1,5 unidades. La rampa y las escaleras llevan la altura de abajo.
 // Lo alto va siempre al fondo, y donde hay un enemigo hace falta sitio para el combate: 5x5 losetas despejadas a su alrededor.
 // pruebas/zonas.test.js comprueba que cada una se puede resolver desde cualquier puerta sin ninguna habilidad.
@@ -20,7 +20,7 @@ export const ZONAS = [
     #####_^###^_#####
     #####_#####_##X##
     #####_______#####
-    #################
+    ###h#########h###
     ########^########
     #################
     .###############.`),
@@ -48,7 +48,7 @@ export const ZONAS = [
     ##############h##
     #################
     #################
-    ########X########
+    ###h####X########
     #################
     ###3#########4###
     .###############.`, `
@@ -67,7 +67,7 @@ export const ZONAS = [
     ####,Q,,*,,Q,####
     ####,,,,,,,,,####
     ####,,,*,X,,,####
-    #################
+    ###h#########h###
     ########^########
     .###############.`),
   Z('Acantilado', `
@@ -81,7 +81,7 @@ export const ZONAS = [
     ############;####
     ######z#####g####
     ############;####
-    ############;####
+    ###h########;####
     ######X##########
     .###############.`, `
     .2222211.1111111.
@@ -95,7 +95,7 @@ export const ZONAS = [
     ###~~~~~#####d###
     ###~~$~~#########
     ###~~~~~#########
-    ####y############
+    ####y####h##h####
     #################
     ##______%______##
     ##______%______##
@@ -108,7 +108,7 @@ export const ZONAS = [
     #################
     ##;;;;;;g;;;;;;##
     #################
-    ####h############
+    ####h#######h####
     #################
     ##_____________##
     ##___,,V,,,,___##
@@ -128,7 +128,7 @@ export const ZONAS = [
     ##########;;g;;##
     #################
     #################
-    B################
+    B#######h#####h##
     $B##d############
     .B##############.`, `
     .111111111111111.
@@ -154,11 +154,11 @@ export const ZONAS = [
     .###########,,,,.
     ############,b$,,
     ############,,,,,
-    ##~~~############
+    ##~~~########h###
     ##~b~############
     ##~~~############
     ###y######;g;;;##
-    #################
+    ####h############
     #################
     ___P______%%_____
     ___:______%%_____
@@ -178,7 +178,7 @@ export const ZONAS = [
     ##h##########d###
     #################
     #################
-    #######X#########
+    ###h###X####h####
     #################
     .###############.`, `
     .111111.......11.
