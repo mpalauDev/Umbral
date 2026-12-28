@@ -115,7 +115,7 @@ class Game {
     const ok = await this.ui.modal(v === 'titulo' ? '<h2>Salir al título</h2><p>La partida se guarda al llegar a cada planta. Al continuar volverás a la entrada de esta, como estabas al llegar.</p><button class="go" data-v="si" data-k="1" data-enter>Salir</button><button class="lnk" data-v="no" data-k="Escape">Seguir jugando</button>' : '<h2>Abandonar la partida</h2><p>Vuelves al Refugio con la ceniza y los caramelos que llevas. Las criaturas de esta partida se quedan abajo.</p><button class="go" data-v="si" data-k="1">Abandonar</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Seguir jugando</button>');
     if (ok !== 'si') { this.mode = 'explore'; return; } if (v === 'deja') return this.over(false); await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.vacia(); this.salir(); this.title();
   }
-  vacia() { this.pintaCorazones(); $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
+  vacia() { const e = $('#cora'); e.innerHTML = ''; e._k = ''; this.pintaCorazones(); $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
   async toHub() { this.run = null; this.newRun(await enterHub(this), this.salida || 0); }
   pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
   toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
