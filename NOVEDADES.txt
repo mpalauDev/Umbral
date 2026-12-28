@@ -1,7 +1,15 @@
+UMBRAL · Discos
+
+Las tiendas venden discos de movimiento. Son caros, de 60 a 130 de ceniza, y se quedan contigo para siempre: enseñas su movimiento a tus criaturas las veces que quieras, en todas tus partidas.
+
+Cada tienda saca dos de los que te faltan, y el primero siempre le sirve a alguien de tu equipo mientras quede alguno así. Los aprenden las criaturas de su tipo y las que ya lo tengan en su familia; los normales, cualquiera. Los más fuertes piden nivel.
+
+Se enseñan desde la mochila, en «Discos». El álbum entero, con los que faltan, está en el Umbrario.
+
+
 UMBRAL · Cartas
 
 Cuando eliges entre varias opciones, ahora son cartas de verdad: se inclinan hacia donde pasas el ratón, el dibujo se despega del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen. Vale para reliquias, mechas, mejoras, augurios, criaturas y evoluciones.
-
 
 
 UMBRAL · Pueblo Candil
@@ -22,6 +30,8 @@ Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus pa
 Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conserva.
 
 Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
+
+
 
 
 UMBRAL · Cofres

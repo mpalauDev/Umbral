@@ -3,6 +3,7 @@ import { icon, TC, TN } from './icons.js';
 import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
 import { clamp } from '../nucleo/util.js';
 import { arte, dibujoDe, hayArte, tieneSuyo } from './menu-arte.js';
+import { detalle } from './ficha-ui.js';
 import { ficha, mejorada, masDetalle, aprender } from './combate-ui.js';
 import { snd } from '../audio/audio.js';
 import { barras, conecta } from './volumen.js';
@@ -168,6 +169,8 @@ export class UI {
   tip(t) { const e = $('#tip'); if (this._tip === t) return; this._tip = t; e.innerHTML = t || ''; e.hidden = !t; }
   // Con go se puede tocar, y si lo que señala cae fuera de la pantalla se queda en el borde con una flecha
   doorTag(i, v, html, go) { let e = (this.dt ||= [])[i]; if (!e) { e = this.dt[i] = E('div', 'door'); this.root.append(e); } e.hidden = !html; if (html) { if (e._h !== html) { e.innerHTML = html; e._h = html; } const p = this.g.gfx.project(v), w = e.offsetWidth / 2 + 10; e.onclick = go || null; e.classList.toggle('ir', !!go); let [x, y] = enBorde(e, p, w, 96, go); if (go) for (let j = 0; j < i; j++) { const o = this.dt[j]; if (o && !o.hidden && o._p && Math.abs(o._p[0] - x) < o._p[2] + w && Math.abs(o._p[1] - y) < 50) y = o._p[1] + 50; } e._p = [x, y, w]; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; } }
+  // Un disco recién comprado. van y hay: cuántos llevas y cuántos existen. ya: alguien del equipo lo puede aprender ahora
+  disco(d, van, hay, ya) { const a = this.g.D.ataques[d.id]; return this.modal(`<div class="fj apr dsc">${icon('disco', TC[d.tipo], 9)}<h2>Disco nuevo: ${a.nombre}</h2><div class="nue">${detalle(this.g, d.id, { tipoGolpe: d.tipo })}</div><p>Es tuyo para siempre: enséñalo las veces que quieras, en todas tus partidas. Está en la mochila, en «Discos». Llevas ${van} de ${hay}.</p>${ya ? '<button class="go" data-v="ya" data-k="1" data-enter>Enseñarlo ahora</button><button class="lnk" data-v="ok" data-k="Escape">Más tarde</button>' : '<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'}</div>`, 0, 'apm'); }
   modal(html, n, cls = '') { return new Promise(res => { const e = E('div', 'modal ' + cls, `<div class="in">${html}</div>`); document.body.append(e); this.hasModal = true; const gana = animaCartas(e), fin = (v, b) => { this.key = null; this.hasModal = false; snd('ui_confirmar'); const ms = gana?.(b) || 180; e.classList.add('out'); setTimeout(() => e.remove(), ms); res(v); }; e.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => fin(b.dataset.v, b); b.onpointerenter = () => snd('ui_mover'); }); this.key = k => { const b = e.querySelector(`[data-k="${k}"]`) || (k === 'Enter' && e.querySelector('[data-enter]')); if (b && !b.disabled) fin(b.dataset.v, b); }; }); }
   // Pedir un nombre. El botón lleva lo escrito, ya limpio, y no se activa hasta que vale. Con volver (el texto de otro botón) se puede echar atrás y devuelve ''; sin él, no se cierra sin poner uno
   nombra({ titulo, texto, valor, dibujo = '', boton, volver }) {
