@@ -46,7 +46,10 @@ Un movimiento es una fila de `moves` y una o varias de `move_effects`, en orden.
 ```
 - `phase`: `use` al lanzarlo, `hit` en cada rival al que acierta, `after` después de pegar.
 - `target`: `target`, `self`, `all_allies`, `other_ally`.
-- Efectos: `damage`, `heal`, `apply_status`, `remove_status`, `modify_stat` (también `accuracy` y `evasion`), `shield`, `dodge`, `counter`, `gain_charge`, `steal_charge`, `set_field`, `clear_field`, `drain`, `recoil`, `disable_move`, `copy_move`, `change_form`.
+- Efectos: `damage`, `heal`, `apply_status`, `remove_status`, `modify_stat` (también `accuracy` y `evasion`), `shield`, `dodge`, `counter`, `gain_charge`, `steal_charge`, `set_field`, `clear_field`, `drain`, `recoil`, `disable_move`, `copy_move`, `change_form`, `switch_out` (se retira y sale otra), `rampage` (`rounds`, `status`), `hp_cost`, `remove_item`, `set_trap` (`trap`, `fraction`, `type`: hiere a quien salga en el lado rival) y `clear_traps` (`both`).
+- `damage` admite además `needs` (condición sin la que falla), `crash` (vida que pierde si falla), `fixed` (vida exacta), `always_crit`, `attack_from` (`defense`, `target` o `best`), `defend_with` (`defense`), `ignores_ability`, `ignores_immunity`, `pierce_shield`, `pierce_dodge`, `thaws`, y las condiciones `sure_when` (no falla), `instant_when` (no espera) y `priority_when` (va antes). `terms` suma potencia según `source`: también `hits_taken` y `weight_ratio`, que usa la columna `weight` de `creatures`.
+- `dodge` para el próximo golpe; con `whole_round`, todos los de la ronda. `fades`: por cuánto se multiplica la probabilidad de que salga al repetirlo. `contact_fraction`, o `stat` y `stages`: lo que pierde quien le pegue de cerca. `heal` con `delay` tarda esas rondas en llegar.
+- Un estado puede llevar `blocks_category` (`physical`, `special` o `status`: esos movimientos no se pueden usar) y `no_switch` (no puede retirarse).
 - `conditions` usa el lenguaje de `motor/condiciones.js`: `{ "target.status": "quema", "self.hp": { "lt": 0.5 } }`, con `any` y `not`.
 - `accuracy` vacío es que no falla nunca. `pp` vacío es sin límite de usos. Los de Umbral los llevan vacíos: así se jugaba y así sigue.
 - Un número puede ser `{ "rule": "combate.quemaduraTurnos" }`, que sale de `combate/ajustes.json` y que las reliquias pueden cambiar.

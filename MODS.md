@@ -140,7 +140,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 - `level_up`: lo aprende sola al llegar a ese nivel de la partida. En combate lleva cuatro como mucho, además de Golpe. Dale al menos cuatro, dos de ellos a nivel 1.
 - `species_unlock`: se compra en el Umbrario con `points` caramelos, y luego lo aprende a ese nivel.
 - `learnable`: no lo aprende sola. Puede aprenderlo con un disco, si ese movimiento tiene uno. Los discos los elige el juego: de cada tipo, los movimientos que más familias aprenden.
-- Se sube más o menos un nivel por combate ganado, así que usa niveles bajos, no de 1 a 100.
+- El rival está hacia el nivel 10 en la primera planta, 20 en la segunda, 38 en la cuarta y 80 o más en la última, y tu equipo va parecido: lo que pongas por encima del 80 casi no se verá.
 
 ## moves.json
 ```json moves.json
@@ -156,7 +156,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 }
 ```
 - `category`: `physical`, `special`, `status`. `target`: `opponent`, `all_opponents`, `random_opponent`, `self`, `all_allies`.
-- `power`: en la base va de 9 a 38. `pp`: cuántas veces se puede usar antes de descansar; vacío, sale de su potencia. `accuracy` vacío: no falla. `priority`: mayor va antes.
+- `power`: en la base va de 9 a 38. Si las tuyas van en otra escala, por ejemplo de 40 a 150, escríbelas tal cual y pon en `settings.json` `{ "combate": { "escalaPotencia": 0.27 } }`: cambia el daño de todos los movimientos, también el de `golpe`, así que dale a ese otra `power`. `pp`: cuántas veces se puede usar antes de descansar; vacío, sale de su potencia. `accuracy` vacío: no falla. `priority`: mayor va antes.
 - PP: `gain_charge` con `amount` devuelve ese número de PP a cada movimiento; `steal_charge` se los quita al último que haya usado el rival. `charge_cost` y `"source": "charge"` son del sistema anterior: el juego lee `charge_cost` y no lo usa, y `"charge"` vale siempre 3.
 - Un movimiento que pega necesita su efecto `damage`. Los efectos, las fases y las condiciones están explicados en [contenido/LEEME.md](contenido/LEEME.md#movimientos-efectos-que-se-combinan).
 - Estados: `quema` `veneno` `veneno_grave` `paralisis` `sueno` `congelado` `confusion` `aturdido` `parasito` `provoca` `animo` `debil` `freno`. Climas, con `set_field`: `aguacero` `canicula` `polvareda` `granizo` `oscuras`.
@@ -184,7 +184,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Para `item` hace falta un objeto con `"evolves": true` en `items.json`: la tienda lo ofrece cuando alguien del equipo lo necesita, y los rivales cambian a partir del nivel `progreso.partida.nivelObjeto` de los ajustes. Al evolucionar se le ofrecen los dos últimos movimientos que la forma nueva ya sabría. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
 ## items.json, natures.json y types.json
 ```json items.json
