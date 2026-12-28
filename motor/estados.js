@@ -2,7 +2,7 @@
 const NADA = {};
 // Además de durar, un estado puede: excluir a los de su mismo "group", no entrar en ciertos tipos (immune_types), curarse solo (cure_chance), con un golpe
 // (cured_by_hit) o con un golpe de cierto tipo (cured_by_types), hacer que te pegues (self_hit) y pasar la vida que quita a quien lo puso (tick.heals_source).
-export function crearEstados(D, valor, rnd = Math.random) {
+export function crearEstados(D, valor, rnd = Math.random, rasgo = null) {
   const def = id => D.estadosAlterados[id] ?? NADA, tiene = (c, id) => (c.estados?.[id]?.rondas ?? 0) > 0;
   const activos = c => Object.keys(c.estados ?? NADA).filter(id => c.estados[id].rondas > 0);
   // ¿Puede entrar? No, si su tipo es inmune o ya tiene otro del mismo grupo
@@ -11,9 +11,9 @@ export function crearEstados(D, valor, rnd = Math.random) {
   const pon = (c, id, quien = c, rondas) => {
     const d = D.estadosAlterados[id]; if (!d || d.scope === 'field') return false;
     if (d.reapply === 'ignore' && tiene(c, id)) return false;
-    if (!entra(c, id)) return false;
+    if (!entra(c, id) || rasgo?.bloqueaEstado?.(c, d)) return false;
     const n = rondas ?? d.duration;
-    (c.estados ??= {})[id] = { rondas: Array.isArray(n) ? n[0] + Math.floor(rnd() * (n[1] - n[0] + 1)) : valor(quien, n), paso: 0, ...(d.tick?.heals_source ? { de: quien } : {}) };
+    (c.estados ??= {})[id] = { rondas: Array.isArray(n) ? n[0] + Math.floor(rnd() * (n[1] - n[0] + 1)) : valor(quien, n), paso: 0, ...(rasgo?.marcaEstado?.(c, quien, id) ? { marcaRasgo: true } : {}), ...(d.tick?.heals_source ? { de: quien } : {}) };
     return true;
   };
   const quita = (c, ids) => { let n = 0; for (const id of ids ?? activos(c)) if (tiene(c, id)) { delete c.estados[id]; n++; } return n; };

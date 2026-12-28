@@ -75,7 +75,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Menú: mochila, mapa, equipo, mejoras, Umbrario | `interfaz/menu.js`, `interfaz/menu.css`; árbol de progreso en `interfaz/progreso-ui.js`; dibujos en `interfaz/menu-arte.js` | |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Presala: elegir starter, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
-| Decorado de la presala; skins de la farolera | `refugio/sala.js`; `refugio/skins.js` | |
+| Decorado de la presala; skins de la farolera | `refugio/sala.js`; `refugio/skins.js`, esculturas de los portadores en `refugio/portadores.js` | |
+| Habilidades exclusivas de portador y sus usos por planta o combate | `roguelike/rasgos.js`; ganchos opcionales del motor y Espejo en `refugio/hub.js` | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |
 | Movimiento, controles, arranque, partida nueva | `nucleo/game.js` | |

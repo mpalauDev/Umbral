@@ -20,6 +20,7 @@ import { crearMotor } from '../motor/motor.js';
 import { clamp, lerp, damp, angDiff, hex, rng, easeOut, camino } from './util.js';
 import { enterHub } from '../refugio/hub.js';
 import { wear } from '../refugio/skins.js';
+import { ganchosRasgo } from '../roguelike/rasgos.js';
 import { Menu } from '../interfaz/menu.js';
 import { Mazmorra } from '../roguelike/mazmorra.js';
 import { Crecer } from '../roguelike/crecer.js';
@@ -45,7 +46,7 @@ class Game {
   // Qué hay en una sala no se sabe hasta pisarla: en el mapa y en las puertas sale un interrogante. sees: algo elegido en esta partida enseña el contenido de las salas del mapa
   get sees() { return !!this.run && this.run.vista === this.run.planta || this.mecha('oido') >= 2; }
   // ¿Se sabe qué hay en esta sala? s: sala del piso generado
-  sabe(s) { const m = this.run?.mapa; return !!m && (m.visitadas.includes(s.id) || this.sees && m.conocidas.includes(s.id) || s.tipo === 'secreta' || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo)); }
+  sabe(s) { const m = this.run?.mapa; return !!m && (m.visitadas.includes(s.id) || this.run.revelacionRasgo?.planta === this.run.planta && this.run.revelacionRasgo.id === s.id || this.sees && m.conocidas.includes(s.id) || s.tipo === 'secreta' || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo)); }
   // La forma de la planta entera, sin decir qué hay en cada sala: por una habilidad o por alguien del equipo (rasgo "reveals_map"). guia es el nombre de la primera especie que lo hace
   get planoEntero() { return !!this.don('revela') || this.team.some(c => this.D.criaturas[this.prog.base(c.id)].rasgos.includes('reveals_map')); }
 
@@ -55,7 +56,7 @@ class Game {
     const { D, fichas: T, mejoras: R, mods, antiguos, iconos, catalogo } = await cargarDatos(); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); if (iconos[D.bolas[0]?.id]) PROPIOS.bola = iconos[D.bolas[0].id]; registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
     // Cada catálogo tiene su partida guardada; la de siempre sigue donde estaba
     this.clave = catalogo.id === POR_DEFECTO ? 'umbral' : 'umbral:' + catalogo.id; this.leeMeta(); this.cambiaNombres(antiguos); if (reubica(this.meta, D.plantas)) this.save(); registra(D, catalogo.recursos, `paquetes/${catalogo.id}/`, this.meta.variantes); registraAnimaciones(catalogo.recursos, D); textos(D); bar(.2);
-    this.D = D; this.R = R.reliquias.lista.filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
+    this.D = D; this.R = R.reliquias.lista.filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D, Math.random, ganchosRasgo(this)); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
     let n = 0; const all = [...Object.keys(D.partidaDemo.starters).map(i => () => necesita([i])), ...Object.keys(T).map(i => () => loadTrainer(i, T[i].dibujo))]; await Promise.all(all.map(async f => { await f(); bar(.2 + .5 * ++n / all.length); }));
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
@@ -109,7 +110,7 @@ class Game {
   async newRun(sts = this.D.reparto.porDefecto, planta = 0) {
     this.cierraAMedias(); const B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
     const b = this.meta.buy, K = this.D.captura; this.run = null; const ayuda = this.punteria(); this.run = { i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + (b.includes('llave_inicial') ? 1 : 0), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: 0, ent: {}, first: true, dos: !!this.meta.dos && sts.length > 1, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], reroll: b.includes('volver_a_elegir') }; this.rnd = rng(this.run.seed);
-    this.run.sts = sts; this.menu.empezar();
+    this.run.sts = sts; this.run.portador = this.meta.skin || 'farolera'; this.run.rasgos = {}; this.menu.empezar();
     this.team = sts.map((id, j) => { const c = this.mio(ventaja ? this.formaAqui(id, 1 + ventaja) : id, 1 + ventaja); if (this.run.dos) c.j = j; return c; }); this.active = 0; this.luzFarol(); this.abreMejoras(); for (let i = 0; i < 1 + Math.ceil(salto * B.mejoras); i++) await this.eligeMejora(); for (let i = 0; i < (b.includes('reliquia_inicial') ? 1 : 0) + Math.ceil(salto * B.reliquias); i++) await this.relic('Reliquia de salida'); for (let i = 0; i < (b.includes('mecha_inicial') ? 1 : 0) + Math.ceil(salto * B.mechas); i++) await this.eligeMecha('Mecha de salida');
     await this.bajar();
   }

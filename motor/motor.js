@@ -9,13 +9,13 @@ import { ACCIONES, crearHabilidades } from './habilidades.js';
 import { EFECTOS, FUENTES } from './efectos.js';
 import { crearIA } from './ia.js';
 
-export function crearMotor(D, rnd = Math.random) {
+export function crearMotor(D, rnd = Math.random, rasgo = null) {
   const C = D.combate, basico = D.basico;
   // Un número de los datos puede ser fijo, { rule: 'combate.x', add } (sale de combate/ajustes.json) o { value, mod }.
   // Las reliquias lo cambian: c.mods = {'combate.quemaduraTurnos': 4}. Solo afectan a quien las lleva.
   const regla = (c, ruta) => c?.mods?.[ruta] ?? ruta.split('.').reduce((o, k) => o?.[k], D);
   const valor = (c, v) => v === null || typeof v !== 'object' || Array.isArray(v) ? v : v.rule ? (v.add ? regla(c, v.rule) + v.add : regla(c, v.rule)) : +(c?.mods?.[v.mod] ?? v.value);
-  const { mult, tipoDe } = crearTipos(D), { tirarGenes, factorGenes, calcula } = crearEstadisticas(D, rnd), estados = crearEstados(D, valor, rnd), hab = crearHabilidades(D, rnd);
+  const { mult, tipoDe } = crearTipos(D), { tirarGenes, factorGenes, calcula } = crearEstadisticas(D, rnd), estados = crearEstados(D, valor, rnd, rasgo), hab = crearHabilidades(D, rnd);
   // Objetos equipados que se activan mientras se resuelve algo: quien lo resuelve los recoge con sale()
   let activados = []; hab.escucha((c, objeto) => activados.push({ c, tipo: 'objeto', objeto })); const sale = () => { const L = activados; activados = []; return L; };
 
@@ -87,8 +87,10 @@ export function crearMotor(D, rnd = Math.random) {
       def.esquiva = false;
       if (atq.jefe) d = Math.round(d * C.apagonContraJefe); else { out.fallo = true; return out; }
     }
+    d = rasgo?.dano?.(atq, def, d) ?? d;
     if (!e?.pierce_shield) { out.absorbido = Math.min(def.muro, d); def.muro -= out.absorbido; d -= out.absorbido; }
     if (d >= def.vida && def.vida > 1 && !def.aguantado && hab.dispara(def, 'survive_ko', { target: atq })) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
+    if (d >= def.vida && d > 0 && rasgo?.salva?.(atq, def)) { d = def.vida - 1; out.aguanta = true; }
     out.dano = Math.min(def.vida, d); def.vida -= out.dano; if (out.dano) (def.gastado ??= {}).tocado = 1;
     if (daCarga && !PP) def.carga = Math.min(C.cargaMax, def.carga + C.cargaAlRecibirGolpe);
     return out;
@@ -235,7 +237,7 @@ export function crearMotor(D, rnd = Math.random) {
       if (t.length) evs.push({ tipo: 'aplazado', ataque: id, c, golpes: blancos.map(x => golpear(c, x, id, campo, { area: blancos.length > 1 ? C.multArea : 1 })) });
     }
     for (const c of vivas([...A, ...B])) {
-      for (const s of D.ordenEstados) if (estados.tiene(c, s) && estados.def(s).tick) { const d = estados.tic(c, s), de = c.estados[s].de; c.vida = Math.max(0, c.vida - d); c.estados[s].paso++; evs.push({ tipo: 'estado', estado: s, c, dano: d }); if (de && de.vida > 0) { const v = Math.min(de.vidaMax - de.vida, d); if (v > 0) { de.vida += v; evs.push({ tipo: 'regenera', c: de, dano: v }); } } }
+      for (const s of D.ordenEstados) if (estados.tiene(c, s) && estados.def(s).tick) { const base = estados.tic(c, s), d = rasgo?.residual?.(c, c.estados[s].marcaRasgo, base) ?? base, de = c.estados[s].de; c.vida = Math.max(0, c.vida - d); c.estados[s].paso++; evs.push({ tipo: 'estado', estado: s, c, dano: d }); if (de && de.vida > 0) { const v = Math.min(de.vidaMax - de.vida, d); if (v > 0) { de.vida += v; evs.push({ tipo: 'regenera', c: de, dano: v }); } } }
       for (const k of D.ordenCampo) if (campo[k] > 0 && c.vida > 0 && estados.def(k).tick && !estados.def(k).immune_types?.some(t => c.tipos.includes(t))) { const d = estados.tic(c, k); c.vida = Math.max(0, c.vida - d); evs.push({ tipo: 'estado', estado: k, c, dano: d }); }
       const parte = hab.suma(c, 'round_end', 'heal_fraction', { campo }), cura = parte && c.vida > 0 ? Math.min(c.vidaMax - c.vida, Math.round(parte * c.vidaMax)) : 0;
       if (cura > 0) { c.vida += cura; evs.push({ tipo: 'regenera', c, dano: cura }); }

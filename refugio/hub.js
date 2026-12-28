@@ -44,7 +44,7 @@ export async function enterHub(g) {
 
   const ST = [
     ...room.peds.map(q => ({ k: 'ped', q, p: q.p, r: 1.75, y: 2.75, name: g.D.criaturas[q.id].nombre, ic: g.D.criaturas[q.id].tipos[0], c: TC[g.D.criaturas[q.id].tipos[0]], go: () => { if (!own(q.id)) pick(q, 1); } })),
-    { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
+    { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Elegir portador', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
     { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
@@ -80,8 +80,8 @@ export async function enterHub(g) {
   async function mirror() {
     const spot = V(-H + 2.0, 0, MZ - 1.45), from = h.position.clone(); cam = { p: spot, y: .95, ry: Math.PI * .25 }; walkTo = { a: from, b: spot }; snd('ui_confirmar');
     const fx = () => { g.fx.burst(h.position.clone().setY(1), 22, 'vinculo', 2.2, { g: -1, l: .7 }); g.fx.ring(h.position, 1.2, 'vinculo'); h.material.uniforms.uFlash.value = .9; g.heroCast = 1; setTimeout(() => { g.heroCast = 0; }, 260); cam.ry += TAU; };
-    await panel({ title: 'Skins', sub: () => `${SKINS.filter(s => skinOwned(m, s.id)).length} de ${SKINS.length} tuyas <span>${price(m.ceniza)}</span>`, start: Math.max(0, SKINS.findIndex(s => s.id === m.skin)),
-      items: () => SKINS.map(s => { const o = skinOwned(m, s.id), w = s.id === m.skin; return { name: s.nombre, dim: !o, pic: `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`, tag: w ? 'Puesta' : o ? 'Tuya' : s.requiere ? 'Bloqueada' : price(s.coste), text: s.texto, btn: w ? 'La llevas puesta' : o ? 'Ponérmela' : s.requiere ? s.falta : `Comprar por ${s.coste}`, can: !w && (o || (!s.requiere && m.ceniza >= s.coste)) }; }),
+    await panel({ title: 'Portadores del farol', sub: () => `${SKINS.filter(s => skinOwned(m, s.id)).length} de ${SKINS.length} tuyas <span>${price(m.ceniza)}</span>`, start: Math.max(0, SKINS.findIndex(s => s.id === m.skin)),
+      items: () => SKINS.map(s => { const o = skinOwned(m, s.id), w = s.id === m.skin; return { name: s.nombre, dim: !o, pic: `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`, tag: w ? 'Puesta' : o ? 'Tuya' : s.requiere ? 'Bloqueada' : price(s.coste), text: s.rasgo ? s.texto + ' · ' + s.rasgo.nombre + ': ' + s.rasgo.texto : s.texto, btn: w ? 'Lo llevas puesto' : o ? 'Elegir portador' : s.requiere ? s.falta : `Comprar por ${s.coste}`, can: !w && (o || (!s.requiere && m.ceniza >= s.coste)) }; }),
       on: i => { wear(g, SKINS[i].id); rf.geometry = h.geometry; fx(); snd('cambio', { gain: .5 }); },
       act: i => { const s = SKINS[i], had = skinOwned(m, s.id); if (!had) { m.ceniza -= s.coste; m.skins.push(s.id); bag(); } m.skin = s.id; g.save(); snd(had ? 'ui_confirmar' : 'reliquia'); wear(g, s.id); rf.geometry = h.geometry; fx(); return had; } });
     wear(g, m.skin); rf.geometry = h.geometry; cam = null; walkTo = null; g.mode = 'explore';

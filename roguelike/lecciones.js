@@ -12,5 +12,12 @@ export const modsEntrenador = (K, tengo) => Object.fromEntries(K.combate.map(e =
 export function ofreceMejoras(K, tengo, cuenta, rnd) {
   const L = K.lista.filter(m => abierta(m, cuenta) && (tengo[m.id] || 0) < K.max); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, K.opciones);
 }
+// Una renovación evita repetir opciones siempre que existan otras disponibles.
+export const puedeRenovar = (K, tengo, cuenta, L) => K.lista.some(m => abierta(m, cuenta) && (tengo[m.id] || 0) < K.max && !L.some(q => q.id === m.id));
+export function renuevaMejoras(K, tengo, cuenta, rnd, L) {
+  const antes = new Set(L.map(q => q.id));
+  const todas = ofreceMejoras({ ...K, opciones: K.lista.length }, tengo, cuenta, rnd);
+  return todas.sort((a, b) => Number(antes.has(a.id)) - Number(antes.has(b.id))).slice(0, K.opciones);
+}
 // La que está más cerca de abrirse, o null si ya están todas
 export const proxima = (K, cuenta) => K.lista.filter(m => !abierta(m, cuenta)).sort((a, b) => llevas(b, cuenta) / b.pide.n - llevas(a, cuenta) / a.pide.n)[0] ?? null;

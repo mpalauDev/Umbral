@@ -7,6 +7,7 @@ import { snd, enterCombat, setDark } from '../audio/audio.js';
 import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
+import { nuevoCombate, conservaCurativo, curaRelevo } from '../roguelike/rasgos.js';
 import { noSePuede } from '../roguelike/bolas.js';
 
 import { KIND, VAR, FIN, CAE, FORMA, sfx, rockG, blockG } from './animaciones.js';
@@ -17,7 +18,7 @@ const NOMBRE = { attack: 'Ataque', defense: 'Defensa', sp_attack: 'Ataque esp.',
 
 // Dos contra dos. Cada unidad: { c, act, s (+1 aliada, -1 rival), l (lado 0 o 1), i (hueco 0 delante, 1 detrás), home }
 export class Battle {
-  constructor(game, o) { Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big || u.c.jefe); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
+  constructor(game, o) { nuevoCombate(game.run); Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big || u.c.jefe); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
   get A() { return this.L[0].filter(Boolean); } get F() { return this.L[1].filter(Boolean); } get all() { return [...this.A, ...this.F]; }
   put(l, i, u) { this.L[l][i] = u; this.b.lados[l][i] = u && u.c; }
   get zb() { return this.boss ? this.gfx.zE : this.gfx.zB; } // contra el jefe la cámara se aleja un paso entero para que quepa
@@ -224,7 +225,7 @@ export class Battle {
   // Objeto de la mochila: gasta el turno de quien lo usa. Si ya no hace falta, no se gasta
   async objeto({ id, c }) {
     const { G, fx, ui } = this, o = G.menu.def(id), L = (c ? [c] : G.team).filter(x => !noSirve(o, x, G)); if (!L.length) return;
-    G.menu.gasta(id); G.heroCast = 1; ui.float(this.ph.clone().setY(2.3), o.nombre, '#c9ec74'); await this.wait(.2); G.heroCast = 0; snd(o.carga || o.anima ? 'potenciar' : 'curar');
+    if (!conservaCurativo(G, o)) G.menu.gasta(id); G.heroCast = 1; ui.float(this.ph.clone().setY(2.3), o.nombre, '#c9ec74'); await this.wait(.2); G.heroCast = 0; snd(o.carga || o.anima ? 'potenciar' : 'curar');
     for (const x of L) { const r = aplicar(o, x, G), u = this.A.find(q => q.c === x), rp = o.anima || o.carga ? 'luz' : 'planta'; if (!u) { ui.float(this.ph.clone().setY(1.9), `${x.nombre} ${r.texto}`, '#c9ec74'); continue; } fx.rise(u.act.pos, u.act.w * .5, rp, 26); fx.ring(u.act.pos, 1.4, rp, .5); u.act.squash(.85, 1.2); if (r.vida) ui.dmg(u.act.top, `+${r.vida}`, '#9cf07c'); else ui.float(u.act.top, r.texto, '#ffe08a'); }
     ui.refresh(this); await this.wait(.45);
   }
@@ -232,7 +233,7 @@ export class Battle {
   async swap(u, c, forced) {
     const { G, fx, ui } = this, old = u.act; if (old && !forced) { fx.burst(old.mid, 24, 'vinculo', 2.5, { g: 0 }); snd('cambio'); old.u.uFlashC?.value.set(.6, 1, .95); await this.tw(.14, t => { old.flash = 1; old.dis = t; old.ty = 1.4; }); }
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
-    this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); await this.llega(this.L[u.l][u.i]);
+    this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
   }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(c.id); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }
   // El entrenador rival saca a la siguiente

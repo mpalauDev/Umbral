@@ -2,6 +2,8 @@
 // se cambia solo la geometría, así que animaciones, choques y farol funcionan igual.
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
+import { portadores } from './portadores.js';
+import { rasgoDe } from '../roguelike/rasgos.js';
 
 const SK = 0xf6d9b8;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -25,6 +27,7 @@ function body(s, p) {
   const pole = (a, b, r, c) => { const A = V(...a), B = V(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo('handR', g, c); };
   const w = p.wood || 0x70482e, m = p.metal || 0x3a2030, l = p.lamp || [0xffd45a, 0xfff6d0];
   pole([-.36, .3, .1], [-.36, 1.62, .1], .032, w); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, w); s.orb('handR', [-.36, 1.63, .1], .055, p.knob || 0xffb84a, 0, false);
+  if (p.farol) { p.farol(s, m, l); return; }
   const bx = (y, W, h, c, e) => { const g = new THREE.BoxGeometry(W, h, W); g.translate(-.36, y, .42); s.geo('lamp', g, c, e); };
   bx(1.52, .2, .05, m); bx(1.38, .15, .24, l[0], 1); bx(1.24, .21, .05, m); bx(1.38, .07, .25, l[1], 1);
 }
@@ -87,7 +90,8 @@ export const SKINS = [
       s.cone('head', [0, 1.4, .24], .12, [0, 1.26, .4], .07, H, .06); s.orb('head', [.095, 1.44, .3], [.075, .065, .045], 0x180c28, 0, true).orb('head', [.095, 1.44, .345], [.03, .03, .02], 0xff5a7a, 1, true); s.spot([0, 1.56, .3], [.045, .1, .12], 0xff5a7a, false, .8);
       s.cone('head', [.13, 1.68, 0], .045, [.32, 1.94, -.06], .042, H2, .03, true).cone('head', [.32, 1.94, -.06], .042, [.42, 2.24, -.04], .022, H2, .03, true).cone('head', [.32, 1.94, -.06], .036, [.56, 2.02, .02], .022, H2, .03, true).cone('head', [.24, 1.82, -.03], .03, [.18, 2.06, .02], .02, H2, .02, true);
       for (const x of [-.26, -.09, .09, .26]) s.spike('c3', [x, .24, -.36], [x * 1.35, -.0, -.46], .1, 0x32205c, 0, false, .5);
-    } }
+    } },
+  ...portadores(body).map(s => ({ ...s, rasgo: rasgoDe(s.id) }))
 ];
 export const skinOf = id => SKINS.find(s => s.id === id) || SKINS[0];
 const geos = {};
