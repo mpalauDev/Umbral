@@ -64,5 +64,93 @@
   "elite": true,
   "sprite": "capitan.png",
   "accion": "capitan_accion.png"
+ },
+ "lider_1": {
+   "id": "lider_1",
+   "nombre": "Berrocal",
+   "oficio": "Maestra cantera",
+   "descripcion": "Lleva cuarenta años picando la misma pared. Dice que la pared empieza a ceder; la pared dice lo mismo de ella.",
+   "entrada": "Aquí se empieza por abajo, como los muros. A ver de qué estás hecho.",
+   "derrota": "Ni una grieta. Toma, te la has ganado a pulso.",
+   "elite": true,
+   "sprite": "lider_1.png",
+   "accion": "lider_1_accion.png"
+ },
+ "lider_2": {
+   "id": "lider_2",
+   "nombre": "Mareta",
+   "oficio": "Farera de la playa",
+   "descripcion": "Encendía el faro para los barcos. Cuando dejaron de venir, siguió encendiéndolo para las olas.",
+   "entrada": "La marea no pregunta si estás listo. Yo tampoco.",
+   "derrota": "Vaya resaca. Llévate esto antes de que suba el agua.",
+   "elite": true,
+   "sprite": "lider_2.png",
+   "accion": "lider_2_accion.png"
+ },
+ "lider_3": {
+   "id": "lider_3",
+   "nombre": "Tía Bujía",
+   "oficio": "Electricista del valle",
+   "descripcion": "Arregló todas las lámparas de Albor. Se sabe de memoria cuál parpadea y por qué.",
+   "entrada": "No toques nada, cielo, que da calambre. Todo. Yo también.",
+   "derrota": "¡Se me han ido los plomos! Coge, coge, que esto da suerte.",
+   "elite": true,
+   "sprite": "lider_3.png",
+   "accion": "lider_3_accion.png"
+ },
+ "lider_4": {
+   "id": "lider_4",
+   "nombre": "Fray Hinojo",
+   "oficio": "Hortelano del claustro",
+   "descripcion": "Habla con sus plantas y ellas le contestan. Suelen quejarse de las visitas.",
+   "entrada": "Pisa por las losas, por favor. Lo demás tiene hambre.",
+   "derrota": "Todo lo que se poda vuelve con más fuerza. Tú también.",
+   "elite": true,
+   "sprite": "lider_4.png",
+   "accion": "lider_4_accion.png"
+ },
+ "lider_5": {
+   "id": "lider_5",
+   "nombre": "Ponzo",
+   "oficio": "Catador de venenos",
+   "descripcion": "Ha probado todas las setas del valle, algunas dos veces. La lengua se le quedó morada para siempre.",
+   "entrada": "¿Un traguito antes de empezar? ¿No? Haces bien.",
+   "derrota": "Me has dejado mal sabor de boca. Y eso es difícil.",
+   "elite": true,
+   "sprite": "lider_5.png",
+   "accion": "lider_5_accion.png"
+ },
+ "lider_6": {
+   "id": "lider_6",
+   "nombre": "Duermevela",
+   "oficio": "Sonámbula",
+   "descripcion": "Hace años que no se despierta. Gana casi siempre, y luego pregunta qué ha soñado.",
+   "entrada": "Ya he soñado este combate. No te cuento el final.",
+   "derrota": "Eso... no salía en el sueño.",
+   "elite": true,
+   "sprite": "lider_6.png",
+   "accion": "lider_6_accion.png"
+ },
+ "lider_7": {
+   "id": "lider_7",
+   "nombre": "Maese Yesca",
+   "oficio": "Forjador de faroles",
+   "descripcion": "Hizo el farol que llevas. Lo reconoció por el ruido y no ha dicho nada.",
+   "entrada": "Ese farol lo templé yo. Veamos si te aguanta.",
+   "derrota": "Aguanta. Y tú también. Cuida esa llama.",
+   "elite": true,
+   "sprite": "lider_7.png",
+   "accion": "lider_7_accion.png"
+ },
+ "lider_8": {
+   "id": "lider_8",
+   "nombre": "Don Barbecho",
+   "oficio": "Dueño de las tierras",
+   "descripcion": "El valle era suyo hasta que firmó un papel con una corona dibujada. Desde entonces no deja pasar a nadie a la casa de cristal.",
+   "entrada": "Hasta aquí. Lo que hay detrás de esta puerta lo pagué yo, y no quiero que lo veas.",
+   "derrota": "Entra, entonces. Y si puedes, apaga lo que encendimos.",
+   "elite": true,
+   "sprite": "lider_8.png",
+   "accion": "lider_8_accion.png"
  }
 }

@@ -1,5 +1,5 @@
 {
- "nota": "Los mundos, en orden. Cada planta dice a cuál pertenece (mundo, en plantas.json). historia: se cuenta la primera vez que entras. desenlace: al vencer al jefe de su última planta. {jefe} es el nombre del jefe vencido, sea quien sea. plantas: el nombre de cada una de las suyas. jefe: lo que se lee al ver al último. salas: cómo se llama aquí cada clase de sala. voces: lo que se puede leer en las inscripciones; planta, en cuál de las suyas. Un mod cambia todo esto con \"worlds\" en su game.json (MODS.md).",
+ "nota": "Los mundos, en orden. Cada planta dice a cuál pertenece (mundo, en plantas.json). historia: se cuenta la primera vez que entras. desenlace: al vencer al jefe de su última planta. {jefe} es el nombre del jefe vencido, sea quien sea. plantas: el nombre de cada una de las suyas, en orden. jefe: lo que se lee al ver al último. salas: cómo se llama aquí cada clase de sala. voces: lo que se puede leer en las inscripciones; planta, en cuál de las suyas. Un mod cambia todo esto con \"worlds\" en su game.json (MODS.md).",
  "lista": [
   {
    "id": "mundo_1",
@@ -9,6 +9,7 @@
    "historia": [
     "Albor era un valle con un pueblo, un bosque, una playa y muchas ganas de irse de viaje.",
     "Cada verano, quien cumplía la edad salía a recorrerlo con la primera criatura que quisiera seguirle.",
+    "Ocho maestros guardaban el camino. A quien les ganaba le daban una medalla y le dejaban pasar.",
     "El último verano no volvió nadie. La tarde se quedó quieta y el valle se hundió con ella.",
     "En los mapas hay una casa de cristal que nadie recuerda haber visto construir."
    ],
@@ -18,7 +19,7 @@
     "En las libretas hay ocho nombres tachados y un sello: la corona de la Ciudadela.",
     "Arriba, en Albor, se hace de día. Más abajo, alguien canta dentro de la piedra."
    ],
-   "plantas": ["Los caminos de Albor", "La Casa de Cristal"],
+   "plantas": ["Gimnasio de roca: la cantera", "Gimnasio de agua: el faro", "Gimnasio eléctrico: la central", "Gimnasio de planta: el claustro", "Gimnasio de veneno: la ciénaga", "Gimnasio psíquico: el velo", "Gimnasio de fuego: la fragua", "Gimnasio de tierra: el barbecho", "La Casa de Cristal"],
    "salas": {
     "inicio": "El sendero",
     "captura": "Hierba alta",
@@ -42,18 +43,25 @@
      "titulo": "Nota en una botella",
      "texto": "Desde la playa se ve luz en la casa de cristal, también de noche. Mi abuela dice que no es una casa."
     },
+    {"planta": 2, "titulo": "Libro del faro", "texto": "Noche 400. Ningún barco. He dejado la luz puesta por si alguien viene andando."},
+    {"planta": 3, "titulo": "Aviso en un poste", "texto": "Si esta lámpara parpadea, no es avería. Está saludando."},
+    {"planta": 4, "titulo": "Regla del claustro", "texto": "No se arranca nada que haya dado las gracias."},
+    {"planta": 5, "titulo": "Etiqueta de un frasco", "texto": "Beber solo una vez. (Debajo, con otra letra: confirmo.)"},
+    {"planta": 6, "titulo": "Escrito en una almohada", "texto": "Si lees esto, sigo dormida. Si no lo lees, también."},
+    {"planta": 7, "titulo": "Encargo de la fragua", "texto": "Nueve faroles sin cristal y sin dueño. Pagados por adelantado, con una corona en el sello."},
+    {"planta": 8, "titulo": "Contrato de las tierras", "texto": "Cedo el campo del norte para una casa de cristal. No preguntaré qué plantan en ella."},
     {
-     "planta": 2,
+     "planta": 9,
      "titulo": "Libreta, ensayo primero",
      "texto": "La luz de una sola criatura dura lo que ella quiera. No es suficiente. Hay que unir varias."
     },
     {
-     "planta": 2,
+     "planta": 9,
      "titulo": "Libreta, ensayo sexto",
      "texto": "Ha abierto los ojos y se ha apagado. He pedido más faroles al valle. No preguntan para qué."
     },
-    {"planta": 2, "titulo": "Libreta, ensayo noveno", "texto": "Respira. Mira la ventana todo el día. Hemos tapado la ventana."},
-    {"planta": 2, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."}
+    {"planta": 9, "titulo": "Libreta, ensayo noveno", "texto": "Respira. Mira la ventana todo el día. Hemos tapado la ventana."},
+    {"planta": 9, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."}
    ],
    "jefe": "Algo despierta dentro del cristal"
   },

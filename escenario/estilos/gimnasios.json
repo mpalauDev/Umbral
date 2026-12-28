@@ -1,0 +1,256 @@
+{
+ "nombre": "Gimnasios de Albor",
+ "nota": "La sala del líder de cada gimnasio. Las demás salas de esas plantas usan los ambientes que dice \"temas\" en roguelike/plantas.json.",
+ "salas": ["cantera", "pozas"],
+ "jefe": "cantera",
+ "ambientes": {
+  "cantera": {
+   "nombre": "La Cantera",
+   "hierba": ["#7a6a4a", "#94825c"],
+   "losa": ["#83735c", "#978668"],
+   "junta": "#4a3c30",
+   "canto": "#ead8b0",
+   "musgo": "#8a8050",
+   "brillo": "#ffb86a",
+   "muro": ["#8c7a62", "#a08c70", "#6c5c4a"],
+   "hojas": ["#e08a40", "#f8b858", "#a85830"],
+   "tronco": "#6a4030",
+   "mapa": ["#8a7450", "#b89c70", "#e8d4a8"],
+   "luz": {
+    "sol": [0.53, 0.37, 0.27],
+    "arriba": [0.31, 0.23, 0.34],
+    "abajo": [0.26, 0.16, 0.26],
+    "antorcha": [1.4, 0.76, 0.34],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.2, 0.09, 0.2],
+    [0.66, 0.32, 0.26]
+   ],
+   "vegetacion": 0.15,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["puntales", "vagoneta"]
+  },
+  "pozas": {
+   "nombre": "Las Pozas del Faro",
+   "hierba": ["#6aa060", "#90c078"],
+   "losa": ["#5c8494", "#6c98a8"],
+   "junta": "#34586a",
+   "canto": "#d0f4ff",
+   "musgo": "#7cb890",
+   "brillo": "#8af0e8",
+   "muro": ["#8e8573", "#9b927f", "#736c5e"],
+   "hojas": ["#58a868", "#8ccc80", "#347c58"],
+   "tronco": "#86603e",
+   "mapa": ["#4c8ca8", "#80c0d8", "#d0f4ff"],
+   "luz": {
+    "sol": [0.41, 0.4, 0.32],
+    "arriba": [0.27, 0.33, 0.39],
+    "abajo": [0.16, 0.26, 0.32],
+    "antorcha": [1.3, 0.82, 0.4],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.22, 0.34],
+    [0.22, 0.58, 0.66]
+   ],
+   "vegetacion": 0.28,
+   "charcos": 5,
+   "llama": "fuego",
+   "motas": "agua",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["barca", "conchas", "vallas"]
+  },
+  "central": {
+   "nombre": "La Central",
+   "hierba": ["#5c6030", "#7c803c"],
+   "losa": ["#5a5a70", "#6c6c84"],
+   "junta": "#34344a",
+   "canto": "#ffe87a",
+   "musgo": "#5c9a40",
+   "brillo": "#ffe04a",
+   "muro": ["#6c6a80", "#7e7c94", "#525066"],
+   "hojas": ["#5aa040", "#88c858", "#38743a"],
+   "tronco": "#7a5438",
+   "mapa": ["#6a6a50", "#a8a050", "#ffe87a"],
+   "luz": {
+    "sol": [0.47, 0.42, 0.31],
+    "arriba": [0.27, 0.3, 0.36],
+    "abajo": [0.18, 0.2, 0.24],
+    "antorcha": [1.3, 0.8, 0.36],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.09, 0.17, 0.27],
+    [0.36, 0.52, 0.56]
+   ],
+   "vegetacion": 0.12,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "electrico",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["consolas", "cables"]
+  },
+  "vergel": {
+   "nombre": "El Claustro Verde",
+   "hierba": ["#2f6a36", "#4f9244"],
+   "losa": ["#54613e", "#68774b"],
+   "junta": "#26361f",
+   "canto": "#e0f0a0",
+   "musgo": "#3c7c38",
+   "brillo": "#d8f07a",
+   "muro": ["#637054", "#73805f", "#4d5a44"],
+   "hojas": ["#3c8a3c", "#66b04c", "#24602f"],
+   "tronco": "#5a3e2a",
+   "mapa": ["#2f5c34", "#5c8c48", "#a8c870"],
+   "luz": {
+    "sol": [0.5, 0.58, 0.35],
+    "arriba": [0.19, 0.27, 0.27],
+    "abajo": [0.12, 0.2, 0.18],
+    "antorcha": [1.25, 0.8, 0.36],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.03, 0.1, 0.08],
+    [0.14, 0.34, 0.24]
+   ],
+   "vegetacion": 0.92,
+   "charcos": 2,
+   "llama": "fuego",
+   "motas": "planta",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["flores", "tocones", "estatuas"]
+  },
+  "cienaga": {
+   "nombre": "La Ciénaga",
+   "hierba": ["#4a3a5c", "#66507c"],
+   "losa": ["#544a62", "#665a76"],
+   "junta": "#2c2438",
+   "canto": "#d8a8f0",
+   "musgo": "#7a9a3c",
+   "brillo": "#c0f060",
+   "muro": ["#5e4a6c", "#725a80", "#4c3c5a"],
+   "hojas": ["#c8589a", "#f08ac0", "#8a3a78"],
+   "tronco": "#d8c8b0",
+   "mapa": ["#5a4470", "#8a68a8", "#d8a8f0"],
+   "luz": {
+    "sol": [0.58, 0.7, 0.74],
+    "arriba": [0.27, 0.3, 0.46],
+    "abajo": [0.16, 0.12, 0.28],
+    "antorcha": [1.2, 0.7, 0.75],
+    "rayos": 0.18
+   },
+   "abismo": [
+    [0.04, 0.05, 0.1],
+    [0.14, 0.24, 0.32]
+   ],
+   "vegetacion": 0.95,
+   "charcos": 5,
+   "llama": "fuego",
+   "motas": "veneno",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["tocones", "cristales"]
+  },
+  "velo": {
+   "nombre": "El Velo",
+   "hierba": ["#7a4a70", "#9a6088"],
+   "losa": ["#6c5478", "#80648c"],
+   "junta": "#3c2c4c",
+   "canto": "#ffc8e8",
+   "musgo": "#4a5c34",
+   "brillo": "#ff9ad0",
+   "muro": ["#7c6088", "#90709c", "#5e486c"],
+   "hojas": ["#5c8a48", "#88b060", "#3c5c34"],
+   "tronco": "#5a3a2c",
+   "mapa": ["#7a4c78", "#b078a8", "#ffc8e8"],
+   "luz": {
+    "sol": [0.86, 0.66, 0.56],
+    "arriba": [0.34, 0.27, 0.4],
+    "abajo": [0.2, 0.1, 0.2],
+    "antorcha": [1.35, 0.78, 0.34],
+    "rayos": 0.13
+   },
+   "abismo": [
+    [0.08, 0.03, 0.06],
+    [0.28, 0.12, 0.16]
+   ],
+   "vegetacion": 0.3,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "psiquico",
+   "calderos": false,
+   "telas": true,
+   "adornos": ["candelabros", "flores"]
+  },
+  "fragua": {
+   "nombre": "La Fragua",
+   "hierba": ["#5a4a30", "#84683a"],
+   "losa": ["#5c3a46", "#74484c"],
+   "junta": "#2a1626",
+   "canto": "#c88a68",
+   "musgo": "#7a5a24",
+   "brillo": "#ffa040",
+   "muro": ["#86504a", "#9a6050", "#6c3e44"],
+   "hojas": ["#d87a2e", "#f5a845", "#a8482a"],
+   "tronco": "#5a4238",
+   "mapa": ["#7c3428", "#b85c34", "#e0924c"],
+   "luz": {
+    "sol": [0.88, 0.62, 0.46],
+    "arriba": [0.32, 0.27, 0.42],
+    "abajo": [0.22, 0.09, 0.18],
+    "antorcha": [1.35, 0.66, 0.22],
+    "rayos": 0.15
+   },
+   "abismo": [
+    [0.1, 0.03, 0.07],
+    [0.34, 0.12, 0.1]
+   ],
+   "vegetacion": 0.32,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "fuego",
+   "calderos": true,
+   "telas": false,
+   "adornos": ["candelabros"]
+  },
+  "barbecho": {
+   "nombre": "El Barbecho",
+   "hierba": ["#8c6a34", "#ae8844"],
+   "losa": ["#7a5c3c", "#8e6c48"],
+   "junta": "#4a3420",
+   "canto": "#ffdc98",
+   "musgo": "#a08840",
+   "brillo": "#ffb86a",
+   "muro": ["#936956", "#a07863", "#765040"],
+   "hojas": ["#e08a40", "#f8b858", "#a85830"],
+   "tronco": "#6a4030",
+   "mapa": ["#8c6a3c", "#c09450", "#ffdc98"],
+   "luz": {
+    "sol": [0.53, 0.37, 0.27],
+    "arriba": [0.31, 0.23, 0.34],
+    "abajo": [0.26, 0.16, 0.26],
+    "antorcha": [1.4, 0.76, 0.34],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.2, 0.09, 0.2],
+    [0.66, 0.32, 0.26]
+   ],
+   "vegetacion": 0.35,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["vallas", "tocones", "cartel"]
+  }
+ }
+}

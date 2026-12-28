@@ -30,7 +30,7 @@
   ]
  },
  "permanentes": {
-  "nota": "llegar: planta a la que hay que haber llegado para poder comprarla. mundo: abre esa salida del Refugio.",
+  "nota": "llegar: planta a la que hay que haber llegado para poder comprarla. fin: mundo que hay que haber terminado. mundo: abre esa salida del Refugio.",
   "moneda": "Ceniza",
   "ganancia": {"porSalaSuperada": 5, "porCriaturaNueva": 15, "porJefe": 30},
   "lista": [
@@ -41,8 +41,8 @@
    {"id": "llave_inicial", "nombre": "Llave de repuesto", "coste": 50, "texto": "Empiezas cada partida con una llave"},
    {"id": "mecha_inicial", "nombre": "Mecha de salida", "coste": 90, "texto": "Eliges 1 de 3 mechas para tu farol antes de la primera sala"},
    {"id": "buen_cliente", "nombre": "Buen cliente", "coste": 110, "texto": "En cada tienda hay dos cosas rebajadas en vez de una"},
-   {"id": "bajada_2", "nombre": "Montacargas a las Grutas", "coste": 100, "llegar": 3, "mundo": 2, "texto": "Puedes empezar la partida en el mundo 2, con el equipo a su nivel"},
-   {"id": "bajada_3", "nombre": "Montacargas a la Ciudadela", "coste": 180, "llegar": 5, "mundo": 3, "texto": "Puedes empezar la partida en el mundo 3, con el equipo a su nivel"}
+   {"id": "bajada_2", "nombre": "Montacargas a las Grutas", "coste": 100, "fin": "mundo_1", "mundo": 2, "texto": "Abre el segundo mapa: puedes empezar la partida en las Grutas, con el equipo a su nivel"},
+   {"id": "bajada_3", "nombre": "Montacargas a la Ciudadela", "coste": 180, "fin": "mundo_2", "mundo": 3, "texto": "Puedes empezar la partida en la Ciudadela, con el equipo a su nivel"}
   ]
  }
 }
