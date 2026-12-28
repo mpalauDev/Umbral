@@ -14,3 +14,6 @@
 .mde{margin:0 0 10px}.mda p{margin-bottom:8px}.mda .cards{margin:8px 0}.mda .card{padding:12px 14px;gap:5px}.mde .mdl{padding:16px;animation:mdlin .7s both}@keyframes mdlin{0%{transform:translateY(-60px) rotateY(3turn);opacity:0}70%{transform:translateY(6px) rotateY(0)}100%{transform:none;opacity:1}}.mda .card{margin:0 auto;max-width:340px}
 .mds{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:12px 8px;margin:6px 0 14px}.mds>span{display:grid;justify-items:center;gap:6px;font-size:16px;line-height:1;text-align:center}.mds .mdl{padding:9px}
 @media(prefers-reduced-motion:reduce){.mde .mdl{animation:none}}
+/* Con nueve plantas, los rombos no caben en el móvil junto a las placas de los rivales; y en ventanas bajas, la hoja del mapa se queda con lo principal */
+@media(max-width:700px){.fight #path i,.fight #bag,.fight #rel{display:none}}
+@media(max-height:760px){#menu:not(.mov)[data-sec=mapa] .cta>div:nth-child(n+7){display:none}}

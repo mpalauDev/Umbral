@@ -31,7 +31,7 @@ export const suerteDe = (K, rnd) => { const L = K.salvajes.suerte; return L[sort
 // Partidas guardadas cuando cambia la lista de plantas. La planta se guarda con su id; las de antes solo llevaban su puesto, y eran planta_1 a planta_6
 export function reubica(meta, plantas) {
   const de = id => plantas.findIndex(p => p.id === id), q = meta.partida; let n = 0;
-  if (!meta.lista) { meta.lista = 2; n++; const m = meta.marca; if (m?.planta) m.planta = Math.max(1, de(`planta_${m.planta}`) + 1); if (q?.v === 1) { q.v = 2; q.id = `planta_${q.run.planta + 1}`; q.run.planta = -1; const d = de(`planta_${(q.run.desde || 0) + 1}`); q.run.desde = Math.max(0, d); } }
+  if (!meta.lista) { meta.lista = 2; n++; const m = meta.marca; const pasa = r => { if (r?.planta) r.planta = Math.max(1, de(`planta_${r.planta}`) + 1); }; pasa(m); if (Array.isArray(meta.records)) meta.records.forEach(pasa); if (q?.v === 1) { q.v = 2; q.id = `planta_${q.run.planta + 1}`; q.run.planta = -1; const d = de(`planta_${(q.run.desde || 0) + 1}`); q.run.desde = Math.max(0, d); } }
   if (q?.id) { const i = de(q.id); if (i < 0) { meta.ceniza = (meta.ceniza || 0) + (q.run?.ceniza || 0); delete meta.partida; n++; } else if (i !== q.run.planta) { q.run.planta = i; delete q.run.vista; delete q.run.rescate; n++; } }
   return n > 0;
 }

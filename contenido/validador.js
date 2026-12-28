@@ -114,6 +114,7 @@ export function valida({ manifest, tablas }, { reglas = null, version = null } =
   };
   for (const a of filas('abilities')) pasivas('abilities', a.id, a.effects);
   for (const o of filas('items')) {
+    if (vale(o.colors) && !(Array.isArray(o.colors) && o.colors.length === 3 && o.colors.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)))) mal('items', o.id, '"colors" son tres colores: ["#arriba", "#franja", "#abajo"]');
     pasivas('items', o.id, o.held); listaDe('items', o.id, 'cures', o.cures, 'status_conditions');
     if (vale(o.weights)) for (const [k, p] of Object.entries(o.weights)) if (!LUGARES[k]) mal('items', o.id, `"weights" no conoce el sitio "${k}": ${Object.keys(LUGARES).join(', ')}`); else if (!(p >= 0)) mal('items', o.id, `El peso de "${k}" tiene que ser un número`);
     if (vale(o.icon) && !/^[a-z0-9_]+$/i.test(o.icon)) mal('items', o.id, '"icon" es el id de otro objeto. Para un dibujo propio, pon iconos/' + o.id + '.png en tu mod');

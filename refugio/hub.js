@@ -7,11 +7,12 @@ import { Actor, fullPortrait } from '../criaturas/actor.js';
 import { DESC, TXT, deQuien, enBorde } from '../interfaz/ui.js';
 import { icon, TC, TN } from '../interfaz/icons.js';
 import { snd } from '../audio/audio.js';
+import { verRecords } from './records.js';
 import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
-const ICO = { farol_extra: 'farol', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
+const ICO = { farol_extra: 'bola', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
 // ---------- la presala en marcha
 const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -46,6 +47,7 @@ export async function enterHub(g) {
     { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
+    { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
   ];
   for (const s of ST) { s.el = E('button', 'htag'); s.el.style.setProperty('--c', s.c); s.el.onclick = () => { if (g.mode === 'explore') near === s ? s.go() : (g.destino = null, walk = s, route = path(h.position, s.p)); }; root.append(s.el); s.w = s.p; }
@@ -96,7 +98,7 @@ export async function enterHub(g) {
   async function leave() {
     if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; g.salida = 0; const B = g.P.lista.filter(p => p.mundo && m.buy.includes(p.id));
     // Con un montacargas comprado se elige en qué mundo empezar
-    if (B.length) { const K = g.D.piso.bajada, W = [1, ...B.map(p => p.mundo)], v = +await g.ui.modal(`<h2>¿Hasta dónde bajas?</h2><div class="cards mun">${W.map((w, i) => { const q = g.D.mundos[w - 1], k = g.D.plantas.findIndex(p => p.mundo === w); return `<button class="card" style="--c:${q.color}" data-v="${k}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${icon(i ? 'escalera' : 'farol', q.color, 5)}<b>${q.nombre}</b><span>${i ? `Equipo a nivel ${1 + Math.min(k, K.tope) * K.nivelPorPlanta}, ${Math.ceil(Math.min(k, K.tope) * K.reliquias)} reliquias y ${Math.ceil(Math.min(k, K.tope) * K.mechas)} mechas` : 'Desde el principio, planta a planta'}</span></button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="Escape">Volver al Refugio</button>`); if (v < 0) { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } g.salida = v; }
+    if (B.length) { const K = g.D.piso.bajada, W = [1, ...B.map(p => p.mundo)], v = +await g.ui.modal(`<h2>¿Hasta dónde bajas?</h2><div class="cards mun">${W.map((w, i) => { const q = g.D.mundos[w - 1], k = g.D.plantas.findIndex(p => p.mundo === w); return `<button class="card" style="--c:${q.color}" data-v="${k}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${icon(i ? 'escalera' : 'farol', q.color, 5)}<b>${q.nombre}</b><span>${i ? `Equipo a nivel ${1 + Math.min(k, K.tope) * K.nivelPorPlanta}, ${Math.ceil(Math.min(k, K.tope) * K.reliquias)} reliquias, ${Math.ceil(Math.min(k, K.tope) * K.mechas)} mechas y ${Math.ceil(Math.min(k, K.tope) * K.mejoras)} mejoras` : 'Desde el principio, planta a planta'}</span></button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="Escape">Volver al Refugio</button>`); if (v < 0) { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } g.salida = v; }
     // Tras terminar una partida se puede bajar con más sombra: más difícil y con más ceniza
     if (m.sombras) { const S = g.D.riesgos.sombras.lista, max = Math.min(m.sombras, S.length); let n = Math.min(m.sombra ?? 0, max); for (;;) { const v = await g.ui.modal(`<h2>¿Con cuánta sombra?</h2><div class="aj som"><button data-v="-" data-k="ArrowLeft" ${n ? '' : 'disabled'}>−</button><i>${S.map((_, i) => `<u class="${i < n ? 'on' : i >= max ? 'no' : ''}"></u>`).join('')}</i><button data-v="+" data-k="ArrowRight" ${n < max ? '' : 'disabled'}>+</button></div><div class="sos">${n ? S.slice(0, n).map((q, i) => `<p>${i + 1}. ${q.texto}</p>`).join('') + `<p class="lo">Ganas un ${S.slice(0, n).reduce((s, q) => s + (q.efectos.ceniza || 0), 0)}% más de ceniza</p>` : '<p>Sin sombra: la bajada de siempre.</p>'}</div>${max < S.length ? `<p class="nt2">Termina la partida con sombra ${max} para abrir la siguiente</p>` : ''}<button class="go" data-v="ok" data-k="1" data-enter>Bajar</button><button class="lnk" data-v="no" data-k="Escape">Volver al Refugio</button>`, 0, 'ajus'); if (v === '-') n--; else if (v === '+') n++; else if (v === 'no') { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } else break; } m.sombra = n; g.save(); }
     snd('escaleras'); show(null); room.off(); done(m.starters.slice());

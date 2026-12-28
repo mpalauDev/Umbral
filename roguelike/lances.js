@@ -26,10 +26,10 @@ export const riesgoDe = (K, { augurio, sombra = 0 } = {}, clave) => (augurioDe(K
 export const augura = (K, rnd, fuera = []) => { const L = K.augurios.lista.filter(a => !fuera.includes(a.id)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, K.augurios.cuantos); };
 
 // ---------- encuentros
-// ¿Se puede pagar? Devuelve '' si sí, o lo que falta. t: { ceniza, llaves, faroles, mechas, equipo }
+// ¿Se puede pagar? Devuelve '' si sí, o lo que falta. t: { ceniza, llaves, bolas, mechas, equipo }
 export function falta(pide, t) {
   if (!pide) return ''; if (pide.ceniza > t.ceniza) return `Te faltan ${pide.ceniza - t.ceniza} de ceniza`; if (pide.llaves > t.llaves) return pide.llaves > 1 ? `Necesitas ${pide.llaves} llaves` : 'Necesitas una llave';
-  if (pide.faroles > t.faroles) return 'Necesitas un farol'; if (pide.mecha > t.mechas) return 'No llevas ninguna mecha'; if (pide.equipo > t.equipo) return `Necesitas ${pide.equipo} criaturas`; return '';
+  if (pide.bolas > t.bolas) return 'Te faltan bolas'; if (pide.mecha > t.mechas) return 'No llevas ninguna mecha'; if (pide.equipo > t.equipo) return `Necesitas ${pide.equipo} criaturas`; return '';
 }
 // Una salida de una opción con azar, según su peso
 export function sale(azar, rnd) { let r = rnd() * azar.reduce((s, a) => s + a.peso, 0); for (const a of azar) if ((r -= a.peso) < 0) return a; return azar[azar.length - 1]; }

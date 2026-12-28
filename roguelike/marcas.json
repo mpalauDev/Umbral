@@ -1,5 +1,5 @@
 {
- "nota": "Criaturas marcadas: salvajes más fuertes con una ventaja que conservan al capturarlas. prob: de que en una sala de captura haya una (nunca en la primera). vida: cuánta más tiene mientras es salvaje. ceniza y caramelos: premio de más por vencerla o capturarla. mult: por cuánto se multiplica cada característica (vidaMax, atk, def, ate, dfe, vel). carga: con cuánta más empieza cada combate. rampa: color de sus chispas (render/fx.js).",
+ "nota": "Criaturas marcadas: salvajes más fuertes con una ventaja que conservan al capturarlas. prob: de que en una sala de captura haya una (nunca en la primera). vida: cuánta más tiene mientras es salvaje. ceniza y caramelos: premio de más por vencerla o capturarla. mult: por cuánto se multiplica cada característica (vidaMax, atk, def, ate, dfe, vel). pp: cuántos recupera cada movimiento al empezar un combate. rampa: color de sus chispas (render/fx.js).",
  "prob": 0.17,
  "vida": 1.35,
  "ceniza": 12,
@@ -47,9 +47,9 @@
    "icono": "luz",
    "color": "#ffe07a",
    "rampa": "luz",
-   "texto": "Empieza cada combate con 1 carga más",
+   "texto": "Recupera 3 PP de cada movimiento al empezar cada combate",
    "mult": {},
-   "carga": 1
+   "pp": 3
   },
   {
    "id": "ancestral",

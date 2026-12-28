@@ -35,7 +35,9 @@ Hay un mod completo para mirar en `mods-ejemplo/criaturas-de-umbral`.
 | `sprites/25_accion.gif` | Opcional. Cuatro fotogramas: los dos primeros al atacar, los otros dos al recibir daño |
 | `sprites/25.json` | Opcional. Ajustes de ese dibujo |
 | `sprites/0.gif` | La silueta que sale cuando una criatura no tiene dibujo |
-| `iconos/<objeto>.png` | El icono de un objeto o una reliquia, de unos 24 × 24 píxeles |
+| `iconos/<objeto>.png` | El icono de un objeto o una reliquia, de unos 24 × 24 píxeles. Con el nombre de un líder (`iconos/lider_1.png`), su medalla |
+| `entrenadores/<id>.png` | El dibujo de un entrenador o de un líder (`lider_1` a `lider_8`): 256 × 64 píxeles, cuatro fotogramas de 64 en fila, mirando como los de la base |
+| `entrenadores/<id>_accion.png` | Opcional. El mismo, señalando al empezar el combate |
 
 El GIF lleva el fondo transparente y la criatura mirando a la **izquierda**, recortada al cuerpo. Puede tener cualquier número de fotogramas. Pesa como mucho 8 MB.
 
@@ -71,6 +73,7 @@ mi_mod/
   game.json  settings.json  trainers.json  relics.json
   sprites/N.gif  sprites/N_accion.gif  sprites/N.json
   iconos/ID.png
+  entrenadores/ID.png  entrenadores/ID_accion.png
 ```
 
 Los datos del juego base están en `paquetes/umbral/`, con los mismos nombres de archivo y de tabla. Las columnas y los valores permitidos de cada tabla están en `contenido/esquema.js`.
@@ -114,7 +117,7 @@ Las criaturas de la base son `bicho_001` a `bicho_1000`. **Conserva esos `id`** 
 ```
 - `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes. El juego ordena las demás por su total de estadísticas y reparte las más flojas en las primeras plantas y las más fuertes en las últimas: no tienes que hacer nada. Con `creature_encounters` decides tú dónde sale una.
 - `basic_type_id`: el tipo de su Golpe. `floats`: flota.
-- `capture_rate`, `capture_rate_low`, `last_light_rate`: probabilidad de captura de 0 a 100 con casi toda la vida, con casi nada y tras vencerla. Vacío, la de su rareza.
+- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con casi toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
 - `flees_at_round`: huye en esa ronda.
 - Escala de las características de la base: vida entre 14 y 330 (lo normal, de 50 a 130), ataques y defensas entre 8 y 36, velocidad entre 3 y 27. Si traes cifras de otro juego, redúcelas a esa escala.
 - Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
@@ -153,7 +156,8 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 }
 ```
 - `category`: `physical`, `special`, `status`. `target`: `opponent`, `all_opponents`, `random_opponent`, `self`, `all_allies`.
-- `power`: en la base va de 9 a 38. `charge_cost`: carga que gasta, de 0 a 5. `accuracy` vacío: no falla. `pp` vacío: sin límite. `priority`: mayor va antes.
+- `power`: en la base va de 9 a 38. `pp`: cuántas veces se puede usar antes de descansar; vacío, sale de su potencia. `accuracy` vacío: no falla. `priority`: mayor va antes.
+- PP: `gain_charge` con `amount` devuelve ese número de PP a cada movimiento; `steal_charge` se los quita al último que haya usado el rival. `charge_cost` y `"source": "charge"` son del sistema anterior: el juego lee `charge_cost` y no lo usa, y `"charge"` vale siempre 3.
 - Un movimiento que pega necesita su efecto `damage`. Los efectos, las fases y las condiciones están explicados en [contenido/LEEME.md](contenido/LEEME.md#movimientos-efectos-que-se-combinan).
 - Estados: `quema` `veneno` `veneno_grave` `paralisis` `sueno` `congelado` `confusion` `aturdido` `parasito` `provoca` `animo` `debil` `freno`. Climas, con `set_field`: `aguacero` `canicula` `polvareda` `granizo` `oscuras`.
 
@@ -192,10 +196,29 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   ]
 }
 ```
+- Un objeto con `"reveals_map": true` enseña el mapa entero de la planta, con sus secretos. `whole_team: true` hace que cure o levante a todo el equipo.
 - Para cambiar solo el nombre o el icono de un objeto de la base, usa su `id` (lista en `paquetes/umbral/items.json`) y pon el dibujo en `iconos/<id>.png`.
 - `held`: lo que hace al llevarlo equipado, con los mismos ganchos que las habilidades. `uses`: cuántas veces por combate.
-- `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`) y con cuánto peso.
+- `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`; para las bolas, `found` y `shop`) y con cuánto peso.
 - `natures`: `{ "id", "name", "raises", "lowers" }`. `types`: `{ "id", "name", "color" }`, y `type_effectiveness`: `{ "attacking_type_id", "defending_type_id", "multiplier" }`.
+
+### Bolas de captura
+Son filas de `items.json` con `capture_power`. La base trae cuatro: `bola_1` (barro), `bola_2` (cobre), `bola_3` (plata) y `bola_4` (alba, no falla). Para ponerles otro nombre, cambia `name`; para otro dibujo, pon `iconos/bola_1.png`, `iconos/bola_2.png`… Lo demás se queda como estaba.
+```json items.json
+{
+  "schema_version": 1,
+  "items": [
+    { "id": "bola_1", "name": "Bola sencilla", "description": "La de toda la vida", "colors": ["#58a8f8", "#ffffff", "#284a78"] },
+    { "id": "bola_2", "name": "Bola buena" },
+    { "id": "bola_lunar", "name": "Bola lunar", "description": "Captura casi el triple de bien", "price": 20, "capture_power": 2.8, "from_floor": 4, "colors": ["#b48ce4", "#fffaf0", "#38225c"], "weights": { "found": 1, "shop": 2 } }
+  ]
+}
+```
+- `colors`: los tres colores de la bola que se ve volar en el combate: arriba, franja y abajo. El icono no los cambia, así que pon los que peguen con tu dibujo.
+- `capture_power`: por cuánto multiplica la probabilidad. La de `capture_power` más bajo es la sencilla: con ella se empieza, y su icono es el que sale junto a las criaturas que ya has capturado.
+- `capture_always: true`: no falla nunca. `from_floor`: desde qué planta aparece, contando desde la primera.
+- Una bola con un `id` nuevo es otra clase más. Necesita `capture_power` y algún peso en `found` o `shop`.
+- Con cuántas se empieza: `{ "captura": { "bolasIniciales": { "bola_1": 8 } } }` en `settings.json`.
 
 ## game.json
 Quién sale en la partida. Escribe solo las claves que cambies; cada una sustituye a la de la base entera.
@@ -206,7 +229,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 }
 ```
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
-- `zone_numbers`: qué números salen en cada planta, de `planta_1` a `planta_6`. En la base, del 1 al 151 en todas.
+- `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
 - `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
 ```json game.json
@@ -215,7 +238,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   "worlds": {
     "mundo_1": {
       "name": "Mi región", "tagline": "La frase que se lee al bajar", "color": "#ffd46a",
-      "floors": ["El camino", "El laboratorio"],
+      "floors": { "planta_1": "El primer gimnasio", "gimnasio_2": "El segundo", "planta_2": "El laboratorio" },
       "boss_line": "Algo se mueve en el tanque",
       "story": ["Se cuenta la primera vez que entras.", "Una frase por pantalla."],
       "ending": ["Se cuenta al vencer a {jefe}, sea quien sea."],
@@ -225,9 +248,24 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   }
 }
 ```
-  - `floors`: el nombre de cada una de sus dos plantas. `rooms`: `start`, `capture`, `shop`, `campfire`, `altar`, `treasure`, `event` y `boss`.
-  - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 o 2. Se leen en las estelas y quedan en el Diario.
+  - `floors`: los nombres de sus plantas, por su `id`. También vale una lista en orden; si es más corta, el último nombre es el de la última planta. `rooms`: `start`, `capture`, `shop`, `campfire`, `altar`, `treasure`, `event` y `boss`.
+  - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 (la primera planta), 2 (la última) o el `id` de una. Se leen en las estelas y quedan en el Diario.
   - `{jefe}` se cambia por el nombre del jefe vencido, así que no hace falta escribirlo.
+
+### Líderes de gimnasio
+```json game.json
+{
+  "gyms": {
+    "lider_1": { "type": "roca", "size": 3, "medal": "Medalla Peñasco", "color": "#c8a878" },
+    "lider_2": { "team": ["bicho_007", "bicho_054", "bicho_120"] }
+  }
+}
+```
+Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo que cambies:
+- `type`: el tipo de su equipo. El juego lo monta con las criaturas de ese tipo que salen en la planta, sean de la base o de tu mod.
+- `size`: cuántas criaturas lleva, de 1 a 6. `team`: su equipo exacto; la última es la más fuerte y sale al final.
+- `medal`: el nombre de la medalla. `color`: el de su borde. Su dibujo, `iconos/lider_1.png`.
+- El nombre y las frases del líder van en `trainers.json`; su dibujo, en `entrenadores/lider_1.png`.
 
 ## settings.json, trainers.json y relics.json
 ```json settings.json
@@ -235,7 +273,10 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 ```
 `settings.json` cambia números de `combate/ajustes.json`, más `progreso` para los de `criaturas/progreso.json`. Solo claves que ya existen y con la misma forma.
 ```json trainers.json
-{ "apagafaroles": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" } }
+{
+  "apagafaroles": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" },
+  "lider_1": { "nombre": "Peña", "entrada": "Aquí mando yo.", "derrota": "Te la has ganado." }
+}
 ```
 ```json relics.json
 { "ascua_viva": { "nombre": "Brasa eterna" } }
@@ -243,7 +284,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 `trainers.json` cambia `nombre`, `oficio`, `descripcion`, `entrada` y `derrota` (los `id`, en `entrenadores/fichas.json`). `relics.json`, `nombre` y `texto` (en `roguelike/mejoras.json`).
 
 ## sprites/N.json
-`pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). Las medidas salen solas del GIF: esto es para corregirlas.
+`pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.
 
 ## Para un agente de IA
 1. Trabaja solo dentro de `mods/<tu mod>/`. No cambies `paquetes/`, `criaturas/` ni el código para meter contenido.

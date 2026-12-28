@@ -1,0 +1,24 @@
+// Mejoras de entrenador durante la partida: elegirlas, aplicarlas y desbloquear nuevas entre partidas.
+// Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en entrenador.json; las reglas, en lecciones.js.
+import { abierta, vale, dice, modsEntrenador, ofreceMejoras, proxima, pideTexto, llevas } from './lecciones.js';
+import { snd } from '../audio/audio.js';
+
+export const Entrenador = {
+  // Cuánto vale un efecto de entrenador.json con lo que llevas; 0 si nada
+  entrena(efecto) { return this.run ? vale(this.D.entrenador, this.run.ent, efecto) : 0; },
+  // Lo conseguido entre todas las partidas, que es lo que abre mejoras nuevas
+  cuenta() { const m = this.meta, H = m.hitos || {}; return { combates: Math.max(H.combates || 0, m.marca?.wins || 0), criticos: H.criticos || 0, partidas: H.partidas || 0, especies: Object.keys(m.veces || {}).length, planta: Math.max(m.marca?.planta || 0, (this.run?.planta ?? -1) + 1) }; },
+  anota(que, n = 1) { const H = this.meta.hitos ||= { combates: this.meta.marca?.wins || 0 }; H[que] = (H[que] || 0) + n; },
+  // Mejoras que se acaban de abrir y aún no se han anunciado
+  abreMejoras() { const Y = this.meta.lecciones ||= [], C = this.cuenta(), L = this.D.entrenador.lista.filter(m => m.pide && !Y.includes(m.id) && abierta(m, C)); if (L.length) { Y.push(...L.map(m => m.id)); this.save(); } return L; },
+  avisaMejoras() { for (const m of this.abreMejoras()) (this.run.abiertas ||= []).push(m.id), snd('mejora'), this.ui.banner(m.nombre, 'Nueva mejora de entrenador', 'luz', true); },
+  // Todas, para el menú: { ...mejora, nivel, dice, abierta, pideTexto, llevas }
+  lecciones() { const K = this.D.entrenador, C = this.cuenta(); return K.lista.map(m => { const n = this.run?.ent?.[m.id] || 0, a = abierta(m, C); return { ...m, nivel: n, max: K.max, dice: dice(m, n || 1), abierta: a, ...(a ? {} : { falta: pideTexto(m), llevas: llevas(m, C) }) }; }); },
+  ponMejoras() { const M = this.run.mods; for (const k in M) if (k.startsWith('entrenador.')) delete M[k]; Object.assign(M, modsEntrenador(this.D.entrenador, this.run.ent)); },
+  // Elegir una de tres. Con todo al máximo no pregunta
+  async eligeMejora(titulo = 'Elige una mejora de entrenador') {
+    const K = this.D.entrenador, R = this.run, C = this.cuenta(), L = ofreceMejoras(K, R.ent, C, this.rnd); if (!L.length) return false; const q = proxima(K, C); snd('reliquia', { gain: .5 });
+    const id = await this.ui.lecciones(L.map(m => { const n = R.ent[m.id] || 0; return { ...m, tengo: n, max: K.max, antes: n ? dice(m, n) : '', dice: dice(m, n + 1) }; }), titulo, q && `${pideTexto(q)} para desbloquear «${q.nombre}» (${llevas(q, C)} de ${q.pide.n})`);
+    R.ent[id] = (R.ent[id] || 0) + 1; this.ponMejoras(); snd('mejora'); const p = this.hero.position; this.fx.burst(p.clone().setY(1.2), 45, 'luz', 3.5, { up: 2 }); this.fx.ring(p, 2, 'luz'); this.ui.hud(); return true;
+  }
+};

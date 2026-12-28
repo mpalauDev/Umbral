@@ -5,7 +5,8 @@ import { ENV } from '../render/gfx.js';
 import { hex, clamp, damp, easeOut } from '../nucleo/util.js';
 import { construirSala, construirPasillo, COLOR, NORMAL } from './salas.js';
 
-const HOSTIL = new Set(['entrenador', 'capitan', 'jefe']);
+// Salas que se cierran al entrar hasta vencer a quien haya dentro. Con piso.captura.opcional (partida.json) las de captura se quedan abiertas
+const HOSTIL = new Set(['entrenador', 'capitan', 'jefe', 'captura']), SIN_SABER = hex(0xb8a8d0);
 // Donde se juntan sala y pasillo, los dos bordes dejan un cuello casi tan estrecho como el jugador. A 120 imágenes por segundo cada paso es tan corto
 // que el empujón del borde lo anula y parece un muro invisible, así que el hueco de la puerta se cuenta como suelo de sobra
 const FONDO = 2.2, ANCHO = 1.35;
@@ -17,19 +18,19 @@ export class PisoVivo {
   // alMover(dx, dz): resta (dx, dz) a todo lo que esté suelto en el mundo. alEntrar(sala, room, enlace): acaba de pisar la sala.
   // alDescubrir(sala, tipo): se ha abierto un paso; tipo es '' si era un muro falso. rompe(tipo): ¿puede el jugador abrir esa barrera? Si cuesta algo, lo gasta aquí. alChocar(puerta, tipo): ha golpeado una sin poder
   // Tipos de barrera: 'rocas', 'zarzas', 'sello', 'cerradura' y 'reja', la de un atajo que se abre desde el otro lado
-  constructor({ piso, gfx, fx, alMover, alEntrar, alDescubrir, rompe = () => false, alChocar }) {
-    Object.assign(this, { piso, gfx, fx, alMover, alEntrar, alDescubrir, rompe, alChocar }); this.t = 0;
+  constructor({ piso, gfx, fx, alMover, alEntrar, alDescubrir, rompe = () => false, alChocar, sabe = () => true, opcional = false }) {
+    Object.assign(this, { piso, gfx, fx, alMover, alEntrar, alDescubrir, rompe, alChocar, sabe, opcional }); this.t = 0;
     this.sala = Object.fromEntries(piso.salas.map(s => [s.id, { s, room: null, dis: 1, muro: 0 }]));
     this.paso = piso.enlaces.map(e => ({ e, pas: null, dis: 1, abierto: !e.secreto && !e.atajo && !e.barrera }));
     this.mapa = { piso, actual: null, visitadas: [], conocidas: [], limpias: [] };
   }
   get actual() { return this.mapa.actual; }
   get room() { return this.sala[this.mapa.actual].room; }
-  hostil(id) { return HOSTIL.has(this.sala[id].s.tipo); }
+  hostil(id) { const t = this.sala[id].s.tipo; return HOSTIL.has(t) && !(t === 'captura' && this.opcional); }
   limpia(id) { return this.mapa.limpias.includes(id); }
   enlaces(id) { return this.paso.filter(p => p.e.a === id || p.e.b === id); }
   otro(p, id) { return p.e.a === id ? p.e.b : p.e.a; }
-  construir(id) { const q = this.sala[id]; if (!q.room) { const r = q.room = construirSala(q.s); r.group.visible = false; this.gfx.scene.add(r.group); for (const l of r.lights) l.p0 = l.p.clone(); for (const d of r.doors) { const o = this.sala[d.puerta.destino].s; d.exit = { kind: o.tipo, foes: o.criaturas, id: o.id }; if (!d.tapa) d.light.c = hex(COLOR[o.tipo]); d.ab = 0; } r.move = (p, m) => this.mover(p, m); } return q.room; }
+  construir(id) { const q = this.sala[id]; if (!q.room) { const r = q.room = construirSala(q.s); r.group.visible = false; this.gfx.scene.add(r.group); for (const l of r.lights) l.p0 = l.p.clone(); for (const d of r.doors) { const o = this.sala[d.puerta.destino].s; d.exit = { kind: o.tipo, foes: o.criaturas, id: o.id }; d.ab = 0; } r.move = (p, m) => this.mover(p, m); } return q.room; }
   tender(p) { if (!p.pas) { p.pas = construirPasillo(p.e); p.pas.group.visible = false; this.gfx.scene.add(p.pas.group); for (const l of p.pas.lights) l.p0 = l.p.clone(); } return p.pas; }
 
   empezar(id = this.piso.inicio) { this.construir(id); this.poner(id, null); this.sala[id].dis = 0; }
@@ -81,12 +82,12 @@ export class PisoVivo {
     if (limpia && this.room.edge(h.x, h.z) > .5) for (const d of this.room.doors) { const p = this.paso[d.puerta.enlace], k = this.otro(p, id), q = S[k]; if (d.ab < .6 || !q.room) continue; const x = h.x + o.x - q.s.x, z = h.z + o.z - q.s.z; if (q.room.suelo(x, z) < -.6) { this.poner(k, p.e.id); return this.update(0, h); } }
     // construir con tiempo: como mucho una pieza por fotograma, lo más cercano primero
     let falta = null, dm = 1e9; if (dt) { for (const d of this.room.doors) { const p = this.paso[d.puerta.enlace]; if (!p.abierto && !d.tapa) continue; const q = S[this.otro(p, id)], l = Math.hypot(h.x - d.pos.x, h.z - d.pos.z); if ((!p.pas || !q.room) && l < dm) { dm = l; falta = [p, q]; } } if (falta && this.t > (this.pausa || 0)) { const [p, q] = falta; if (!p.pas) this.tender(p); else this.construir(q.s.id); this.recolocar(); this.pausa = this.t + .12; } }
-    // qué se ve: esta sala, sus pasillos abiertos y las salas ya visitadas; las nuevas se revelan al pisar el pasillo
-    for (const k in S) { const q = S[k]; if (!q.room) continue; const p = this.enlaces(id).find(p => this.otro(p, id) === k), ve = k === id || (p && p.abierto && limpia && (this.mapa.visitadas.includes(k) || pas === p)); q.dis = damp(q.dis, ve ? 0 : 1, ve ? 7 : 5, dt); if (k === id) q.dis = Math.min(q.dis, .5); if (q.dis < .02) q.dis = 0; const r = q.room, e = r.env; e.uDis.value = q.dis > .98 ? 1 : q.dis; r.group.visible = q.dis < .97;
+    // qué se ve: esta sala, sus pasillos abiertos y las salas ya visitadas; las nuevas no se ven hasta entrar
+    for (const k in S) { const q = S[k]; if (!q.room) continue; const p = this.enlaces(id).find(p => this.otro(p, id) === k), ve = k === id || (p && p.abierto && limpia && this.mapa.visitadas.includes(k)); q.dis = damp(q.dis, ve ? 0 : 1, ve ? 7 : 5, dt); if (k === id) q.dis = Math.min(q.dis, .5); if (q.dis < .02) q.dis = 0; const r = q.room, e = r.env; e.uDis.value = q.dis > .98 ? 1 : q.dis; r.group.visible = q.dis < .97;
       // los muros de una sala que queda entre la cámara y el jugador se deshacen
       const tapa = k === id ? !!pas && this.room.edge(h.x, h.z) > -.2 && (() => { for (let t = 1; t < 8; t += .7) if (r.edge(h.x + t * .7, h.z + t * .7) < 0) return true; return false; })() : (q.s.x - o.x - h.x) + (q.s.z - o.z - h.z) > 0;
       q.muro = damp(q.muro, tapa ? 1 : 0, 8, dt); if (q.muro < .02) q.muro = 0; const w = Math.max(q.muro, q.dis); e.uMuro.value = w; r.muros.visible = w < .97;
-      for (const d of r.doors) { const ab = k === id ? this.abierta(d) : this.paso[d.puerta.enlace].abierto; d.ab = clamp(d.ab + (ab ? 1 : -1) * dt * (ab ? 1.8 : 4)); const g = d.gate, z = easeOut(d.ab); if (d.tapa) g.visible = !this.paso[d.puerta.enlace].abierto; else if (d.atras) { g.position.y = 3.5 * z; g.scale.y = Math.max(.02, 1 - z); } else g.position.y = -1.25 * z; d.light.i = 0; d.brillo = (d.exit.kind === 'jefe' ? 2.4 : 1.5) * d.ab; }
+      for (const d of r.doors) { const ab = k === id ? this.abierta(d) : this.paso[d.puerta.enlace].abierto; d.ab = clamp(d.ab + (ab ? 1 : -1) * dt * (ab ? 1.8 : 4)); const g = d.gate, z = easeOut(d.ab); if (d.tapa) g.visible = !this.paso[d.puerta.enlace].abierto; else if (d.atras) { g.position.y = 3.5 * z; g.scale.y = Math.max(.02, 1 - z); } else g.position.y = -1.25 * z; const des = S[d.puerta.destino].s, sabe = this.sabe(des); if (!d.tapa && d.sabe !== sabe) { d.sabe = sabe; d.light.c = sabe ? hex(COLOR[des.tipo]) : SIN_SABER.slice(); } d.light.i = 0; d.brillo = (sabe && des.tipo === 'jefe' ? 2.4 : 1.5) * d.ab; }
       this.luces(r, r.group.visible, 1 - q.dis, 1 - w);
     }
     for (const p of this.paso) { if (!p.pas) continue; const ve = p.abierto && limpia && (p.e.a === id || p.e.b === id); p.dis = damp(p.dis, ve ? 0 : 1, 5, dt); if (p.dis < .02) p.dis = 0; p.pas.env.uDis.value = p.dis; p.pas.group.visible = p.dis < .97; this.luces(p.pas, p.pas.group.visible, 1 - p.dis, 1); }

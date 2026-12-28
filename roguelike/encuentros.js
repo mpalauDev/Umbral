@@ -21,10 +21,10 @@ export const Encuentros = {
   marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas')) ? sorteaMarca(this.D.marcas, r) : ''; },
   premiaMarcadas(L) { const K = this.D.marcas; for (const c of L) if (this.marcaDe(c.marca)) { this.gana(K.ceniza, this.hero.position); this.premia(c.id, K.caramelos); } },
   lazos() { return lazosDe(this.D.lazos, this.team); },
-  // Antes de cada combate: los lazos de ahora y la carga de las marcadas
+  // Antes de cada combate: los lazos de ahora y los PP que recuperan las marcadas
   preparaEquipo(rivales) {
     const M = this.run.mods; for (const k in M) if (k.startsWith('lazo.')) delete M[k]; Object.assign(M, modsDe(this.lazos()));
-    for (const c of [...this.team, ...rivales]) { const m = this.marcaDe(c.marca); if (m?.carga) c.carga = Math.min(this.D.combate.cargaMax, c.carga + m.carga); }
+    for (const c of [...this.team, ...rivales]) { const m = this.marcaDe(c.marca); if (m?.pp) this.M.daPP(c, m.pp); }
   },
   // Chispas del color de su marca alrededor de una criatura marcada
   brillaMarca(dt) {
@@ -49,7 +49,7 @@ export const Encuentros = {
     const cura = Math.round((this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera) * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
       const v = await this.ui.cartas('El fuego aún calienta', this.don('hoguera_doble') && !this.sala.fuego ? 'Da para dos cosas' : 'Solo da para una cosa', [
-        { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
+        { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo y recupera sus PP`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
         { v: 'ensena', icono: 'cambio', color: '#8af0dc', nombre: 'Contarse trucos', texto: sabe ? 'Una criatura aprende un movimiento de otra del equipo' : 'Nadie tiene nada que enseñar', no: !sabe }], 'Ahora no');
       if (v === '-1') { this.mode = 'explore'; return; } if (v === 'cura') { this.gastaHoguera(); return this.rest(p); }
       const c = await this.ui.elige(v === 'nivel' ? '¿Quién entrena?' : '¿Quién aprende?', this.team.filter(c => v === 'nivel' || this.prestados(c).length)); if (!c) continue;
@@ -70,7 +70,7 @@ export const Encuentros = {
     R.puntos[s.id] = [{ p, y: 3.2, cerca: 2.2, lejos: 7, html: () => `${icon(E.icono, E.color, 2)}<b>${E.nombre}</b>`, go: async () => { this.mode = 'choice'; if (await this.encuentro(E, s)) { this.quita(s); this.hecha(s.id); } this.ui.hud(); if (this.run) this.mode = 'explore'; } }];
     this.ensenaAviso('encuentro', 'Aquí hay alguien, o algo, con un trato. Acércate y decide; también puedes irte.');
   },
-  bolsillo() { const R = this.run; return { ceniza: R.ceniza, llaves: R.llaves, faroles: R.faroles, mechas: Object.keys(R.pod).length, equipo: this.team.length }; },
+  bolsillo() { const R = this.run; return { ceniza: R.ceniza, llaves: R.llaves, bolas: this.cuantasBolas, mechas: Object.keys(R.pod).length, equipo: this.team.length }; },
   // Devuelve true cuando el encuentro se ha terminado; false si te vas sin elegir y puedes volver
   async encuentro(E, s) {
     const nombre = s.trueque && this.D.criaturas[s.trueque.id].nombre, txt = t => t.replace('{trueque}', nombre || 'la suya'); let hecho = false;
@@ -84,7 +84,7 @@ export const Encuentros = {
   // Con dos jugadores nadie puede quedarse sin criaturas
   prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1); },
   paga(p) {
-    if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; R.faroles -= p.faroles || 0;
+    if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; this.pagaBolas(p.bolas || 0);
     for (let i = 0; i < (p.mecha || 0); i++) { const L = Object.keys(R.pod), id = L[Math.floor(this.rnd() * L.length)]; if (!--R.pod[id]) delete R.pod[id]; } if (p.mecha) { for (const c of this.team) this.setLevel(c, c.nivel); this.luzFarol(); } this.ui.hud();
   },
   // Todo lo que puede dar (o quitar) un encuentro o un augurio. c: la criatura elegida, si la hay
@@ -95,7 +95,7 @@ export const Encuentros = {
     if (da.despide) { brilla('fantasma'); snd('debilitado'); this.suelta(c); this.team = this.team.filter(q => q !== c); this.ordena(); this.followers(); this.ui.hud(); await this.wait(.6); }
     if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; this.suelta(c); this.team[i] = n; const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
     if (da.nivel) { await this.creceCon({ nivel: da.nivel }, c); this.mode = 'choice'; }
-    if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.faroles) this.daFaroles(da.faroles, p); if (da.objeto) this.item('tesoro', p);
+    if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.bolas) this.daBolas(da.bolas, p); if (da.objeto) this.item('tesoro', p);
     if (da.mapa) { this.revelaPlanta(false); snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
     if (da.oscura) R.dark = true; if (da.huevo) { (R.huevos ||= []).push({ faltan: this.D.encuentros.huevo.combates, marca: sorteaMarca(this.D.marcas, this.rnd) }); snd('recoger'); this.ui.float(p.clone().setY(2.4), 'Llevas un huevo', '#fff0c8'); }
     for (let i = 0; i < (da.reliquia || 0); i++) await this.relic(titulo); for (let i = 0; i < (da.mecha || 0); i++) await this.eligeMecha(titulo); this.ui.hud();
