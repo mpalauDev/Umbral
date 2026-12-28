@@ -9,7 +9,7 @@ const estados = c => Object.keys(c?.estados ?? {}).filter(k => c.estados[k].rond
 const deCriatura = {
   hp: c => [c.vida, c.vidaMax], level: c => [c.nivel], charge: c => [c.carga], shield: c => [c.muro], defense: c => [c.def, c.defBase],
   status: c => [estados(c)], type: c => [c.tipos], ability: c => [c.habilidad], nature: c => [c.naturaleza], creature: c => [c.id], move: c => [c.ataques],
-  dodging: c => [!!c.esquiva], pending: c => [c.espera > 0], disabled: c => [c.bloqueoRondas > 0], streak: c => [c.racha], last_move: c => [c.ultimo ?? null], boss: c => [!!c.jefe], untouched: c => [!c.gastado?.tocado], held_item: c => [c.objeto ?? null], can_evolve: c => [!!c.evoluciona]
+  dodging: c => [!!c.esquiva], pending: c => [c.espera > 0], disabled: c => [c.bloqueoRondas > 0], streak: c => [c.racha], last_move: c => [c.ultimo ?? null], boss: c => [!!c.jefe], trainer: c => [!!c.entrenador], untouched: c => [!c.gastado?.tocado], held_item: c => [c.objeto ?? null], can_evolve: c => [!!c.evoluciona]
 };
 const DATOS = { field: x => [Object.keys(x.campo ?? {}).filter(k => x.campo[k] > 0)], item: x => [x.objeto ?? null], method: x => [x.metodo ?? null],
   // El movimiento que se está usando: su clase (physical, special, status), su tipo y cuánto le hace al rival (2 es muy eficaz)

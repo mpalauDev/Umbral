@@ -1,4 +1,4 @@
-// Pasivas: lo que hace una habilidad o un objeto equipado. Cada una es una lista de efectos con un gancho (hook), y el motor pregunta por gancho.
+// Pasivas: lo que hace una habilidad, un objeto equipado o un talento de la Fragua (mods['entrenador.pasivas']). Cada una es una lista de efectos con un gancho (hook), y el motor pregunta por gancho.
 //   damage_dealt, damage_taken, speed   { multiply }          damage_dealt admite own_type (solo su tipo) y per_repeat (crece al repetir movimiento)
 //   stat                                { stat, multiply }    una característica, también accuracy y evasion
 //   status_immunity                     { status: [...] }     status: "all" protege de todos
@@ -31,7 +31,7 @@ export const REACCIONA = ['enter_battle', 'on_ko', 'round_end', 'on_hit', 'on_st
 export const porGancho = (id, efectos) => { const G = {}; efectos.forEach((e, i) => (G[e.hook] ??= []).push(e.uses ? { ...e, _k: `${id}#${i}` } : e)); return G; };
 const NADA = [], CLASE = { physical: 'fisico', special: 'especial', status: 'estado' };
 export function crearHabilidades(D, rnd = Math.random) {
-  const efectos = (c, gancho) => { const h = D.habilidades?.[c?.habilidad]?.ganchos?.[gancho], o = c?.objeto ? D.equipo?.[c.objeto]?.ganchos?.[gancho] : null; return o ? h ? [...h, ...o] : o : h ?? NADA; };
+  const efectos = (c, gancho) => { const h = D.habilidades?.[c?.habilidad]?.ganchos?.[gancho], o = c?.objeto ? D.equipo?.[c.objeto]?.ganchos?.[gancho] : null, t = c?.mods?.['entrenador.pasivas']?.[gancho]; return o || t ? [...h ?? NADA, ...o ?? NADA, ...t ?? NADA] : h ?? NADA; };
   const queda = (c, e) => !e.uses || (c.gastado?.[e._k] ?? 0) < e.uses;
   const activos = (c, gancho, x) => efectos(c, gancho).filter(e => queda(c, e) && cumple(e.when, { self: c, ...x }));
   // Cuenta un uso. avisa: a quién contarle que un objeto se ha activado

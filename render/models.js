@@ -24,8 +24,9 @@ export function hero() {
     // vara y farol
     const pole = (a, b, r, c, bn = 'handR') => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo(bn, g, c); };
     pole([-.36, .3, .1], [-.36, 1.62, .1], .032, 0x70482e); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, 0x70482e); s.orb('handR', [-.36, 1.63, .1], .055, 0xffb84a, 0, false);
-    const bx = (y, w, h, c, e) => { const g = new THREE.BoxGeometry(w, h, w); g.translate(-.36, y, .42); s.geo('lamp', g, c, e); };
-    bx(1.52, .2, .05, 0x3a2030); bx(1.38, .15, .24, 0xffd45a, 1); bx(1.24, .21, .05, 0x3a2030); bx(1.38, .07, .25, 0xfff6d0, 1);
+    // la bola que cuelga de la vara: media de color, media clara y la faja, con su cierre delante
+    const bola = (g, c, e = 0) => { g.translate(-.36, 1.36, .42); s.geo('lamp', g, c, e); }, media = arriba => new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, arriba ? 0 : Math.PI / 2, Math.PI / 2);
+    bola(media(true), 0xffb84a, .85); bola(media(false), 0xfff6d0, .85); bola(new THREE.CylinderGeometry(.157, .157, .035, 12), 0x3a2030); bola(new THREE.SphereGeometry(.05, 8, 6).translate(0, 0, .14), 0xfff6d0, 1); bola(new THREE.CylinderGeometry(.015, .015, .14, 4).translate(0, .21, 0), 0x3a2030);
     HB.lamp = ['handR', -.36, 1.62, .42]; s.bones = HB; hg = s.build(.028);
   }
   const m = rig(hg, HB, mat({}, 12)); m.st = { ph: 0, spd: 0, sw: 9, yr: 0, py: 0, lag: 0, cast: 0 };

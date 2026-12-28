@@ -71,7 +71,7 @@ export const Gimnasios = {
   // La suerte de una sala, siempre la misma para esa sala. Con un rastro raro, el primer hueco es de una criatura rara
   suerte(s) {
     if (s.suerte) return s.suerte; const K = this.D.gimnasios, r = rng(s.semilla + 17); s.suerte = K.salvajes.suerte[0]; if (s.prof === 1 && !this.recorrido.i) return s.suerte;
-    const q = suerteDe(K, r); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
+    const q = suerteDe(K, r, 1 + this.talento('rastro') / 100); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
   },
   // Lo que se esconde en la hierba se descubre girando
   async descubre(s) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), this.suerte(s), Object.keys(this.pesosSalvajes())); }

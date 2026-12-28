@@ -26,7 +26,7 @@ export function gruposDe(K, ids, i, rnd) {
 // Cuántas salas de hierba alta tiene la planta i de la partida
 export const salvajesDe = (K, i, rnd) => i === 0 || rnd() < K.salvajes.dos ? 2 : 1;
 // La suerte de una sala de hierba: una fila de salvajes.suerte
-export const suerteDe = (K, rnd) => { const L = K.salvajes.suerte; return L[sortea(L.map((_, i) => i), L.map(s => s.peso), rnd)]; };
+export const suerteDe = (K, rnd, raras = 1) => { const L = K.salvajes.suerte; return L[sortea(L.map((_, i) => i), L.map(s => s.peso * (s.raras ? raras : 1)), rnd)]; };
 
 // Partidas guardadas cuando cambia la lista de plantas. La planta se guarda con su id; las de antes solo llevaban su puesto, y eran planta_1 a planta_6
 export function reubica(meta, plantas) {

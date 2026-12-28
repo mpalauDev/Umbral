@@ -48,7 +48,7 @@
     {"planta": 4, "titulo": "Regla del claustro", "texto": "No se arranca nada que haya dado las gracias."},
     {"planta": 5, "titulo": "Etiqueta de un frasco", "texto": "Beber solo una vez. (Debajo, con otra letra: confirmo.)"},
     {"planta": 6, "titulo": "Escrito en una almohada", "texto": "Si lees esto, sigo dormida. Si no lo lees, también."},
-    {"planta": 7, "titulo": "Encargo de la fragua", "texto": "Nueve faroles sin cristal y sin dueño. Pagados por adelantado, con una corona en el sello."},
+    {"planta": 7, "titulo": "Encargo de la fragua", "texto": "Nueve bolas sin cierre y sin dueño. Pagadas por adelantado, con una corona en el sello."},
     {"planta": 8, "titulo": "Contrato de las tierras", "texto": "Cedo el campo del norte para una casa de cristal. No preguntaré qué plantan en ella."},
     {
      "planta": 9,
@@ -58,7 +58,7 @@
     {
      "planta": 9,
      "titulo": "Libreta, ensayo sexto",
-     "texto": "Ha abierto los ojos y se ha apagado. He pedido más faroles al valle. No preguntan para qué."
+     "texto": "Ha abierto los ojos y se ha apagado. He pedido más bolas al valle. No preguntan para qué."
     },
     {"planta": 9, "titulo": "Libreta, ensayo noveno", "texto": "Respira. Mira la ventana todo el día. Hemos tapado la ventana."},
     {"planta": 9, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."}
@@ -128,7 +128,7 @@
    "voces": [
     {"planta": 1, "titulo": "Bando en la plaza", "texto": "Por orden de la corte, queda prohibido encender luces y preguntar por qué."},
     {"planta": 1, "titulo": "Carta sin enviar", "texto": "Me dicen que en Albor hicieron algo con vuestras lámparas. Yo firmé el recibo. No lo leí."},
-    {"planta": 2, "titulo": "Acta de la votación", "texto": "A favor de apagar: todos. En contra: la farolera. La farolera es expulsada."},
+    {"planta": 2, "titulo": "Acta de la votación", "texto": "A favor de apagar: todos. En contra: la domadora. La domadora es expulsada."},
     {"planta": 2, "titulo": "Placa junto al trono", "texto": "Aquí se sentó quien más luz tuvo, y no la usó para mirar."}
    ],
    "jefe": "El trono no estaba vacío"

@@ -10,11 +10,11 @@ import { snd } from '../audio/audio.js';
 import { verRecords } from './records.js';
 import { abierta, elegidas, mundoDe } from '../roguelike/iniciales.js';
 import { verTalentos } from './talentos.js';
+import { enRama, nivelDe } from '../roguelike/talentos.js';
 import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
-const ICO = { farol_extra: 'bola', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
 // ---------- la presala en marcha
 const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -42,12 +42,12 @@ export async function enterHub(g) {
   for (const q of room.peds) { q.a = new Actor(g, q.id, g.D.criaturas[q.id]); q.a.pos.copy(q.p); q.a.y = .5; q.a.vis = !m.starters.includes(q.id); q.a.lit = .7; q.a.update(0); }
   // reflejo: misma malla y mismos huesos, con la x invertida al otro lado del muro
   const rf = new THREE.SkinnedMesh(h.geometry, mat({}, 14)); rf.bind(h.skeleton, new THREE.Matrix4()); rf.bindMode = 'detached'; rf.matrixAutoUpdate = false; rf.frustumCulled = false; rf.visible = false; room.group.add(rf); const MX = -H + .45, FL = new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(2 * MX, 0, 0);
-  const lamps = () => { for (const l of room.lamps) { const on = m.buy.includes(l.id); l.on.visible = on; l.off.visible = !on; l.l.base = on ? .85 : 0; if (!on) l.l.i = 0; } }; lamps();
+  const lamps = () => { for (const l of room.lamps) { const on = enRama(g.D.talentos, m.talentos, l.rama) >= l.desde; l.on.visible = on; l.off.visible = !on; l.l.base = on ? .85 : 0; if (!on) l.l.i = 0; } }; lamps();
 
   const ST = [
     ...room.peds.map(q => ({ k: 'ped', q, p: q.p, r: 1.75, y: 2.75, name: g.D.criaturas[q.id].nombre, ic: own(q.id) ? g.D.criaturas[q.id].tipos[0] : 'cerradura', c: TC[g.D.criaturas[q.id].tipos[0]], go: () => { if (!own(q.id)) snd('ui_error'); else if (!m.dos) pick(q); } })),
     { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
-    { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
+    { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Árbol de habilidades', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
     { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
@@ -69,7 +69,7 @@ export async function enterHub(g) {
     await g.tween(.42, t => { jump(a, q.p, .5, to, 0, t, 1.1); if (old) jump(old.a, from, 0, old.p, .5, t, 1.5); }); a.squash(1.25, .75); a.y = 0; g.fx.dust(to, 8); g.fx.ring(to, 1.5, 'luz'); if (old) { old.a.squash(1.2, .8); old.a.y = .5; } g.gfx.shake = .06; snd('paso'); g.ui.float(a.top, `¡${g.D.criaturas[q.id].nombre}!`, TC[g.D.criaturas[q.id].tipos[0]]); g.mode = 'explore';
   }
 
-  // panel lateral con lista: lo usan el espejo y la fragua
+  // panel lateral con lista: lo usa el espejo
   function panel({ title, sub, items, start = 0, on, act }) {
     return new Promise(res => {
       g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true; let i = start; const e = E('div', 'hpan', `<h2>${title}</h2><p class="sub"></p><div class="ls" role="listbox"></div><p class="tx"></p><button class="go"></button><button class="lnk">Volver${coarse() ? '' : ' (Esc)'}</button>`); document.body.append(e);
@@ -89,28 +89,16 @@ export async function enterHub(g) {
       act: i => { const s = SKINS[i], had = skinOwned(m, s.id); if (!had) { m.ceniza -= s.coste; m.skins.push(s.id); bag(); } m.skin = s.id; g.save(); snd(had ? 'ui_confirmar' : 'reliquia'); wear(g, s.id); rf.geometry = h.geometry; fx(); return had; } });
     wear(g, m.skin); rf.geometry = h.geometry; cam = null; walkTo = null; g.mode = 'explore';
   }
-  // Lo que hay que hacer antes de poder comprar una mejora; '' si ya se puede
-  const falta = p => p.llegar && (m.marca?.planta || 0) < p.llegar ? `Llega a la planta ${p.llegar}` : p.fin && !m.mundos?.[p.fin]?.fin ? `Antes, termina ${g.D.mundos.find(w => w.id === p.fin)?.nombre ?? 'el mapa anterior'}` : '';
-  // La Fragua: los talentos y, en la otra pestaña, los faroles que cuelgan sobre ella
+  // La Fragua: el árbol de talentos. Las bolas que cuelgan sobre ella se encienden según crece cada rama
   async function forge() {
-    const c = room.forge.clone().addScaledVector(BACK, -.2), f = room.forge.clone().setY(.4); snd('ui_confirmar');
-    for (;;) {
-      cam = { p: c, y: 1.9, ry: -Math.PI * .75 }; g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true;
-      const v = await verTalentos(g, () => { bag(); cardOf = ''; g.fx.burst(f, 50, 'fuego', 4, { up: 3 }); g.fx.ring(h.position, 1.6, 'luz'); h.material.uniforms.uFlash.value = .7; g.gfx.shake = .08; }); if (v !== 'faroles') break; await faroles();
-    }
+    const f = room.forge.clone().setY(.4); snd('ui_confirmar'); cam = { p: room.forge.clone().addScaledVector(BACK, -.2), y: 1.9, ry: -Math.PI * .75 }; g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true;
+    await verTalentos(g, t => { bag(); cardOf = ''; lamps(); if (!t) return; for (const l of room.lamps) if (l.rama === t.rama) { l.sw += 2; l.kick = 1; } g.fx.burst(f, 50, 'fuego', 4, { up: 3 }); g.fx.ring(h.position, 1.6, 'luz'); h.material.uniforms.uFlash.value = .7; g.gfx.shake = .08; });
     root.hidden = false; cam = null; g.mode = 'explore';
   }
-  async function faroles() {
-    const L = room.lamps.map(l => g.P.lista.find(p => p.id === l.id)); if (!L.length) return; const c = room.forge.clone().addScaledVector(BACK, -.2); cam = { p: c, y: 1.9, ry: -Math.PI * .75 }; snd('ui_confirmar'); let cur = 0; hang = 0;
-    await panel({ title: 'Faroles', sub: () => `Se encienden una vez <span>${price(m.ceniza)}</span>`, on: i => { hang = i; },
-      items: () => L.map(p => { const o = m.buy.includes(p.id), lejos = !o && falta(p); return lejos ? { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', '#6a5a7a', 3), dim: true, tag: 'Bloqueada', text: p.texto, btn: lejos, can: false } : { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', o ? '#ffd45a' : '#b8a4cc', 3), dim: !o && m.ceniza < p.coste, tag: o ? 'Encendida' : price(p.coste), text: p.texto || p.requiere || '', btn: o ? 'Ya es tuya' : m.ceniza >= p.coste ? `Encender por ${p.coste}` : `Te falta${p.coste - m.ceniza === 1 ? '' : 'n'} ${p.coste - m.ceniza} de ceniza`, can: !o && m.ceniza >= p.coste }; }),
-      act: async i => { const p = L[i]; if (m.buy.includes(p.id) || m.ceniza < p.coste || falta(p)) return; m.ceniza -= p.coste; m.buy.push(p.id); g.save(); bag(); const l = room.lamps[i], q = l.g.position.clone().add(V(0, -.6, 0)), f = room.forge.clone().setY(.4); snd('potenciar'); for (let k = 0; k < 26; k++) g.fx.p(f.x, f.y, f.z, { to: q, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - .5) * 2, l: .35 + Math.random() * .35, s: 4, s2: 2, ramp: 'fuego' }); await g.wait(.55); lamps(); l.sw += 2; l.kick = 1; g.fx.burst(q, 46, 'luz', 3, { up: 1 }); g.fx.glow(q, 2.2, 'luz', .4); g.gfx.shake = .08; snd('reliquia'); } });
-    hang = -1;
-  }
   async function leave() {
-    if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; g.salida = 0; const B = g.P.lista.filter(p => p.mundo && m.buy.includes(p.id));
+    if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; g.salida = 0; const B = g.D.talentos.lista.filter(p => p.mundo && nivelDe(m.talentos, p));
     // Con un montacargas comprado se elige en qué mundo empezar
-    if (B.length) { const K = g.D.piso.bajada, W = [1, ...B.map(p => p.mundo)], v = +await g.ui.modal(`<h2>¿Hasta dónde bajas?</h2><div class="cards mun">${W.map((w, i) => { const q = g.D.mundos[w - 1], k = g.D.plantas.findIndex(p => p.mundo === w); return `<button class="card" style="--c:${q.color}" data-v="${k}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${icon(i ? 'escalera' : 'farol', q.color, 5)}<b>${q.nombre}</b><span>${i ? `Equipo a nivel ${1 + Math.min(k, K.tope) * K.nivelPorPlanta}, ${Math.ceil(Math.min(k, K.tope) * K.reliquias)} reliquias, ${Math.ceil(Math.min(k, K.tope) * K.mechas)} mechas y ${Math.ceil(Math.min(k, K.tope) * K.mejoras)} mejoras` : 'Desde el principio, planta a planta'}</span></button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="Escape">Volver al Refugio</button>`); if (v < 0) { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } g.salida = v; }
+    if (B.length) { const K = g.D.piso.bajada, W = [1, ...B.map(p => p.mundo)], v = +await g.ui.modal(`<h2>¿Hasta dónde bajas?</h2><div class="cards mun">${W.map((w, i) => { const q = g.D.mundos[w - 1], k = g.D.plantas.findIndex(p => p.mundo === w); return `<button class="card" style="--c:${q.color}" data-v="${k}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${icon(i ? 'escalera' : 'bola', q.color, 5)}<b>${q.nombre}</b><span>${i ? `Equipo a nivel ${1 + Math.min(k, K.tope) * K.nivelPorPlanta}, ${Math.ceil(Math.min(k, K.tope) * K.reliquias)} reliquias, ${Math.ceil(Math.min(k, K.tope) * K.mechas)} mechas y ${Math.ceil(Math.min(k, K.tope) * K.mejoras)} mejoras` : 'Desde el principio, planta a planta'}</span></button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="Escape">Volver al Refugio</button>`); if (v < 0) { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } g.salida = v; }
     // Tras terminar una partida se puede bajar con más sombra: más difícil y con más ceniza
     if (m.sombras) { const S = g.D.riesgos.sombras.lista, max = Math.min(m.sombras, S.length); let n = Math.min(m.sombra ?? 0, max); for (;;) { const v = await g.ui.modal(`<h2>¿Con cuánta sombra?</h2><div class="aj som"><button data-v="-" data-k="ArrowLeft" ${n ? '' : 'disabled'}>−</button><i>${S.map((_, i) => `<u class="${i < n ? 'on' : i >= max ? 'no' : ''}"></u>`).join('')}</i><button data-v="+" data-k="ArrowRight" ${n < max ? '' : 'disabled'}>+</button></div><div class="sos">${n ? S.slice(0, n).map((q, i) => `<p>${i + 1}. ${q.texto}</p>`).join('') + `<p class="lo">Ganas un ${S.slice(0, n).reduce((s, q) => s + (q.efectos.ceniza || 0), 0)}% más de ceniza</p>` : '<p>Sin sombra: la bajada de siempre.</p>'}</div>${max < S.length ? `<p class="nt2">Termina la partida con sombra ${max} para abrir la siguiente</p>` : ''}<button class="go" data-v="ok" data-k="1" data-enter>Bajar</button><button class="lnk" data-v="no" data-k="Escape">Volver al Refugio</button>`, 0, 'ajus'); if (v === '-') n--; else if (v === '+') n++; else if (v === 'no') { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; return; } else break; } m.sombra = n; g.save(); }
     snd('escaleras'); show(null); room.off(); done(m.starters.slice());
@@ -119,13 +107,13 @@ export async function enterHub(g) {
   // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
   const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (near.k === 'ped' && m.dos && (k === '1' || k === '2')) { e.stopImmediatePropagation(); pick(near.q, k - 1); return; } if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
   g.swipe = () => { if (g.mode === 'explore' && near && (near.k !== 'door' || coarse())) near.go(); else Object.getPrototypeOf(g).swipe.call(g); };
-  let cam = null, walkTo = null, hang = -1, idle = SKINS.map(s => s.id), it = 0;
+  let cam = null, walkTo = null, idle = SKINS.map(s => s.id), it = 0;
   const kill = () => { pal?.dispose(); pal = null; };
   room.off = () => { removeEventListener('keydown', onKey, true); delete g.swipe; act.textContent = actT; root.remove(); card.remove(); document.body.classList.remove('hub'); rf.visible = false; h.material.uniforms.uFlash.value = 0; g.heroCast = 0; for (const q of room.peds) if (q.a) { q.a.dispose(); q.a = null; } room.off = null; kill(); };
   room.tick = dt => {
     if (!room.off) return; const T = g.time;
     for (const q of room.peds) { const a = q.a, d = h.position.clone().sub(a.pos); if (g.mode === 'explore' && Math.abs(d.dot(RIGHT)) > .5) a.face(d.dot(RIGHT)); if (g.mode !== 'trans') { q.hop = damp(q.hop || 0, near?.q === q ? 1 : 0, 9, dt); a.y = .5 + Math.abs(Math.sin(T * 6.5)) * .16 * q.hop; } const ok = own(q.id); a.tint = ok ? [1, 1, 1] : [.22, .18, .32]; a.lit = ok ? .7 : 0; a.update(dt); const u = q.ring.material.uniforms.uFlash; u.value = damp(u.value, near?.q === q ? .35 + .2 * Math.sin(T * 6) : 0, 8, dt); }
-    room.lamps.forEach((l, i) => { l.kick = Math.max(0, (l.kick || 0) - dt * .7); const s = hang === i ? .16 : .05; l.g.rotation.set(Math.sin(T * 1.7 + l.sw) * (s + l.kick * .5), 0, Math.cos(T * 1.4 + l.sw) * (s + l.kick * .4)); if (hang === i && !l.on.visible && Math.random() < dt * 14) { const p = l.g.position; g.fx.p(p.x + (Math.random() - .5) * .5, p.y - .9, p.z + (Math.random() - .5) * .5, { vy: .6, l: .7, s: 2, s2: 1, ramp: 'luz' }); } });
+    room.lamps.forEach((l, i) => { l.kick = Math.max(0, (l.kick || 0) - dt * .7); const s = .05; l.g.rotation.set(Math.sin(T * 1.7 + l.sw) * (s + l.kick * .5), 0, Math.cos(T * 1.4 + l.sw) * (s + l.kick * .4)); });
     h.material.uniforms.uFlash.value = Math.max(0, h.material.uniforms.uFlash.value - dt * 4);
     if (Math.random() < dt * 5) { const p = room.forge; g.fx.p(p.x + (Math.random() - .5) * .6, .25, p.z + (Math.random() - .5) * .6, { vy: .5, l: 1.4, s: 2, s2: 1, ramp: 'polvo', add: 0, a: .6, sw: 2 }); }
     // caminar solo hasta lo que se ha pulsado

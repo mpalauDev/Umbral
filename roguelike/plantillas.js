@@ -216,7 +216,7 @@ export const PLANTILLAS = {
       ..#######`)
   ],
   plaza: [
-    P('Plaza de los faroles', `
+    P('Plaza de las luces', `
       ###########
       #O#######O#
       ##f#####f##
