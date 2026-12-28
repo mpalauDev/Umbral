@@ -78,9 +78,12 @@ export function montaZona(room, s, { R, over }) {
   Q.alto = (x, z) => { const [i, j] = T.loseta(x, z), t = T.t(i, j); if (VACIO.includes(t)) return null; return T.alto(x, z) + (Q.tapa(i, j) ? 1.2 : 0); };
   Q.enPlat = (x, z, m = 1.05) => Q.plats.find(p => Math.abs(p.x - x) < m && Math.abs(p.z - z) < m) ?? null;
   Q.enFloja = (x, z) => { const [i, j] = T.loseta(x, z); return Q.flojas.find(f => f.i === i && f.j === j) ?? null; };
-  // Se pasan 55 centímetros de su loseta para que se pueda pasar de ellas al borde del foso
-  const caja = (x, z, q) => Math.max(Math.abs(x - q.x), Math.abs(z - q.z)) - 1.55, firme = room.suelo, nadando = room.sueloNadando;
-  room.suelo = (x, z) => { let d = room.nada && nadando ? nadando(x, z) : firme(x, z); for (const p of Q.plats) d = Math.min(d, caja(x, z, p)); for (const f of Q.flojas) if (!f.fuera) d = Math.min(d, caja(x, z, f)); return d; };
+  // Para andar, el borde es solo el de fuera; los fosos los mira pisa(). firme: el de verdad, con sus fosos
+  const firme = room.suelo; room.suelo = room.fuera;
+  // Altura de lo que hay para pisar en un punto: suelo, plataforma, losa o, si nada, agua. null si es un foso; 99 si no se puede entrar
+  Q.pisa = (x, z, nada) => {
+    const [i, j] = T.loseta(x, z), t = T.t(i, j); if (AGUA.includes(t)) return nada ? T.n(i, j) * PISO + HONDO + .12 : 99; if (Q.enPlat(x, z, 1.16)) return 0; if (t === '%') return Q.flojas.some(f => f.i === i && f.j === j && !f.fuera) ? 0 : null; if (VACIO.includes(t)) return null; return T.alto(x, z) + (Q.tapa(i, j) ? 1.2 : 0);
+  };
   const raso = (x, z) => { const [i, j] = T.loseta(x, z), t = T.t(i, j); return T.suelo(i, j) && !T.n(i, j) && !MACIZO.includes(t) && !'/HT'.includes(t) && !Q.tapa(i, j); };
   room.free = (x, z, m = .5) => raso(x, z) && firme(x, z) < -m - .2 && !room.colliders.some(q => Math.hypot(q.x - x, q.z - z) < q.r + m);
   // Fijo: lo que no cambia de sitio. Para volver ahí tras caerse

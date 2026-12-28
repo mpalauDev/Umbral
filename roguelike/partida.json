@@ -1,7 +1,25 @@
 {
  "piso": {
   "nivelRival": "combates ganados + 1",
+  "heroe": {
+   "nota": "Tu personaje. corazones: los que tiene, para toda la partida; hoguera: los que devuelve descansar; porPlanta: los que se recuperan al bajar; intocable: segundos sin daño tras un golpe. esquiva: segundos que dura, distancia (una loseta mide 2), segundos hasta la siguiente y a qué distancia se oye.",
+   "corazones": 5, "hoguera": 2, "porPlanta": 1, "intocable": 1.2,
+   "esquiva": {"dura": 0.26, "largo": 3.7, "espera": 0.55, "ruido": 4}
+  },
+  "zona": {
+   "nota": "Rivales a los que se puede evitar en las zonas. vista: hasta dónde ve un guardia y medio ángulo de su cono, en grados. ruido: a qué distancia despiertas a quien duerme según cómo andes. ronda: velocidad del guardia.",
+   "vista": {"largo": 5.6, "angulo": 30}, "ruido": {"despacio": 0.9, "andando": 2.6}, "ronda": 1.5
+  },
+  "guardian": {
+   "nota": "Sala opcional del guardián, que sale en una de cada dos plantas y pelea contigo sin criaturas. golpes: los que aguanta; cansado: segundos en que se le puede pegar; embestida: su velocidad; talla: tamaño del dibujo.",
+   "golpes": 5, "cansado": 1.6, "embestida": 9.5, "talla": 0.6
+  },
+  "guarida": {
+   "nota": "Sala de bandidos con una criatura enjaulada. prob: en cuántas plantas sale; cerradura: peso de que la cierre una llave, frente a 1 de cada barrera de la planta. nivel: niveles de más de la criatura; extra: parte de vida y ataque de más; ivs: genes perfectos; rara: cuántas veces más sale una rara.",
+   "prob": 0.6, "cerradura": 2, "nivel": 1, "extra": 0.15, "ivs": 3, "rara": 4
+  },
   "tienda": {
+   "corazon": 14,
    "nota": "Se paga con la ceniza de la partida, una vez por pedestal. lote: cuántas bolas sencillas van juntas; el precio de cada bola está en items.json. rebaja: en cada tienda, una cosa al azar cuesta esa parte menos.",
    "lote": 3,
    "llave": 12,

@@ -259,7 +259,7 @@ export class Gfx {
   }
   // punto del mundo -> píxeles CSS
   project(v) { const d = v.clone().sub(this.snap || this.target); const x = d.dot(RIGHT) / U, y = d.dot(UP) / U; const o = this.off || { x: 0, y: 0 }; return [((x - o.x) * this.zoom + this.W / 2) / this.dpr, (this.H / 2 - (y - o.y) * this.zoom) / this.dpr]; }
-  unproject(cx, cy) { const x = (cx * this.dpr - this.W / 2) / this.zoom * U, y = (this.H / 2 - cy * this.dpr) / this.zoom * U; const p = this.target.clone().addScaledVector(RIGHT, x).addScaledVector(UP, y); return p.addScaledVector(VIEW, -p.y / VIEW.y); }
+  unproject(cx, cy, alto = 0) { const x = (cx * this.dpr - this.W / 2) / this.zoom * U, y = (this.H / 2 - cy * this.dpr) / this.zoom * U; const p = this.target.clone().addScaledVector(RIGHT, x).addScaledVector(UP, y); return p.addScaledVector(VIEW, (alto - p.y) / VIEW.y); }
   pass(m, t) { this.q.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); }
   render(dt) {
     const r = this.r, th = this.th; T.value += dt;

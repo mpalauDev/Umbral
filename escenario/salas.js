@@ -22,7 +22,7 @@ function entorno(th) {
 
 // --- Contorno de la sala a partir de sus losetas. En una zona, los fosos y el agua de dentro no llevan muro ni borde roto (dentro: true). nada: el agua también se pisa
 function contorno(s, nada = false) {
-  const lleno = (i, j) => s.filas[j]?.[i] === '#' || nada && !!s.mapa?.[j]?.[i] && AGUA.includes(s.mapa[j][i]), hueco = (i, j) => !!s.mapa?.[j]?.[i] && (VACIO + AGUA).includes(s.mapa[j][i]), tramos = [];
+  const lleno = (i, j) => s.filas[j]?.[i] === '#' || nada === 'todo' && !!s.mapa?.[j]?.[i] && s.mapa[j][i] !== '.' || nada && !!s.mapa?.[j]?.[i] && AGUA.includes(s.mapa[j][i]), hueco = (i, j) => !!s.mapa?.[j]?.[i] && (VACIO + AGUA).includes(s.mapa[j][i]), tramos = [];
   for (const lado in NORMAL) {
     const [dx, dz] = NORMAL[lado], n = dx ? s.w : s.h, m = dx ? s.h : s.w;
     for (let a = 0; a < n; a++) { let ini = -1, era = 0; for (let b = 0; b <= m; b++) { const [i, j] = dx ? [a, b] : [b, a], borde = b < m && lleno(i, j) && !lleno(i + dx, j + dz) ? hueco(i + dx, j + dz) ? 2 : 1 : 0; if (ini >= 0 && borde !== era) { const cu = dx ? s.ci : s.cj, cv = dx ? s.cj : s.ci; tramos.push({ lado, eje: dx ? 'x' : 'z', atras: dx + dz < 0 && era === 1, dentro: era === 2, c: (a - cu) * 2 + (dx + dz), a: (ini - cv) * 2 - 1, b: (b - 1 - cv) * 2 + 1 }); ini = -1; } if (borde && ini < 0) ini = b; era = borde; } }
@@ -73,7 +73,8 @@ export function construirSala(s, { dark = false } = {}) {
   };
   // zona pisable: el borde, menos el grosor de los muros
   room.suelo = (x, z) => { let db = 1e9; for (const t of C.tramos) if (t.atras) db = Math.min(db, C.dist(t, x, z)); return Math.max(edge(x, z), .83 - db); };
-  if (s.mapa?.some(l => /[~bC]/.test(l))) { const N = contorno(s, true); room.sueloNadando = (x, z) => { let d = 1e9, db = 1e9; for (const t of N.tramos) { const q = N.dist(t, x, z); d = Math.min(d, q); if (t.atras) db = Math.min(db, q); } return Math.max(d * (N.dentro(x, z) ? -1 : 1), .83 - db); }; }
+  // En una zona, el borde de fuera sin contar fosos ni agua: dentro manda el terreno (roguelike/heroe.js)
+  if (s.mapa) { const N = contorno(s, 'todo'); room.fuera = (x, z) => { let df = 1e9, db = 1e9; for (const t of N.tramos) { const q = N.dist(t, x, z); if (t.atras) db = Math.min(db, q); else df = Math.min(df, q); } const roto = smooth(-.6, 1.6, db - df) * smooth(1.9, 3.2, aPuerta(x, z)); return Math.max(Math.min(df, db) * (N.dentro(x, z) ? -1 : 1) + roto * ((noise((x + sx) * .55, (z + sx) * .55) - .3) * 1.35 + (noise(x * 1.9, z * 1.9 + sx) - .5) * .35), .83 - db); }; }
   const over = (x, z) => clamp((noise((x + sx) * .28, z * .28 + 5) - .5) * 2.4 + (th.over - .5) * 1.2 + smooth(-2.5, .2, edge(x, z)) * .4 - (1 - smooth(1.5, 4.5, Math.hypot(x, z))) * .7);
   G.add(roca(edge, [lim.x0 - 1.2, lim.z0 - 1.2], [lim.x1 + 1.2, lim.z1 + 1.2], sx, sx, over, e));
 

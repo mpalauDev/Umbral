@@ -1,7 +1,7 @@
 // Minimapa de esquina, en la misma vista isométrica que el juego. Lee run.mapa y no guarda nada.
 import { icon } from './icons.js';
-const FONDO = { inicio: '#8af0dc', captura: '#a8dc5c', entrenador: '#ff8a3c', capitan: '#ff5a4a', tesoro: '#ffd45a', tienda: '#8af0dc', hoguera: '#ff9a4a', jefe: '#ff5a8a', secreta: '#b896f0', altar: '#ff9a5a', boveda: '#ffd45a', encuentro: '#e0a0ff' };
-const DE = { inicio: null, captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', hoguera: 'hoguera', jefe: 'jefe', secreta: 'duda', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo' };
+const FONDO = { inicio: '#8af0dc', captura: '#a8dc5c', entrenador: '#ff8a3c', capitan: '#ff5a4a', tesoro: '#ffd45a', tienda: '#8af0dc', hoguera: '#ff9a4a', jefe: '#ff5a8a', secreta: '#b896f0', altar: '#ff9a5a', boveda: '#ffd45a', encuentro: '#e0a0ff', zona: '#9ad0ff', guardian: '#ff8a5a', guarida: '#ff9ac8' };
+const DE = { inicio: null, captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', hoguera: 'hoguera', jefe: 'jefe', secreta: 'duda', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo', zona: 'escalera', guardian: 'jefe', guarida: 'jaula' };
 export const iconoSala = t => DE[t];
 export class Minimapa {
   constructor(padre, alPulsar) {
@@ -17,7 +17,7 @@ export class Minimapa {
     for (const e of P.enlaces) if ((vis.has(e.a) || vis.has(e.b)) && hay(e.a) && hay(e.b)) for (const [i, j] of e.celdas) casilla(i, j, vis.has(e.a) && vis.has(e.b) ? '#8a7aa4' : '#4a3e60');
     for (const s of P.salas) { if (!hay(s.id)) continue; const es = s.id === m.actual, v = vis.has(s.id), c = es ? '#fff3e0' : v ? '#a898c4' : '#3a3050', b = es ? '#ffb84a' : v ? '#5c4e78' : '#5a4c74'; s.filas.forEach((l, j) => [...l].forEach((q, i) => { if (q !== '#') return; const borde = s.filas[j + 1]?.[i] !== '#' || s.filas[j][i + 1] !== '#' || s.filas[j - 1]?.[i] !== '#' || s.filas[j][i - 1] !== '#'; casilla(s.rejilla.x + i, s.rejilla.y + j, borde ? b : c); })); }
     x.fillStyle = '#160c1e'; x.fillRect(ox + Math.round(yo[0]) - 2, oy + Math.round(yo[1]) - 2, 5, 5); x.fillStyle = '#ff5a3c'; x.fillRect(ox + Math.round(yo[0]) - 1, oy + Math.round(yo[1]) - 1, 3, 3);
-    for (const s of P.salas) { const sabe = hay(s.id) && conoce(s), n = sabe ? DE[s.tipo] : con.has(s.id) ? 'duda' : null; let e = this.ico[s.id]; if (!n || s.id === m.actual || (m.limpias.includes(s.id) && ['captura', 'entrenador', 'capitan', 'secreta', 'encuentro'].includes(s.tipo) && s.id !== m.actual)) { if (e) e.hidden = true; continue; }
+    for (const s of P.salas) { const sabe = hay(s.id) && conoce(s), n = sabe ? DE[s.tipo] : con.has(s.id) ? 'duda' : null; let e = this.ico[s.id]; if (!n || s.id === m.actual || (m.limpias.includes(s.id) && ['captura', 'entrenador', 'capitan', 'secreta', 'encuentro', 'zona', 'guardian', 'guarida'].includes(s.tipo) && s.id !== m.actual)) { if (e) e.hidden = true; continue; }
       if (!e || e._n !== n) { e?.remove(); e = this.ico[s.id] = document.createElement('span'); e._n = n; e.innerHTML = icon(n, sabe ? FONDO[s.tipo] : '#b8a8d0', 1); this.i.append(e); } const [u, v] = iso(s.rejilla.x + s.ci, s.rejilla.y + s.cj), px = ox + u + 1, py = oy + v; e.hidden = px < 5 || px > W - 5 || py < 5 || py > H - 5; e.style.left = px / W * 100 + '%'; e.style.top = py / H * 100 + '%'; }
   }
   mostrar(si) { this.el.hidden = !si; } quitar() { this.el.remove(); }

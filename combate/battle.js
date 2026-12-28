@@ -32,7 +32,7 @@ export class Battle {
 
   async start() {
     const { G, gfx, fx, ui } = this, gw = gfx.W / this.zb * U; this.narrow = gw < 9.4; const c = this.center = this.findCenter(), lead = this.F[0], wild = !this.tr && !this.boss;
-    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1);
+    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1); if (G.room.zona) { for (const p of [this.ph, this.pt]) this.arrima(p); for (const a of G.actors) a.alza = 0; }
     enterCombat({ boss: this.boss || !!this.tr?.lider }); const hot = this.tr ? this.tr.act : lead.act;
     fx.star(hot.top, 1.3, 'luz', .3); gfx.shock = { t: 0, p: hot.mid, a: 7 }; gfx.ab = 2; gfx.shake = .25; gfx.flash = .35; gfx.flashC = [1, .95, .8]; G.slow(.25, .22);
     G.mode = 'battle'; ui.bars(true, this.boss); for (const u of this.all) { u.act.face(u.s); u.from = u.act.pos.clone(); }
@@ -47,9 +47,13 @@ export class Battle {
     ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
   }
   camHome() { return this.center.clone().addScaledVector(UP, this.boss ? (this.narrow ? 1 : 2.35) : this.narrow ? -.1 : .45); }
+  // En una zona, quien da órdenes no puede quedar encima de un foso: se le busca el sitio libre más cercano
+  arrima(p) { const r = this.G.room; if (r.free(p.x, p.z, .3)) return; for (let l = .5; l < 6; l += .5) for (let k = 0; k < 12; k++) { const x = p.x + Math.cos(k * .5236) * l, z = p.z + Math.sin(k * .5236) * l; if (r.free(x, z, .3) && this.all.every(u => Math.hypot(u.home.x - x, u.home.z - z) > 1.1)) return p.set(x, 0, z); } }
   // Centro de la sala donde caben las cuatro criaturas con menos estorbos
   findCenter() {
     const r = this.G.room, m = this.G.hero.position.clone().add(this.F[0].act.pos).multiplyScalar(.5); let best = V(.4, 0, .4), bs = 1e9;
+    // En una zona se pelea donde esté el rival, no en el centro
+    if (r.zona) { const f = this.F[0].act.pos; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const c = V(f.x + x, 0, f.z + z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .45)) bad++; } const d = bad * 9 + Math.hypot(x, z); if (d < bs) { bs = d; best = c; } } return best; }
     for (let x = -4; x <= 4.5; x += .5) for (let z = -4; z <= 4.5; z += .5) { const c = V(x, 0, z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .55)) bad++; } const d = bad * 9 + Math.hypot(x - m.x, z - m.z) + Math.hypot(x - .4, z - .4) * .4; if (d < bs) { bs = d; best = c; } }
     return best;
   }
