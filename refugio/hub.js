@@ -12,7 +12,7 @@ import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
-const ICO = { farol_extra: 'farol', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
+const ICO = { farol_extra: 'bola', volver_a_elegir: 'cambio', vitrina: 'cofre', reliquia_inicial: 'reliquia', llave_inicial: 'llave', mecha_inicial: 'mecha', buen_cliente: 'ceniza', bajada_2: 'escalera', bajada_3: 'escalera' };
 // ---------- la presala en marcha
 const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const css = c => '#' + c.toString(16).padStart(6, '0');

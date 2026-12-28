@@ -68,7 +68,7 @@ export const Encuentros = {
     R.puntos[s.id] = [{ p, y: 3.2, cerca: 2.2, lejos: 7, html: () => `${icon(E.icono, E.color, 2)}<b>${E.nombre}</b>`, go: async () => { this.mode = 'choice'; if (await this.encuentro(E, s)) { this.quita(s); this.hecha(s.id); } this.ui.hud(); if (this.run) this.mode = 'explore'; } }];
     this.ensenaAviso('encuentro', 'Aquí hay alguien, o algo, con un trato. Acércate y decide; también puedes irte.');
   },
-  bolsillo() { const R = this.run; return { ceniza: R.ceniza, llaves: R.llaves, faroles: R.faroles, mechas: Object.keys(R.pod).length, equipo: this.team.length }; },
+  bolsillo() { const R = this.run; return { ceniza: R.ceniza, llaves: R.llaves, bolas: this.cuantasBolas, mechas: Object.keys(R.pod).length, equipo: this.team.length }; },
   // Devuelve true cuando el encuentro se ha terminado; false si te vas sin elegir y puedes volver
   async encuentro(E, s) {
     const nombre = s.trueque && this.D.criaturas[s.trueque.id].nombre, txt = t => t.replace('{trueque}', nombre || 'la suya'); let hecho = false;
@@ -82,7 +82,7 @@ export const Encuentros = {
   // Con dos jugadores nadie puede quedarse sin criaturas
   prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1); },
   paga(p) {
-    if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; R.faroles -= p.faroles || 0;
+    if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; this.pagaBolas(p.bolas || 0);
     for (let i = 0; i < (p.mecha || 0); i++) { const L = Object.keys(R.pod), id = L[Math.floor(this.rnd() * L.length)]; if (!--R.pod[id]) delete R.pod[id]; } if (p.mecha) { for (const c of this.team) this.setLevel(c, c.nivel); this.luzFarol(); } this.ui.hud();
   },
   // Todo lo que puede dar (o quitar) un encuentro o un augurio. c: la criatura elegida, si la hay
@@ -93,7 +93,7 @@ export const Encuentros = {
     if (da.despide) { brilla('fantasma'); snd('debilitado'); this.suelta(c); this.team = this.team.filter(q => q !== c); this.ordena(); this.followers(); this.ui.hud(); await this.wait(.6); }
     if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; this.suelta(c); this.team[i] = n; const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
     if (da.nivel) { await this.creceCon({ nivel: da.nivel }, c); this.mode = 'choice'; }
-    if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.faroles) this.daFaroles(da.faroles, p); if (da.objeto) this.item('tesoro', p);
+    if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.bolas) this.daBolas(da.bolas, p); if (da.objeto) this.item('tesoro', p);
     if (da.mapa) { R.vista = R.planta; const m = R.mapa; m.conocidas = [...new Set([...m.conocidas, ...m.piso.salas.filter(q => q.tipo !== 'secreta' && !m.visitadas.includes(q.id)).map(q => q.id)])]; snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
     if (da.oscura) R.dark = true; if (da.huevo) { (R.huevos ||= []).push({ faltan: this.D.encuentros.huevo.combates, marca: sorteaMarca(this.D.marcas, this.rnd) }); snd('recoger'); this.ui.float(p.clone().setY(2.4), 'Llevas un huevo', '#fff0c8'); }
     for (let i = 0; i < (da.reliquia || 0); i++) await this.relic(titulo); for (let i = 0; i < (da.mecha || 0); i++) await this.eligeMecha(titulo); this.ui.hud();

@@ -29,7 +29,9 @@ function losObjetos(filas) {
     const d = { id: o.id, nombre: seguro(o.name), texto: seguro(o.description ?? ''), precio: o.price ?? 0, dibujo: o.icon, donde: { battle: 'combate', outside: 'fuera' }[o.where], todos: o.whole_team, vida: o.heal, vidaPct: o.heal_fraction, revive: o.revive, quita: o.cures, carga: o.charge, anima: o.cheers, nivel: o.levels, naturaleza: o.changes_nature, evoluciona: o.evolves, ensena: o.teaches, equipa: !!o.held?.length, pesos: Object.fromEntries(Object.entries(o.weights ?? {}).map(([k, p]) => [LUGARES[k] ?? k, p])) };
     for (const k of Object.keys(d)) if (d[k] === undefined || d[k] === false) delete d[k]; return d;
   });
-  return { objetos, equipo };
+  // Las bolas de captura no van en la mochila con los demás: se cuentan aparte (roguelike/bolas.js)
+  const pesos = new Map(objetos.map(o => [o.id, o])), bolas = filas.filter(o => o.capture_power > 0 || o.capture_always).map(o => ({ ...pesos.get(o.id), potencia: o.capture_power ?? 1, segura: !!o.capture_always, desde: o.from_floor ?? 1, colores: o.colors ?? ['#c08a54', '#ffc04a', '#8a5634'] })).sort((a, b) => a.segura - b.segura || a.potencia - b.potencia), es = new Set(bolas.map(b => b.id));
+  return { objetos: objetos.filter(o => !es.has(o.id)), equipo, bolas };
 }
 // Tablas -> piezas de D. version: qué filas de learnsets valen
 export function proyecta({ manifest, tablas: T }, version = manifest.default_content_version ?? manifest.content_versions?.[0] ?? null) {
@@ -38,7 +40,7 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
   const estadosAlterados = Object.fromEntries(T.status_conditions.map(s => [s.id, { ...s, name: seguro(s.name), display: { ...s.display, applied: seguro(s.display?.applied) } }]));
   const ef = agrupa(T.move_effects, 'move_id'), ataques = Object.fromEntries(T.moves.map(m => [m.id, ataque(m.id === manifest.basic_move ? { ...m, pp: null } : { ...m, pp: m.pp ?? ppDeSerie(m) }, (ef.get(m.id) ?? []).sort((a, b) => a.order - b.order), estadosAlterados)]));
   const habilidades = Object.fromEntries(T.abilities.map(a => [a.id, { nombre: seguro(a.name), texto: seguro(a.description), ganchos: porGancho(a.id, a.effects) }]));
-  const { objetos, equipo } = losObjetos(T.items ?? []);
+  const { objetos, equipo, bolas } = losObjetos(T.items ?? []);
 
   // Las filas de una forma van con el ID de la forma; las demás, con el de la criatura
   const due = r => r.form_id || r.creature_id, st = agrupa(T.creature_stats, due), ty = agrupa(T.creature_types, due), ab = agrupa(T.creature_abilities, due), le = agrupa(deVersion(T.learnsets, version), due), zo = agrupa(T.creature_encounters ?? [], 'creature_id'), ev = agrupa(T.evolutions, 'from_creature_id'), co = agrupa(T.evolution_conditions, 'evolution_id'), num = new Map(T.creatures.map(c => [c.id, c.number]));
@@ -62,7 +64,7 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
   // Las formas se encuentran por su ID, pero no salen al recorrer la lista: no son especies aparte
   for (const f of T.creature_forms) { const p = criaturas[f.creature_id]; if (!p) continue; Object.defineProperty(criaturas, f.id, { enumerable: false, value: { ...cuerpo(f.id, p), nombre: seguro(f.name), descripcion: seguro(f.description ?? p.descripcion), formaDe: f.creature_id } }); formas.push(f.id); }
   const nat = Object.fromEntries((T.natures ?? []).map(n => [n.id, { nombre: seguro(n.name), sube: DE[n.raises] ?? null, baja: DE[n.lowers] ?? null }]));
-  return { ...(Object.keys(nat).length ? { naturalezas: nat } : {}), objetos, equipo, tipos, ataques, habilidades, estadosAlterados, ordenEstados: T.status_conditions.filter(s => s.scope !== 'field').map(s => s.id), ordenCampo: T.status_conditions.filter(s => s.scope === 'field').map(s => s.id), criaturas, formas, basico: manifest.basic_move, numFichas: T.creatures.length };
+  return { ...(Object.keys(nat).length ? { naturalezas: nat } : {}), objetos, equipo, bolas, tipos, ataques, habilidades, estadosAlterados, ordenEstados: T.status_conditions.filter(s => s.scope !== 'field').map(s => s.id), ordenCampo: T.status_conditions.filter(s => s.scope === 'field').map(s => s.id), criaturas, formas, basico: manifest.basic_move, numFichas: T.creatures.length };
 }
 
 // Quién sale en la partida. Lo que el paquete no diga en game.json se deduce de sus criaturas

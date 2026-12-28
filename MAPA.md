@@ -14,6 +14,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Catálogo nuevo, o importar uno | Lee `contenido/LEEME.md`. Pantalla: `CATALOGOS.bat` (`catalogos/`) | motor |
 | Cuánta experiencia hace falta dentro de la run; caramelos que se ganan fuera; IV máximo | `criaturas/progreso.json` | |
 | Reglas de niveles, caramelos, IV, desbloqueos y naturalezas / subir de nivel y evolucionar en la partida | `criaturas/progreso.js` / `roguelike/crecer.js` | |
+| Bolas de captura: nombre, probabilidad, precio, dónde salen, colores / dibujo | Filas con `capture_power` en `paquetes/umbral/items.json` (un mod las cambia: `MODS.md`) / `iconos/<id>.png` del mod, o `bola_*` en `interfaz/menu-arte.js` | |
+| Reglas de las bolas: cuándo se puede capturar, sorteo, con cuántas se empieza | `roguelike/bolas.js`; números, `captura` en `combate/ajustes.json` | |
+| Una mejora que ayude a capturar (bolas de más, más probabilidad) | `punteria()` en `roguelike/farol.js`: es el único sitio donde se suman | |
 | Hierba alta de las salas de captura: dibujo / qué pasa al pisarla | `escenario/mata.js` / `rivales_captura` y `asalta` en `roguelike/mazmorra.js` | |
 | Habilidades | `paquetes/umbral/abilities.json`; un gancho nuevo, en `motor/habilidades.js` | |
 | Dibujo de un bicho / silueta de los que no tienen | `sprites/<número>.gif` del mod / `criaturas/sprites/0.gif` | código |

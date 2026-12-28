@@ -1,5 +1,5 @@
 {
- "nota": "Salas de encuentro: alguien o algo propone un trato. figura: una de escenario/adornos.js o un aspecto de refugio/skins.js. Cada opción: pide (ceniza, llaves, faroles, mecha; equipo: cuántas criaturas hacen falta), elige (pregunta por una criatura), da (ceniza, llaves, faroles, objeto, reliquia, mecha, cura, dano, mapa, oscura, huevo; y para la elegida: nivel, marca, trueque, despide, curaElegida, danoElegida) o azar (una lista de salidas con su peso). repite: se puede volver a elegir. sale: el texto de marcharse. Qué hace cada cosa, en roguelike/encuentros.js.",
+ "nota": "Salas de encuentro: alguien o algo propone un trato. figura: una de escenario/adornos.js o un aspecto de refugio/skins.js. Cada opción: pide (ceniza, llaves, bolas, mecha; equipo: cuántas criaturas hacen falta), elige (pregunta por una criatura), da (ceniza, llaves, bolas, objeto, reliquia, mecha, cura, dano, mapa, oscura, huevo; y para la elegida: nivel, marca, trueque, despide, curaElegida, danoElegida) o azar (una lista de salidas con su peso). repite: se puede volver a elegir. sale: el texto de marcharse. Qué hace cada cosa, en roguelike/encuentros.js.",
  "huevo": {"combates": 3},
  "lista": [
   {
@@ -81,7 +81,7 @@
      "pide": {"ceniza": 5},
      "azar": [
       {"peso": 40, "dice": "Sube flotando una llave.", "da": {"llaves": 1}},
-      {"peso": 30, "dice": "Sube un farol encendido.", "da": {"faroles": 1}},
+      {"peso": 30, "dice": "Sube una bola de captura.", "da": {"bolas": 1}},
       {"peso": 30, "dice": "Se oye caer, y caer, y caer.", "da": {}}
      ]
     }
@@ -164,7 +164,7 @@
    "color": "#f58aa8",
    "texto": "Un ojo llora, otro ríe y el tercero está cerrado. No hay pared alrededor.",
    "opciones": [
-    {"texto": "El que llora", "dice": "Duele, pero compensa", "da": {"dano": 0.2, "faroles": 2}},
+    {"texto": "El que llora", "dice": "Duele, pero compensa", "da": {"dano": 0.2, "bolas": 2}},
     {
      "texto": "El que ríe",
      "dice": "Compensa, pero a saber",
@@ -187,7 +187,7 @@
      "elige": "¿Quién se queda la tarde?",
      "da": {"dano": 0.1, "curaElegida": 1, "nivel": 2}
     },
-    {"texto": "Echar una mano", "dice": "Te lo agradece con provisiones", "da": {"objeto": 1, "faroles": 1}}
+    {"texto": "Echar una mano", "dice": "Te lo agradece con provisiones", "da": {"objeto": 1, "bolas": 1}}
    ]
   }
  ]

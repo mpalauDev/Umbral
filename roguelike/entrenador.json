@@ -13,6 +13,7 @@
   {"id": "voz_de_mando", "nombre": "Voz de mando", "icono": "cambio", "color": "#98e4e8", "efecto": "velocidad", "texto": "Tus criaturas son un {v}% más rápidas al decidir quién actúa antes", "valores": [8, 16, 24], "pide": {"que": "especies", "n": 10}},
   {"id": "donde_duele", "nombre": "Donde duele", "icono": "elite", "color": "#ff9ac0", "efecto": "critico_dano", "texto": "Tus golpes críticos hacen un {v}% más de daño", "valores": [15, 30, 45], "pide": {"que": "criticos", "n": 25}},
   {"id": "tabla_aprendida", "nombre": "Tabla aprendida", "icono": "ojo", "color": "#e0a0ff", "efecto": "eficaz", "texto": "Los ataques muy eficaces de tu equipo hacen un {v}% más de daño", "valores": [8, 16, 24], "pide": {"que": "planta", "n": 3}},
-  {"id": "bolsillos_dulces", "nombre": "Bolsillos dulces", "icono": "caramelo", "color": "#ff9ac0", "efecto": "caramelos", "texto": "Consigues un {v}% más de caramelos", "valores": [25, 50, 75], "pide": {"que": "especies", "n": 20}}
+  {"id": "bolsillos_dulces", "nombre": "Bolsillos dulces", "icono": "caramelo", "color": "#ff9ac0", "efecto": "caramelos", "texto": "Consigues un {v}% más de caramelos", "valores": [25, 50, 75], "pide": {"que": "especies", "n": 20}},
+  {"id": "buen_brazo", "nombre": "Buen brazo", "icono": "bola", "color": "#ff7a6a", "efecto": "captura", "texto": "Tus bolas tienen {v} puntos más de probabilidad de capturar", "valores": [4, 8, 12], "pide": {"que": "especies", "n": 5}}
  ]
 }

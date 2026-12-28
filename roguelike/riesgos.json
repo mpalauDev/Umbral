@@ -37,9 +37,9 @@
     "icono": "siniestro",
     "color": "#8a8ae0",
     "malo": "Todas las salas nuevas están a oscuras",
-    "bueno": "Recibes dos faroles y una llave",
+    "bueno": "Recibes dos bolas y una llave",
     "efectos": {"oscuras": 1},
-    "da": {"faroles": 2, "llaves": 1}
+    "da": {"bolas": 2, "llaves": 1}
    },
    {
     "id": "brasas_frias",

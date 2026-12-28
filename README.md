@@ -1,6 +1,6 @@
 # Umbral
 
-Roguelite de criaturas en pixel art isométrico. Combates por turnos de dos contra dos, pisos generados y captura con farol. El juego base trae 1000 criaturas genéricas; los nombres, los datos y los dibujos se ponen con mods.
+Roguelite de criaturas en pixel art isométrico. Combates por turnos de dos contra dos, pisos generados y captura con bolas. El juego base trae 1000 criaturas genéricas; los nombres, los datos y los dibujos se ponen con mods.
 
 ## Jugar
 - **Windows:** doble clic en `JUGAR.bat`. Se abre en el navegador; cierra la ventana negra para apagarlo.

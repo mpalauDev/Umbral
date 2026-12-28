@@ -6,7 +6,7 @@ import { crearMotor as motorAntiguo } from './legado/reglas.js';
 import { prepara } from './legado/progreso.js';
 import { abreLegado, montar, legado, azar } from './util.js';
 
-const p = await abreLegado(), N = montar(p);
+const p = await abreLegado(), N = montar(p); N.captura = legado('ajustes.json').captura; // los porcentajes de captura han cambiado; la cuenta con una bola normal, no
 N.combate = { ...N.combate, multDano: 1, multPropio: 1, criticoProb: 0, usaPP: false, cargaInicial: 1, cargaMax: 5, cargaPorRonda: 1, cargaAlRecibirGolpe: 1 }; // el motor de antes no tenía ventaja por tipo propio ni críticos, y gastaba carga en vez de PP
 for (const a of Object.values(N.ataques)) a.pp = null;
 const A = { ...legado('ajustes.json'), tipos: legado('tipos.json'), ataques: legado('ataques.json'), habilidades: legado('habilidades.json') };
@@ -47,7 +47,7 @@ test('3.000 combates con las mismas tiradas: cada golpe, estado y elección de l
       const acc = (L, I) => [...mios.map(m => ({ c: L[0][m.i], ataque: m.ataque, objetivo: m.objetivo })), ...I.map((q, i) => q && { c: L[1][i], ...q }).filter(Boolean)];
       const ea = MA.ronda(...ba.lados, acc(ba.lados, ia), ba.campo), eb = MN.ronda(...bn.lados, acc(bn.lados, ib), bn.campo);
       assert.deepEqual(eb.map(suceso), ea.map(suceso), `combate ${n}, ronda ${r}`); assert.deepEqual(b.map(foto), a.map(foto), `criaturas, combate ${n}, ronda ${r}`); assert.deepEqual(bn.campo, ba.campo);
-      for (const e of ea) if (e.ataque) vistos.add(e.ataque); a.forEach(c => usadas.add(c.habilidad)); for (const i of [2, 3]) assert.equal(MN.probCaptura(b[i], bn.campo), MA.probCaptura(a[i], ba.campo));
+      for (const e of ea) if (e.ataque) vistos.add(e.ataque); a.forEach(c => usadas.add(c.habilidad)); for (const i of [2, 3]) if (a[i].vida > 0) assert.equal(MN.probCaptura(b[i], bn.campo), MA.probCaptura(a[i], ba.campo));
     }
     assert.equal(rn(), ra(), 'las dos versiones han hecho el mismo número de tiradas');
   }

@@ -223,7 +223,7 @@ export function crearMotor(D, rnd = Math.random) {
   const aOscuras = campo => Object.keys(campo).some(k => campo[k] > 0 && estados.def(k).display?.fx === 'dark');
   const provoca = c => estados.activos(c).some(s => estados.def(s).redirects);
   // Orden de la ronda. acciones: [{c, ataque}]. Prioridad: 2 defensas, 1 golpes rápidos, 0 resto; luego velocidad; empate al azar.
-  // Cambios y farol van antes que todo esto.
+  // Cambios y bola van antes que todo esto.
   const ordenar = acciones => acciones.map(x => ({ x, p: +(D.ataques[x.ataque]?.prioridad ?? 0) + hab.activos(x.c, 'priority', { mov: { id: x.ataque, categoria: D.ataques[x.ataque]?.categoria } }).reduce((s, e) => s + (hab.suerte(e) ? (hab.usa(x.c, e), e.add) : 0), 0), v: x.c.vel * (1 + de(x.c, 'velocidad')) * etapa(x.c, 'vel') * hab.stat(x.c, 'vel') * estados.mult(x.c, 'speed'), e: rnd() }))
     .sort((m, n) => n.p - m.p || n.v - m.v || n.e - m.e).map(o => o.x);
   // Cierre de ronda. A y B: huecos de cada bando. Devuelve [{tipo: 'aplazado' | 'estado' | 'regenera' | 'finMuro' | 'finCampo', c, estado?, dano?, golpes?}].
@@ -249,7 +249,7 @@ export function crearMotor(D, rnd = Math.random) {
     for (const k of Object.keys(campo)) if (campo[k] > 0 && --campo[k] === 0) evs.push({ tipo: 'finCampo', campo: k });
     return evs;
   }
-  // Ronda completa. A y B: [c | null, c | null]. acciones: [{c, ataque, objetivo: hueco rival 0 | 1}]; quien cambia o lanza el farol no lleva acción.
+  // Ronda completa. A y B: [c | null, c | null]. acciones: [{c, ataque, objetivo: hueco rival 0 | 1}]; quien cambia o lanza una bola no lleva acción.
   function ronda(A, B, acciones, campo) {
     const evs = [];
     for (const c of [...A, ...B]) if (c) c.eleccion = null;
@@ -263,16 +263,17 @@ export function crearMotor(D, rnd = Math.random) {
     return [...evs.filter(Boolean), ...finRonda(A, B, campo)];
   }
   const { intencion, decidir } = crearIA(D, { basico, PP, legales, mult, tipoDe, dano, estados }, rnd);
-  // Porcentaje exacto que enseña el farol. Con la vida entera es 0: basta con haberle quitado algo de vida.
-  // Las criaturas de entrenador y el jefe nunca se capturan. Con vida 0 es la "última luz": un único farol tras vencer.
-  function probCaptura(c, campo) {
+  // Porcentaje exacto que enseña cada bola: { potencia, segura }. Con la vida entera es 0: basta con haberle quitado algo de vida.
+  // Las criaturas de entrenador y el jefe nunca se capturan, ni quien ya ha caído. Una bola segura no falla con nadie a quien se pueda capturar.
+  function probCaptura(c, campo, bola) {
     const K = D.captura;
-    if (c.jefe || c.entrenador || c.vida >= c.vidaMax) return 0;
+    if (c.jefe || c.entrenador || c.vida >= c.vidaMax || c.vida <= 0) return 0;
     const q = capturaDe(D.criaturas[c.id], K);
-    // c.facil: puntos de más que da el jugador (mecha Red de luz); no hace capturable a quien no lo es
-    const mas = c.facil || 0; if (c.vida <= 0) return q.ultima > 0 ? Math.min(100, q.ultima + mas) : q.ultima;
+    // c.facil: puntos de más que da el jugador (punteria() en roguelike/farol.js); no hace capturable a quien no lo es
+    const mas = c.facil || 0;
     const perdida = 100 * (1 - c.vida / c.vidaMax), ayuda = estados.activos(c).some(s => estados.def(s).helps_capture) || Object.keys(campo).some(k => campo[k] > 0 && estados.def(k).helps_capture);
-    return Math.min(q.tope, Math.round(q.base + perdida * q.porPunto + (ayuda && q.baja > 0 ? K.bonusEstado : 0) + (q.baja > 0 ? mas : 0)));
+    const p = q.base + perdida * q.porPunto + (ayuda && q.baja > 0 ? K.bonusEstado : 0) + (q.baja > 0 ? mas : 0); if (bola?.segura && p > 0) return 100;
+    return Math.min(q.tope, Math.round(p * (bola?.potencia ?? 1)));
   }
 
   // ---- Interfaz por huecos para el juego. b = {campo, lados: [[jugador0, jugador1], [rival0, rival1]]}; un hueco puede ser null.
@@ -285,7 +286,7 @@ export function crearMotor(D, rnd = Math.random) {
     const { ataque, objetivo } = decidir(c, b.lados[0], b.campo) ?? {};
     return ataque ? { ataque, objetivo } : null;
   });
-  // acciones: [{lado, hueco, ataque, objetivo}]. Llamar una vez por ronda, después de cambios y farol: fija también qué anuncia cada criatura.
+  // acciones: [{lado, hueco, ataque, objetivo}]. Llamar una vez por ronda, después de cambios y bola: fija también qué anuncia cada criatura.
   const orden = (b, acciones) => {
     for (const c of b.lados.flat()) if (c) c.eleccion = null;
     const L = acciones.map(x => ({ c: b.lados[x.lado][x.hueco], ataque: x.ataque, x })).filter(o => o.c && o.c.vida > 0);
