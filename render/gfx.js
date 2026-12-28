@@ -99,6 +99,9 @@ void main(){
   c=mix(uF[4]*1.3,uF[2]*.75,.25+.75*r); float e=fract(l); if(e<.13)c=uF[4]*.8; if(e>.82)c*=1.25; c*=mix(1.,.35,clamp(-vW.y/5.,0.,1.));
   if(vW.y>-.45-.7*vn(vec2(q.x*3.,2.))*vn(vec2(q.x*1.1,5.))*2.)c=mix(uF[0],uF[1],step(.5,vn(q*8.)));
  }
+ #elif defined(WATER)
+ { vec2 p=vP.xz; float dr=vC.a>.5?1.6:.35; float w=vn(p*2.2+vec2(uTime*.35,uTime*dr))+vn(p*4.1-vec2(uTime*.3,uTime*dr*.5)); if(N.y<.6)w=vn(vec2((p.x+p.y)*5.,vP.y*1.6+uTime*4.))+vn(vec2((p.x-p.y)*9.,vP.y*2.6+uTime*6.));
+   vec3 A=mix(uM2,vec3(.22,.62,1.),.72);c=mix(A*.22,A*.42,step(.95,w))*vec3(.75,.95,1.2)*vC.r; if(abs(w-1.)<.045)c=A*1.05; if(N.y<.6&&w>1.25)c=vec3(.85,.97,1.); em=abs(w-1.)<.025?.4:.1; if(N.y>=.6)N=normalize(vec3((w-1.)*.6,1.,(vn(p*4.+uTime*.5)-.5)*.6)); }
  #else
   #ifdef STONE
   c*=.88+.2*step(.5,vn(vP.xz*3.+vP.y*4.+vR*9.)); vec3 a=abs(N); vec2 q=a.y>.6?vP.xz:(a.x>a.z?vP.zy:vP.xy);
@@ -256,7 +259,7 @@ export class Gfx {
   }
   // punto del mundo -> píxeles CSS
   project(v) { const d = v.clone().sub(this.snap || this.target); const x = d.dot(RIGHT) / U, y = d.dot(UP) / U; const o = this.off || { x: 0, y: 0 }; return [((x - o.x) * this.zoom + this.W / 2) / this.dpr, (this.H / 2 - (y - o.y) * this.zoom) / this.dpr]; }
-  unproject(cx, cy) { const x = (cx * this.dpr - this.W / 2) / this.zoom * U, y = (this.H / 2 - cy * this.dpr) / this.zoom * U; const p = this.target.clone().addScaledVector(RIGHT, x).addScaledVector(UP, y); return p.addScaledVector(VIEW, -p.y / VIEW.y); }
+  unproject(cx, cy, alto = 0) { const x = (cx * this.dpr - this.W / 2) / this.zoom * U, y = (this.H / 2 - cy * this.dpr) / this.zoom * U; const p = this.target.clone().addScaledVector(RIGHT, x).addScaledVector(UP, y); return p.addScaledVector(VIEW, (alto - p.y) / VIEW.y); }
   pass(m, t) { this.q.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); }
   render(dt) {
     const r = this.r, th = this.th; T.value += dt;

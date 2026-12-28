@@ -1,3 +1,20 @@
+UMBRAL · Zonas, corazones y guaridas
+
+Cada planta tiene ahora tres zonas grandes que se recorren: fuego que da vueltas, pinchos, losas que se caen, plataformas, bloques que se empujan, pebeteros que se prenden en orden y sitios altos. Las rejas se abren al resolver la zona, no peleando.
+
+Tu personaje tiene cinco corazones para toda la partida. Una trampa o una caída te quita uno y te devuelve al último sitio seguro. Se recuperan en la hoguera, en la tienda y al bajar de planta. Si te quedas sin ninguno, se acaba.
+
+Teclas nuevas: E esquiva y salta huecos, Mayús va despacio. En el móvil hay un botón de esquiva, y se va despacio con el dedo cerca del personaje.
+
+Hay rivales dormidos y guardias que hacen la ronda. Puedes pasar sin que te vean, o atacarles por sorpresa y empezar con ventaja. Si los evitas, no ganas nada.
+
+Los gimnasios enseñan habilidades para llegar a más sitios: cruzar el agua, gancho y trepar. En el segundo mundo, remontar cascadas y bucear. Lo que ya habías aprendido no se pierde.
+
+En algunas plantas duerme un guardián: lo peleas tú, sin criaturas. Esquiva, y dale cuando se canse. Y hay guaridas de bandidos, tras una llave o un paso cerrado, con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.
+
+
+
+
 UMBRAL · Rivales nítidos
 
 Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.

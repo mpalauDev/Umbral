@@ -43,6 +43,8 @@ export const Gimnasios = {
   // Reparte los entrenadores y el rival de élite de la planta (rivales.js). s.trs lleva todos los de una sala; s.tr, el que da la cara
   ponEntrenadores(piso) {
     const E = piso.salas.filter(s => s.tipo === 'entrenador').sort((a, b) => a.orden - b.orden); repartirRivales(piso.salas, this.D.entrenadores.lista, this.run.rivales ||= [], this.rnd, gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)));
+    // En las zonas hay tantos como dibuje el mapa; en la guarida, dos o tres bandidos
+    const Z = piso.salas.filter(s => s.tipo === 'zona' || s.tipo === 'guarida').sort((a, b) => a.orden - b.orden).map(s => ({ s, id: s.id, orden: s.orden, tipo: 'entrenador', n: s.mapa ? s.mapa.join('').replace(/[^dg]/g, '').length : 2 + (s.semilla % 5 < 2) })).filter(q => q.n); repartirRivales(Z, this.D.entrenadores.lista, this.run.rivales, this.rnd, Object.fromEntries(Z.map(q => [q.id, q.n]))); for (const { s, trs } of Z) if (s.mapa) s.rivales = trs; else { s.trs = trs; s.tr = trs[0]; }
   },
   rivales_grupo(s, r) {
     const K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(), h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];
@@ -53,11 +55,11 @@ export const Gimnasios = {
       let p = this.enfrente(r, 2.4), m = -1e9; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h); if (!r.free(x, z, .8)) continue; const d = Math.min(7, Math.hypot(x - h.x, z - h.z)) + Math.min(5, ...ya.map(q => Math.hypot(q.x - x, q.z - z))) * 1.4 - Math.hypot(x, z) * .25; if (d > m) { m = d; p = V(x, 0, z); } } ya.push(p);
       const act = new Trainer(this, t); this.actors.add(act); act.pos.copy(p); this.aparece(act); act.face(h.clone().sub(p).dot(RIGHT)); s.grupo.push({ tr: t, act, T });
     }
-    this.foe = this.tr = null; this.eligeRival(); snd('puerta', { gain: .6 }); if (s.grupo.length > 1) this.ensenaAviso('grupo', 'Aquí hay varios entrenadores. Se pelea con uno cada vez y tú eliges el orden. El último suelta lo bueno.');
+    this.foe = this.tr = null; this.eligeRival(); snd('puerta', { gain: .6 }); if (s.grupo.length > 1 && s.tipo !== 'guarida') this.ensenaAviso('grupo', 'Aquí hay varios entrenadores. Se pelea con uno cada vez y tú eliges el orden. El último suelta lo bueno.');
   },
   // El rival es siempre el que tengas más cerca. Quien ya te ha visto no cede el turno
   eligeRival() {
-    const G = this.sala?.grupo; if (!G?.length || this.clear || this.foe?.alert) return; const h = this.hero.position, d = q => Math.hypot(q.act.pos.x - h.x, q.act.pos.z - h.z), c = G.reduce((a, b) => d(b) < d(a) ? b : a); if (d(c) > 5.2) c.act.calma = false; if (this.foe === c.act) return;
+    const G = this.sala?.grupo; if (this.room?.zona || !G?.length || this.clear || this.foe?.alert) return; const h = this.hero.position, d = q => Math.hypot(q.act.pos.x - h.x, q.act.pos.z - h.z), c = G.reduce((a, b) => d(b) < d(a) ? b : a); if (d(c) > 5.2) c.act.calma = false; if (this.foe === c.act) return;
     this.foe = this.tr = c.act; this.foeT = c.T; this.room.spec.tr = this.sala.tr = c.tr;
   },
   // Los demás se apartan durante el combate y vuelven a su sitio después
