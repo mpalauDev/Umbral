@@ -36,3 +36,8 @@
 .hsecondary{min-height:36px;margin-top:8px;padding:4px 8px;background:#30213f;color:#cbb6df;font-size:19px}.hsecondary:hover{background:#4b3560}
 @media(max-width:760px){.htrainer{right:12px;top:62px;padding:6px 9px;min-height:44px;gap:5px}.htrainer b{font-size:20px}.htrainer small{font-size:16px}.hpersonajes .ls button{min-height:42px}.hpersonajes .tx{min-height:0}.hpersonajes{height:56vh}.hsecondary{min-height:32px;margin-top:4px}}
 @media(max-height:560px) and (min-width:761px){.hpersonajes .ls button{min-height:36px;padding:3px 9px}.hpersonajes .tx{min-height:0}.hsecondary{min-height:28px;margin-top:4px}}
+/* El objetivo y el precio se pueden leer también en pantallas bajas. */
+.hpersonajes{overflow-y:auto}
+.hpersonajes .ls{min-height:84px}
+.hpersonajes .tx{flex:none;min-height:0}
+.hpersonajes .sub{gap:8px;flex-wrap:wrap}

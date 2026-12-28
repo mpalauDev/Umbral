@@ -1,5 +1,6 @@
 // Skins de la farolera. Cada una es una escultura completa sobre el mismo esqueleto:
 // se cambia solo la geometría, así que animaciones, choques y luz funcionan igual.
+import { portadores } from './portadores.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
 import { PERSONAJES, disponible } from '../roguelike/personajes.js';
@@ -26,6 +27,7 @@ function body(s, p) {
   const pole = (a, b, r, c) => { const A = V(...a), B = V(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo('handR', g, c); };
   const w = p.wood || 0x70482e, m = p.metal || 0x3a2030, l = p.lamp || [0xffd45a, 0xfff6d0];
   pole([-.36, .3, .1], [-.36, 1.62, .1], .032, w); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, w); s.orb('handR', [-.36, 1.63, .1], .055, p.knob || 0xffb84a, 0, false);
+  if (p.farol) return p.farol(s, m, l);
   // la bola que cuelga de la vara: media de color, media clara y la faja, con su cierre delante
   const bola = (g, c, e = 0) => { g.translate(-.36, 1.36, .42); s.geo('lamp', g, c, e); }, media = arriba => new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, arriba ? 0 : Math.PI / 2, Math.PI / 2);
   bola(media(true), l[0], .85); bola(media(false), l[1], .85); bola(new THREE.CylinderGeometry(.157, .157, .035, 12), m); bola(new THREE.SphereGeometry(.05, 8, 6).translate(0, 0, .14), l[1], 1); bola(new THREE.CylinderGeometry(.015, .015, .14, 4).translate(0, .21, 0), m);
@@ -146,7 +148,8 @@ const MODELOS = [
     for (const [x,y,z,X,Y,Z] of [[.18,1.12,-.1,.48,1.24,-.24],[.18,.88,-.22,.55,.49,-.48],[.10,.64,-.25,.36,.19,-.49]]) s.leaf('c1',[x,y,z],[X,Y,Z],.13,0x6a407c,0,true,[0,.25,-1],0xc16eaa);
     s.orb('hips',[.21,.66,.14],[.08,.1,.035],0xf0ca87,.25);
     for (let i=0;i<2;i++) box(s,'hips',.18+i*.06,.53,.2,.03,.16,.035,0xf0ca87);
-  } }
+  } },
+  ...portadores(body)
 ];
 export const TRAINER_SKINS = MODELOS.map(m => ({ ...m, nombre: PERSONAJES.find(p => p.id === m.id).nombre }));
 export const skinOf = id => TRAINER_SKINS.find(s => s.id === id) || SKINS.find(s => s.id === id) || SKINS[0];

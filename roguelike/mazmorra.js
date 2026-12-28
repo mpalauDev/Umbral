@@ -1,3 +1,4 @@
+import { salaRevelada } from './rasgos.js';
 // La mazmorra durante la partida: qué hay en cada sala del piso generado, cómo se entra, se sale y se viaja.
 // Son métodos de Game (se añaden a su prototipo en game.js); PisoVivo se ocupa de la geometría y las puertas.
 import * as THREE from '../vendor/three.module.min.js';
@@ -117,7 +118,7 @@ export const Mazmorra = {
     this.allies.forEach((a, i) => { if (hostil && !this.clear || Math.hypot(a.pos.x - h.x, a.pos.z - h.z) > 5) { a.pos.copy(h).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); } });
     if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.tipo !== 'guarida' && s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || (s.tipo === 'guardian' ? 'No lo despiertes' : s.nombre)); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
     if (nueva && s.voz !== undefined) this.monta_voz(s, r);
-    if (nueva) this.escucha(r); if (s.tipo === 'inicio') this.ponGuia(s, r, nueva); if (nueva && s.tipo === 'inicio') this.ponTunel(s, r);
+    if (nueva) { this.escucha(r); salaRevelada(this); } if (s.tipo === 'inicio') this.ponGuia(s, r, nueva); if (nueva && s.tipo === 'inicio') this.ponTunel(s, r);
     this.puntos = R.puntos[s.id] || []; if (r.zona) this.entraZona(s, r, nueva); else for (const a of this.allies) a.alza = 0; if (!this.clear && !r.zona) this[`rivales_${s.tipo}`]?.(s, r); this.ponVecino(s, r); if (nueva) this.llenaVasijas(s, r); if (nueva && s.tipo !== 'inicio') this.suceso('sala', { tipo: s.tipo }); this.ui.hud(); if (hostil && !this.clear && enlace !== null) this.cierraPaso(s, r, enlace, s.tipo === 'zona' ? 'Las rejas se cierran' : undefined); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
   },
 

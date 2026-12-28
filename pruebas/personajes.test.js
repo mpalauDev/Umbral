@@ -43,7 +43,7 @@ test('cada entrenador tiene una sola pasiva y una partida anterior sin entrenado
   g.run = { entrenador:'darek', ceniza:0 }; g.riesgo=()=>0; g.don=()=>null; g.ui={hud(){}};
   assert.equal(Farol.gana.call(g,100),115); assert.equal(g.run.ceniza,115);
 });
-test('los seis diseños 3D se pueden esculpir y equipar en el esqueleto original', () => {
+test('los catorce diseños 3D se pueden esculpir y equipar en el esqueleto original', () => {
   const h = hero(), g = { hero:h, lamp:{ c:[] } };
   assert.deepEqual(TRAINER_SKINS.map(s=>s.id), PERSONAJES.map(p=>p.id));
   const geos = TRAINER_SKINS.map(s => {
@@ -54,5 +54,5 @@ test('los seis diseños 3D se pueden esculpir y equipar en el esqueleto original
     h.pose(.02,{spd:.4,swing:9,cast:0});
     return geo;
   });
-  assert.equal(new Set(geos).size,6);
+  assert.equal(new Set(geos).size,14);
 });

@@ -28,6 +28,7 @@ import { migra } from '../contenido/mods.js';
 import { arte, dibujoDe, registraArte } from '../interfaz/menu-arte.js';
 import { panelMods, avisoMods } from '../interfaz/mods-ui.js';
 import { temasDe } from '../escenario/estilos.js';
+import { ganchosRasgo } from '../roguelike/rasgos.js';
 import { crearMotor } from '../motor/motor.js';
 import { clamp, lerp, damp, angDiff, hex, rng, easeOut, camino } from './util.js';
 import { escenaCaptura, escenaPremio } from '../interfaz/festejos.js';
@@ -69,7 +70,7 @@ class Game {
   // Qué hay en una sala no se sabe hasta pisarla: en el mapa y en las puertas sale un interrogante. sees: algo elegido en esta partida enseña el contenido de las salas del mapa
   get sees() { return !!this.run && this.run.vista === this.run.planta || this.mecha('oido') >= 2; }
   // ¿Se sabe qué hay en esta sala? s: sala del piso generado
-  sabe(s) { const m = this.run?.mapa; return !!m && (m.visitadas.includes(s.id) || this.sees && m.conocidas.includes(s.id) || s.tipo === 'secreta' || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo)); }
+  sabe(s) { const m = this.run?.mapa; return !!m && (m.visitadas.includes(s.id) || (this.run.revelacionRasgo?.planta === this.run.planta && this.run.revelacionRasgo?.id === s.id) || this.sees && m.conocidas.includes(s.id) || s.tipo === 'secreta' || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo)); }
   // La forma de la planta entera, sin decir qué hay en cada sala: por una habilidad o por alguien del equipo (rasgo "reveals_map"). guia es el nombre de la primera especie que lo hace
   get planoEntero() { return !!this.don('revela') || this.team.some(c => this.D.criaturas[this.prog.base(c.id)].rasgos.includes('reveals_map')); }
 
@@ -79,7 +80,7 @@ class Game {
     const { D, fichas: T, mejoras: R, mods, antiguos, iconos, catalogo } = await cargarDatos(); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); if (iconos[D.bolas[0]?.id]) PROPIOS.bola = iconos[D.bolas[0].id]; registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
     // Cada catálogo tiene su partida guardada; la de siempre sigue donde estaba
     this.clave = catalogo.id === POR_DEFECTO ? 'umbral' : 'umbral:' + catalogo.id; this.leeMeta(); this.cambiaNombres(antiguos); if ([reubica(this.meta, D.plantas), arbolAlDia(D.talentos, this.meta)].some(Boolean)) this.save(); registra(D, catalogo.recursos, `paquetes/${catalogo.id}/`, this.meta.variantes); registraAnimaciones(catalogo.recursos, D); textos(D); bar(.2);
-    this.D = D; this.R = [...R.reliquias.lista, ...premios].filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
+    this.D = D; this.R = [...R.reliquias.lista, ...premios].filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D, Math.random, ganchosRasgo(this)); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
     let n = 0; const all = [...Object.keys(D.partidaDemo.starters).map(i => () => necesita([i])), ...Object.keys(T).map(i => () => loadTrainer(i, T[i].dibujo))]; await Promise.all(all.map(async f => { await f(); bar(.2 + .5 * ++n / all.length); }));
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);

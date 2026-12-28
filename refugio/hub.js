@@ -12,7 +12,7 @@ import { verTalentos } from './talentos.js';
 import { enRama, nivelDe } from '../roguelike/talentos.js';
 import { SKINS, TRAINER_SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
-import { PERSONAJES, actualizaEntrenadores, disponible, progresoPersonaje, seleccionaEntrenador, personajeDe } from '../roguelike/personajes.js';
+import { compraEntrenador, PERSONAJES, actualizaEntrenadores, disponible, progresoPersonaje, seleccionaEntrenador, personajeDe } from '../roguelike/personajes.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
@@ -77,16 +77,22 @@ export async function enterHub(g) {
     const swatch = s => `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`;
     muestra(m.entrenador);
     const resultado = await panel({ title: 'Elige entrenador', clase: 'hpersonajes', extra: 'Aspectos clásicos',
-      sub: () => `${PERSONAJES.filter(p => disponible(m,p.id)).length} / ${PERSONAJES.length} desbloqueados`, start: Math.max(0, PERSONAJES.findIndex(p => p.id === m.entrenador)),
+      sub: () => `${PERSONAJES.filter(p => disponible(m,p.id)).length} / ${PERSONAJES.length} desbloqueados <span>${price(m.ceniza)}</span>`, start: Math.max(0, PERSONAJES.findIndex(p => p.id === m.entrenador)),
       items: () => PERSONAJES.map(p => {
         const o = disponible(m,p.id), elegido = p.id === m.entrenador, w = elegido && m.skin === p.id, skin = TRAINER_SKINS.find(s => s.id === p.id);
         const progreso = p.pide ? Math.min(p.pide.n, progresoPersonaje(m, p.pide.tipo)) : 0;
         return { name: p.nombre, dim: !o, pic: swatch(skin), tag: elegido ? 'Elegido' : o ? 'Disponible' : `🔒 ${progreso}/${p.pide.n}`,
-          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')'}`,
-          btn: w ? 'Entrenador seleccionado' : o ? (elegido ? 'Restaurar aspecto' : 'Elegir entrenador') : p.pide.texto, can: o && !w };
+          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')' + (p.coste ? ' o compra por ' + p.coste + ' de ceniza' : '')}`,
+          btn: w ? 'Entrenador seleccionado' : o ? (elegido ? 'Restaurar aspecto' : 'Elegir entrenador') : !p.coste ? p.pide.texto : m.ceniza >= p.coste ? 'Comprar y elegir · ' + price(p.coste) : 'Te faltan ' + (p.coste - m.ceniza) + ' de ceniza', can: o ? !w : !!p.coste && m.ceniza >= p.coste };
       }),
       on: i => { muestra(PERSONAJES[i].id); snd('cambio', { gain: .5 }); },
-      act: i => { if (!seleccionaEntrenador(m, PERSONAJES[i].id)) return false; g.save(); pintaEntrenador(); snd('ui_confirmar'); muestra(m.skin); return true; }
+      act: i => {
+        const p = PERSONAJES[i];
+        if (!disponible(m, p.id)) {
+          if (!window.confirm(`¿Desbloquear a ${p.nombre} por ${p.coste} de ceniza? También puedes conseguirlo gratis cumpliendo su misión.`) || !compraEntrenador(m, p.id)) return false;
+          bag();
+        }
+        if (!seleccionaEntrenador(m, p.id)) return false; g.save(); pintaEntrenador(); snd('ui_confirmar'); muestra(m.skin); return true; }
     });
     if (resultado === 'extra') {
       // Los aspectos que ya tenías siguen disponibles, sin modificar la pasiva elegida.

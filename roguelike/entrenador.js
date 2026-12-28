@@ -1,6 +1,7 @@
 // Mejoras de entrenador durante la partida: elegirlas, aplicarlas y desbloquear nuevas entre partidas.
 // Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en entrenador.json; las reglas, en lecciones.js.
-import { abierta, vale, dice, modsEntrenador, ofreceMejoras, proxima, pideTexto, llevas } from './lecciones.js';
+import { abierta, vale, dice, modsEntrenador, ofreceMejoras, puedeRenovar, renuevaMejoras, proxima, pideTexto, llevas } from './lecciones.js';
+import { disponible, activa } from './rasgos.js';
 import { valeTalento, sumaMods, pasivas } from './talentos.js';
 import { pasiva } from './personajes.js';
 import { snd } from '../audio/audio.js';
@@ -21,8 +22,8 @@ export const Entrenador = {
   ponMejoras() { const M = this.run.mods; for (const k in M) if (k.startsWith('entrenador.')) delete M[k]; Object.assign(M, sumaMods(modsEntrenador(this.D.entrenador, this.run.ent), this.D.talentos, this.meta.talentos, this.D.entrenador.combate)); const P = pasivas(this.D.talentos, this.meta.talentos, this.D.estadosAlterados); if (P) M['entrenador.pasivas'] = P; this.ponTrucos(); },
   // Elegir una de tres. Con todo al máximo no pregunta
   async eligeMejora(titulo = 'Elige una mejora de entrenador') {
-    const K = this.D.entrenador, R = this.run, C = this.cuenta(), L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C); snd('reliquia', { gain: .5 });
-    const id = await this.ui.lecciones(L.map(m => { const n = R.ent[m.id] || 0; return { ...m, tengo: n, max: K.max, antes: n ? dice(m, n) : '', dice: dice(m, n + 1) }; }), titulo, q && `${pideTexto(q)} para desbloquear «${q.nombre}» (${llevas(q, C)} de ${q.pide.n})`);
+    const K = this.D.entrenador, R = this.run, C = this.cuenta(); let L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C); snd('reliquia', { gain: .5 });
+    let id; for (;;) { id = await this.ui.lecciones(L.map(m => { const n = R.ent[m.id] || 0; return { ...m, tengo: n, max: K.max, antes: n ? dice(m, n) : '', dice: dice(m, n + 1) }; }), titulo, q && `${pideTexto(q)} para desbloquear «${q.nombre}» (${llevas(q, C)} de ${q.pide.n})`, !!disponible(R, 'baraja') && puedeRenovar(K, R.ent, C, L)); if (id !== 'baraja_rasgo') break; if (puedeRenovar(K, R.ent, C, L) && activa(this, 'baraja')) { L = renuevaMejoras(K, R.ent, C, this.rnd, L); snd('cambio'); } }
     R.ent[id] = (R.ent[id] || 0) + 1; this.ponMejoras(); snd('mejora'); const p = this.hero.position; this.fx.burst(p.clone().setY(1.2), 45, 'luz', 3.5, { up: 2 }); this.fx.ring(p, 2, 'luz'); this.ui.hud(); return true;
   }
 };
