@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { surfaceNets, Sculpt } from '../render/sculpt.js';
 import { mat, ENV, RIGHT, BACK } from '../render/gfx.js';
+import { todas } from '../roguelike/iniciales.js';
 import { rng, noise, clamp, lerp, hex, smooth, TAU } from '../nucleo/util.js';
 import { TC } from '../interfaz/icons.js';
 
@@ -75,7 +76,7 @@ export function buildHub(game) {
   const local = (x, y, z) => { const c = Math.SQRT1_2; return V(hx + (x + z) * c, y, hz + (z - x) * c); };
   room.torches.push({ p: local(0, .42, .1), s: 2.6 }); room.forge = local(0, 0, 1.05); coll(...[local(-.8, 0, 0)].flatMap(p => [p.x, p.z]), 1.05); coll(...[local(.8, 0, 0)].flatMap(p => [p.x, p.z]), 1.05); coll(room.forge.x, room.forge.z, .5);
   // un farol colgado por cada mejora: se enciende al comprarla
-  const L = game.P.lista.filter(p => !p.id.endsWith('_inicial') || p.id === 'reliquia_inicial'), n = L.length, A = local(-3.6, 3.55, .7), B = local(3.6, 3.55, .7), rope = k => A.clone().lerp(B, k).add(V(0, -Math.sin(k * Math.PI) * .42, 0)).add(V(.7, 0, .7).multiplyScalar(Math.sin(k * Math.PI)));
+  const L = game.P.lista, n = L.length, A = local(-3.6, 3.55, .7), B = local(3.6, 3.55, .7), rope = k => A.clone().lerp(B, k).add(V(0, -Math.sin(k * Math.PI) * .42, 0)).add(V(.7, 0, .7).multiplyScalar(Math.sin(k * Math.PI)));
   for (let i = 0; i < 24; i++) { const a = rope(i / 24), b = rope((i + 1) / 24), d = b.clone().sub(a), g = cyl(.022, .022, d.length() + .02, 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); a.add(b).multiplyScalar(.5); g.translate(a.x, a.y, a.z); wood.push(col(g, 0x5a3a44)); }
   room.lamps = L.map((p, i) => { const q = rope((i + .75) / (n + .5)), g = new THREE.Group(), k = 0x3a2432; const fr = new THREE.Mesh(merge([col(at(cyl(.015, .015, .3, 4), 0, -.12, 0), k), col(at(new THREE.ConeGeometry(.25, .18, 6), 0, -.32, 0), k), col(at(cyl(.21, .17, .07, 6), 0, -.8, 0), k), ...[0, 1, 2].map(j => col(at(bx(.035, .4, .035), Math.cos(j * 2.1) * .16, -.6, Math.sin(j * 2.1) * .16), k))]), mat({}, 0)); const off = new THREE.Mesh(col(at(cyl(.13, .13, .36, 6), 0, -.6, 0), 0x50425e), mat({}, 0)), on = new THREE.Mesh(merge([col(at(cyl(.14, .14, .36, 6), 0, -.6, 0), 0xffb84a, 1), col(at(cyl(.07, .07, .37, 6), 0, -.6, 0), 0xfff6d0, 1)]), mat({}, 1)); g.add(fr, off, on); g.position.copy(q); G.add(g); const l = { p: q.clone().add(V(.2, -.65, .2)), c: [1.3, .85, .4], r: 3.4, i: 0, base: 0, fl: i * 2 }; room.lights.push(l); return { id: p.id, g, on, off, l, sw: R() * 6 }; });
 
@@ -85,9 +86,9 @@ export function buildHub(game) {
       const u = (i - W / 2) * q, v = (j - D / 2) * q, s = Math.SQRT1_2, o = P.length / 3, h = hex(c[k]); for (const [m, n2] of [[0, 0], [q, 0], [q, q], [0, q]]) { const U2 = u + m, V2 = v + n2; P.push(ox + (U2 + V2) * s, .03, oz + (V2 - U2) * s); C.push(...h, 0); } X.push(o, o + 2, o + 1, o, o + 3, o + 2); }
     const g = new THREE.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('acol', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(X); G.add(new THREE.Mesh(g, mat({}, 3))); }
 
-  // pedestales en arco, uno por starter
-  const ids = [...new Set([...game.D.reparto.iniciales, ...game.P.lista.filter(p => p.id.endsWith('_inicial')).map(p => p.id.slice(0, -8))])].filter(i => game.D.criaturas[i]), m0 = (ids.length - 1) / 2;
-  room.peds = ids.map((id, i) => { const k = i - m0, p = RIGHT.clone().multiplyScalar(k * 2.7).addScaledVector(BACK, .55 + .75 * (1 - Math.min(1, Math.abs(k)))), tc = parseInt(TC[game.D.criaturas[id].tipos[0]].slice(1), 16);
+  // pedestales en arco, uno por starter: delante, los de siempre; detrás, una fila por cada mundo que abre los suyos
+  const filas = [game.D.reparto.iniciales, ...Object.values(game.D.reparto.luego)], ids = todas(game.D).filter(i => game.D.criaturas[i]);
+  room.peds = ids.map((id, i) => { const f = filas.findIndex(L => L.includes(id)), k = filas[f].indexOf(id) - (filas[f].length - 1) / 2, p = RIGHT.clone().multiplyScalar(k * 2.7).addScaledVector(BACK, f * 2.75 + .1 + .75 * (1 - Math.min(1, Math.abs(k)))), tc = parseInt(TC[game.D.criaturas[id].tipos[0]].slice(1), 16);
     stone.push(col(at(cyl(.98, 1.08, .18, 12), p.x, .09, p.z), th.wall[2]), col(at(cyl(.84, .92, .2, 12), p.x, .28, p.z), 0x7c5c70), col(at(cyl(.92, .86, .12, 12), p.x, .44, p.z), 0x927082));
     const ring = new THREE.Mesh(col(at(new THREE.RingGeometry(.66, .78, 16), p.x, .515, p.z, 0, -Math.PI / 2), tc, .9), mat({}, 1)); G.add(ring); coll(p.x, p.z, .92); return { id, p, ring, tc }; });
 

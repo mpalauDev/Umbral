@@ -16,11 +16,11 @@ export function fase(r, prof, i) {
   const k = Math.min(2, i); return { id: 'resto', tope: 1.13 + .045 * k, limite: .64 + .04 * k, nivel: 1, max: 6, pico: 1.6, soloComunes: false };
 }
 // El grupo de la sala s, ya creado: [criatura]. g: la partida (Game).
-// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza: por cuánto se multiplica su vida. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno
-export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, marca = '', rara = false, entre = [] } = {}) {
+// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza: por cuánto se multiplica su vida. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: para elegir a uno entre tantos, que saldrá solo
+export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, marca = '', rara = false, entre = [], cuantos = 0 } = {}) {
   const r = g.run, pareja = g.team.slice(0, 2), K = g.D.partidaDemo, F = fase(r, s.prof, i), media = f => pareja.reduce((x, c) => x + f(c), 0) / pareja.length;
-  const nivel = Math.min(g.nivelSala() - nivelExtra, Math.ceil(media(c => c.nivel)) + F.nivel) + nivelExtra, n = Math.min(s.cuantos ??= s.criaturas.length, F.max);
-  const ajuste = F.id === 'inicio' ? K.primera : K.salvaje, masa = (K.enemigos?.vidaPorExtra ?? 1) ** Math.max(0, n - 2) * dureza;
+  const nivel = Math.min(g.nivelSala() - nivelExtra, Math.ceil(media(c => c.nivel)) + F.nivel) + nivelExtra, n = cuantos || Math.min(s.cuantos ??= s.criaturas.length, F.max);
+  const ajuste = F.id === 'inicio' ? K.primera : K.salvaje, masa = (K.enemigos?.vidaPorExtra ?? 1) ** (cuantos ? 0 : Math.max(0, n - 2)) * dureza;
   const familia = id => g.prog.base(id), propias = new Set(g.team.map(c => familia(c.id))), anteriores = new Set((s.anteriores || []).map(familia)), recientes = r.recientes || [];
   const todas = g.pesosSalvajes(), dentro = Object.keys(todas).filter(id => entre.includes(id)), P = dentro.length ? Object.fromEntries(dentro.map(id => [id, todas[id]])) : todas;
   const suya = media(fuerza), pega = Math.max(...pareja.map(c => Math.max(c.atk, c.ate))), sube = 1 + g.D.combate.nivelBonus * (nivel - 1), pesos = {}, fuera = {};

@@ -228,6 +228,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   "zone_numbers": { "planta_1": [1, 40], "planta_2": [1, 80], "planta_3": [1, 151] }
 }
 ```
+- `later_starters`: las iniciales que se abren al llegar por primera vez a otro mundo: `{ "mundo_2": ["bicho_152", "bicho_155", "bicho_158"] }`, que es lo que trae la base. Con `{}` no se abre ninguna.
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`. En `trainers` van los 16 rivales (los `id`, en `entrenadores/fichas.json`); al que falte le tocan criaturas de toda la lista. `first_encounters` limita quién puede salir en el primer combate; con listas vacías, cualquiera de la zona que no sea demasiado fuerte.
 - `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.

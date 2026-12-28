@@ -65,7 +65,11 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
-| Reliquias y mejoras permanentes | `roguelike/mejoras.json` | |
+| Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
+| Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
+| Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
+| Lo que se elige al empezar, dentro de la primera sala | `eligeSalida` en `roguelike/mazmorra.js`; cuánto toca, `salida` en `newRun` de `nucleo/game.js` | |
+| Conseguir a la segunda criatura en la primera sala | `segunda` en `roguelike/mazmorra.js` (cuándo), `interfaz/ui.js` (pantalla) y `fight` en `nucleo/game.js` (siempre acaba contigo) | |
 | Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
