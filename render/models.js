@@ -40,6 +40,9 @@ export function hero() {
     B.armR.rotation.set(ax, ay, -.12); B.handR.rotation.set(-ax * .8, 0, 0); B.lamp.rotation.set(Math.sin(t * 3 + s.ph) * .12 + .2 * k + ax * .2, 0, Math.sin(t * 2.1) * .1 + s.lag);
     const f = .35 * k; B.c1.rotation.set(.12 + f + br * .02, s.lag * .3, s.lag * .25); B.c2.rotation.set(f * .7 + Math.sin(t * 5 + s.ph) * .08 * (.3 + k), 0, s.lag * .3); B.c3.rotation.set(f * .4 + Math.sin(t * 5 - 1 + s.ph) * .14 * (.3 + k), 0, s.lag * .35);
     const dr = (1 - k) * -.95; B.s1.rotation.set(dr * .75, s.lag * .5, 0); B.s2.rotation.set(dr * .35 + Math.sin(t * 6) * .2 * (.25 + k), s.lag * .6, 0); B.s3.rotation.set(Math.sin(t * 6 - 1.2) * .3 * (.25 + k), s.lag * .6, 0);
+    // o.cae: morir. Hasta .5 hinca las rodillas y agacha la cabeza; de ahí a 1 se desploma de lado y suelta los brazos
+    const u = clamp((o.cae || 0) * 2), w = clamp((o.cae || 0) * 2 - 1), q = u * (1 - w * .6); B.root.rotation.z = -1.42 * w; B.root.position.y = .24 * w;
+    if (u) { B.hips.position.y -= .27 * u * (1 - w); B.chest.rotation.x += .4 * q; B.head.rotation.x += .5 * q; B.legL.rotation.x = -.15 * u - .5 * w; B.legR.rotation.x = -.1 * u; B.footL.rotation.x = 1.55 * u - .5 * w; B.footR.rotation.x = 1.55 * u - .9 * w; B.armL.rotation.set(-.3 * u - .7 * w, 0, .12 + .5 * w); B.armR.rotation.set(-.25 - .5 * u, 0, -.12 + .35 * w); }
   };
   return m;
 }

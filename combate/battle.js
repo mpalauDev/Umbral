@@ -10,6 +10,7 @@ import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
 import { noSePuede } from '../roguelike/bolas.js';
+import { nombra } from '../roguelike/nombres.js';
 
 import { KIND, VAR, FIN, CAE, FORMA, sfx, rockG, blockG } from './animaciones.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -58,7 +59,7 @@ export class Battle {
     const { M: E, G, ui, b } = this;
     for (;;) {
       this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
-      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0);
+      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
       for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
@@ -92,11 +93,13 @@ export class Battle {
     if (e.tipo === 'pasiva') return this.efectos(u, { efectos: [{ ...e, tipo: e.que }] }, [], g => this.L[g.lado]?.[g.hueco], 'luz');
     if (e.tipo === 'regenera') { fx.rise(u.act.pos, u.act.w * .5, 'planta', 14); ui.dmg(u.act.top, `+${e.dano}`, '#9cf07c'); await this.wait(.07); }
   }
+  // Truco: todos los rivales caen ya, también los de la reserva, y se gana como en cualquier combate
+  async remata() { this.beaten.push(...this.res.map(c => ({ c }))); this.res = []; for (const u of this.F) u.c.vida = 0; await this.fallen(); return this.end('win'); }
   // Una orden por criatura, sin límite de tiempo; se puede volver a la anterior
   async decide() {
     const ui = this.ui, A = this.A, out = this.ordenes = []; this.dec = true;
-    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => ui.openCommands(this, A[k], out, k > 0, res)); snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
-    this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out;
+    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => { this.corta = () => res(null); ui.openCommands(this, A[k], out, k > 0, res); }); if (!o) break; snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
+    this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out.length < A.length ? null : out;
   }
   // Señalar a un rival. Solo cuenta cuando ya has elegido movimiento y falta decir contra quién
   aim(i) { if (!this.dec || !this.L[1][i]) return; if (this.ui.apunta) return this.ui.apunta(i); if (this.F.length > 1) this.ui.tipCombate('Elige primero un movimiento y después a quién'); }
@@ -196,7 +199,7 @@ export class Battle {
     else { ui.float(a.mid, t, c); if (d.fx === 'caida') fx.fall(p, 1, 'sangre', 12, a.h); else if (d.fx === 'anillo') fx.ring(p, 1.5, 'hielo', .5); }
   }
   // Cambia el dibujo por el de su forma nueva, en el mismo sitio
-  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); u.c.nombre = this.G.D.criaturas[u.c.id].nombre; this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
+  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); nombra(this.G.D, u.c); this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
   // Remate propio de algunos ataques, encima del golpe de su forma
   async adorno(id, p, rp, s, x, T) {
     const { fx, gfx } = this, o = T[0]?.act; if (!o) return; const q = o.pos;
@@ -242,7 +245,7 @@ export class Battle {
 
   // Por qué no se puede lanzar una bola ahora ('' si se puede), y qué porcentaje tiene cada una
   get noCaptura() { return noSePuede({ enPie: this.F.length, reserva: this.res.length, capturados: this.caught.length }); }
-  prob(u, id) { return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
+  prob(u, id) { if (this.G.truco('captura') && !u.c.jefe && !u.c.entrenador && u.c.vida > 0) return 100; return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña la bola
   async lanza(prob, f, id) {
     const { G, fx, ui, gfx } = this, act = f.act, RP = 'vinculo'; f.c.bola = id; f.hide = true; ui.refresh(this);

@@ -1,3 +1,24 @@
+UMBRAL · Árbol de habilidades
+
+La Fragua es ahora un árbol de habilidades con 69 para aprender, en tres ramas que se bifurcan y se vuelven a cruzar: Brasa para pegar, Coraza para aguantar y Senda para llegar más lejos. Empiezas por arriba y eliges por dónde sigues.
+
+Hay habilidades que cambian el combate: quemar al golpear, crecer con cada rival derrotado, robar vida, devolver el daño, aguantar un golpe mortal, actuar antes o bajar el ataque del rival al salir. Otras cambian la partida: más bolas, llaves y ceniza al empezar, tiendas más baratas, el mapa a la vista, rastros raros más frecuentes o un inicial con más nivel.
+
+Cada rama acaba en tres cimas y solo puedes llevar una. Reiniciar el árbol devuelve toda la ceniza, así que puedes probar otra combinación cuando quieras.
+
+Se acabaron los faroles. Las mejoras que tenían están dentro del árbol, y las que ya habías comprado siguen siendo tuyas. Tu personaje lleva ahora una bola en la vara.
+
+
+UMBRAL · Nombres
+
+Al empezar cada partida le pones nombre a tu personaje. Si jugáis dos, cada uno pone el suyo. También le pones nombre a cada criatura que capturas y se queda en tu equipo: lo lleva en combate, en su ficha y cuando evoluciona. Los récords del Refugio guardan los dos.
+
+
+UMBRAL · Final de la partida
+
+Morir tiene su escena: el golpe, la caída, el farol que se apaga y tu equipo por el suelo. Al aceptarlo sale todo lo que te llevas: monedas que suben a tu cuenta, las cifras de la partida, y barras que se llenan con tus mejoras de entrenador, lo que ya puedes pagar en la Fragua y los caramelos de cada especie. Un toque o una tecla lo acelera.
+
+
 UMBRAL · Umbrario y fichas nuevas
 
 El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar y tipo) y vista en cuadrícula. La ficha de cada especie va por páginas: datos, estadísticas, movimientos y rasgos. Los caramelos se gastan en la página de lo que mejoran.
@@ -20,6 +41,8 @@ Empiezas la partida con una sola criatura inicial, a elegir entre las tres de si
 La mejora de entrenador se elige ya dentro de la mazmorra. La primera sala es una zona de captura: eliges a una de tres criaturas, peleas con ella y pasa a ser tu segunda.
 
 La Fragua tiene doce talentos permanentes con niveles, en tres ramas: Brasa, Coraza y Senda. Se compran con la ceniza que ganas en cada partida. Los faroles de antes siguen ahí, en su pestaña, y ahora también se pueden comprar la llave y la mecha de salida.
+
+El título guarda un secreto para quien insista en llamar a la puerta.
 
 
 UMBRAL · Rivales · 16 · Captura adaptativa

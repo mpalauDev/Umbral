@@ -19,7 +19,7 @@ export function equipo(M) {
   if (!c) return [a, '<p class="vac">Todavía no llevas a nadie.</p>'];
   const O = T.map((q, j) => [q, j]).filter(([q, j]) => q.j === c.j && (i < 2 ? j > 1 : j < 2)), b = !O.length ? '' : g.battle ? '<p class="nt cb">En combate se cambia con el botón Criaturas.</p>' : `<div class="cb"><span>${icon('cambio', '#6b3a3a', 2)}${i < 2 ? `Cambiar a ${c.nombre} por` : `Sacar a ${c.nombre} en lugar de`}</span>${O.map(([q, j]) => `<button class="cj" data-a="cambia" data-v="${j}" style="--c:${TC[q.tipos[0]]}" aria-label="${q.nombre}"><span class="mini">${M.spr(q.id, 1)}</span>${q.nombre}</button>`).join('')}</div>`;
   const lz = `<div class="lzs"><h3>Lazos del equipo</h3>${g.lazos().map(q => `<p>${icon(q.variado ? 'reliquia' : q.tipo, q.variado ? '#c8743c' : TC[q.tipo], 2)}${lazoDice(q)}</p>`).join('') || '<p>Lleva dos criaturas del mismo tipo, o cuatro sin repetir ninguno, y todo el equipo pegará más fuerte.</p>'}</div>`;
-  const pie = `<div class="fp"><span class="nvl">Nv ${c.nivel}</span>${M.vida(c)}</div>`, hoja = M.pagina, X = { info, cifras, ataques, futuro }[hoja](M, c, i);
+  const pie = `<div class="fp"><span class="nvl">${c.mote ? `${g.D.criaturas[c.id].nombre}, ` : ''}Nv ${c.nivel}</span>${M.vida(c)}</div>`, hoja = M.pagina, X = { info, cifras, ataques, futuro }[hoja](M, c, i);
   return [`${a}${b}${lz}`, `${cabeza({ tipos: c.tipos, num: `N.º ${String(g.D.criaturas[c.id].num).padStart(3, '0')}`, nombre: deQuien(c) + c.nombre, pie, dib: M.spr(c.id, 2), paso: !M.movil && T.length > 1, volver: M.movil ? 'Equipo' : '' })}${pestanas('pagina', RESUMEN, hoja)}<div class="pgn" data-hoja="${hoja}">${X}</div>`];
 }
 const plana = N => !N?.sube || N.sube === N.baja;

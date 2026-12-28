@@ -17,7 +17,7 @@ export const Entrenador = {
   avisaMejoras() { for (const m of this.abreMejoras()) (this.run.abiertas ||= []).push(m.id), snd('mejora'), this.ui.banner(m.nombre, 'Nueva mejora de entrenador', 'luz', true); },
   // Todas, para el menú: { ...mejora, nivel, dice, abierta, pideTexto, llevas }
   lecciones() { const K = this.D.entrenador, C = this.cuenta(); return K.lista.map(m => { const n = this.run?.ent?.[m.id] || 0, a = abierta(m, C); return { ...m, nivel: n, max: K.max, dice: dice(m, n || 1), abierta: a, ...(a ? {} : { falta: pideTexto(m), llevas: llevas(m, C) }) }; }); },
-  ponMejoras() { const M = this.run.mods; for (const k in M) if (k.startsWith('entrenador.')) delete M[k]; Object.assign(M, sumaMods(modsEntrenador(this.D.entrenador, this.run.ent), this.D.talentos, this.meta.talentos, this.D.entrenador.combate)); const P = pasivas(this.D.talentos, this.meta.talentos, this.D.estadosAlterados); if (P) M['entrenador.pasivas'] = P; },
+  ponMejoras() { const M = this.run.mods; for (const k in M) if (k.startsWith('entrenador.')) delete M[k]; Object.assign(M, sumaMods(modsEntrenador(this.D.entrenador, this.run.ent), this.D.talentos, this.meta.talentos, this.D.entrenador.combate)); const P = pasivas(this.D.talentos, this.meta.talentos, this.D.estadosAlterados); if (P) M['entrenador.pasivas'] = P; this.ponTrucos(); },
   // Elegir una de tres. Con todo al máximo no pregunta
   async eligeMejora(titulo = 'Elige una mejora de entrenador') {
     const K = this.D.entrenador, R = this.run, C = this.cuenta(), L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C); snd('reliquia', { gain: .5 });
