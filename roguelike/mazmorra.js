@@ -14,7 +14,7 @@ import { Fauna } from '../escenario/fauna.js';
 import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
-import { encuentro } from './equilibrio.js';
+import { encuentro, durezaEn } from './equilibrio.js';
 import { sorteaBola } from './bolas.js';
 import { ofrece as ofreceDiscos } from './discos.js';
 import { snd, setDark } from '../audio/audio.js';
@@ -207,25 +207,26 @@ export const Mazmorra = {
   salvajes(s) {
     const R = this.run, firma = this.firmaSalvaje(); if (s.grupoSalvaje && s.firma === firma) return s.criaturas;
     const P = this.D.partidaDemo.starters, entre = R.first ? R.sts.flatMap(id => P[id]?.primera ?? []) : [];
-    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2 }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
+    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2 }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
   },
   // Al salir de una sala de hierba sin combatir, las criaturas cambian. Solo pasa si esas salas se dejan abiertas (piso.captura.opcional en partida.json)
   renueva(s) { const R = this.run, a = R.hierba; if (a && a !== s && !R.hecho[a.id]) { a.anteriores = a.criaturas; a.firma = null; if (a.sitios) for (const q of a.sitios) q.anteriores = q.grupo?.map(c => c.id); else this.salvajes(a); } R.hierba = s.tipo === 'captura' ? s : null; },
-  // Cuánta vida de más tienen todos los rivales
-  dureza() { return 1 + this.riesgo('vida_rival') / 100; },
+  // Por cuánto se multiplican la vida (dureza) y el ataque (brio) de todos los rivales: suben en cada planta de la partida (partidaDemo.enemigos.crece) y con los riesgos
+  dureza() { return durezaEn(this.D.partidaDemo.enemigos, 'vida', this.recorrido.i, this.riesgo('vida_rival')); },
+  brio() { return durezaEn(this.D.partidaDemo.enemigos, 'ataque', this.recorrido.i, this.riesgo('ataque_rival')); },
   // Cuántas criaturas de más llevan los rivales de la sala s: más cuanto más cerca del jefe (partidaDemo.enemigos en partida.json)
-  refuerzo(quien, s) { const K = this.D.partidaDemo.enemigos, piso = this.run.mapa.piso; return K ? refuerzoEn(K[quien], s.prof / piso.salas.find(q => q.tipo === 'jefe').prof)  + this.riesgo('rivales') : 0; },
+  refuerzo(quien, s) { const K = this.D.partidaDemo.enemigos, piso = this.run.mapa.piso; return K ? (s.tipo === 'capitan' && this.recorrido.i + 1 < (K.eliteDesde ?? 1) ? 0 : refuerzoEn(K[quien], s.prof / piso.salas.find(q => q.tipo === 'jefe').prof)) + this.riesgo('rivales') : 0; },
   // Punto despejado al otro lado de la sala respecto a donde estás
   enfrente(r, d) { const h = this.hero.position, v = V(-h.x, 0, -h.z); if (v.length() < 1) v.copy(BACK); v.normalize(); for (const k of [d, d * .6, d * 1.3, 0]) for (const a of [0, .5, -.5, 1, -1]) { const q = v.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(k); if (r.free(q.x, q.z, .7)) return q; } return V(0, 0, 0); },
   rivales_entrenador(s, r) {
     if (s.trs?.length > 1) return this.rivales_grupo(s, r);
     const L = this.D.entrenadores, cap = s.tipo === 'capitan', o = cap ? L.capitan : L.porVictorias[Math.min(this.run.tw, L.porVictorias.length - 1)], cuantos = Math.min(6, o.equipo + this.refuerzo('entrenador', s)), masa = (this.D.partidaDemo.enemigos?.vidaPorExtra ?? 1) ** (cuantos - o.equipo) * this.dureza(), ids = this.rnd.shuffle(aTono(this.caben(L.lista[s.tr].criaturas), this.censo, this.tramo, cuantos)).slice(0, cuantos), lv = this.nivelSala(), forma = i => this.formaAqui(i, lv + (o.nivelExtra || 0));
-    this.foeT = ids.map(i => this.mk(forma(i), lv + (o.nivelExtra || 0), { multVida: o.multVida * masa, multAtaque: o.multAtaque, entrenador: true, elite: cap, objeto: cap ? this.menu.sortear('entrenador', this.rnd, q => q.equipa) : null, ...this.M.tirarGenes(o.ivsPerfectos || 0, false) })); necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, s.tr); this.actors.add(f); f.pos.copy(this.enfrente(r, 2.4)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 });
+    this.foeT = ids.map(i => this.mk(forma(i), lv + (o.nivelExtra || 0), { multVida: o.multVida * masa, multAtaque: o.multAtaque * this.brio(), entrenador: true, elite: cap, objeto: cap ? this.menu.sortear('entrenador', this.rnd, q => q.equipa) : null, ...this.M.tirarGenes(o.ivsPerfectos || 0, false) })); necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, s.tr); this.actors.add(f); f.pos.copy(this.enfrente(r, 2.4)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 });
   },
   rivales_capitan(s, r) { this.rivales_entrenador(s, r); },
   rivales_jefe(s, r) {
     if (this.lider) return this.rivales_lider(s, r);
-    const o = this.datosJefe(s.criatura), q = o.escolta, justo = modera(this.censo[o.id], this.censo, this.tramo, this.D.partidaDemo.jefes.tope), lv = this.nivelSala(), c = this.mk(o.id, lv + (o.nivelExtra || 0), { multVida: o.multVida * justo.vida * this.dureza() * (1 + this.riesgo('vida_jefe') / 100), multAtaque: o.multAtaque * justo.ataque, jefe: true }); c.nombre = o.nombre; const E = q.criaturas.map(i => this.mk(i, lv, { multVida: q.multVida * this.dureza(), multAtaque: q.multAtaque, entrenador: true })); this.foeT = [c, ...E];
+    const o = this.datosJefe(s.criatura), q = o.escolta, justo = modera(this.censo[o.id], this.censo, this.tramo, this.D.partidaDemo.jefes.tope), lv = this.nivelSala(), c = this.mk(o.id, lv + (o.nivelExtra || 0), { multVida: o.multVida * justo.vida * this.dureza() * (1 + this.riesgo('vida_jefe') / 100), multAtaque: o.multAtaque * justo.ataque * this.brio(), jefe: true }); c.nombre = o.nombre; const E = q.criaturas.map(i => this.mk(i, lv, { multVida: q.multVida * this.dureza(), multAtaque: q.multAtaque * this.brio(), entrenador: true })); this.foeT = [c, ...E];
     const f = this.foe = this.spawnAct(o.id), g = this.spawnAct(E[0].id), p = this.enfrente(r, 3.2); f.pos.copy(p); g.pos.copy(p).addScaledVector(RIGHT, p.dot(RIGHT) > 0 ? -2.4 : 2.4); r.move(g.pos, .5); this.foes = [f, g]; for (const a of this.foes) { this.aparece(a); a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); } this.visto(); snd('puerta', { gain: .6 }); this.music(null);
   },
   visto() { this.nuevas = [...new Set(this.foeT.slice(0, 2).map(c => c.id))].filter(i => !this.meta.seen.includes('m_' + i) && !this.tengo(i)); for (const c of this.foeT) for (const m of ['m_' + c.id, 'm_' + this.prog.base(c.id)]) if (!this.meta.seen.includes(m)) this.meta.seen.push(m); },
