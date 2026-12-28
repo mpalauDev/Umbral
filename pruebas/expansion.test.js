@@ -41,7 +41,7 @@ test('cofres: cada mejora se ofrece una sola vez y da lo que dice', async () => 
   assert.equal(g.bolas, 2); assert.equal(g.run.ceniza, 30); assert.equal(g.run.reroll, true); assert.deepEqual(g.run.bonus, { salud: .18, fuerza: .16, exp: .25, cura: .08, revive: .25 });
 });
 test('cofres: la vida y el ataque de más se conservan al subir de nivel, y se suman a lo de las repetidas', () => {
-  const g = partida(D, { pareja: INI.slice(0, 2) }); Object.assign(g, { mecha: () => 0, crecida: Crecer.crecida, setLevel: Crecer.setLevel }); const [c] = g.team, sin = g.mk(c.id, 5, { ivs: c.ivs, naturaleza: c.naturaleza });
+  const g = partida(D, { pareja: INI.slice(0, 2) }); Object.assign(g, { mecha: () => 0, talento: () => 0, crecida: Crecer.crecida, setLevel: Crecer.setLevel }); const [c] = g.team, sin = g.mk(c.id, 5, { ivs: c.ivs, naturaleza: c.naturaleza });
   g.run.bonus = { salud: .12, fuerza: .1 }; g.setLevel(c, 5); assert.ok(Math.abs(c.vidaMax / sin.vidaMax - 1.12) < .02); assert.ok(Math.abs(c.atk / sin.atk - 1.1) < 1e-6); assert.ok(Math.abs(c.ate / sin.ate - 1.1) < 1e-6); c.rep = .1; g.setLevel(c, 5); assert.ok(Math.abs(c.atk / sin.atk - 1.2) < 1e-6);
 });
 test('evolución: con varias salidas por nivel se ofrecen todas las que valen, y solo esas', () => {

@@ -1,3 +1,12 @@
+UMBRAL · Iniciales y talentos
+
+Empiezas la partida con una sola criatura inicial, a elegir entre las tres de siempre. Al llegar al segundo mundo se abren otras tres en el Refugio. En partidas de dos, cada jugador elige la suya.
+
+La mejora de entrenador se elige ya dentro de la mazmorra. La primera sala es una zona de captura: eliges a una de tres criaturas, peleas con ella y pasa a ser tu segunda.
+
+La Fragua tiene doce talentos permanentes con niveles, en tres ramas: Brasa, Coraza y Senda. Se compran con la ceniza que ganas en cada partida. Los faroles de antes siguen ahí, en su pestaña, y ahora también se pueden comprar la llave y la mecha de salida.
+
+
 UMBRAL · Rivales · 16 · Captura adaptativa
 
 Hay 16 rivales nuevos, con sus frases y un equipo de su tema. Los seis de antes se han retirado. Ninguno repite hasta que han salido los 16, y cualquiera puede ser el rival de élite de la planta. Los ocho líderes de gimnasio siguen igual.

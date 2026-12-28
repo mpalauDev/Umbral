@@ -8,6 +8,8 @@ import { DESC, TXT, deQuien, enBorde } from '../interfaz/ui.js';
 import { icon, TC, TN } from '../interfaz/icons.js';
 import { snd } from '../audio/audio.js';
 import { verRecords } from './records.js';
+import { abierta, elegidas, mundoDe } from '../roguelike/iniciales.js';
+import { verTalentos } from './talentos.js';
 import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
@@ -18,21 +20,21 @@ const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className
 const css = c => '#' + c.toString(16).padStart(6, '0');
 const coarse = () => matchMedia('(pointer:coarse)').matches;
 
-/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids de los dos starters elegidos. */
+/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. */
 export async function enterHub(g) {
-  const m = g.meta, own = id => !g.P.lista.some(p => p.id === id + '_inicial') || m.buy.includes(id + '_inicial');
-  m.skins ||= []; if (!m.skin || !skinOwned(m, m.skin)) m.skin = 'farolera'; const valid = i => g.D.criaturas[i] && own(i) && (g.D.reparto.iniciales.includes(i) || m.buy.includes(i + '_inicial')); m.starters = [...new Set([...(m.starters || []), ...g.D.reparto.porDefecto, ...g.D.reparto.iniciales])].filter(valid).slice(0, 2);
+  const m = g.meta, own = id => abierta(g.D, m, id);
+  m.skins ||= []; if (!m.skin || !skinOwned(m, m.skin)) m.skin = 'farolera'; m.starters = elegidas(g.D, m, m.dos ? 2 : 1); if (m.starters.length < 2) m.dos = false;
   g.mode = 'trans'; g.run = null; g.team = []; g.ui.tip(''); (g.ui.dt || []).forEach((_, i) => g.ui.doorTag(i)); if (g.gfx.wipe > 0) { g.gfx.wipeAt = g.hero.position.clone().setY(1); await g.tween(.3, t => { g.gfx.wipe = 1 - t; }); }
   g.setRoom({ theme: 'jardin', kind: 'hub', exits: [], build: () => buildHub(g) }); wear(g, m.skin); g.gfx.sat = 1.08; g.gfx.dim = g.base = g.lampMul = 1; g.music('exploracion'); document.body.classList.remove('title', 'fight', 'dark'); document.body.classList.add('hub');
   const room = g.room, h = g.hero, root = E('div', 'hubui'), card = E('div', 'hcard'); card.hidden = true; g.ui.root.append(root); document.body.append(card);
   const bag = () => { document.querySelector('#path').innerHTML = document.querySelector('#rel').innerHTML = document.querySelector('#team').innerHTML = ''; document.querySelector('#bag').innerHTML = `<span title="Ceniza">${icon('ceniza', '#ffc94a', 2)}${m.ceniza}</span>`; }; bag();
-  h.position.copy(BACK).multiplyScalar(-3.4); h.rotation.y = -Math.PI * .75; let pal = null; const crew = [null, null], put = (i, id) => { const a = i ? (pal?.dispose(), pal = new Actor(g, id, g.D.criaturas[id])) : g.spawnAlly(id); return crew[i] = a; };
-  for (const i of [0, 1]) { const a = put(i, m.starters[i]); a.pos.copy(h.position).addScaledVector(RIGHT, i ? 1.3 : -1.3); room.move(a.pos, .4); a.face(i ? -1 : 1); }
+  h.position.copy(BACK).multiplyScalar(-3.4); h.rotation.y = -Math.PI * .75; let pal = null; const crew = [null, null], put = (i, id) => { if (!id) { pal?.dispose(); return crew[1] = pal = null; } const a = i ? (pal?.dispose(), pal = new Actor(g, id, g.D.criaturas[id])) : g.spawnAlly(id); return crew[i] = a; };
+  const llega = i => { const a = put(i, m.starters[i]); a.pos.copy(h.position).addScaledVector(RIGHT, i ? 1.3 : -1.3); room.move(a.pos, .4); a.face(i ? -1 : 1); return a; }; m.starters.forEach((_, i) => llega(i));
 
-  // Uno o dos jugadores. Con dos, la primera criatura es del jugador 1 y la segunda, del jugador 2
-  const quienes = E('div', 'hdos'), nom = i => g.D.criaturas[m.starters[i]].nombre; root.append(quienes); quienes.hidden = m.starters.length < 2;
+  // Uno o dos jugadores. Cada uno elige una criatura: la primera es del jugador 1 y la segunda, del jugador 2
+  const quienes = E('div', 'hdos'), nom = i => g.D.criaturas[m.starters[i]].nombre; root.append(quienes); quienes.hidden = elegidas(g.D, m, 2).length < 2;
   const pintaDos = () => { quienes.innerHTML = `<div role="group" aria-label="Jugadores">${[1, 2].map(n => `<button data-n="${n}" aria-pressed="${!!m.dos === n > 1}">${n === 1 ? '1 jugador' : '2 jugadores'}</button>`).join('')}${coarse() ? '' : '<kbd>P</kbd>'}</div>${m.dos ? `<button data-x title="Cambiaros la criatura">${[0, 1].map(j => deQuien({ j }) + nom(j)).join(icon('cambio', '#ffe08a', 2))}</button><small>Un bicho cada uno en combate y hasta ${g.D.captura.equipoPorJugador} por jugador</small>` : ''}`; };
-  const ponDos = v => { if (g.mode !== 'explore' || quienes.hidden || !!m.dos === v) return; m.dos = v; g.save(); cardOf = null; snd('ui_confirmar'); pintaDos(); };
+  const ponDos = v => { if (g.mode !== 'explore' || quienes.hidden || !!m.dos === v) return; m.dos = v; m.starters = elegidas(g.D, m, v ? 2 : 1); g.save(); cardOf = null; snd('ui_confirmar'); if (v) { const a = llega(1); a.flash = 1; a.squash(.6, 1.5); } else put(1, null); for (const q of room.peds) q.a.vis = !m.starters.includes(q.id); pintaDos(); };
   const cruza = () => { if (g.mode !== 'explore') return; const P = crew.map(a => a.pos.clone()); m.starters.reverse(); g.save(); cardOf = null; for (const i of [0, 1]) { const a = put(i, m.starters[i]); a.pos.copy(P[1 - i]); a.flash = 1; } snd('cambio'); pintaDos(); };
   quienes.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); if (b.dataset.n) ponDos(b.dataset.n === '2'); else cruza(); }); pintaDos();
 
@@ -43,7 +45,7 @@ export async function enterHub(g) {
   const lamps = () => { for (const l of room.lamps) { const on = m.buy.includes(l.id); l.on.visible = on; l.off.visible = !on; l.l.base = on ? .85 : 0; if (!on) l.l.i = 0; } }; lamps();
 
   const ST = [
-    ...room.peds.map(q => ({ k: 'ped', q, p: q.p, r: 1.75, y: 2.75, name: g.D.criaturas[q.id].nombre, ic: g.D.criaturas[q.id].tipos[0], c: TC[g.D.criaturas[q.id].tipos[0]], go: () => { if (!own(q.id)) pick(q, 1); } })),
+    ...room.peds.map(q => ({ k: 'ped', q, p: q.p, r: 1.75, y: 2.75, name: g.D.criaturas[q.id].nombre, ic: own(q.id) ? g.D.criaturas[q.id].tipos[0] : 'cerradura', c: TC[g.D.criaturas[q.id].tipos[0]], go: () => { if (!own(q.id)) snd('ui_error'); else if (!m.dos) pick(q); } })),
     { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
@@ -53,13 +55,14 @@ export async function enterHub(g) {
   for (const s of ST) { s.el = E('button', 'htag'); s.el.style.setProperty('--c', s.c); s.el.onclick = () => { if (g.mode === 'explore') near === s ? s.go() : (g.destino = null, walk = s, route = path(h.position, s.p)); }; root.append(s.el); s.w = s.p; }
   let near = null, walk = null, done, cardOf = ''; const out = new Promise(r => { done = r; }), key = coarse() ? '' : '<kbd>E</kbd>';
 
-  const cardHtml = q => { const c = g.D.criaturas[q.id], mine = m.starters.includes(q.id), buy = g.P.lista.find(p => p.id === q.id + '_inicial'), ok = own(q.id), need = !ok && buy?.requiere && !m.seen.includes(q.id); return `<img class="pp" src="${fullPortrait(q.id)}" alt=""><div><h3>${c.nombre} <small>${c.tipos.map(t => `<span style="color:${TC[t]}">${icon(t, TC[t], 2)} ${TN[t]}</span>`).join(' ')} ${icon('caramelo', '#ff9ac0', 2)} ${g.prog.caramelos(q.id)}</small></h3><p>${DESC[q.id] || ''}</p><ul>${c.ataques.filter(a => a !== g.D.basico).map(a => { const A = g.D.ataques[a], t = A.tipo === 'propio' ? c.tipoGolpe : A.tipo; return `<li>${icon(t, TC[t], 2)}<b>${A.nombre}</b> ${TXT[a] || ''}</li>`; }).join('')}</ul></div><div class="hb">${mine ? '<button class="go" disabled>Va contigo</button>' : need ? '<button class="go" disabled>Sin descubrir</button>' : !ok ? `<button class="go" data-i="1" ${m.ceniza < buy.coste ? 'disabled' : ''}>${key} ${buy.coste} ${icon('ceniza', '#1b1022', 2)}</button>` : '<small>Entra en lugar de</small>' + [0, 1].map(i => `<button class="go" data-i="${i}">${coarse() ? '' : `<kbd>${i + 1}</kbd> `}${m.dos ? deQuien({ j: i }) : ''}${nom(i)}</button>`).join('')}</div>`; };
+  const lejos = id => g.D.mundos?.find(w => w.id === mundoDe(g.D, id))?.nombre ?? 'otro mundo';
+  const cardHtml = q => { const c = g.D.criaturas[q.id], mine = m.starters.includes(q.id), ok = own(q.id); return `<img class="pp" src="${fullPortrait(q.id)}" alt=""><div><h3>${c.nombre} <small>${c.tipos.map(t => `<span style="color:${TC[t]}">${icon(t, TC[t], 2)} ${TN[t]}</span>`).join(' ')} ${icon('caramelo', '#ff9ac0', 2)} ${g.prog.caramelos(q.id)}</small></h3><p>${DESC[q.id] || ''}</p><ul>${c.ataques.filter(a => a !== g.D.basico).map(a => { const A = g.D.ataques[a], t = A.tipo === 'propio' ? c.tipoGolpe : A.tipo; return `<li>${icon(t, TC[t], 2)}<b>${A.nombre}</b> ${TXT[a] || ''}</li>`; }).join('')}</ul></div><div class="hb">${mine ? '<button class="go" disabled>Va contigo</button>' : !ok ? `<small>Se abre al llegar a</small><button class="go" disabled>${lejos(q.id)}</button>` : !m.dos ? `<button class="go" data-i="0">${key} Elegir</button>` : '<small>Entra en lugar de</small>' + [0, 1].map(i => `<button class="go" data-i="${i}">${coarse() ? '' : `<kbd>${i + 1}</kbd> `}${deQuien({ j: i })}${nom(i)}</button>`).join('')}</div>`; };
   const show = q => { const k = q ? q.id + m.starters + m.ceniza : ''; if (k === cardOf) return; cardOf = k; card.hidden = !q; if (q) { card.innerHTML = cardHtml(q); card.style.setProperty('--c', TC[g.D.criaturas[q.id].tipos[0]]); card.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { if (g.mode === 'explore') pick(q, +b.dataset.i); }; }); } };
 
   // camino más corto esquivando los muebles, sobre una rejilla de media unidad
   let route = [], stuck = 0; const path = (a, b) => camino(a, b, (x, z) => room.free(x, z, .33));
   async function pick(q, i = 0) {
-    if (m.starters.includes(q.id) || g.mode !== 'explore') return; if (!own(q.id)) { const p = g.P.lista.find(x => x.id === q.id + '_inicial'); if ((p.requiere && !m.seen.includes(q.id)) || m.ceniza < p.coste) return snd('ui_error'); m.ceniza -= p.coste; m.buy.push(p.id); snd('reliquia'); bag(); }
+    if (m.starters.includes(q.id) || g.mode !== 'explore') return; if (!own(q.id)) return snd('ui_error');
     g.mode = 'trans'; g.heroSpd = 0; const old = room.peds.find(x => x.id === m.starters[i]), from = crew[i].pos.clone(); m.starters[i] = q.id; g.save(); pintaDos(); show(null); const jump = (a, A, y0, B, y1, t, up) => { a.pos.lerpVectors(A, B, t); a.y = lerp(y0, y1, t) + Math.sin(t * Math.PI) * up; a.sy = 1 + Math.sin(t * Math.PI) * .12; };
     snd('ui_confirmar'); snd('invocar', { gain: .6 }); q.a.vis = false; const land = h.position.clone().sub(q.p).setY(0).normalize(), to = h.position.clone().addScaledVector(V(land.z, 0, -land.x), 1.15); room.move(to, .4); const a = put(i, q.id); a.pos.copy(q.p); a.y = .5; a.face(to.clone().sub(q.p).dot(RIGHT)); g.fx.burst(q.p.clone().setY(.7), 26, 'luz', 2.6, { up: 1.5 }); q.ring.material.uniforms.uFlash.value = 1;
     if (old) { old.a.vis = true; old.a.pos.copy(from); old.a.y = 0; old.a.face(old.p.clone().sub(from).dot(RIGHT)); }
@@ -88,12 +91,21 @@ export async function enterHub(g) {
   }
   // Lo que hay que hacer antes de poder comprar una mejora; '' si ya se puede
   const falta = p => p.llegar && (m.marca?.planta || 0) < p.llegar ? `Llega a la planta ${p.llegar}` : p.fin && !m.mundos?.[p.fin]?.fin ? `Antes, termina ${g.D.mundos.find(w => w.id === p.fin)?.nombre ?? 'el mapa anterior'}` : '';
+  // La Fragua: los talentos y, en la otra pestaña, los faroles que cuelgan sobre ella
   async function forge() {
+    const c = room.forge.clone().addScaledVector(BACK, -.2), f = room.forge.clone().setY(.4); snd('ui_confirmar');
+    for (;;) {
+      cam = { p: c, y: 1.9, ry: -Math.PI * .75 }; g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true;
+      const v = await verTalentos(g, () => { bag(); cardOf = ''; g.fx.burst(f, 50, 'fuego', 4, { up: 3 }); g.fx.ring(h.position, 1.6, 'luz'); h.material.uniforms.uFlash.value = .7; g.gfx.shake = .08; }); if (v !== 'faroles') break; await faroles();
+    }
+    root.hidden = false; cam = null; g.mode = 'explore';
+  }
+  async function faroles() {
     const L = room.lamps.map(l => g.P.lista.find(p => p.id === l.id)); if (!L.length) return; const c = room.forge.clone().addScaledVector(BACK, -.2); cam = { p: c, y: 1.9, ry: -Math.PI * .75 }; snd('ui_confirmar'); let cur = 0; hang = 0;
-    await panel({ title: 'Mejoras permanentes', sub: () => `Duran para siempre <span>${price(m.ceniza)}</span>`, on: i => { hang = i; },
+    await panel({ title: 'Faroles', sub: () => `Se encienden una vez <span>${price(m.ceniza)}</span>`, on: i => { hang = i; },
       items: () => L.map(p => { const o = m.buy.includes(p.id), lejos = !o && falta(p); return lejos ? { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', '#6a5a7a', 3), dim: true, tag: 'Bloqueada', text: p.texto, btn: lejos, can: false } : { name: p.nombre, pic: icon(ICO[p.id] || 'reliquia', o ? '#ffd45a' : '#b8a4cc', 3), dim: !o && m.ceniza < p.coste, tag: o ? 'Encendida' : price(p.coste), text: p.texto || p.requiere || '', btn: o ? 'Ya es tuya' : m.ceniza >= p.coste ? `Encender por ${p.coste}` : `Te falta${p.coste - m.ceniza === 1 ? '' : 'n'} ${p.coste - m.ceniza} de ceniza`, can: !o && m.ceniza >= p.coste }; }),
       act: async i => { const p = L[i]; if (m.buy.includes(p.id) || m.ceniza < p.coste || falta(p)) return; m.ceniza -= p.coste; m.buy.push(p.id); g.save(); bag(); const l = room.lamps[i], q = l.g.position.clone().add(V(0, -.6, 0)), f = room.forge.clone().setY(.4); snd('potenciar'); for (let k = 0; k < 26; k++) g.fx.p(f.x, f.y, f.z, { to: q, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - .5) * 2, l: .35 + Math.random() * .35, s: 4, s2: 2, ramp: 'fuego' }); await g.wait(.55); lamps(); l.sw += 2; l.kick = 1; g.fx.burst(q, 46, 'luz', 3, { up: 1 }); g.fx.glow(q, 2.2, 'luz', .4); g.gfx.shake = .08; snd('reliquia'); } });
-    cam = null; hang = -1; g.mode = 'explore';
+    hang = -1;
   }
   async function leave() {
     if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; g.salida = 0; const B = g.P.lista.filter(p => p.mundo && m.buy.includes(p.id));
@@ -105,7 +117,7 @@ export async function enterHub(g) {
   }
 
   // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
-  const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (near.k === 'ped' && (k === '1' || k === '2')) { e.stopImmediatePropagation(); pick(near.q, k - 1); return; } if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
+  const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (near.k === 'ped' && m.dos && (k === '1' || k === '2')) { e.stopImmediatePropagation(); pick(near.q, k - 1); return; } if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
   g.swipe = () => { if (g.mode === 'explore' && near && (near.k !== 'door' || coarse())) near.go(); else Object.getPrototypeOf(g).swipe.call(g); };
   let cam = null, walkTo = null, hang = -1, idle = SKINS.map(s => s.id), it = 0;
   const kill = () => { pal?.dispose(); pal = null; };
@@ -128,7 +140,8 @@ export async function enterHub(g) {
     // cercanía y etiquetas
     near = null; if (g.mode === 'explore') { let b = 1e9; for (const s of ST) { const d = Math.hypot(h.position.x - s.p.x, h.position.z - s.p.z); if (d < s.r && d / s.r < b) { b = d / s.r; near = s; } } }
     show(near?.k === 'ped' ? near.q : null); act.textContent = near?.k === 'door' ? (coarse() ? 'Bajar' : actT) : near && near.k !== 'ped' ? 'Usar' : actT;
-    for (const s of ST) { const n = near === s, hide = s.k === 'ped' && m.starters.includes(s.q.id); const html = s.k === 'door' ? `${icon(s.ic, s.c, 2)}<b>${n ? `Bajar con ${m.starters.map((id, j) => (m.dos ? deQuien({ j }) : '') + g.D.criaturas[id].nombre).join(' y ')}` : s.name}</b>` : `${n && s.k !== 'ped' ? key : ''}${icon(s.ic, s.c, 2)}<b>${n && s.verb ? s.verb : s.name}</b>`; if (s.h !== html) { s.h = html; s.el.innerHTML = html; } const p = (s.at || s.p).clone().setY(s.y), [x, y] = g.gfx.project(p), alto = innerWidth < innerHeight, guia = (alto || coarse()) && s.k === 'door', far = !n && !guia && (y < (alto ? 130 : 24) || x < -40 || x > innerWidth + 40); s.el.hidden = hide || far; s.el.classList.toggle('on', n); if (hide || far) continue; const w = s.el.offsetWidth / 2 + 8; const [a, b] = enBorde(s.el, [x, y], w, alto ? 146 : 80, guia, false); s.el.style.transform = `translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`; }
+    for (const s of ST) { const n = near === s, hide = s.k === 'ped' && (m.starters.includes(s.q.id) || !n && innerWidth < innerHeight); // en vertical no caben los nombres de todas: solo el de la que tengas delante
+      const html = s.k === 'door' ? `${icon(s.ic, s.c, 2)}<b>${n ? `Bajar con ${m.starters.map((id, j) => (m.dos ? deQuien({ j }) : '') + g.D.criaturas[id].nombre).join(' y ')}` : s.name}</b>` : `${n && s.k !== 'ped' ? key : ''}${icon(s.ic, s.c, 2)}<b>${n && s.verb ? s.verb : s.name}</b>`; if (s.h !== html) { s.h = html; s.el.innerHTML = html; } const p = (s.at || s.p).clone().setY(s.y), [x, y] = g.gfx.project(p), alto = innerWidth < innerHeight, guia = (alto || coarse()) && s.k === 'door', far = !n && !guia && (y < (alto ? 130 : 24) || x < -40 || x > innerWidth + 40); s.el.hidden = hide || far; s.el.classList.toggle('on', n); if (hide || far) continue; const w = s.el.offsetWidth / 2 + 8; const [a, b] = enBorde(s.el, [x, y], w, alto ? 146 : 80, guia, false); s.el.style.transform = `translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`; }
     if (g.mode === 'explore' && Math.hypot(h.position.x - room.doors[0].pos.x, h.position.z - room.doors[0].pos.z) < 1.15) leave();
     // esculpe las skins que faltan de una en una, con la sala ya en pantalla
     if ((it += dt) > .5 && idle.length && g.heroSpd === 0) { it = 0; const id = idle.shift(); if (!skinReady(id)) skinGeo(h, id); }

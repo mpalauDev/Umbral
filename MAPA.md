@@ -41,6 +41,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
 | Cuántas salas salvajes hay por planta y con qué suerte sale algo raro | `salvajes` en `roguelike/gimnasios.json` | |
+| Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
 | Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
@@ -60,13 +61,17 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
 | Ajustes: volumen, sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
-| Escenas de primera vez vista y primera captura; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
+| Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
-| Reliquias y mejoras permanentes | `roguelike/mejoras.json` | |
+| Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
+| Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
+| Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
+| Lo que se elige al empezar, dentro de la primera sala | `eligeSalida` en `roguelike/mazmorra.js`; cuánto toca, `salida` en `newRun` de `nucleo/game.js` | |
+| Conseguir a la segunda criatura en la primera sala | `segunda` en `roguelike/mazmorra.js` (cuándo), `interfaz/ui.js` (pantalla) y `fight` en `nucleo/game.js` (siempre acaba contigo) | |
 | Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |

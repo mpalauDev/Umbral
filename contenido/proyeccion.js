@@ -71,7 +71,9 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
 export function repartoDe(juego, D) {
   const J = juego ?? {}, K = Object.keys(D.criaturas), R = r => K.filter(k => D.criaturas[k].rareza === r), libres = K.filter(k => D.criaturas[k].rareza !== 'jefe' && !D.criaturas[k].previa), fuerza = k => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, q) => s + D.criaturas[k][q], 0);
   const iniciales = J.starters ?? [...new Set([...R('inicial'), ...libres])].slice(0, 3), escolta = k => libres.filter(q => q !== k).slice(0, 2), jefes = R('jefe').length ? R('jefe') : [...K].sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 1);
-  return { iniciales, porDefecto: J.default_starters ?? iniciales.slice(0, 2), portada: J.title_creature ?? iniciales[0], primeras: Object.fromEntries(iniciales.map(i => [i, J.first_encounters?.[i] ?? libres.filter(k => k !== i)])), jefes: J.bosses ?? Object.fromEntries(jefes.map(k => [k, { multVida: 2.5, escolta: escolta(k) }])), entrenadores: J.trainers ?? null, libres };
+  // Las que se abren al llegar a cada mundo, sin repetir. Un mod que cambie "starters" puede haber usado alguna de la base
+  const ya = new Set(iniciales), luego = Object.fromEntries(Object.entries(J.later_starters ?? {}).map(([m, L]) => [m, L.filter(i => D.criaturas[i] && !ya.has(i) && ya.add(i))]).filter(([, L]) => L.length));
+  return { iniciales, luego, porDefecto: J.default_starters ?? iniciales.slice(0, 2), portada: J.title_creature ?? iniciales[0], primeras: Object.fromEntries([...ya].map(i => [i, J.first_encounters?.[i] ?? libres.filter(k => k !== i)])), jefes: J.bosses ?? Object.fromEntries(jefes.map(k => [k, { multVida: 2.5, escolta: escolta(k) }])), entrenadores: J.trainers ?? null, libres };
 }
 // Clases de sala tal como se escriben en game.json (worlds.<mundo>.rooms)
 export const SALA_DE = { start: 'inicio', capture: 'captura', shop: 'tienda', campfire: 'hoguera', altar: 'altar', treasure: 'tesoro', boss: 'jefe', event: 'encuentro' };
@@ -83,7 +85,7 @@ const numeroDe = (f, n, ids) => typeof f === 'string' ? ids.indexOf(f) + 1 : f =
 // Une el reparto a los ajustes de la partida (roguelike/partida.json y entrenadores/equipos.json), que no nombran criaturas
 export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   const D = { ...ajustes, ...partida, ...resto, ...piezas }; if (juego?.starting_items) D.deSalida = juego.starting_items; const R = D.reparto = repartoDe(juego, D), P = partida.partidaDemo;
-  D.partidaDemo = { ...P, starters: Object.fromEntries(R.iniciales.map(i => [i, { primera: R.primeras[i] }])), jefes: { ...P.jefes, lista: R.jefes } };
+  D.partidaDemo = { ...P, starters: Object.fromEntries(Object.keys(R.primeras).map(i => [i, { primera: R.primeras[i] }])), jefes: { ...P.jefes, lista: R.jefes } };
   D.entrenadores = { ...equipos, lista: Object.fromEntries(Object.entries(equipos.lista).map(([k, t]) => [k, { ...t, criaturas: R.entrenadores?.[k] ?? R.libres }])) };
   // Un catálogo o un mod puede cambiar qué números salen en cada planta
   // Un gimnasio que no se nombra lleva los números de la primera planta: los mods de antes de los gimnasios solo hablan de planta_1 a planta_6

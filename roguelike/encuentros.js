@@ -8,6 +8,7 @@ import { figura, hayFigura, estela } from '../escenario/adornos.js';
 import { skinGeo } from '../refugio/skins.js';
 import { hex, rng } from '../nucleo/util.js';
 import { sortea } from './zonas.js';
+import { pisado } from './iniciales.js';
 import { prendidas } from './mechas.js';
 import { marcaDe, sorteaMarca, lazosDe, modsDe, augurioDe, riesgoDe, augura, falta, sale, eligeLance } from './lances.js';
 import { snd } from '../audio/audio.js';
@@ -117,7 +118,9 @@ export const Encuentros = {
   sitio(i = this.run.planta) { const L = this.D.plantas, w = L[i].mundo, n = L.slice(0, i).filter(p => p.mundo === w).length; return { n, ultima: L[i + 1]?.mundo !== w }; },
   lugar(i = this.run.planta) { return this.D.mundos?.[this.D.plantas[i].mundo - 1]?.plantas?.[this.sitio(i).n] || this.D.plantas[i].nombre; },
   // La primera vez que se pisa un mundo se cuenta su historia
-  async cuentaMundo() { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.historia?.length || V[m.id] || this.sitio().n) return; V[m.id] = { }; this.save(); await this.ui.prologo(m.historia, m.color); },
+  async cuentaMundo() { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m || V[m.id] || this.sitio().n) return; const L = pisado(this.D, this.meta, m.id) ? [] : this.D.reparto.luego[m.id] || []; V[m.id] = { }; this.save(); if (m.historia?.length) await this.ui.prologo(m.historia, m.color); if (L.length) await this.estrenaIniciales(L, m); },
+  // Llegar a un mundo por primera vez abre sus iniciales en el Refugio
+  async estrenaIniciales(L, m) { await necesita(L); snd('mejora'); await this.ui.iniciales(L, m); },
   // Al vencer al último jefe de un mundo, su desenlace. Se recuerda quién era
   async cuentaFinal(jefe) { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.desenlace?.length || !this.sitio().ultima) return; const nuevo = !V[m.id]?.fin; V[m.id] = { fin: jefe }; this.save(); if (nuevo) await this.ui.prologo(m.desenlace.map(t => t.replaceAll('{jefe}', jefe)), m.color); },
   // Reparte por la planta hasta dos inscripciones de este mundo, primero las que no hayas leído

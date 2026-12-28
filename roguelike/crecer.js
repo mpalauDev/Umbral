@@ -7,8 +7,8 @@ import { snd } from '../audio/audio.js';
 export const Crecer = {
   // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
   mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(), ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
-  // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre y mechas
-  crecida(rep = 0) { const B = this.run.bonus; return { multVida: 1 + rep + (B?.salud || 0), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + this.mecha('ataque') / 100) }; },
+  // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre, mechas y talentos permanentes
+  crecida(rep = 0) { const B = this.run.bonus; return { multVida: (1 + rep + (B?.salud || 0)) * (1 + this.talento('vida') / 100), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + (this.mecha('ataque') + this.talento('ataque')) / 100) }; },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
     const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, ...this.crecida(c.rep), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
