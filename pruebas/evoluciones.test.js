@@ -11,8 +11,8 @@ const jugador = meta => new Progreso(D, meta);
 test('las iniciales del juego base evolucionan dos veces, sin mods', () => {
   const P = jugador({});
   for (const id of D.reparto.iniciales) {
-    assert.equal(P.forma(id, 1), id); const media = P.forma(id, 5), alta = P.forma(id, 10);
-    assert.ok(new Set([id, media, alta]).size === 3, id); assert.equal(P.base(alta), id);
+    assert.equal(P.forma(id, 1), id); const media = P.forma(id, 16), alta = P.forma(id, 36);
+    assert.equal(P.forma(id, 15), id); assert.ok(new Set([id, media, alta]).size === 3, id); assert.equal(P.base(alta), id);
   }
 });
 
@@ -23,11 +23,11 @@ test('ninguna evolución deja a la criatura más débil, ni es la segunda del eq
 });
 
 test('alcanzar una evolución la desbloquea para siempre, y solo se avisa la primera vez', () => {
-  const meta = { seen: [] }, P = jugador(meta), id = D.reparto.iniciales[0], e = P.evoluciona(id, 5), suyo = P.nodos(id).find(n => !n.formas.includes(id) && n.formas.includes(e)), g = { ...Crecer, meta };
+  const meta = { seen: [] }, P = jugador(meta), id = D.reparto.iniciales[0], e = P.evoluciona(id, 16), suyo = P.nodos(id).find(n => !n.formas.includes(id) && n.formas.includes(e)), g = { ...Crecer, meta };
   if (suyo) assert.equal(P.cerrado(id, suyo.k), e);
   assert.ok(g.alcanza(e)); assert.ok(!g.alcanza(e)); assert.deepEqual(meta.seen, [e]); if (suyo) assert.equal(P.cerrado(id, suyo.k), null);
 });
 test('lo guardado de una criatura que ahora es una evolución pasa a su familia, una sola vez', () => {
-  const id = D.reparto.iniciales[0], e = jugador({}).evoluciona(id, 5), meta = { seen: [e], veces: { [e]: 2 }, especies: { [id]: { c: 1 }, [e]: { c: 4, gasto: 3, nat: ['osada'] } } };
+  const id = D.reparto.iniciales[0], e = jugador({}).evoluciona(id, 16), meta = { seen: [e], veces: { [e]: 2 }, especies: { [id]: { c: 1 }, [e]: { c: 4, gasto: 3, nat: ['osada'] } } };
   for (let i = 0; i < 2; i++) { const P = jugador(meta); assert.equal(P.caramelos(e), 8); assert.deepEqual(P.naturalezas(id), ['osada']); assert.equal(meta.especies[e], undefined); assert.equal(meta.veces[id], 2); assert.ok(meta.seen.includes(id)); }
 });
