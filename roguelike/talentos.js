@@ -4,7 +4,7 @@ import { porGancho } from '../motor/habilidades.js';
 export const talento = (K, id) => K.lista.find(t => t.id === id) ?? null;
 export const nivelDe = (tengo, t) => Math.min(t.costes.length, Math.max(0, Math.floor(tengo?.[t.id]) || 0));
 const al = (L, nivel) => L[Math.min(nivel, L.length) - 1];
-export const textoDe = (t, nivel) => t.textos ? al(t.textos, nivel) : t.texto.replaceAll('{v}', t.valores ? al(t.valores, nivel) : '');
+export const textoDe = (t, nivel) => t.textos ? al(t.textos, nivel) : t.texto.replaceAll('{v}', t.valores ? String(al(t.valores, nivel)).replace('.', ',') : '');
 // Lo que da a un nivel: { efecto: cuánto }
 const da = (t, nivel) => ({ ...(t.efecto ? { [t.efecto]: al(t.valores, nivel) } : {}), ...t.da });
 // Cuánto vale un efecto sumando todos los talentos que lo dan; 0 si no hay ninguno comprado

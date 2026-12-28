@@ -85,7 +85,9 @@ const numeroDe = (f, n, ids) => typeof f === 'string' ? ids.indexOf(f) + 1 : f =
 // Une el reparto a los ajustes de la partida (roguelike/partida.json y entrenadores/equipos.json), que no nombran criaturas
 export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   const D = { ...ajustes, ...partida, ...resto, ...piezas }; if (juego?.starting_items) D.deSalida = juego.starting_items; const R = D.reparto = repartoDe(juego, D), P = partida.partidaDemo;
-  D.partidaDemo = { ...P, starters: Object.fromEntries(Object.keys(R.primeras).map(i => [i, { primera: R.primeras[i] }])), jefes: { ...P.jefes, lista: R.jefes } };
+  // rival_growth: cuánto se endurecen los rivales en cada planta. Cambia solo lo que se escribe
+  const G = juego?.rival_growth, crece = { ...P.enemigos?.crece, ...(G?.life !== undefined ? { vida: G.life } : {}), ...(G?.attack !== undefined ? { ataque: G.attack } : {}) };
+  D.partidaDemo = { ...P, ...(P.enemigos ? { enemigos: { ...P.enemigos, crece } } : {}), starters: Object.fromEntries(Object.keys(R.primeras).map(i => [i, { primera: R.primeras[i] }])), jefes: { ...P.jefes, lista: R.jefes } };
   D.entrenadores = { ...equipos, lista: Object.fromEntries(Object.entries(equipos.lista).map(([k, t]) => [k, { ...t, criaturas: R.entrenadores?.[k] ?? R.libres }])) };
   // Un catálogo o un mod puede cambiar qué números salen en cada planta
   // Un gimnasio que no se nombra lleva los números de la primera planta: los mods de antes de los gimnasios solo hablan de planta_1 a planta_6

@@ -9,6 +9,8 @@ export function amenaza(g, c, pareja) {
   for (const t of pareja) for (const id of c.ataques) { const a = g.D.ataques[id]; if (!a.dano) continue; const h = a.dano.hits, golpes = Array.isArray(h) ? Math.max(...h) : h || 1; peligro = Math.max(peligro, g.M.dano(c, t, id, campo, { azar: false }) * golpes / t.vidaMax); }
   return peligro;
 }
+// Por cuánto se multiplica la vida o el ataque (que) de los rivales en la planta i de la partida, desde 0. K: partidaDemo.enemigos. riesgo: el % de más de augurios y sombras
+export const durezaEn = (K, que, i, riesgo = 0) => (1 + (K?.crece?.[que] || 0) * i) * (1 + riesgo / 100);
 // Las fases: el primer encuentro o la primera sala; menos de tres victorias; y el resto, que sube con la planta hasta la tercera (i: planta de la partida, desde 0)
 export function fase(r, prof, i) {
   if (r.first || !i && prof === 1) return { id: 'inicio', tope: .89, limite: .30, nivel: 0, pico: 1, soloComunes: true };
@@ -16,8 +18,8 @@ export function fase(r, prof, i) {
   const k = Math.min(2, i); return { id: 'resto', tope: 1.13 + .045 * k, limite: .64 + .04 * k, nivel: 1, pico: 1.6, soloComunes: false };
 }
 // El grupo de la sala s, ya creado: [criatura]. g: la partida (Game).
-// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza: por cuánto se multiplica su vida. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: dos, que son los que pelean; más, solo para elegir a uno entre ellos, que saldrá solo. pesos: { id: peso } de los que pueden salir; si falta, los de la planta
-export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, marca = '', rara = false, entre = [], cuantos = 2, pesos: todas = g.pesosSalvajes() } = {}) {
+// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza y brio: por cuánto se multiplican su vida y su ataque. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: dos, que son los que pelean; más, solo para elegir a uno entre ellos, que saldrá solo. pesos: { id: peso } de los que pueden salir; si falta, los de la planta
+export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, brio = 1, marca = '', rara = false, entre = [], cuantos = 2, pesos: todas = g.pesosSalvajes() } = {}) {
   const r = g.run, pareja = g.team.slice(0, 2), K = g.D.partidaDemo, F = fase(r, s.prof, i), media = f => pareja.reduce((x, c) => x + f(c), 0) / pareja.length;
   const nivel = Math.min(g.nivelSala() - nivelExtra, Math.ceil(media(c => c.nivel)) + F.nivel) + nivelExtra, n = cuantos;
   const ajuste = F.id === 'inicio' ? K.primera : K.salvaje;
@@ -37,7 +39,7 @@ export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, 
     const pool = [nuevas, distintas, otras, libres, lista].find(l => l.length).slice(), con = k ? '' : marca; let mejor, riesgo = Infinity;
     while (pool.length && riesgo > F.limite) {
       const id = sortea(pool, pesos, g.rnd); pool.splice(pool.indexOf(id), 1);
-      const c = g.mk(id, nivel, { marca: con, multVida: ajuste.multVida * dureza * (con ? g.D.marcas.vida : 1), multAtaque: ajuste.multAtaque, ivs: g.M.tirarGenes(0, false).ivs, naturaleza: g.prog.naturalezaSalvaje(id, g.rnd) }), v = amenaza(g, c, pareja); // un salvaje no trae mejoras, pero sí naturaleza
+      const c = g.mk(id, nivel, { marca: con, multVida: ajuste.multVida * dureza * (con ? g.D.marcas.vida : 1), multAtaque: ajuste.multAtaque * brio, ivs: g.M.tirarGenes(0, false).ivs, naturaleza: g.prog.naturalezaSalvaje(id, g.rnd) }), v = amenaza(g, c, pareja); // un salvaje no trae mejoras, pero sí naturaleza
       if (v < riesgo) { mejor = c; riesgo = v; }
     }
     salida.push(mejor); elegidas.add(familia(mejor.id));

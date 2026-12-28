@@ -1,7 +1,7 @@
 {
   "partida": {
-    "nota": "Experiencia dentro de la run. Cada nivel cuesta expNivel. Un combate da expCombate por (nivel medio rival / nivel propio), entre razonMin y razonMax.",
-    "expNivel": 100, "expCombate": 100, "razonMin": 0.5, "razonMax": 2, "reserva": 0.6, "capitan": 1.5, "huida": 0.5,
+    "nota": "Experiencia dentro de la run. Cada nivel cuesta expNivel. Un combate da expCombate por (nivel medio rival / nivel propio), hasta razonMax. Por encima del rival, la experiencia baja hasta quedarse en nada al sacarle margen.base niveles más margen.parte de los suyos.",
+    "expNivel": 100, "expCombate": 100, "razonMax": 2, "margen": {"base": 3, "parte": 0.2}, "reserva": 0.6, "capitan": 1.5, "huida": 0.5,
     "ataquesMax": 4
   },
   "caramelos": {

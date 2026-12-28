@@ -47,19 +47,19 @@ test('árbol: las mejoras de un nivel de antes se conservan', () => {
 test('árbol: una partida guardada rara no rompe nada', () => { for (const v of [undefined, null, {}, { colmillo: 'x' }, { colmillo: -3 }]) assert.equal(valeTalento(K, v, 'ataque'), 0); assert.equal(valeTalento(K, { colmillo: 99 }, 'ataque'), T('colmillo').valores.at(-1)); assert.equal(pasivas(K, { nada: 1 }), null); });
 test('árbol: el motor recibe lo de la partida y lo permanente sumado', () => {
   assert.deepEqual(sumaMods({}, K, {}, E.combate), {}); const m = sumaMods(modsEntrenador(E, { ojo_critico: 2 }), K, { instinto: 1, letal: 1, pellejo: 3, colmillo: 5 }, E.combate);
-  assert.ok(Math.abs(m['entrenador.critico'] - (.32 + T('instinto').valores[0] / 100)) < 1e-9); assert.equal(m['entrenador.aguante'], T('pellejo').valores[2] / 100); assert.ok(!('entrenador.ataque' in m));
+  assert.ok(Math.abs(m['entrenador.critico'] - (.2 + (T('instinto').valores[0] + T('letal').da.critico) / 100)) < 1e-9); assert.equal(m['entrenador.aguante'], T('pellejo').valores[2] / 100); assert.ok(!('entrenador.ataque' in m));
 });
 test('árbol: las pasivas funcionan en combate, y solo en tu equipo', () => {
-  const M = crearMotor(D, () => .5), [a, b] = D.reparto.iniciales, campo = M.batalla([], []).campo, con = (ids, x = {}) => M.crear(a, 10, { mods: { 'entrenador.pasivas': pasivas(K, Object.fromEntries(ids.map(i => [i, 3])), D.estadosAlterados) }, ...x }), rival = (x = {}) => M.crear(b, 10, x), id = D.criaturas[a].ataques.find(i => D.ataques[i].dano), da = (x, y) => M.dano(x, y, id, campo, { azar: false }), base = da(con([]), rival()), sube = (n, t) => assert.ok(Math.abs(n / base - t) < .06, `${n} frente a ${base}, y se esperaba x${t}`);
-  sube(da(con(['primer_golpe']), rival()), 1.24); const herido = rival(); herido.vida = Math.round(herido.vidaMax * .2); herido.gastado = { tocado: 1 }; sube(da(con(['primer_golpe']), herido), 1); sube(da(con(['sangre_fria']), herido), 1.3);
-  const quema = rival(); quema.estados = { quema: { rondas: 2, paso: 0 } }; sube(da(con(['ensanamiento']), quema), 1.24); sube(da(con(['ensanamiento']), rival()), 1); sube(da(con(['duelista']), rival({ entrenador: true })), 1.15); sube(da(con(['duelista']), rival()), 1); sube(da(con(['cristal']), rival()), 1.3);
-  const yo = M.crear(b, 10, { mods: con(['muralla']).mods }); sube(da(con([]), yo), .78); const v = con(['savia']); v.vida = 1; M.nucleo.finRonda([v], [rival()], campo); assert.ok(v.vida > 1);
+  const M = crearMotor(D, () => .5), [a, b] = D.reparto.iniciales, campo = M.batalla([], []).campo, con = (ids, x = {}) => M.crear(a, 60, { mods: { 'entrenador.pasivas': pasivas(K, Object.fromEntries(ids.map(i => [i, 3])), D.estadosAlterados) }, ...x }), rival = (x = {}) => M.crear(b, 60, x), id = D.criaturas[a].ataques.find(i => D.ataques[i].dano), da = (x, y) => M.dano(x, y, id, campo, { azar: false }), base = da(con([]), rival()), sube = (n, t) => assert.ok(Math.abs(n / base - t) < .06, `${n} frente a ${base}, y se esperaba x${t}`);
+  sube(da(con(['primer_golpe']), rival()), 1.12); const herido = rival(); herido.vida = Math.round(herido.vidaMax * .2); herido.gastado = { tocado: 1 }; sube(da(con(['primer_golpe']), herido), 1); sube(da(con(['sangre_fria']), herido), 1.15);
+  const quema = rival(); quema.estados = { quema: { rondas: 2, paso: 0 } }; sube(da(con(['ensanamiento']), quema), 1.12); sube(da(con(['ensanamiento']), rival()), 1); sube(da(con(['duelista']), rival({ entrenador: true })), 1.075); sube(da(con(['duelista']), rival()), 1); sube(da(con(['cristal']), rival()), 1.15);
+  const yo = M.crear(b, 60, { mods: con(['muralla']).mods }); sube(da(con([]), yo), .89); const v = con(['savia']); v.vida = 1; M.nucleo.finRonda([v], [rival()], campo); assert.ok(v.vida > 1);
   const k = con(['imparable']), z = rival(); z.vida = 1; k.vida = Math.round(k.vidaMax / 2); const p0 = k.vida; M.nucleo.actuar(k, z, id, campo); assert.equal(z.vida, 0); assert.ok(k.vida > p0 && k.etapas.atk === 1 && k.etapas.vel === 1);
 });
 
 test('talentos: la vida y el ataque de más llegan a tus criaturas', () => {
   const g = partida(D, { pareja: [D.reparto.iniciales[0]] }); Object.assign(g, { mecha: () => 0, meta: { talentos: { corazon: 5, colmillo: 5 } }, talento(e) { return valeTalento(K, this.meta.talentos, e); }, crecida: Crecer.crecida });
-  assert.deepEqual(g.crecida(), { multVida: 1.2, multAtaque: 1.15 }); g.run.bonus = { salud: .5 }; assert.ok(Math.abs(g.crecida().multVida - 1.8) < 1e-9);
+  assert.deepEqual(g.crecida(), { multVida: 1.1, multAtaque: 1.075 }); g.run.bonus = { salud: .5 }; assert.ok(Math.abs(g.crecida().multVida - 1.65) < 1e-9);
 });
 
 test('iniciales: al empezar solo las tres de siempre, y otras tres al pisar el segundo mundo', () => {

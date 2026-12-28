@@ -13,6 +13,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Quién sale de inicial, jefe, primer rival o en el equipo de un entrenador | `paquetes/umbral/game.json` | código |
 | Catálogo nuevo, o importar uno | Lee `contenido/LEEME.md`. Pantalla: `CATALOGOS.bat` (`catalogos/`) | motor |
 | Cuánta experiencia hace falta dentro de la run; caramelos que se ganan fuera; IV máximo | `criaturas/progreso.json` | |
+| Cuánta ventaja de nivel puedes sacar a los rivales | `partida.margen` en `criaturas/progreso.json` | |
 | Reglas de niveles, caramelos, IV, desbloqueos y naturalezas / subir de nivel y evolucionar en la partida | `criaturas/progreso.js` / `roguelike/crecer.js` | |
 | Linaje: desafíos por familia, dones que dan, tope de IV y huecos | `criaturas/linaje.json`. Reglas: `criaturas/progreso.js` (`avanza`, `rango`, `dones`); qué se cuenta en la partida y los avisos, `roguelike/linaje.js`; pantalla, `interfaz/linaje-ui.js`. Un don de combate lo lee el motor con `de(c, efecto)`; los demás, en `roguelike/crecer.js` | |
 | Bolas de captura: nombre, probabilidad, precio, dónde salen, colores / dibujo | Filas con `capture_power` en `paquetes/umbral/items.json` (un mod las cambia: `MODS.md`) / `iconos/<id>.png` del mod, o `bola_*` en `interfaz/menu-arte.js` | |
@@ -62,6 +63,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
 | Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántas criaturas de más lleva un entrenador según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
+| Cuánto se endurecen los rivales en cada planta y desde cuál va completo el de élite | `enemigos.crece` y `enemigos.eliteDesde`, en `roguelike/partida.json`; la cuenta, `durezaEn` en `roguelike/equilibrio.js`, y se usa con `dureza()` (vida) y `brio()` (ataque) de `roguelike/mazmorra.js`. La base lleva los suyos en `rival_growth` de `paquetes/umbral/game.json` | |
 | Habilidades del personaje, una por medalla o jefe: romper rocas, cruzar el agua, gancho, pescar, trepar | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
 | Mechas (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |

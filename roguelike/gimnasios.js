@@ -30,7 +30,7 @@ export const Gimnasios = {
   },
   rivales_lider(s, r) {
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), duro = this.dureza() * (1 + this.riesgo('vida_jefe') / 100);
-    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque, entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
+    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * this.brio(), entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
     necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, l.id); this.actors.add(f); f.pos.copy(this.enfrente(r, 3.2)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 }); this.music(null);
   },
   // La primera medalla de cada líder enseña una habilidad; las siguientes se cambian por ceniza
@@ -49,8 +49,8 @@ export const Gimnasios = {
   rivales_grupo(s, r) {
     const K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(), h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];
     for (const t of s.trs) {
-      if (s.vencidos.includes(t)) continue; const ids = this.rnd.shuffle(aTono(this.caben(L[t].criaturas), this.censo, this.tramo, K.equipo)).slice(0, K.equipo);
-      const T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque, entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); this.foeT = T; this.visto();
+      if (s.vencidos.includes(t)) continue; const n = K.equipo + this.riesgo('rivales'), ids = this.rnd.shuffle(aTono(this.caben(L[t].criaturas), this.censo, this.tramo, n)).slice(0, n);
+      const T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque * this.brio(), entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); this.foeT = T; this.visto();
       // Cada uno por su lado: lejos de ti y de los demás, para que elijas a quién te enfrentas primero
       let p = this.enfrente(r, 2.4), m = -1e9; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h); if (!r.free(x, z, .8)) continue; const d = Math.min(7, Math.hypot(x - h.x, z - h.z)) + Math.min(5, ...ya.map(q => Math.hypot(q.x - x, q.z - z))) * 1.4 - Math.hypot(x, z) * .25; if (d > m) { m = d; p = V(x, 0, z); } } ya.push(p);
       const act = new Trainer(this, t); this.actors.add(act); act.pos.copy(p); this.aparece(act); act.face(h.clone().sub(p).dot(RIGHT)); s.grupo.push({ tr: t, act, T });

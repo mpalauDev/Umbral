@@ -49,7 +49,7 @@ const de = L => todos.map(idDe).filter(id => X.creature_types.some(t => t.creatu
 const juego = {
   note: 'Quién sale en la partida. Lo que falte se deduce de las criaturas del catálogo.', starters: ini, default_starters: ini.slice(0, 2), later_starters: Object.fromEntries(Object.entries(LUEGO).map(([m, L]) => [m, L.filter(n => n <= N).map(idDe)])), title_creature: ini[0],
   first_encounters: Object.fromEntries(ini.map((i, k) => [i, tanda(k, 3)])), bosses: Object.fromEntries(JEFES.map((n, k) => [idDe(n), { multVida: 2.5 + k * .3, escolta: [idDe(20 + k * 7), idDe(23 + k * 7)] }])),
-  trainers: Object.fromEntries(Object.entries(TEMAS).map(([t, L]) => [t, de(L)])), starting_items: ['unguento', 'unguento']
+  trainers: Object.fromEntries(Object.entries(TEMAS).map(([t, L]) => [t, de(L)])), starting_items: ['unguento', 'unguento'], rival_growth: { life: .25, attack: .1 }
 };
 writeFileSync(new URL('game.json', B), '{\n' + Object.entries(juego).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 console.log(`${N} criaturas, ${X.learnsets.length} movimientos aprendidos`);

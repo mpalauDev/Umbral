@@ -8,6 +8,7 @@ import { abreLegado, montar, legado, azar, resto } from './util.js';
 
 const p = await abreLegado(), N = montar(p, undefined, { ...resto(), equipos: { ...resto().equipos, lista: Object.fromEntries(Object.entries(legado('equipos.json').lista).map(([k, { criaturas, ...f }]) => [k, f])) } }); N.captura = legado('ajustes.json').captura; // los porcentajes de captura han cambiado; la cuenta con una bola normal, no
 N.combate = { ...N.combate, multDano: 1, multPropio: 1, criticoProb: 0, usaPP: false, cargaInicial: 1, cargaMax: 5, cargaPorRonda: 1, cargaAlRecibirGolpe: 1 }; // el motor de antes no tenía ventaja por tipo propio ni críticos, y gastaba carga en vez de PP
+N.genes = { ...N.genes, equivale: { vida: .85, ataque: 4, defensa: 4.5, ataqueEsp: 4, defensaEsp: 4.5, velocidad: 6 } }; // los IV cuentan ahora la mitad
 for (const a of Object.values(N.ataques)) a.pp = null;
 const A = { ...legado('ajustes.json'), tipos: legado('tipos.json'), ataques: legado('ataques.json'), habilidades: legado('habilidades.json') };
 A.criaturas = Object.fromEntries(legado('bestiario.json').filter(b => b.estado === 'lista').map(({ id, clave, ...c }) => [clave, { ...c, num: id }])); prepara(A.criaturas);

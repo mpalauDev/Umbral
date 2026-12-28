@@ -131,7 +131,7 @@ export class Progreso {
   forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel); if (!e) break; id = e; } return id; }
   // Suma a c la experiencia de un combate y devuelve cuántos niveles sube. No toca sus estadísticas
   ganar(c, nivelRival, mult = 1) {
-    const P = this.K.partida, v = Math.round(P.expCombate * mult * Math.max(P.razonMin, Math.min(P.razonMax, nivelRival / c.nivel))); let n = 0;
+    const P = this.K.partida, mas = c.nivel - nivelRival, v = Math.round(P.expCombate * mult * (mas > 0 ? Math.max(0, 1 - mas / (P.margen.base + P.margen.parte * nivelRival)) : Math.min(P.razonMax, nivelRival / c.nivel))); let n = 0;
     c.exp = (c.exp || 0) + v; while (c.exp >= P.expNivel) { c.exp -= P.expNivel; n++; } return n;
   }
 }
