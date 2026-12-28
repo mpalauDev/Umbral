@@ -4,6 +4,7 @@ import { nombra } from '../roguelike/nombres.js';
 import { Trucos } from '../roguelike/trucos.js';
 import { Vasijas } from '../roguelike/vasijas.js';
 import { preparaTrucos } from '../interfaz/trucos-ui.js';
+import { Rarezas, preparaRarezas } from '../interfaz/rarezas.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
 import { Fx, registraRampa } from '../render/fx.js';
@@ -73,7 +74,7 @@ class Game {
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
     this.prog = new Progreso(D, this.meta);
-    if (!this.meta.entrenador) { this.meta.skinAnterior = this.meta.skin; actualizaEntrenadores(this.meta); seleccionaEntrenador(this.meta, this.meta.entrenador); this.save(); } wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
+    if (!this.meta.entrenador) { this.meta.skinAnterior = this.meta.skin; actualizaEntrenadores(this.meta); seleccionaEntrenador(this.meta, this.meta.entrenador); this.save(); } wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); preparaRarezas(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
     this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
   }
   leeMeta() { try { this.meta = JSON.parse(localStorage.getItem(this.clave) || 'null'); } catch { /* */ } this.meta = { ceniza: 0, buy: [], seen: [], ...(this.meta || {}) }; }
@@ -286,7 +287,7 @@ class Game {
     const B = BEND.value, b = [h.position, this.ally?.pos, this.foe?.pos]; b.forEach((p, i) => p ? B[i].set(p.x, 0, p.z, 0) : B[i].set(99, 0, 99, 0));
     const r = this.room, pv = this.pv; if (pv) { pv.lampara = this.lampMul; pv.update(dt, this.battle ? this.battle.center || h.position : h.position); for (const t of pv.llamas()) if (Math.random() < dt * 34 * t.s * clamp(this.lampMul * 1.5, .1, 1)) this.fx.flame(t, .26 * t.s, 1, t.ramp || 'fuego', .65); this.ambient(dt, this.room); this.mini.mostrar(!this.battle && this.mode !== 'title'); if (!this.battle) this.mini.pintar(pv.mapa, h.position, s => this.sabe(s), dt); }
     else if (r) { for (const l of r.lights) if (l.base) l.i = l.base * this.lampMul * (l.slow ? .85 + .15 * Math.sin(this.time * 1.5 + l.fl) : .86 + .14 * Math.sin(this.time * 8.3 + l.fl) * Math.sin(this.time * 5.1 + l.fl * 2)); if (r.glow) r.glow.material.uniforms.uDis.value = 0; for (const t of r.torches) if (Math.random() < dt * 34 * t.s * clamp(this.lampMul * 1.5, .1, 1)) this.fx.flame(t.p, .26 * t.s, 1, r.th.ramp || 'fuego', .65); this.ambient(dt, r); }
-    this.room?.tick?.(dt); this.brillaMarca(dt); if (this.room?.mata) { const m = this.room.mata, q = m.focos[Math.random() * 2 | 0]; m.tick(dt, this.time); if (!m.quieta && q.k > .5 && Math.random() < dt * 5) this.fx.burst(V(q.x, .8, q.z), 2, 'planta', 1.2, { up: 1, l: .6, x: { add: 0 } }); } this.fx.update(dt); if (this.ptr && this.mode !== 'explore') { /* se conserva el dedo para retomar la marcha */ } g.ab = Math.max(0, g.ab - raw * 9); g.flash = Math.max(0, g.flash - raw * 2.6);
+    this.room?.tick?.(dt); this.brillaMarca(dt); if (this.room?.mata) { const m = this.room.mata, q = m.focos[Math.random() * 2 | 0]; m.tick(dt, this.time); if (!m.quieta && q.k > .5 && Math.random() < dt * 5) this.fx.burst(V(q.x, .8, q.z), 2, 'planta', 1.2, { up: 1, l: .6, x: { add: 0 } }); } this.fx.update(dt); if (this.ptr && this.mode !== 'explore') { /* se conserva el dedo para retomar la marcha */ } g.ab = Math.max(0, g.ab - raw * 9); g.flash = Math.max(0, g.flash - raw * 2.6); this.pasaRarezas(raw);
   }
   ambient(dt, r) { const T = this.gfx.target, rx = () => (Math.random() - .5); if (Math.random() < dt * 7) this.fx.p(T.x + rx() * 14, .4 + Math.random() * 3, T.z + rx() * 14, { vy: .12, l: 3.5, s: 1, s2: 1, ramp: r.th.motas || 'luz', sw: 1.4, fade: 1, r0: .2, r1: .5 }); if (r.petals && Math.random() < dt * 5) { const p = r.petals.p, c = r.th.leaf[Math.random() * 3 | 0]; const q = this.fx.p(p.x + rx() * 3.2, p.y + rx(), p.z + rx() * 3.2, { vy: -.5, vx: .35, vz: .15, l: 6, s: 3, s2: 2, sw: 2.4, add: 0, dr: .4, g: -.12, floor: 0 }); q.R = [c, c, c, c, c, c]; } }
   loop(n) { requestAnimationFrame(this.loop); const dt = (n - this.last) / 1000; this.last = n; if (document.hidden) return; this.step(dt); this.gfx.render(Math.min(dt, .05)); }
@@ -300,4 +301,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuent
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Vasijas));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Rarezas));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });
