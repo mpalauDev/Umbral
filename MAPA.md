@@ -85,8 +85,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
-| Nombre del personaje y de lo que capturas: qué letras valen y cuántas / cuándo se piden / pantalla | `roguelike/nombres.js` / `pideNombres` y `bautiza` en `nucleo/game.js` / `nombra` en `interfaz/ui.js` | |
-| Modo trucos (escondido): cuáles hay y qué hacen / panel y cómo se descubre | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
+| Nombre del personaje y de lo que capturas: qué letras valen y cuántas / cuándo se piden / pantalla | `roguelike/nombres.js` / `pideNombres` (la llama `leave` en `refugio/hub.js`) y `bautiza` en `nucleo/game.js` / `nombra` en `interfaz/ui.js` | |
+| Modo trucos: cuáles hay y qué hacen / panel y botón «···», siempre visible mientras se desarrolla | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
 | Menú: el cuaderno, sus secciones, teclas, mapa y mejoras | `interfaz/menu.js`, `interfaz/menu.css`; dibujos y fondos en `interfaz/menu-arte.js` | |
 | Umbrario: lista, buscador, filtros y ficha de especie con sus caramelos | `interfaz/umbrario.js`, `interfaz/ficha-ui.css` | |
