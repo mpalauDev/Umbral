@@ -45,6 +45,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |
 | Final de la partida: animación de muerte y recuento de lo ganado / qué barras salen | `interfaz/caida.js` (`escenaMuerte`, `escenaBotin`) y `.css`; se llaman desde `over` en `nucleo/game.js`; la caída del personaje, `cae` en `render/models.js`; sonidos, `audio/premios.js` / `roguelike/metas.js` | |
 | Escena de abrir un cofre: colores por clase, luces, rayos y ruleta / cartas que giran al elegir reliquia, mecha o mejora de cofre | `interfaz/cofre.js` (`escenaCofre`, `repartoCartas`) y `.css`; se reparte y se llama en `openChest` de `nucleo/game.js`; sonidos, `audio/premios.js` | |
+| Cartas de elegir una entre varias: inclinación con el ratón, reflejos, marco en píxeles, qué pasa al elegir | `interfaz/cartas.js` (`GRADOS`, cuánto se inclinan; `ilumina`, los reflejos) y `.css`. Se ponen solas en toda ventana de `ui.modal` con botones `.card` dentro de `.cards`; el color sale de `--c` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
 | Profesor que te recibe en la primera sala: qué dice, cuándo y cómo se llama su sala / nombre y dibujo / reglas | `guia` en `roguelike/mundos.json` / `profesor` en `entrenadores/fichas.json` y `entrenadores/sprites/profesor*.png` / `roguelike/guia.js`; la caja de diálogo, `interfaz/dialogo.js` | |
@@ -81,6 +82,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
+| Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
 | Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
 | Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
 | Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
@@ -124,7 +126,7 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 - Antes de subir nada, comprueba que no va contenido ajeno.
 
 Reglas de los datos (el detalle, en `MODS.md`):
-- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` está apuntado sin usarse. Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
+- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` solo se aprende con su disco (`roguelike/discos.js`). Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
 - Toda la familia comparte caramelos, IV, desafíos y dones, guardados en la primera forma. Los movimientos y habilidades que se compran son los de todas sus formas: los que solo trae una evolución se abren al alcanzarla una vez. Las evoluciones no salen salvajes.
 - Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
 - `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.

@@ -42,6 +42,7 @@ import { Farol } from '../roguelike/farol.js';
 import { Linaje, deLinaje } from '../roguelike/linaje.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
+import { Discos } from '../roguelike/discos.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
 import { Guia } from '../roguelike/guia.js';
@@ -304,6 +305,7 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol))
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Linaje));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Discos));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
