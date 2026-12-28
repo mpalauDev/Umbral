@@ -4,11 +4,10 @@ import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK, UP } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
 import { conoVista, LARGO, COLOR_FUEGO } from '../escenario/zona.js';
-import { plantaMata } from '../escenario/mata.js';
 import { PISO, AGUA, MACIZO, GANCHO } from './terreno.js';
 import { icon } from '../interfaz/icons.js';
 import { rng, clamp, angDiff, easeOut } from '../nucleo/util.js';
-import { aTono, sortea } from './zonas.js';
+import { aTono } from './zonas.js';
 import { snd } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ROMANO = ['I', 'II', 'III', 'IV'], llano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -94,7 +93,7 @@ export const Zona = {
       const ids = this.rnd.shuffle(aTono(this.caben(L[q.tr].criaturas), this.censo, this.tramo, K.equipo)).slice(0, K.equipo); q.T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque, entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(q.T.map(c => c.id));
       const [x, z] = T.centro(q.i, q.j); q.act = new Trainer(this, q.tr); this.actors.add(q.act); q.act.pos.set(x, 0, z); this.aparece(q.act); q.sosp = 0; if (q.duerme) { q.dir = V(-1, 0, 1).normalize(); } else { const [a, b] = T.tramo(q.i, q.j, ';').map(u => T.centro(...u)); q.ruta = [V(a[0], 0, a[1]), V(b[0], 0, b[1])]; q.va = 1; q.dir = q.ruta[1].clone().sub(q.ruta[0]).normalize(); if (!q.dir.lengthSq()) q.dir = V(0, 0, 1); q.ang = Math.atan2(q.dir.x, q.dir.z); q.para = 0; const k = this.D.piso.zona.vista; q.cono = conoVista(r, k.largo, k.angulo * Math.PI / 180); } s.enemigos.push(q);
     }
-    if (s.criaturas && !s.sinHierba && !this.mata && !r.mata?.quieta) { const [i, j] = T.busca('h')[0], [x, z] = T.centro(i, j); this.salvajes(s); necesita(s.criaturas); this.mata = r.mata ||= plantaMata(r, V(x, 0, z), (a, b) => r.free(a, b, .12), () => this.rnd()); }
+    const H = s.sinHierba ? [] : T.busca('h'); if (H.length) this.ponSitios(s, r, H.map(q => T.centro(...q))); // varias hierbas donde elegir; en cuanto se pelea en una, las demás se vacían (capturas.js)
     s.grupo = s.enemigos; if (E.length && !this.run.zonaRival) { this.run.zonaRival = 1; this.ensenaAviso('sigilo', E.some(q => q.duerme) ? 'Alguien duerme ahí. Si te acercas despacio no se despierta, y un golpe por sorpresa te da ventaja. También puedes pasar de largo.' : 'Un guardia hace la ronda. Si no te ve, puedes pasar de largo o atacarle por la espalda.'); }
   },
   // ¿Hay algo macizo entre dos puntos?
@@ -120,17 +119,26 @@ export const Zona = {
   reta(q, sorpresa) { if (this.mode !== 'explore') return; this.hero.visible = true; this.intocable = 0; this.foe = this.tr = q.act; this.foeT = q.T; this.room.spec.tr = this.sala.tr = q.tr; this.visto(); return this.fight(sorpresa); },
   // Fin de un combate dentro de una zona: el vencido se va, los demás vuelven a lo suyo
   sigueZona() {
-    const s = this.sala, h = this.hero.position; for (const a of [...this.actors]) if (a.trainer && !s.enemigos.some(q => q.act === a)) { this.fx.dust(a.pos, 14, 2); this.tween(.35, t => { a.dis = t; }).then(() => a.dispose()); } for (const q of s.enemigos) if (!s.grupo.includes(q) && q.cono) { q.cono.parent?.remove(q.cono); q.cono.geometry.dispose(); q.cono = null; } s.enemigos = s.grupo; for (const q of s.enemigos) { q.sosp = 0; q.alerta = 0; } this.aparta(null, false); this.foe = this.tr = null; this.foeT = this.foeT || null; this.calma = 2.2; if (this.room.mata && !this.mata) s.sinHierba = true; this.posa(this.antes || h.clone()); this.antes = null; this.mode = 'explore';
+    const s = this.sala, h = this.hero.position; for (const a of [...this.actors]) if (a.trainer && !s.enemigos.some(q => q.act === a)) { this.fx.dust(a.pos, 14, 2); this.tween(.35, t => { a.dis = t; }).then(() => a.dispose()); } for (const q of s.enemigos) if (!s.grupo.includes(q) && q.cono) { q.cono.parent?.remove(q.cono); q.cono.geometry.dispose(); q.cono = null; } s.enemigos = s.grupo; for (const q of s.enemigos) { q.sosp = 0; q.alerta = 0; } this.aparta(null, false); this.foe = this.tr = null; this.foeT = this.foeT || null; this.calma = 2.2; this.posa(this.antes || h.clone()); this.antes = null; this.mode = 'explore';
   },
 
   // ---------- pescar
-  async pesca(s, r, u, i, j) {
-    if (!this.don('cana')) return this.no('Aún no tienes caña'); const T = r.terreno, h = this.hero.position, d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([a, b]) => AGUA.includes(T.t(i + a, j + b))); if (!d) return; this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); const [x, z] = T.centro(i + d[0], j + d[1]), p = V(x, T.n(i + d[0], j + d[1]) * PISO - .2, z), R = this.run; this.hero.rotation.y = Math.atan2(d[0], d[1]); this.heroCast = 1; snd('fallo', { rate: 1.3 });
+  // Lanzar la caña a p y tirar cuando pique. Devuelve si ha salido algo
+  async lanza(p) {
+    const h = this.hero.position, R = this.run; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.sinEtiquetas(); this.hero.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); this.heroCast = 1; snd('fallo', { rate: 1.3 });
     const hilo = () => { const o = this.lampPos(); for (let n = 1; n < 8; n++) { const q = o.clone().lerp(p, n / 8); q.y += Math.sin(n / 8 * Math.PI) * .3; this.fx.p(q.x, q.y, q.z, { l: .06, s: 1, s2: 1, ramp: 'luz' }); } }; await this.tween(.35, hilo); this.heroCast = 0; this.ui.tip('Espera a que pique y pulsa <kbd>Espacio</kbd>'); this.fx.ring(p, .8, 'vinculo'); let pulsa = false, pronto = false; this.alPulsar = () => { pulsa = true; };
     const pasa = (dur, cada) => this.tween(dur, t => { hilo(); if (Math.random() < cada) this.fx.ring(V(p.x, 0, p.z), .4 + Math.random() * .4, 'vinculo', .5); }); let ido = 0; const espera = 1.2 + this.rnd() * 2; while (ido < espera && !pulsa) { await pasa(.15, .12); ido += .15; } pronto = pulsa;
-    if (!pronto) { this.ui.float(p.clone().setY(1.2), '!', '#ffe08a'); snd('encuentro'); this.fx.burst(p, 26, 'vinculo', 2.4, { up: 2 }); for (let k = 0; k < 9 && !pulsa; k++) await pasa(.09, .5); } this.alPulsar = null; this.ui.tip(''); if (this.run !== R) return; this.mode = 'explore';
-    if (pronto || !pulsa) return this.no(pronto ? 'Has tirado demasiado pronto' : 'Se ha escapado'); this.puntos.splice(this.puntos.indexOf(u), 1); this.fx.burst(p, 40, 'vinculo', 3.4, { up: 3 }); snd('recoger');
-    const P = this.pesosSalvajes(), L = Object.keys(P).filter(q => this.D.criaturas[q].tipos.includes('agua')); if (L.length && this.rnd() < .65) { const id = sortea(L, P, this.rnd), lv = this.nivelSala(); await necesita([id]); this.foeT = [this.mk(id, lv, { multVida: this.dureza(), ...this.M.tirarGenes(1, false) })]; const f = this.spawnAct(id); f.pos.set(h.x - d[0] * 2, 0, h.z - d[1] * 2); f.flash = 1; f.squash(.5, 1.6); this.foes = [f]; this.foe = f; this.tr = null; this.visto(); this.aparta(null, true); return this.fight(false); }
+    if (!pronto) { this.ui.float(p.clone().setY(1.2), '!', '#ffe08a'); snd('encuentro'); this.fx.burst(p, 26, 'vinculo', 2.4, { up: 2 }); for (let k = 0; k < 9 && !pulsa; k++) await pasa(.09, .5); } this.alPulsar = null; this.ui.tip(''); if (this.run !== R) return false; this.mode = 'explore';
+    if (pronto || !pulsa) { this.no(pronto ? 'Has tirado demasiado pronto' : 'Se ha escapado'); return false; } this.fx.burst(p, 40, 'vinculo', 3.4, { up: 3 }); snd('recoger'); return true;
+  },
+  async pesca(s, r, u, i, j) {
+    if (!this.don('cana')) return this.no('Aún no tienes caña'); const T = r.terreno, h = this.hero.position, d = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([a, b]) => AGUA.includes(T.t(i + a, j + b))); if (!d) return; const [x, z] = T.centro(i + d[0], j + d[1]);
+    if (!await this.lanza(V(x, T.n(i + d[0], j + d[1]) * PISO - .2, z))) return; this.puntos.splice(this.puntos.indexOf(u), 1);
+    // Un solo combate salvaje por zona: si ya ha habido uno, solo salen cosas
+    if (!s.sinHierba && this.rnd() < .65) {
+      const clase = this.D.piso.captura.sitios.clases.find(c => c.forma === 'pesca'), L = this.grupoSitio(s, clase); await necesita(L.map(c => c.id)); this.vaciaSitios(); this.mata = null; this.foeT = L;
+      this.foes = L.map((c, k) => { const f = this.spawnAct(c.id), l = k ? .7 : -.7; f.pos.set(h.x - d[0] * 2 + d[1] * l, 0, h.z - d[1] * 2 + d[0] * l); f.flash = 1; f.squash(.5, 1.6); return f; }); this.foe = this.foes[0]; this.tr = null; this.visto(); this.aparta(null, true); return this.fight(false);
+    }
     this.gana(12, h); this.daBolas(1, h); this.item('tesoro', h);
   }
 };
