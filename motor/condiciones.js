@@ -12,7 +12,8 @@ const deCriatura = {
   dodging: c => [!!c.esquiva], pending: c => [c.espera > 0], disabled: c => [c.bloqueoRondas > 0], streak: c => [c.racha], last_move: c => [c.ultimo ?? null], boss: c => [!!c.jefe], trainer: c => [!!c.entrenador], untouched: c => [!c.gastado?.tocado], held_item: c => [c.objeto ?? null], can_evolve: c => [!!c.evoluciona],
   choice: c => [c.clase ?? null], rounds: c => [c.turnos ?? 0] // qué clase de movimiento va a usar (done: ya ha actuado) y cuántas rondas lleva en el campo
 };
-const DATOS = { field: x => [Object.keys(x.campo ?? {}).filter(k => x.campo[k] > 0)], item: x => [x.objeto ?? null], method: x => [x.metodo ?? null],
+// status, sin nadie delante: el estado que se está poniendo (en on_status)
+const DATOS = { status: x => [x.estado ?? null], field: x => [Object.keys(x.campo ?? {}).filter(k => x.campo[k] > 0)], item: x => [x.objeto ?? null], method: x => [x.metodo ?? null],
   // El movimiento que se está usando: su clase (physical, special, status), su tipo y cuánto le hace al rival (2 es muy eficaz)
   'move.id': x => [x.mov?.id], 'move.category': x => [{ fisico: 'physical', especial: 'special', estado: 'status' }[x.mov?.categoria]], 'move.type': x => [x.mov?.tipo], 'move.effectiveness': x => [x.mov?.eficacia ?? 1] };
 for (const [k, f] of Object.entries(deCriatura)) { DATOS['self.' + k] = x => x.self ? f(x.self) : [undefined]; DATOS['target.' + k] = x => x.target ? f(x.target) : [undefined]; }

@@ -21,7 +21,7 @@ const NOMBRE = { attack: 'Ataque', defense: 'Defensa', sp_attack: 'Ataque esp.',
 
 // Dos contra dos. Cada unidad: { c, act, s (+1 aliada, -1 rival), l (lado 0 o 1), i (hueco 0 delante, 1 detrás), home }
 export class Battle {
-  constructor(game, o) { nuevoCombate(game.run); Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big || u.c.jefe); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.field = this.b.campo; }
+  constructor(game, o) { nuevoCombate(game.run); Object.assign(this, { G: game, o, fx: game.fx, gfx: game.gfx, M: game.M, ui: game.ui, round: 0, mark: 0, caught: [], beaten: [], fled: 0, res: [...(o.reserva || [])], tr: o.entrenador || null }); this.walls = new Map(); this.jugaron = new Set(); const U0 = (u, l, i) => ({ ...u, s: l ? -1 : 1, l, i }); this.L = [o.aliadas, o.rivales].map((g, l) => [0, 1].map(i => g[i] ? U0(g[i], l, i) : null)); this.boss = o.rivales.some(u => u.act.big || u.c.jefe); this.b = this.M.batalla(...this.L.map(g => g.map(u => u && u.c))); this.b.banca = c => this.hayBanca(c); this.field = this.b.campo; }
   get A() { return this.L[0].filter(Boolean); } get F() { return this.L[1].filter(Boolean); } get all() { return [...this.A, ...this.F]; }
   put(l, i, u) { this.L[l][i] = u; this.b.lados[l][i] = u && u.c; }
   get zb() { return this.boss ? this.gfx.zE : this.gfx.zB; } // contra el jefe la cámara se aleja un paso entero para que quepa
@@ -68,10 +68,10 @@ export class Battle {
       for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
       for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
-      const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
+      const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))]; for (const q of acts) q.quien = this.L[q.lado][q.hueco]?.c;
       for (const q of E.orden(b, acts)) {
-        const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
-        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); if (ev?.relevo) await this.relevo(x); ui.refresh(this); await this.wait(.06);
+        const x = this.L[q.lado][q.hueco]; if (!x || x.c !== q.quien || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
+        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); const RL = (ev?.relevos ?? []).map(r => [this.L[r.lado]?.[r.hueco], r.azar]); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); for (const [u, azar] of RL) if (u) await this.relevo(u, azar); if (ev?.relevo) await this.relevo(x); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
       if (this.A.length && this.F.length) for (const e of E.finRonda(b)) { n++; await this.tick(e); } for (const u of this.all) if (this.walls.has(u) && !u.c.muro) this.dropWall(u);
@@ -177,7 +177,7 @@ export class Battle {
   }
   campo(L, x) { for (const k of L || []) { const d = this.M.estados.def(k); if (d.display.fx !== 'dark') this.ui.float(this.center.clone().setY(3), d.display.applied || d.name, d.display.color || '#ffe08a'); else if (!this.dark) this.setDark(true, x); } }
   // Lo que hacen la habilidad y el objeto de quien acaba de salir al campo
-  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad], T = ev.efectos.filter(e => e.trampa); for (const e of T) this.ui.float(u.act.top.addScaledVector(UP, .4), e.trampa, '#dcb468'); if (h && (ev.campo || T.length < ev.efectos.length) && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); }
+  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad], T = ev.efectos.filter(e => e.trampa); for (const e of T) this.ui.float(u.act.top.addScaledVector(UP, .4), e.trampa, '#dcb468'); if (h && (ev.campo || T.length < ev.efectos.length) && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); for (const r of ev.relevos ?? []) { const q = this.L[r.lado]?.[r.hueco]; if (q) await this.relevo(q, r.azar); } }
   // Lo que deja un ataque además del daño: curas, ánimo, PP, provocación, retroceso, freno y debilidad
   async efectos(x, ev, G, at, rp) {
     const { fx, ui } = this;
@@ -247,10 +247,12 @@ export class Battle {
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
     this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
   }
-  // Un movimiento que retira a quien lo usa: tú eliges quién sale; un entrenador saca a la siguiente y guarda a la que vuelve. Los salvajes se quedan
-  async relevo(x) {
+  // ¿Hay quien salga en lugar de c? Los salvajes y los jefes no se van
+  hayBanca(c) { const u = this.all.find(q => q.c === c); return !!u && (u.l ? !!c.entrenador && !c.jefe && this.res.length > 0 : this.bench(u.i).length > 0); }
+  // Un movimiento o un objeto que retira a alguien: tú eliges quién sale (con azar, a suertes); un entrenador saca a la siguiente y guarda a la que vuelve. Los salvajes se quedan
+  async relevo(x, azar = false) {
     if (this.L[x.l][x.i]?.c !== x.c || x.c.vida <= 0 || !this.A.length || !this.F.length) return;
-    if (!x.l) { const L = this.bench(x.i); if (L.length) await this.swap(this.L[0][x.i], L.length === 1 ? L[0] : await this.ui.pickSwap(this, L)); return; }
+    if (!x.l) { const L = this.bench(x.i); if (L.length) await this.swap(this.L[0][x.i], L.length === 1 ? L[0] : azar ? L[Math.floor(Math.random() * L.length)] : await this.ui.pickSwap(this, L)); return; }
     if (!this.res.length || !x.c.entrenador) return; const c = this.res.shift(); this.res.push(x.c); this.fx.burst(this.L[1][x.i].act.mid, 24, 'sombra', 2.5, { g: 0 }); this.drop(this.L[1][x.i]); await this.enter(c, x.i);
   }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(c.id); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }

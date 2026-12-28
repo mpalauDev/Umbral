@@ -1,7 +1,8 @@
 // Menú de la partida: un cuaderno con mochila, mapa, equipo, mejoras y Umbrario.
 // Uso: this.menu = new Menu(game). La interfaz con el juego está en LEEME.md.
 import { icon, TC, TN } from './icons.js';
-import { noSirve, aplicar } from '../roguelike/objetos.js';
+import { noSirve, aplicar, sorteaObjeto, probRareza } from '../roguelike/objetos.js';
+import { cumple } from '../motor/condiciones.js';
 import { medidas, rutaSprite, SPR } from '../criaturas/actor.js';
 import { snd } from '../audio/audio.js';
 import { panelVolumen, nivelSonido } from './volumen.js';
@@ -37,7 +38,9 @@ export class Menu {
   get bolsa() { const r = this.g.run; return r ? r.bolsa ||= {} : {}; }
   empezar() { const r = this.g.run; if (!r) return; r.bolsa = {}; for (const id of this.g.D.deSalida || []) this.dar(id); }
   // Un objeto al azar según los pesos de cada uno (items.json), o null si no toca
-  sortear(sitio, rnd = Math.random, filtro = () => true) { const k = this.obj.probabilidadPorSala?.[sitio]; if (k !== undefined && rnd() >= k) return null; const L = this.g.D.objetos.filter(o => o.pesos[sitio] > 0 && filtro(o)); let r = rnd() * L.reduce((s, o) => s + o.pesos[sitio], 0); for (const o of L) if ((r -= o.pesos[sitio]) < 0) return o.id; return L[0]?.id ?? null; }
+  sortear(sitio, rnd = Math.random, filtro = () => true) { const k = this.obj.probabilidadPorSala?.[sitio]; if (k !== undefined && rnd() >= k) return null; return sorteaObjeto(this.g.D.objetos, this.obj, sitio, rnd, o => filtro(o) && (!o.pide || this.g.team.some(c => cumple(o.pide, { self: c })))); }
+  // Rareza de un objeto para equipar: { nombre, color, prob }, o null
+  rareza(o) { const r = o?.rareza && this.obj.rarezas?.[o.rareza]; return r ? { ...r, prob: probRareza(this.obj, o.rareza) } : null; }
   def(id) { return (this.ix ||= new Map(this.g.D.objetos.map(o => [o.id, o]))).get(id); }
   dar(id, n = 1) { const b = this.bolsa, a = b[id] || 0; b[id] = Math.min(this.obj.max || 9, a + n); return b[id] - a; }
   arte(id, s = 3) { return arte(id, s); }

@@ -1,4 +1,13 @@
 {
  "max": 9,
- "nota": "Reglas comunes de los objetos. Los objetos, sus efectos y sus pesos están en paquetes/<catálogo>/items.json, y los que llevas de salida en game.json (starting_items). Cuánto sueltan las vasijas, en partida.json (piso, vasijas)."
+ "nota": "Reglas comunes de los objetos. Los objetos, sus efectos y sus pesos están en paquetes/<catálogo>/items.json, y los que llevas de salida en game.json (starting_items). Cuánto sueltan las vasijas, en partida.json (piso, vasijas).",
+ "notaEquipables": "Con qué probabilidad es para equipar el objeto que sale en cada sitio. Si lo es, primero se sortea la rareza, por su peso, y después cuál de esa rareza, por su peso en items.json.",
+ "equipables": { "tesoro": 0.35, "tienda": 0.35, "entrenador": 0.25, "vasijas": 0.25 },
+ "rarezas": {
+  "comun": { "nombre": "Común", "peso": 45, "color": "#c8c4d8" },
+  "poco_comun": { "nombre": "Poco común", "peso": 27, "color": "#8ce06a" },
+  "raro": { "nombre": "Raro", "peso": 16, "color": "#6ab8ff" },
+  "epico": { "nombre": "Épico", "peso": 9, "color": "#d08aff" },
+  "legendario": { "nombre": "Legendario", "peso": 3, "color": "#ffb84a" }
+ }
 }

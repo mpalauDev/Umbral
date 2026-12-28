@@ -163,3 +163,6 @@
 /* ---------- discos */
 #menu .dch{margin:4px 3px 8px}#menu .dcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;padding:3px}#menu .dcs button{display:grid;justify-items:center;gap:3px;padding:7px 2px 5px;min-height:56px;background:var(--pap);box-shadow:inset 0 -4px 0 var(--c);line-height:1}#menu .dcs small{font-size:18px}#menu .dcs .lk{background:none;color:var(--in2);box-shadow:inset 0 0 0 3px #a8784e66,inset 0 -6px 0 var(--c)}#menu .dcs .on{background:var(--ink);color:var(--cla);box-shadow:inset 0 0 0 3px var(--oro)}#menu .dcs button:not(.on):hover{background:#fff0d0}
 .dsc{text-align:center}.dsc>.ic{display:block;margin:0 auto 8px}
+
+/* Rareza de los objetos para equipar */
+#menu .oj b.ojrz::before{content:'';display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--rz);box-shadow:0 0 0 2px #1a0d20}#menu .rza{display:inline-block;margin:0 6px;padding:1px 8px 2px;background:#1a0d20;color:var(--rz);font-weight:400}

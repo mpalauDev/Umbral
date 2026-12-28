@@ -16,7 +16,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // Las reliquias lo cambian: c.mods = {'combate.quemaduraTurnos': 4}. Solo afectan a quien las lleva.
   const regla = (c, ruta) => c?.mods?.[ruta] ?? ruta.split('.').reduce((o, k) => o?.[k], D);
   const valor = (c, v) => v === null || typeof v !== 'object' || Array.isArray(v) ? v : v.rule ? (v.add ? regla(c, v.rule) + v.add : regla(c, v.rule)) : +(c?.mods?.[v.mod] ?? v.value);
-  const { mult, tipoDe } = crearTipos(D), { tirarGenes, factorGenes, calcula } = crearEstadisticas(D, rnd), estados = crearEstados(D, valor, rnd, rasgo), hab = crearHabilidades(D, rnd);
+  const { mult, tipoDe } = crearTipos(D), { tirarGenes, factorGenes, calcula } = crearEstadisticas(D, rnd), estados = crearEstados(D, valor, rnd, rasgo), mejor = c => { const b = D.criaturas[c.id], v = s => b[s] * D.genes.equivale[s] * factorGenes(s, b[s], c.ivs, c.naturaleza); return [['ataque', 'atk'], ['defensa', 'def'], ['ataqueEsp', 'ate'], ['defensaEsp', 'dfe'], ['velocidad', 'vel']].map(([s, k]) => [k, v(s)]).reduce((m, x) => x[1] > m[1] ? x : m)[0]; }, hab = crearHabilidades(D, rnd, mejor);
   // Objetos equipados que se activan mientras se resuelve algo: quien lo resuelve los recoge con sale()
   let activados = []; hab.escucha((c, objeto) => activados.push({ c, tipo: 'objeto', objeto })); const sale = () => { const L = activados; activados = []; return L; };
 
@@ -97,7 +97,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     return Math.max(1, Math.round(p * (q[A] * (critico ? Math.max(1, etapa(q, A)) : etapa(q, A)) * hab.stat(q, A, { target: q === atq ? def : atq, campo, mov })) / (def[B] * (critico ? Math.min(1, etapa(def, B)) : etapa(def, B)) * hab.stat(def, B, { target: atq, campo, mov })) * m * (reflejo ? 1 + regla(atq, 'combate.reflejoBonus') : 1) * estados.mult(atq, 'damage_dealt') * estados.mult(def, 'damage_taken') * estados.mult(atq, esp ? 'special_dealt' : 'physical_dealt') * estados.mult(def, esp ? 'special_taken' : 'physical_taken') * estados.multCampo(campo, tipo) * area * v));
   }
   // ¿Es crítico este golpe? Probabilidad base más lo que dé el entrenador. Un crítico no cuenta el ataque bajado de quien pega ni la defensa subida de quien recibe
-  const esCritico = atq => { const p = (C.criticoProb || 0) + de(atq, 'critico'); return p > 0 && rnd() < p; };
+  const esCritico = atq => { const p = (C.criticoProb || 0) + de(atq, 'critico') + hab.suma(atq, 'crit_chance', 'add'); return p > 0 && rnd() < p; };
   // Un impacto sobre def: esquiva, muro, vida y carga. Devuelve {dano, absorbido, fallo}.
   function impacto(atq, def, d, e, daCarga = true) {
     const out = { dano: 0, absorbido: 0, fallo: false };
@@ -118,11 +118,12 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   }
   // La precisión solo se tira si el movimiento la trae: null es que nunca falla
   const acierta = (atq, def, a, campo) => truco(atq, 'acierto') || !!a.dano?.sure_when && cumple(a.dano.sure_when, { self: atq, target: def, campo }) || a.precision === null || a.precision === undefined || rnd() * 100 < a.precision * etapa(atq, 'precision') * estados.mult(atq, 'accuracy') * hab.stat(atq, 'precision', { target: def }) / (etapa(def, 'evasion') * estados.mult(def, 'evasion') * hab.stat(def, 'evasion', { target: atq }));
-  const veces = (h, c) => Array.isArray(h) ? hab.tiene(c, 'max_hits') ? h[1] : h[0] + Math.floor(rnd() * (h[1] - h[0] + 1)) : h ?? 1;
+  const veces = (h, c) => { if (!Array.isArray(h)) return h ?? 1; const L = hab.activos(c, 'max_hits'), a = L.length ? Math.min(h[1], Math.max(h[0], ...L.map(e => e.at_least ?? h[1]))) : h[0]; return a + Math.floor(rnd() * (h[1] - a + 1)); };
 
   // Un movimiento contra un objetivo: daño, respuesta y efectos de fase "hit"
   function golpear(atq, def, id, campo, op) {
     const a = D.ataques[id], ev = { c: def, dano: 0, absorbido: 0, fallo: false }, x = { self: atq, target: def, campo };
+    if (def !== atq && hab.libraMovimiento(def, id, { target: atq, campo })) { ev.inmune = true; return ev; }
     if (a.dano?.needs && !cumple(a.dano.needs, x) || !a.danos.length && def.esquiva?.toda && def !== atq || !acierta(atq, def, a, campo)) { ev.fallo = true; return ev; }
     for (const e of a.danos) {
       if (e !== a.danos[0] && !pega(e, x)) continue;
@@ -155,7 +156,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     if (pin) { ev.espinas = Math.min(atq.vida - 1, Math.max(1, Math.round(pin * atq.vidaMax / (atq.jefe ? 2 : 1)))); atq.vida -= ev.espinas; }
     if (ev.dano > 0) {
       const e = op.ev ?? { efectos: [] }, le = (quien, c, g, z) => { const h = hab.dispara(quien, g, z); if (h && c.vida > 0) ponEstado(c, h.status, quien, e); };
-      if (a.categoria === 'fisico') le(def, atq, 'contact_status', y); le(atq, def, 'hit_status', { target: def, campo, mov });
+      if (a.categoria === 'fisico') le(def, atq, 'contact_status', y); if (!hab.tiene(def, 'secondary_immunity')) le(atq, def, 'hit_status', { target: def, campo, mov });
       if (def.vida > 0) { reacciona(def, 'on_hit', y, e); reacciona(def, 'low_hp', y, e); }
     }
     return ev;
@@ -166,14 +167,22 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // Pone un estado desde fuera de un movimiento y deja que quien lo recibe reaccione
   function ponEstado(c, s, quien, ev) { if (c !== quien && hab.inmune(c, s) || !estados.pon(c, s, quien)) return false; ev.efectos.push({ c, tipo: 'estado', estado: s }); if (c !== quien) reacciona(c, 'on_status', { estado: s }, ev); return true; }
   const baja = (c, k, n, stat, ev) => { const d = sumaEtapa(c, k, n); ev.efectos.push({ c, tipo: 'etapa', stat, valor: d }); if (d < 0) reacciona(c, 'on_drop', {}, ev); };
+  // Estados que se quitaría con "cure": true, todos los malos; una lista, solo esos
+  const curables = (c, e) => estados.activos(c).filter(s => !estados.def(s).beneficial && (e.cure === true || [].concat(e.cure).includes(s)));
+  // ¿Hay alguien en la reserva para salir en su lugar? Lo dice quien lleva el combate (b.banca). Sin eso, los objetos de relevo no hacen nada
+  let banca = null;
   // Efectos de un gancho que reacciona. omite: claves que ya ha resuelto quien llama. foes: rivales, para los que van contra ellos
   function reacciona(c, gancho, x, ev, omite = [], foes = []) {
     for (const e of hab.activos(c, gancho, x)) {
       const K = ACCIONES.filter(k => e[k] !== undefined && !omite.includes(k)); if (!K.length || c.vida <= 0) continue;
       // Algo que no serviría de nada no se gasta: curarse con toda la vida o limpiarse sin estados
-      if (e.uses && K.every(k => k === 'heal_fraction' ? c.vida >= c.vidaMax : k === 'cure' ? !estados.activos(c).some(s => !estados.def(s).beneficial) : false)) continue;
+      if (e.uses && K.every(k => k === 'heal_fraction' ? c.vida >= c.vidaMax : k === 'heal' ? c.vida >= c.vidaMax : k === 'cure' ? !curables(c, e).length : k === 'unlock' ? !c.bloqueo : k === 'switch' ? !banca?.(e.switch === 'foe' ? x.target : c) : false)) continue;
+      if (e.switch && !banca?.(e.switch === 'foe' ? x.target : c)) continue;
       if (!hab.suerte(e)) continue; hab.usa(c, e); const a = e.target === 'foes' ? foes.filter(q => q && q.vida > 0) : [c];
-      if (e.cure) { const L = estados.activos(c).filter(s => !estados.def(s).beneficial); if (estados.quita(c, L)) ev.efectos.push({ c, tipo: 'limpia' }); }
+      if (e.cure) { const L = curables(c, e); if (estados.quita(c, L)) ev.efectos.push({ c, tipo: 'limpia' }); }
+      if (e.unlock) { c.bloqueo = null; c.bloqueoRondas = 0; }
+      if (e.heal) { const v = Math.min(c.vidaMax - c.vida, e.heal); if (v > 0) { c.vida += v; ev.efectos.push({ c, tipo: 'cura', valor: v }); } }
+      if (e.switch) (ev.relevos ??= []).push({ c: e.switch === 'foe' ? x.target : c, azar: e.switch === 'foe' });
       if (e.field) { estados.ponCampo(x.campo, e.field, c); (ev.campo ??= []).push(e.field); }
       if (e.restore) { for (const k in c.etapas) if (c.etapas[k] < 0) c.etapas[k] = 0; ev.efectos.push({ c, tipo: 'limpia' }); }
       for (const q of a) {
@@ -263,7 +272,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     }
     for (const c of vivas([...A, ...B])) {
       for (const s of D.ordenEstados) if (estados.tiene(c, s) && estados.def(s).tick && !truco(c, 'inmortal')) { const base = estados.tic(c, s), d = rasgo?.residual?.(c, c.estados[s].marcaRasgo, base) ?? base, de = c.estados[s].de; c.vida = Math.max(0, c.vida - d); c.estados[s].paso++; evs.push({ tipo: 'estado', estado: s, c, dano: d }); if (de && de.vida > 0) { const v = Math.min(de.vidaMax - de.vida, d); if (v > 0) { de.vida += v; evs.push({ tipo: 'regenera', c: de, dano: v }); } } }
-      for (const k of D.ordenCampo) if (campo[k] > 0 && c.vida > 0 && estados.def(k).tick && !truco(c, 'inmortal') && !estados.def(k).immune_types?.some(t => c.tipos.includes(t))) { const d = estados.tic(c, k); c.vida = Math.max(0, c.vida - d); evs.push({ tipo: 'estado', estado: k, c, dano: d }); }
+      for (const k of D.ordenCampo) if (campo[k] > 0 && c.vida > 0 && estados.def(k).tick && !truco(c, 'inmortal') && !estados.def(k).immune_types?.some(t => c.tipos.includes(t)) && !hab.libraCampo(c, k)) { const d = estados.tic(c, k); c.vida = Math.max(0, c.vida - d); evs.push({ tipo: 'estado', estado: k, c, dano: d }); }
       const parte = hab.suma(c, 'round_end', 'heal_fraction', { campo }), cura = parte && c.vida > 0 ? Math.min(c.vidaMax - c.vida, Math.round(parte * c.vidaMax)) : 0;
       if (cura > 0) { c.vida += cura; evs.push({ tipo: 'regenera', c, dano: cura }); }
       if (c.vida > 0) { const ev = { efectos: [] }; reacciona(c, 'round_end', { campo }, ev, ['heal_fraction']); reacciona(c, 'low_hp', { campo }, ev); ev.efectos.push(...sale()); for (const q of ev.efectos) evs.push({ ...q, tipo: 'pasiva', que: q.tipo }); }
@@ -309,6 +318,8 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   const batalla = (jug, riv) => ({ campo: estados.campo(), lados: [[...jug], [...riv]] });
   const sitio = (b, c) => { for (const lado of [0, 1]) { const hueco = b.lados[lado].indexOf(c); if (hueco >= 0) return { lado, hueco }; } return {}; };
   const plano = (b, { c, ...g }) => ({ ...sitio(b, c), ...g });
+  // b.banca(c), opcional: si hay alguien en la reserva que pueda salir en lugar de c. Con ella, un objeto puede pedir relevos: ev.relevos = [{ lado, hueco, azar? }]
+  const conBanca = (b, f) => { banca = b.banca ?? null; try { return f(); } finally { banca = null; } }, huecos = (b, L) => L ? { relevos: L.map(g => plano(b, g)) } : {};
   // Ataques de los rivales para la ronda, por hueco: {ataque, objetivo} o null.
   const intenciones = b => b.lados[1].map(c => {
     if (!c || c.vida <= 0) return null;
@@ -324,15 +335,17 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   };
   // Trampas puestas en cada lado: dañan a quien sale a combatir ahí. { nombre: { fraction, type } }
   const trampasDe = (b, lado) => (b.trampas ??= [{}, {}])[lado];
-  const pisa = (b, c, ev) => { const { lado } = sitio(b, c); if (lado === undefined) return; for (const [nombre, t] of Object.entries(trampasDe(b, lado))) { const n = ev.efectos.length; resta(c, t.fraction * (t.type ? mult(t.type, c.tipos) : 1), ev); for (const e of ev.efectos.slice(n)) e.trampa = nombre; } };
+  const pisa = (b, c, ev) => { const { lado } = sitio(b, c); if (lado === undefined || hab.tiene(c, 'hazard_immunity')) return; for (const [nombre, t] of Object.entries(trampasDe(b, lado))) { if (t.type && hab.inmuneTipo(c, t.type, { campo: b.campo })) continue; const n = ev.efectos.length; resta(c, t.fraction * (t.type ? mult(t.type, c.tipos) : 1), ev); for (const e of ev.efectos.slice(n)) e.trampa = nombre; } };
   const actuarEn = (b, { lado, hueco, ataque, objetivo }) => {
     const c = b.lados[lado][hueco], otro = b.lados[1 - lado];
     if (!c) return null;
-    const ev = actuar(c, otro[objetivo], ataque, b.campo, { rivales: otro, aliados: b.lados[lado], trampas: [trampasDe(b, lado), trampasDe(b, 1 - lado)] });
+    const ev = conBanca(b, () => actuar(c, otro[objetivo], ataque, b.campo, { rivales: otro, aliados: b.lados[lado], trampas: [trampasDe(b, lado), trampasDe(b, 1 - lado)] }));
     if (!ev) return ev;
     const { c: _, quien, ...r } = ev;
-    return { ...r, lado, hueco, golpes: ev.golpes.map(g => plano(b, g)), efectos: ev.efectos.map(g => plano(b, g)) };
+    return { ...r, lado, hueco, golpes: ev.golpes.map(g => plano(b, g)), efectos: ev.efectos.map(g => plano(b, g)), ...huecos(b, ev.relevos) };
   };
+  // ¿La sujeta algo? Un estado con no_switch, salvo que lleve algo para soltarse
+  const sujeta = c => estados.activos(c).some(s => estados.def(s).no_switch) && !hab.tiene(c, 'free_switch');
   // Un golpe aplazado da un evento por criatura alcanzada, con {de: {lado, hueco}}.
   const cerrar = b => finRonda(b.lados[0], b.lados[1], b.campo).flatMap(e => e.golpes
     ? e.golpes.map(g => ({ tipo: e.tipo, ataque: e.ataque, de: sitio(b, e.c), ...plano(b, g) }))
@@ -349,6 +362,6 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     const quien = a.repite ? { ...c, racha: c.ultimo === id ? c.racha + 1 : 0 } : c;
     return blancos.map(x => ({ ...sitio(b, x), dano: truco(c, 'dano') ? x.vida : Math.round(media(a.dano.hits) * dano(quien, x, id, b.campo, { ...op, azar: false, critico: !!a.dano.always_crit, area: blancos.length > 1 ? C.multArea : 1 })), mult: !a.dano.ignores_ability && !a.dano.ignores_immunity && hab.inmuneTipo(x, tipo, { target: c, campo: b.campo }) ? 0 : eficaciaDe(a, a.dano, tipo, x) }));
   };
-  return { batalla, recarga, devuelve, llegada: (b, c) => { const { lado } = sitio(b, c), ev = llegada(c, lado === undefined ? [] : b.lados[1 - lado], b.campo); pisa(b, c, ev); return { ...ev, efectos: ev.efectos.map(g => plano(b, g)) }; }, intenciones, orden, actuar: actuarEn, finRonda: cerrar, prever, ordenar, decidir, mult, tirarGenes, factorGenes, crear, entrar, cambiarForma, coste, puede, descansa, daPP, ppQuedan, legales, campo: estados.campo, dano, ronda, intencion, probCaptura, provoca, aOscuras,
-    basico, valor, estados, nucleo: { actuar, finRonda, llegada } };
+  return { batalla, recarga, devuelve, llegada: (b, c) => { const { lado } = sitio(b, c), ev = conBanca(b, () => llegada(c, lado === undefined ? [] : b.lados[1 - lado], b.campo)); pisa(b, c, ev); return { ...ev, efectos: ev.efectos.map(g => plano(b, g)), ...huecos(b, ev.relevos) }; }, intenciones, orden, actuar: actuarEn, finRonda: cerrar, prever, ordenar, decidir, sujeta, mult, tirarGenes, factorGenes, crear, entrar, cambiarForma, coste, puede, descansa, daPP, ppQuedan, legales, campo: estados.campo, dano, ronda, intencion, probCaptura, provoca, aOscuras,
+    basico, valor, estados, pasivas: hab, nucleo: { actuar, finRonda, llegada } };
 }
