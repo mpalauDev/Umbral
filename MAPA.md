@@ -47,6 +47,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Escena de abrir un cofre: colores por clase, luces, rayos y ruleta / cartas que giran al elegir reliquia, mecha o mejora de cofre | `interfaz/cofre.js` (`escenaCofre`, `repartoCartas`) y `.css`; se reparte y se llama en `openChest` de `nucleo/game.js`; sonidos, `audio/premios.js` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
+| Profesor que te recibe en la primera sala: qué dice, cuándo y cómo se llama su sala / nombre y dibujo / reglas | `guia` en `roguelike/mundos.json` / `profesor` en `entrenadores/fichas.json` y `entrenadores/sprites/profesor*.png` / `roguelike/guia.js`; la caja de diálogo, `interfaz/dialogo.js` | |
+| Ambiente de la primera sala de una planta; que sus dos ambientes salgan en orden | `temaInicio` y `enOrden` en `roguelike/plantas.json` | código |
+| Objetivo de la planta (la medalla que te falta), arriba a la izquierda | `objetivo` en `roguelike/guia.js`; se pinta en `hud` de `interfaz/ui.js` | |
 | Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
 | Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
 | Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
@@ -93,6 +96,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
+| Rarezas (los secretos escondidos): cuáles hay, pistas y textos / cuándo saltan y qué enseñan. **Destripan el juego: no se lo cuentes a quien quiera descubrirlos** | `roguelike/rarezas.js` / `interfaz/rarezas.js` y `.css` (`pasaRarezas`, al final de cada `step` de `nucleo/game.js`); la lista de encontradas sale en `refugio/records.js` | |
 | Nombre del personaje y de lo que capturas: qué letras valen y cuántas / cuándo se piden / pantalla | `roguelike/nombres.js` / `pideNombres` (la llama `leave` en `refugio/hub.js`) y `bautiza` en `nucleo/game.js` / `nombra` en `interfaz/ui.js` | |
 | Modo trucos: cuáles hay y qué hacen / panel y botón «···», siempre visible mientras se desarrolla | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |

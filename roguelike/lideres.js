@@ -33,3 +33,6 @@ export function reubica(meta, plantas) {
   if (q?.id) { const i = de(q.id); if (i < 0) { meta.ceniza = (meta.ceniza || 0) + (q.run?.ceniza || 0); delete meta.partida; n++; } else if (i !== q.run.planta) { q.run.planta = i; delete q.run.vista; delete q.run.rescate; n++; } }
   return n > 0;
 }
+// Frases del guía (guia, en mundos.json). rellena: cambia {hueco} por su valor. charla: lo que dice si le hablas, según tus medallas; cada fila vale desde "desde", y "fin" cuando has terminado su mundo
+export const rellena = (t, H) => t.replace(/\{(\w+)\}/g, (q, k) => H[k] ?? q);
+export const charla = (G, medallas, fin = false) => fin && G.fin?.length ? G.fin : G.charla.filter(q => medallas >= q.desde).at(-1).frases;

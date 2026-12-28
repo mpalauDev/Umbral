@@ -70,7 +70,7 @@ export const Mazmorra = {
     R.mapa = this.pv.mapa; R.mapa.conocidas = this.salasSabidas(piso); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
     this.mini ||= new Minimapa(document.querySelector('#ui'), () => { if (this.menu.puede()) this.abrirMapa(); }); this.mini.cam = null; for (const e of Object.values(this.mini.ico)) e.remove(); this.mini.ico = {};
     this.followers(); this.gfx.target.copy(h).addScaledVector(BACK, 1.3); this.gfx.zoom = this.gfx.zE; this.ui.hud(); this.music('exploracion');
-    this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>Espacio</kbd> para dar un golpe de farol'); await cartel; await this.aterriza(); await this.eligeSalida(); this.mode = 'explore';
+    this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>Espacio</kbd> para dar un golpe de farol'); await cartel; await this.aterriza(); await this.recibeGuia(); await this.eligeSalida(); this.mode = 'explore';
   },
   // Las salas que salen en el mapa nada más llegar
   salasSabidas(piso) { return piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.planoEntero || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo))).map(s => s.id); },
@@ -113,7 +113,7 @@ export const Mazmorra = {
     this.allies.forEach((a, i) => { if (hostil && !this.clear || Math.hypot(a.pos.x - h.x, a.pos.z - h.z) > 5) { a.pos.copy(h).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); } });
     if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.tipo !== 'guarida' && s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || (s.tipo === 'guardian' ? 'No lo despiertes' : s.nombre)); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
     if (nueva && s.voz !== undefined) this.monta_voz(s, r);
-    if (nueva) this.escucha(r);
+    if (nueva) this.escucha(r); if (s.tipo === 'inicio') this.ponGuia(s, r, nueva);
     this.puntos = R.puntos[s.id] || []; if (r.zona) this.entraZona(s, r, nueva); else for (const a of this.allies) a.alza = 0; if (!this.clear && !r.zona) this[`rivales_${s.tipo}`]?.(s, r); this.ui.hud(); if (hostil && !this.clear && enlace !== null) this.cierraPaso(s, r, enlace, s.tipo === 'zona' ? 'Las rejas se cierran' : undefined); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
   },
 
@@ -153,7 +153,7 @@ export const Mazmorra = {
   },
   // Tras un muro hueco: provisiones, un altar o un trato (piso.secreta en partida.json)
   monta_secreta(s, r) {
-    const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
+    const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); this.fiesta(s, r); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
     if (q === 'alijo') { this.daBolas(K.alijo.bolas * doble, p); this.daLlaves(K.alijo.llaves * doble, p); this.gana(K.alijo.ceniza * doble, p); return; }
     if (doble > 1) this.gana(K.alijo.ceniza, p);
     if (q === 'santuario') return this.monta_altar(s, r);

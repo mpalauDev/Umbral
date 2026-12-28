@@ -185,14 +185,14 @@ export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
 // guardian: si hay sala de guardián. guarida: la barrera que cierra la guarida de los bandidos ('cerradura', 'rocas'...), o '' si no hay.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
   while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos, guardian, guarida); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
-  const [t1, t2 = t1] = R.baraja(temas);
+  const azarosos = R.baraja(temas), [t1, t2 = t1] = enOrden ? temas : azarosos; // se baraja siempre, para que el resto del piso salga igual
   const salas = nodos.map(n => {
     const c = S[n], ci = (c.w - 1) >> 1, cj = (c.h - 1) >> 1, [x, z] = mundo(c.i + ci, c.j + cj), props = [];
     c.v.filas.forEach((l, j) => [...l].forEach((ch, i) => { if (c.v.alturas ? 'Ooafjrs'.includes(ch) : ch !== '#' && ch !== '.') props.push({ t: ch, x: (i - ci) * T, z: (j - cj) * T }); }));
@@ -213,6 +213,7 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   const lejos = de.j.prof;
   for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;
+  if (temaInicio) de.i.tema = temaInicio;
   // bichos salvajes: tantos por sala como diga cuantos(k), con k de 0 (entrada) a 1 (jefe), y distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
   if (criaturas.length) {
     // cada hueco es un sorteo aparte: la probabilidad es la del peso, sin repetir dentro de la misma sala
