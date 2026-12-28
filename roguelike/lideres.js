@@ -23,8 +23,6 @@ export function gruposDe(K, ids, i, rnd) {
   // La primera sala de entrenador de la partida es siempre de uno: ahí se aprende
   if (i === 0 && ids.length > 1) { S[ids[0]] = 1; } const libres = solas.filter(id => i || id !== ids[0]); let faltan = G.minimo - ids.filter(id => S[id] > 1).length; while (faltan-- > 0 && libres.length) S[libres.splice(Math.floor(rnd() * libres.length), 1)[0]] = cuantos(); return S;
 }
-// Cuántas salas de hierba alta tiene la planta i de la partida
-export const salvajesDe = (K, i, rnd) => i === 0 || rnd() < K.salvajes.dos ? 2 : 1;
 // La suerte de una sala de hierba: una fila de salvajes.suerte
 export const suerteDe = (K, rnd) => { const L = K.salvajes.suerte; return L[sortea(L.map((_, i) => i), L.map(s => s.peso), rnd)]; };
 

@@ -25,8 +25,7 @@
   "equipo": 2, "multVida": 0.6, "multAtaque": 0.8
  },
  "salvajes": {
-  "nota": "Salas de hierba alta por planta: siempre dos en la primera; en las demás, una o dos (dos: probabilidad de que sean dos). suerte: se sortea en cada sala por peso. raras: solo entran criaturas raras en el primer hueco. marcada: además lleva marca segura.",
-  "dos": 0.6,
+  "nota": "Hierba alta: hay una sala al empezar cada planta y matas dentro de algunas zonas. suerte: se sortea en cada sala por peso. raras: solo entran criaturas raras en el primer hueco. marcada: además lleva marca segura.",
   "suerte": [
    {"id": "normal", "peso": 70},
    {"id": "rara", "peso": 23, "raras": true, "titulo": "¡Rastro raro!", "color": "#58b4f8"},
