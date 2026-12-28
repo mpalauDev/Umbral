@@ -1,10 +1,10 @@
 // Lo que se consulta en mitad de un combate: la ficha de una criatura del campo (estados, subidas y bajadas, datos) y cómo tienes mejorada una especie salvaje.
 // Solo dibuja. Las reglas están en motor/ y el progreso de cada especie, en criaturas/progreso.js.
 import { icon, TC, TN } from './icons.js';
-import { arte, dibujoDe } from './menu-arte.js';
+import { arte, dibujoDe, escena } from './menu-arte.js';
 import { etapa, STATS } from '../motor/estadisticas.js';
-import { TXT } from './ui.js';
-const STAT = { vida: 'Vida', ataque: 'Ataque', defensa: 'Defensa', ataqueEsp: 'Atq. esp.', defensaEsp: 'Def. esp.', velocidad: 'Velocidad' };
+import { deQuien } from './ui.js';
+import { STAT, CAT, COLCAT, pil, signo, tipoDe, detalle, debilidades, efectos } from './ficha-ui.js';
 const CIFRA = { ataque: 'atk', defensa: 'def', ataqueEsp: 'ate', defensaEsp: 'dfe', velocidad: 'vel' }, OTRAS = { precision: 'Precisión', evasion: 'Evasión' };
 const pct = m => `${Math.abs(Math.round((m - 1) * 100))}%`, rondas = n => n === 1 ? 'queda 1 ronda' : `quedan ${n} rondas`;
 
@@ -34,7 +34,7 @@ function cifras(c, saber, tuya) {
 // Los cuatro huecos de movimientos, con los PP que quedan. Los vacíos se ven vacíos
 export function huecos(g, c, { pp = true, saber = true } = {}) {
   const { D, M } = g, n = g.prog.K.partida.ataquesMax, L = c.ataques.filter(a => a !== D.basico);
-  return `<div class="fmv">${Array.from({ length: Math.max(n, saber ? L.length : 0) }, (_, i) => { const id = L[i]; if (!saber) return '<div class="no">?</div>'; if (!id) return '<div class="no">Hueco libre</div>'; const a = D.ataques[id], t = a.tipo === 'propio' ? c.tipoGolpe : a.tipo; return `<div style="--c:${TC[t]}">${icon(t, TC[t], 2)}<b>${a.nombre}</b>${a.pp ? `<small>${pp ? `${M.ppQuedan(c, id)}/` : ''}${a.pp} PP</small>` : ''}<p>${TXT[id] || ''}</p></div>`; }).join('')}</div>`;
+  return `<div class="fmv">${Array.from({ length: Math.max(n, saber ? L.length : 0) }, (_, i) => { const id = L[i]; if (!saber) return '<div class="no">?</div>'; if (!id) return '<div class="no">Hueco libre</div>'; const a = D.ataques[id], t = tipoDe(D, id, c); return `<div style="--c:${TC[t]}"><i class="tq">${icon(t, '#fffaf0', 2)}</i><b>${a.nombre}</b><span title="${CAT[a.categoria]}">${icon(a.categoria, COLCAT[a.categoria], 1.5)}${a.potencia ? Math.round(a.potencia) : '–'}</span><small>${a.pp ? `${pp ? `${M.ppQuedan(c, id)}/` : ''}${a.pp} PP` : ''}</small></div>`; }).join('')}</div>`;
 }
 
 // Cuánto has mejorado una especie: null si no le has puesto nada
@@ -53,8 +53,22 @@ function tuVersion(g, c) {
 export function ficha(ui, b, u) {
   const g = ui.g, { D } = g, c = u.c, foe = u.l === 1, saber = !foe || g.tengo(c.id), salvaje = foe && !c.jefe && !c.entrenador, h = D.habilidades[c.habilidad], o = c.objeto && g.menu.def(c.objeto), E = encima(g, b, u), campo = Object.keys(b.field).filter(k => b.field[k] > 0);
   let tuya = null; if (salvaje && saber) tuya = g.mio(c.id, c.nivel, { naturaleza: c.naturaleza, marca: c.marca });
-  return `<div class="cab" style="--c:${TC[c.tipos[0]]}"><img src="${ui.pt(c.id)}" alt=""><div><h2>${c.nombre}</h2><p>${c.tipos.map(t => `<span class="ty" style="--c:${TC[t]}">${icon(t, TC[t])}${TN[t]}</span>`).join('')} Nv ${c.nivel}</p><div class="hp"><u class="${c.vida / c.vidaMax < .25 ? 'lo' : c.vida / c.vidaMax < .5 ? 'md' : ''}" style="width:${c.vida / c.vidaMax * 100}%"></u><em>${c.vida}/${c.vidaMax}</em></div></div><button class="xx" data-cierra aria-label="Cerrar">×</button></div>
+  return `<div class="cab" style="--c:${TC[c.tipos[0]]};background-image:url(${escena(TC[c.tipos[0]], TC[c.tipos[1] ?? c.tipos[0]], 300)})"><div><h2>${c.nombre}</h2><p>${c.tipos.map(pil).join('')}<span>${c.mote ? `${ui.g.D.criaturas[c.id].nombre}, ` : ''}Nv ${c.nivel}</span></p><div class="hp"><u class="${c.vida / c.vidaMax < .25 ? 'lo' : c.vida / c.vidaMax < .5 ? 'md' : ''}" style="width:${c.vida / c.vidaMax * 100}%"></u><em>${c.vida}/${c.vidaMax}</em></div></div><img src="${ui.pt(c.id)}" alt=""><button class="xx" data-cierra aria-label="Cerrar">×</button></div>
     <div class="cols"><div><h3>Ahora mismo</h3>${E || campo.length ? `<ul class="enc">${E}${campo.map(k => { const d = g.M.estados.def(k); return linea(d.display.icon || 'ojo', d.display.color || '#ffe08a', d.name, queHace(d, g.M) || 'Afecta a todo el campo', rondas(b.field[k])); }).join('')}</ul>` : '<p class="nt">Nada: ni estados ni protecciones.</p>'}
-    <h3>Características</h3>${cifras(c, saber, tuya)}${saber ? '' : '<p class="nt">Verás sus números cuando captures una.</p>'}</div>
+    <h3>Características</h3>${cifras(c, saber, tuya)}${saber ? '' : '<p class="nt">Verás sus números cuando captures una.</p>'}<h3>Daño que recibe</h3>${debilidades(g, c.tipos)}</div>
     <div><h3>Movimientos</h3>${huecos(g, c, { saber })}<h3>Habilidad</h3><p>${!saber ? '?' : h ? `<b>${h.nombre}</b> ${h.texto}` : 'Ninguna'}</p>${o && saber ? `<p>${arte(dibujoDe(o), 2)} <b>${o.nombre}</b> ${o.texto}</p>` : ''}${salvaje ? tuVersion(g, c) : ''}</div></div>`;
+}
+
+// Lo que se despliega en combate al pasar el ratón por un movimiento: sus datos y, contra cada rival, cuánto le haría
+export function masDetalle(ui, b, u, id) {
+  const g = ui.g, { M, D } = g, c = u.c, a = D.ataques[id], t = b.type(u, id), F = b.F, vistos = new Set(), L = F.flatMap(f => M.prever(b.b, { lado: 0, hueco: u.i, ataque: id, objetivo: f.i })).filter(p => p.lado === 1 && !vistos.has(p.hueco) && vistos.add(p.hueco));
+  const frase = m => m === 0 ? 'No le afecta' : m > 1.05 ? `Muy eficaz ${signo(m)}` : m < .95 ? `Poco eficaz ${signo(m)}` : 'Daño normal';
+  const contra = L.map(p => { const f = b.L[1][p.hueco].c, n = p.mult ? Math.min(f.vida, p.dano) : 0, q = v => v / f.vidaMax * 100; return `<div class="ct1"><img src="${ui.pt(f.id)}" alt=""><div><span>${f.nombre} <em class="${p.mult > 1.05 ? 'up' : p.mult < .95 ? 'dn' : ''}">${frase(p.mult)}</em></span><div class="gol"><i style="width:${q(f.vida)}%"></i><u style="left:${q(f.vida - n)}%;width:${q(n)}%"></u></div></div><b>${p.mult ? p.dano : 0}<small>${!p.mult ? '' : p.dano >= f.vida ? 'La debilita' : `${Math.round(p.dano / f.vida * 100)}% de su vida`}</small></b></div>`; }).join('');
+  const propio = a.potencia && c.tipos.includes(t) && D.combate.multPropio > 1 ? `<p class="prp">${icon(t, TC[t], 1.5)}Es de su tipo: pega un ${Math.round((D.combate.multPropio - 1) * 100)}% más</p>` : '';
+  return detalle(g, id, { ...c, tipoGolpe: a.tipo === 'propio' ? t : c.tipoGolpe }, a.pp && id !== D.basico ? M.ppQuedan(c, id) : undefined, `${contra ? `<div class="cts">${contra}</div>` : ''}${propio}`);
+}
+// Aprender un movimiento con los huecos llenos: el nuevo arriba, y debajo los que ya sabe para elegir cuál se va. data-v: su posición; -1, ninguno
+export function aprender(ui, c, id) {
+  const g = ui.g, D = g.D, L = c.ataques.slice(1);
+  return `<div class="fj apr"><h2>${deQuien(c, 1)}${c.nombre} quiere aprender ${D.ataques[id].nombre}</h2><div class="nue">${detalle(g, id, c)}</div><p>Ya sabe ${L.length} movimientos. ¿Cuál olvida?</p><div class="olv">${L.map((a, i) => { const x = D.ataques[a], t = tipoDe(D, a, c); return `<button data-v="${i + 1}" data-k="${i + 1}" style="--c:${TC[t]}"><i class="tq">${icon(t, '#fffaf0', 2.5)}</i><span class="nb"><kbd>${i + 1}</kbd>${x.nombre}</span><span class="nd2">${icon(x.categoria, COLCAT[x.categoria], 1.5)}${CAT[x.categoria]}<b>Pot. ${x.potencia ? Math.round(x.potencia) : '–'}</b><b>${x.precision ? `${x.precision}%` : 'No falla'}</b><b>${x.pp ?? '–'} PP</b></span>${efectos(g, a, c)}</button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="${L.length + 1}">No aprenderlo (${L.length + 1})</button></div>`;
 }

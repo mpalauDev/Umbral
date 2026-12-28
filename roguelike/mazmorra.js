@@ -5,23 +5,26 @@ import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { chest, bonfire, altar } from '../escenario/world.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
-import { icon } from '../interfaz/icons.js';
+import { icon, TC, TN } from '../interfaz/icons.js';
 import { generarPiso, refuerzoEn } from './pisos.js';
 import { pesosDe, idZona, sortea, dentro, tramoDe, avanceDe, cifrasDe, aTono, modera } from './zonas.js';
 import { temasDe } from '../escenario/estilos.js';
 import { plantaMata } from '../escenario/mata.js';
 import { PisoVivo } from '../escenario/piso-vivo.js';
+import { Fauna } from '../escenario/fauna.js';
 import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
-import { salvajesDe } from './lideres.js';
+import { encuentro, durezaEn } from './equilibrio.js';
 import { sorteaBola } from './bolas.js';
+import { ofrece as ofreceDiscos } from './discos.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'La Capitana', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro' };
-const PUERTA = { inicio: 'Entrada', captura: 'Captura', entrenador: 'Entrenador', capitan: 'Capitana', tesoro: 'Tesoro', tienda: 'Tienda', hoguera: 'Hoguera', secreta: 'Secreta', altar: 'Altar', boveda: 'Cámara sellada', encuentro: 'Encuentro' };
-const ICONO = { inicio: 'farol', captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', secreta: 'ojo', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo' };
+const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'Rival de élite', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián dormido', guarida: 'Guarida de bandidos' };
+const PUERTA = { inicio: 'Entrada', captura: 'Captura', entrenador: 'Entrenador', capitan: 'Élite', tesoro: 'Tesoro', tienda: 'Tienda', hoguera: 'Hoguera', secreta: 'Secreta', altar: 'Altar', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián', guarida: 'Guarida' };
+const ICONO = { inicio: 'bola', captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', secreta: 'ojo', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo', zona: 'escalera', guardian: 'jefe', guarida: 'jaula' };
+const MAPA = { tienda: 1, hoguera: 2, altar: 2, tesoro: 3, jefe: 3 }; // desde qué nivel del talento «Buen mapa» se sabe dónde está cada sala
 const PUNTO0 = 10;   // las etiquetas 0 a 9 son de puertas; desde aquí, de cosas con las que se interactúa
 const PUNTOS = 8;    // cuántas de esas pueden verse a la vez
 const BLOQUEO = 19;  // la del paso bloqueado que tengas cerca
@@ -58,21 +61,34 @@ export const Mazmorra = {
 
   // continua: se retoma una partida guardada en la entrada de esta planta
   async bajar(continua = false) {
-    const R = this.run, D = this.D, P = this.planta, S = D.partidaDemo.starters, pesos = this.pesosSalvajes(), W = Object.keys(pesos), h = this.hero.position; this.mode = 'trans';
+    const R = this.run, D = this.D, P = this.planta, pesos = this.pesosSalvajes(), W = Object.keys(pesos), h = this.hero.position; this.mode = 'trans';
     if (this.gfx.wipe > 0) { this.gfx.wipeAt = h.clone().setY(1); await this.tween(.32, t => { this.gfx.wipe = 1 - t; }); }
+    if (!continua && R.planta > R.desde) { this.suceso('planta', { rapida: R.seg - (R.entro || 0) < 480 }); const k = this.favor('fiambrera') / 100; if (k) this.cura(k); } if (!continua) R.entro = R.seg;
     if (!continua) await this.cuentaMundo(); const cartel = this.ui.bajada(); await new Promise(r => setTimeout(r, 30)); // que el cartel se pinte antes de trabajar
-    if (!continua) for (const c of this.team) this.M.descansa(c); if (!continua) this.daLlaves((this.don('llave_por_planta')?.valor || 0) + (this.has('llavero_viejo') && R.planta ? 1 : 0)); this.guardaPartida();
-    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P, D.estilos[P.estilo]), criaturas: W, salvajes: salvajesDe(D.gimnasios, this.recorrido.i, rng(R.seed + R.planta * 7919 + 3)), primeras: R.planta ? [] : R.sts.map(s => S[s].primera.filter(i => !R.sts.includes(i) && W.includes(i))), pesos, cuantos: k => Math.min(D.partidaDemo.enemigos.max, 2 + this.riesgo('rivales') + refuerzoEn(D.partidaDemo.enemigos.captura, k) + Math.floor(R.planta * D.partidaDemo.enemigos.porPlanta)), barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: this.lider ? [] : (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
+    if (!continua) for (const c of this.team) this.M.descansa(c); if (!continua) this.daLlaves((this.don('llave_por_planta')?.valor || 0) + (this.has('llavero_viejo') && R.planta ? 1 : 0)); if (!continua && R.planta !== R.desde) this.daCorazones(D.piso.heroe.porPlanta); this.guardaPartida();
+    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P, D.estilos[P.estilo]), criaturas: W, guardian: this.recorrido.i % 2 === 1, guarida: this.barreraGuarida(), pesos, barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: this.lider ? [] : (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
     // El equipo se espera; el resto de criaturas del piso llegan de una en una mientras exploras
     const suyas = this.ponLider(piso); R.jefe = piso.salas.find(s => s.tipo === 'jefe').criatura ?? null; if (R.jefe) R.jefes.push(R.jefe); await necesita(this.team.map(c => c.id));
     (async () => { const L = [...piso.salas.filter(s => s.criaturas).sort((a, b) => a.prof - b.prof).flatMap(s => s.criaturas), ...suyas, ...(R.jefe ? [R.jefe, ...this.datosJefe(R.jefe).escolta.criaturas] : []), ...Object.values(D.entrenadores.lista).flatMap(t => t.criaturas.length > 12 ? [] : this.caben(t.criaturas).slice(0, 12))]; for (const id of L) { if (this.run !== R) return; await necesita([id]); await new Promise(r => setTimeout(r, 60)); } })();
-    this.ponEntrenadores(piso); this.ponVoces(piso); this.salir(); this.dropRoom(); this.clearActors(); R.hecho = {}; R.puntos = {}; this.lampMul = 1; this.gfx.dim = this.base = 1; this.gfx.sat = 1.08; this.destino = null; h.set(0, 0, 0); this.hero.rotation.y = -Math.PI * .75; this.heroSpd = 0;
-    this.pv = new PisoVivo({ piso, gfx: this.gfx, fx: this.fx, sabe: s => this.sabe(s), opcional: D.piso.captura.opcional, alMover: (dx, dz) => this.desplaza(dx, dz), alEntrar: (s, r, enlace, nueva) => this.alEntrar(s, r, enlace, nueva), alDescubrir: (s, tipo) => { snd(tipo === 'cerradura' ? 'cofre' : tipo === 'sello' ? 'curar' : tipo === 'zarzas' ? 'llamarada' : 'golpe'); snd('reliquia', { gain: .6 }); this.gfx.shake = .3; if (tipo && tipo !== 'cerradura') R.atajos++; this.ui.room('', tipo ? BARRERA[tipo].hecho : 'Has encontrado un pasadizo'); }, rompe: tipo => this.abreBarrera(tipo), alChocar: (d, tipo) => { snd('muro'); this.ui.float(d.pos.clone().setY(2), BARRERA[tipo].no, '#ffb0a0'); } });
-    R.mapa = this.pv.mapa; R.mapa.conocidas = piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.planoEntero || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo))).map(s => s.id); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
+    R.hierba = null; this.ponEntrenadores(piso); this.ponVoces(piso); this.ponVecinos(piso); this.salir(); this.dropRoom(); this.clearActors(); R.hecho = {}; R.puntos = {}; this.lampMul = 1; this.gfx.dim = this.base = 1; this.gfx.sat = 1.08; this.destino = null; h.set(0, 0, 0); this.hero.rotation.y = -Math.PI * .75; this.heroSpd = 0; this.posa(h.clone());
+    this.pv = new PisoVivo({ piso, gfx: this.gfx, fx: this.fx, sabe: s => this.sabe(s), opcional: D.piso.captura.opcional, alMover: (dx, dz) => this.desplaza(dx, dz), alEntrar: (s, r, enlace, nueva) => this.alEntrar(s, r, enlace, nueva), alDescubrir: (s, tipo) => { this.suceso('paso', { tipo }); snd(tipo === 'cerradura' ? 'cofre' : tipo === 'sello' ? 'curar' : tipo === 'zarzas' ? 'llamarada' : 'golpe'); snd('reliquia', { gain: .6 }); this.gfx.shake = .3; if (tipo && tipo !== 'cerradura') R.atajos++; this.ui.room('', tipo ? BARRERA[tipo].hecho : 'Has encontrado un pasadizo'); }, rompe: tipo => this.abreBarrera(tipo), alChocar: (d, tipo) => { snd('muro'); this.ui.float(d.pos.clone().setY(2), BARRERA[tipo].no, '#ffb0a0'); } });
+    this.fauna = new Fauna(this.gfx, piso, D.criaturas, W.filter(i => !D.criaturas[i].formaDe)); R.mapa = this.pv.mapa; R.mapa.conocidas = this.salasSabidas(piso); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
     this.mini ||= new Minimapa(document.querySelector('#ui'), () => { if (this.menu.puede()) this.abrirMapa(); }); this.mini.cam = null; for (const e of Object.values(this.mini.ico)) e.remove(); this.mini.ico = {};
     this.followers(); this.gfx.target.copy(h).addScaledVector(BACK, 1.3); this.gfx.zoom = this.gfx.zE; this.ui.hud(); this.music('exploracion');
-    this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>Espacio</kbd> para dar un golpe de farol'); await cartel; await this.aterriza(); this.mode = 'explore';
+    this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>Espacio</kbd> para dar un golpe'); await cartel; await this.aterriza(); await this.eligeInicial(); await this.eligeSalida(); this.mode = 'explore';
   },
+  // Las salas que salen en el mapa nada más llegar
+  salasSabidas(piso) { return piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.planoEntero || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo) || (MAPA[s.tipo] ?? 9) <= this.talento('mapa'))).map(s => s.id); },
+  // Al empezar, ya dentro de la primera sala: la mejora de entrenador y lo que se haya comprado o ganado para la salida (run.salida). Se guarda al acabar, así que quien salga a medias vuelve a elegir
+  async eligeSalida() {
+    const R = this.run, S = R.salida; if (!S) return; this.mode = 'choice';
+    for (let i = 0; i < S.mejoras; i++) await this.eligeMejora(); for (let i = 0; i < S.reliquias; i++) await this.relic('Reliquia de salida'); for (let i = 0; i < S.mechas; i++) await this.eligeMecha('Mecha de salida');
+    delete R.salida; const m = R.mapa; m.conocidas = [...new Set([...m.conocidas, ...this.salasSabidas(m.piso)])];
+    // El jefe de esta planta ya está sorteado: si se quedara apuntado, al continuar tocaría otro
+    const J = R.jefes; if (R.jefe) R.jefes = J.slice(0, -1); this.guardaPartida(); R.jefes = J; this.ui.hud();
+  },
+  // ¿Es el primer combate y solo llevas la inicial? Entonces la sala es para elegir y conseguir a la segunda
+  get segunda() { return !!this.run?.first && !this.run.dos && this.team.length === 1; },
   // Llegada a una planta: se abre el telón, la farolera cae con el farol por delante y sus criaturas aparecen a los lados
   async aterriza() {
     const h = this.hero.position, A = this.allies.filter(Boolean); for (const a of A) a.vis = false; h.y = 7; snd('fallo', { rate: .6, gain: .6 }); this.heroCast = 1; const cae = this.tween(.62, t => { h.y = 7 * (1 - t * t); }); await Promise.all([this.abreTelon(), cae]); h.y = 0; this.heroCast = 0;
@@ -83,12 +99,12 @@ export const Mazmorra = {
   nivelSala() { return this.level() + (this.planta.nivelExtra || 0) + this.riesgo('nivel_rival'); },
   async abreTelon() { this.gfx.wipeAt = this.hero.position.clone().setY(1); await this.tween(.42, t => { this.gfx.wipe = t; }); this.gfx.wipeAt = null; },
   // Fin de la partida: fuera el piso entero. La sala siguiente la pone setRoom, con su tema
-  salir() { if (!this.pv) return; this.sinEtiquetas(); this.clearActors(); this.pv.destruir(); this.pv = null; this.room = null; this.puntos = []; this.ui.tip(''); this.mini?.mostrar(false); },
+  salir() { if (!this.pv) return; this.sinEtiquetas(); this.clearActors(); this.pv.destruir(); this.pv = null; this.fauna?.destruir(); this.fauna = null; this.room = null; this.puntos = []; this.ui.tip(''); this.mini?.mostrar(false); },
   sinEtiquetas() { (this.ui.dt || []).forEach((_, i) => this.ui.doorTag(i)); },
 
   // La sala actual siempre está en (0, 0): al cruzar se desplaza todo lo que está suelto en el mundo
   desplaza(dx, dz) {
-    const f = p => { p.x -= dx; p.z -= dz; }, fx = this.fx, D = this.destino; f(this.hero.position); if (D) { if (D.p) f(D.p); D.t = 0; } f(this.gfx.target); if (this.gfx.wipeAt) f(this.gfx.wipeAt); for (const a of this.actors) { f(a.pos); a.m.position.x -= dx; a.m.position.z -= dz; } for (const q of this.ghosts) f(q.s.position);
+    const f = p => { p.x -= dx; p.z -= dz; }, fx = this.fx, D = this.destino; for (const p of this.rastro || []) f(p); if (this.seguro) f(this.seguro); f(this.hero.position); this.fauna?.desplaza(dx, dz); if (D) { if (D.p) f(D.p); D.t = 0; } f(this.gfx.target); if (this.gfx.wipeAt) f(this.gfx.wipeAt); for (const a of this.actors) { f(a.pos); a.m.position.x -= dx; a.m.position.z -= dz; } for (const q of this.ghosts) f(q.s.position);
     for (const p of fx.P) { f(p); if (p.x0 !== undefined) { p.x0 -= dx; p.z0 -= dz; } } for (const l of fx.lights) f(l.p); for (const q of fx.quads) if (q.on && q.o.d < 1e8) f(q.m.position);
   },
   // Los rivales de la sala que dejas se deshacen
@@ -96,18 +112,19 @@ export const Mazmorra = {
   aparece(a) { this.tween(.4, t => { a.dis = 1 - t; }); a.home = a.pos.clone(); return a; },
 
   alEntrar(s, r, enlace, nueva) {
+    this.renueva(s);
     const R = this.run, h = this.hero.position, hostil = this.pv.hostil(s.id); this.room = r; r.spec.tr = s.tr; this.sinEtiquetas(); if (enlace !== null) this.ui.tip(''); this.despide(); this.clear = !!R.hecho[s.id]; R.i = R.mapa.visitadas.length - 1;
     const dark = nueva && (R.dark || !!this.riesgo('oscuras')) && s.tipo !== 'inicio'; if (dark) R.dark = false; this.base = dark ? .35 : 1; setDark(dark);
     this.allies.forEach((a, i) => { if (hostil && !this.clear || Math.hypot(a.pos.x - h.x, a.pos.z - h.z) > 5) { a.pos.copy(h).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); } });
-    if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || s.nombre); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
+    if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.tipo !== 'guarida' && s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || (s.tipo === 'guardian' ? 'No lo despiertes' : s.nombre)); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
     if (nueva && s.voz !== undefined) this.monta_voz(s, r);
-    if (nueva) { this.escucha(r); salaRevelada(this); }
-    this.puntos = R.puntos[s.id] || []; if (!this.clear) this[`rivales_${s.tipo}`]?.(s, r); this.ui.hud(); if (hostil && !this.clear && enlace !== null) this.cierraPaso(s, r, enlace); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
+    if (nueva) { this.escucha(r); salaRevelada(this); } if (s.tipo === 'inicio') this.ponGuia(s, r, nueva); if (nueva && s.tipo === 'inicio') this.ponTunel(s, r);
+    this.puntos = R.puntos[s.id] || []; if (r.zona) this.entraZona(s, r, nueva); else for (const a of this.allies) a.alza = 0; if (!this.clear && !r.zona) this[`rivales_${s.tipo}`]?.(s, r); this.ponVecino(s, r); if (nueva) this.llenaVasijas(s, r); if (nueva && s.tipo !== 'inicio') this.suceso('sala', { tipo: s.tipo }); this.ui.hud(); if (hostil && !this.clear && enlace !== null) this.cierraPaso(s, r, enlace, s.tipo === 'zona' ? 'Las rejas se cierran' : undefined); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
   },
 
   // La puerta por la que has entrado cae detrás de ti. No se vuelve a abrir hasta acabar con quien hay dentro
-  cierraPaso(s, r, enlace) {
-    const d = r.doors.find(q => q.puerta.enlace === enlace); snd('puerta'); snd('golpe', { gain: .5, delay: .18 }); this.gfx.shake = Math.max(this.gfx.shake, .16); if (d) { this.fx.dust(d.pos, 18, 2.2); if (s.tipo !== 'jefe') this.ui.float(d.pos.clone().setY(2.2), 'La puerta se cierra', '#ffb0a0'); }
+  cierraPaso(s, r, enlace, texto = 'La puerta se cierra') {
+    const d = r.doors.find(q => q.puerta.enlace === enlace); snd('puerta'); snd('golpe', { gain: .5, delay: .18 }); this.gfx.shake = Math.max(this.gfx.shake, .16); if (d) { this.fx.dust(d.pos, 18, 2.2); if (s.tipo !== 'jefe') this.ui.float(d.pos.clone().setY(2.2), texto, '#ffb0a0'); }
   },
 
   // ---------- lo que hay en cada sala
@@ -119,10 +136,10 @@ export const Mazmorra = {
   // Un cofre de la clase dada (piso.cofres en partida.json). El de madera se abre al acercarse; los que piden algo, al usarlos
   cofre(s, r, clase) {
     const K = this.D.piso.cofres[clase], p = V(-.6, 0, -.6), c = chest(r.group, clase), pide = K.llaves || K.vida; c.g.position.copy(p); r.colliders.push({ x: p.x, z: p.z, r: .8 }); const l = this.luz(r, V(-.2, 1.2, -.2), { maldito: [1.4, .3, .55], hierro: [.6, .9, 1.4] }[clase] || [1.3, 1, .4], 5, 1.2, 1);
-    const cuesta = () => K.llaves ? this.mecha('paso') >= 4 ? 'se abre solo' : `${icon('llave', this.run.llaves < K.llaves ? '#ff8a7a' : '#ffd45a', 2)}${K.llaves}` : `cuesta un ${Math.round(K.vida * 100)}% de vida`, q = { p, y: 1.9, cerca: pide ? 1.95 : 1.75, solo: !pide, lejos: 6, go: () => {
-      if (K.llaves && !this.abreBarrera('cerradura')) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), 'Necesitas una llave', '#ffb0a0'); return; } if (K.vida && !this.has('diente_de_cofre')) this.pagaVida(K.vida); this.quita(s); return this.openChest(c, l, K);
+    const cuesta = () => K.llaves ? this.mecha('paso') >= 4 || this.ganzua() ? 'se abre sin llave' : `${icon('llave', this.run.llaves < K.llaves ? '#ff8a7a' : '#ffd45a', 2)}${K.llaves}` : `cuesta un ${Math.round(K.vida * 100)}% de vida`, q = { p, y: 1.9, cerca: pide ? 1.95 : 1.75, solo: !pide, lejos: 6, go: () => {
+      if (K.llaves && !this.abreBarrera('cerradura')) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), 'Necesitas una llave', '#ffb0a0'); return; } if (K.vida && !this.has('diente_de_cofre')) this.pagaVida(K.vida); this.quita(s); return this.openChest(c, l, K, clase);
     } }; if (pide) q.html = () => `${icon(K.llaves ? 'cofre' : 'jefe', K.llaves ? '#9ae0ff' : '#ff5a8a', 2)}<b>${K.nombre}</b><span>${K.vida && this.has('diente_de_cofre') ? 'ya no te hace daño' : cuesta()}</span>`; this.run.puntos[s.id] = [q];
-    if (pide) this.ensenaAviso('cofre_' + clase, K.llaves ? 'Un cofre de hierro pide una llave. Las sueltan la Capitana, algunas vasijas y la tienda.' : 'Un cofre maldito te quita vida al abrirlo, pero siempre guarda una mecha.');
+    if (pide) this.ensenaAviso('cofre_' + clase, K.llaves ? 'Un cofre de hierro pide una llave. Las sueltan los rivales de élite, algunas vasijas y la tienda.' : 'Un cofre maldito te quita vida al abrirlo, pero siempre guarda una mecha.');
   },
   monta_tesoro(s, r) {
     const K = this.D.piso.cofres, uno = [...this.run.mapa.piso.salas].filter(q => q.tipo === 'tesoro').sort((a, b) => a.orden - b.orden)[0], L = Object.keys(K).filter(k => K[k].peso); this.cofre(s, r, this.riesgo('hierro') ? 'hierro' : s === uno ? 'madera' : sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)));
@@ -134,20 +151,20 @@ export const Mazmorra = {
     r.tick = dt => { const t = this.time; viva += ((this.run?.hecho?.[s.id + '_ara'] ? 0 : 1) - viva) * Math.min(1, dt * 4); a.llamas.forEach((m, i) => { const g = t * 1.1 + i / a.llamas.length * 6.283, k = a.llamas.length > 1 ? .62 : 0; m.position.set(Math.cos(g) * k, 1.95 + Math.sin(t * 2.2 + i) * .12, Math.sin(g) * k); m.rotation.y = t * 2; m.scale.setScalar(Math.max(.001, viva)); }); l.base = .8 * viva; };
     this.run.puntos[s.id] = [{ p, y: 2.9, cerca: 2.3, lejos: 7, html, go: async () => { this.mode = 'choice'; const ok = await usar(p); if (ok) { this.run.hecho[s.id + '_ara'] = 1; this.quita(s); } this.ui.hud(); this.mode = 'explore'; } }];
   },
-  monta_altar(s, r) { const K = this.D.poderes.llamas; this.ara(s, r, Object.values(K).map(q => q.color), () => `${icon('mecha', '#ffe08a', 2)}<b>Altar</b><span>elige una mecha</span>`, () => this.eligeMecha()); this.ensenaAviso('altar', 'Las mechas son los poderes de tu farol. Dos de la misma llama la prenden, y valen un nivel más.'); },
+  monta_altar(s, r) { const K = this.D.poderes.llamas; this.ara(s, r, Object.values(K).map(q => q.color), () => `${icon('mecha', '#ffe08a', 2)}<b>Altar</b><span>elige una mecha</span>`, () => this.eligeMecha()); this.ensenaAviso('altar', 'Las mechas son poderes para esta partida. Dos de la misma llama la prenden, y valen un nivel más.'); },
   monta_hoguera(s, r) {
     const p = V(0, 0, 0), b = bonfire(r.group); b.position.copy(p); r.colliders.push({ x: 0, z: 0, r: .9 }); r.torches.push({ p: V(0, .25, 0), s: 2.4 }); this.luz(r, V(0, 1.1, 0), [1.5, .8, .3], 9, 2.2, 2);
     this.run.puntos[s.id] = [{ p, y: 2.1, cerca: 2.1, html: () => `${icon('hoguera', '#ffb35c', 2)}<b>Hoguera</b><span>descansar, entrenar o aprender</span>`, go: () => this.hoguera(p) }];
   },
   // Tras un muro hueco: provisiones, un altar o un trato (piso.secreta en partida.json)
   monta_secreta(s, r) {
-    const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
+    const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); this.fiesta(s, r); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
     if (q === 'alijo') { this.daBolas(K.alijo.bolas * doble, p); this.daLlaves(K.alijo.llaves * doble, p); this.gana(K.alijo.ceniza * doble, p); return; }
     if (doble > 1) this.gana(K.alijo.ceniza, p);
     if (q === 'santuario') return this.monta_altar(s, r);
     const v = K.trato.vida; this.ara(s, r, ['#ff4a6a'], () => `${icon('jefe', '#ff5a8a', 2)}<b>Un trato</b><span>una reliquia por el ${Math.round(v * 100)}% de tu vida</span>`, async () => { this.pagaVida(v); await this.wait(.3); await this.relic('Trato hecho'); return true; });
   },
-  // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar
+  // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar. Los discos van al final y no se rebajan
   monta_tienda(s, r) {
     const T = this.D.piso.tienda, m = this.hero.material, malla = L => { const g = new THREE.Group(); for (const q of L) g.add(new THREE.Mesh(q, m.clone())); return g; }, B = (w, h, y, c, e) => pieza(new THREE.BoxGeometry(w, h, w), c, e, y), giro = (g, f) => { f(g); return g; };
     const objeto = ob => ({ n: ob.nombre, precio: ob.precio, ic: ['cofre', '#c9ec74'], d: ob.texto.toLowerCase(), g: malla([pieza(new THREE.CylinderGeometry(.2, .27, .4, 8), 0x7ab85a, .5, 0), pieza(new THREE.CylinderGeometry(.1, .1, .16, 8), 0x8a4a2c, 0, .27)]), da: p => { if (this.menu.dar(ob.id)) { snd('recoger'); return true; } this.ui.float(p.clone().setY(1.8), 'No te caben más', '#ffb0a0'); snd('ui_error'); return false; } });
@@ -157,54 +174,66 @@ export const Mazmorra = {
     const L = [
       ...enVenta.map(([id, n]) => { const b = this.bola(id), g = this.bolaMesh(id); g.scale.setScalar(1.25); return { n: n > 1 ? `${n} × ${b.nombre}` : b.nombre, precio: b.precio * n, dib: this.ui.dibBola(id, 1.5), d: b.segura ? 'captura sin fallar' : b.potencia > 1 ? `captura ×${String(b.potencia).replace('.', ',')}` : 'para capturar', g, da: () => { this.ponBola(id, n); snd('recoger'); return true; } }; }),
       { n: 'Llave', precio: T.llave, ic: ['llave', '#ffd45a'], d: 'abre cofres de hierro y cámaras', g: malla([giro(pieza(new THREE.TorusGeometry(.17, .06, 6, 12), 0xffc84a, .4, .22), () => { }), B(.09, .5, -.12, 0xf0b840, .3), giro(pieza(new THREE.BoxGeometry(.2, .08, .08), 0xf0b840, .3, -.32), g => g.translate(.1, 0, 0))]), da: () => { this.run.llaves++; snd('recoger'); return true; } },
-      { n: 'Mecha', precio: T.mecha, ic: ['mecha', '#ff9a5a'], d: 'un poder para tu farol', g: malla([pieza(new THREE.ConeGeometry(.2, .5, 7), 0xff8a3c, 1, .12), pieza(new THREE.SphereGeometry(.2, 8, 6), 0xffc84a, 1, -.14), pieza(new THREE.SphereGeometry(.1, 6, 5), 0xffffff, 1, -.1)]), da: () => this.eligeMecha('Elige tu compra') },
+      { n: 'Mecha', precio: T.mecha, ic: ['mecha', '#ff9a5a'], d: 'un poder para esta partida', g: malla([pieza(new THREE.ConeGeometry(.2, .5, 7), 0xff8a3c, 1, .12), pieza(new THREE.SphereGeometry(.2, 8, 6), 0xffc84a, 1, -.14), pieza(new THREE.SphereGeometry(.1, 6, 5), 0xffffff, 1, -.1)]), da: () => this.eligeMecha('Elige tu compra') },
       { n: 'Reliquia', precio: T.reliquia.precio, ic: ['reliquia', '#ffd45a'], d: `eliges 1 de ${T.reliquia.opciones}`, g: malla([pieza(new THREE.OctahedronGeometry(.34), 0xffd45a, .7, 0), pieza(new THREE.OctahedronGeometry(.17), 0xffffff, 1, 0)]), da: async () => { await this.relic('Elige tu compra'); return true; } },
-      ...obs.map(id => objeto(this.menu.def(id))),
-      { n: 'Caldo', precio: T.curarEquipo.precio, ic: ['hoguera', '#c9ec74'], d: `cura al equipo un ${Math.round(T.curarEquipo.cura * 100)}%`, g: malla([pieza(new THREE.CylinderGeometry(.34, .22, .34, 10), 0x8a4a2c, 0, 0), pieza(new THREE.CylinderGeometry(.29, .29, .06, 10), 0xb8e85a, .8, .17)]), da: p => this.cura(T.curarEquipo.cura, p) }
-    ], rb = rng(s.semilla).shuffle(L.map((_, i) => i)).slice(0, this.meta.buy.includes('buen_cliente') ? 2 : 1); for (const i of rb) L[i].rebaja = true;
-    const precio = o => Math.max(1, Math.round(o.precio * (o.rebaja ? 1 - T.rebaja : 1) * (1 - (this.has('moneda_de_canto') ? this.R.find(q => q.id === 'moneda_de_canto').valor : 0)) * (1 + this.riesgo('precio') / 100)));
-    this.run.puntos[s.id] = r.pedestales.slice(0, L.length).map((q, i) => { const o = L[i], p = q.clone().setY(0); o.g.position.copy(q).setY(q.y + .55); r.group.add(o.g); const u = { p, y: 2.1, cerca: 1.9, lejos: 5, g: o.g, html: c => `${o.dib ?? icon(...o.ic, 2)}${c ? `<b>${o.n}</b><span>${o.d}</span>` : ''}<b class="${this.run.ceniza < precio(o) ? 'no' : ''}">${icon('ceniza', '#d8cfe8', 2)}${precio(o)}</b>${o.rebaja ? '<em class="reb">rebaja</em>' : ''}`,
-      go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p); if (ok) { this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
-    r.tick = dt => { for (const u of this.run?.puntos?.[s.id] || []) { u.g.rotation.y += dt * 1.2; u.g.position.y = u.p.y + 1.24 + Math.sin(this.time * 2 + u.p.x) * .07; } };
+      { n: 'Corazón', precio: T.corazon, ic: ['corazon', '#ff5a6a'], d: 'recupera uno de los tuyos', g: malla([pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(-.12, 0, 0), pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(.12, 0, 0), pieza(new THREE.ConeGeometry(.27, .38, 8).rotateX(Math.PI), 0xe83a50, .6, -.12)]), da: p => { if (this.daCorazones(1, this.hero.position)) return true; this.ui.float(p.clone().setY(1.8), 'Los tienes todos', '#ff8a9a'); snd('ui_error'); return false; } },
+      // El último pedestal, a suertes: un objeto o caldo para el equipo
+      ...obs.map(id => objeto(this.menu.def(id))), { n: 'Caldo', precio: T.curarEquipo.precio, ic: ['hoguera', '#c9ec74'], d: `cura al equipo un ${Math.round(T.curarEquipo.cura * 100)}%`, g: malla([pieza(new THREE.CylinderGeometry(.34, .22, .34, 10), 0x8a4a2c, 0, 0), pieza(new THREE.CylinderGeometry(.29, .29, .06, 10), 0xb8e85a, .8, .17)]), da: p => this.cura(T.curarEquipo.cura, p) }
+    ]; if (obs.length && L.length > r.pedestales.length - this.D.discos.enTienda) L.splice(s.semilla % 2 ? -1 : -2, 1);
+    const rb = rng(s.semilla).shuffle(L.map((_, i) => i)).slice(0, 1 + this.talento('rebajas')); for (const i of rb) L[i].rebaja = true;
+    L.push(...ofreceDiscos(this.D, this.D.discos, this.misDiscos, this.team, this.rnd).map(d => { const a = this.D.ataques[d.id], c = parseInt(TC[d.tipo].slice(1), 16); return { n: `Disco: ${a.nombre}`, precio: d.clase.precio, ic: ['disco', TC[d.tipo]], d: `${TN[d.tipo].toLowerCase()}, tuyo para siempre`, g: malla([giro(pieza(new THREE.CylinderGeometry(.36, .36, .07, 20), c, .12), g => g.rotateX(Math.PI / 2)), giro(pieza(new THREE.CylinderGeometry(.13, .13, .1, 12), 0x2a1a34, 0), g => g.rotateX(Math.PI / 2))]), da: (p, v) => this.compraDisco(d, v) }; }));
+    const precio = o => Math.max(1, Math.round(o.precio * (o.rebaja ? 1 - T.rebaja : 1) * (1 - this.talento('regateo') / 100) * (1 - (this.has('moneda_de_canto') ? this.R.find(q => q.id === 'moneda_de_canto').valor : 0)) * (1 + this.riesgo('precio') / 100) * (1 - this.favor('regateo') / 100)));
+    this.run.puntos[s.id] = r.pedestales.slice(0, L.length).map((q, i) => { const o = L[i], p = q.clone().setY(0); o.g.position.copy(q).setY(q.y + .55); r.group.add(o.g); const u = { p, y: 2.1, cerca: 1.9, lejos: 5, g: o.g, html: c => `${o.dib ?? icon(...o.ic, 2)}${c ? `<b>${o.n}</b><span>${o.d}</span>` : ''}<b class="${this.run.ceniza < precio(o) ? 'no' : ''}">${icon('ceniza', '#ffc94a', 2)}${precio(o)}</b>${o.rebaja ? '<em class="reb">rebaja</em>' : ''}`,
+      go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p, v); if (ok) { this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
+    r.tick = dt => { for (const u of this.run?.puntos?.[s.id] || []) { if (!u.g) continue; u.g.rotation.y += dt * 1.2; u.g.position.y = u.p.y + 1.24 + Math.sin(this.time * 2 + u.p.x) * .07; } };
   },
   // Cura a todo el equipo; devuelve false si no hacía falta
   cura(k, p) { k *= 1 - this.riesgo('cura') / 100; let n = 0; for (const [i, t] of this.team.entries()) { const v = t.vida; t.vida = Math.min(t.vidaMax, Math.round(v + t.vidaMax * k)); n += t.vida - v; const a = this.allies[i]; if (a && t.vida > v) this.ui.dmg(a.top, `+${t.vida - v}`, '#c9ec74'); } if (!n && p) { this.ui.float(p.clone().setY(1.8), 'Tu equipo está sano', '#c9ec74'); snd('ui_error'); return false; } snd('curar'); return true; },
 
   rivales_captura(s, r) {
-    const R = this.run, P = this.D.partidaDemo, o = R.first ? P.primera : P.salvaje, ids = this.salvajes(s), lv = this.nivelSala(), masa = (P.enemigos?.vidaPorExtra ?? 1) ** Math.max(0, ids.length - 2) * this.dureza(), marca = this.marcaSala(s); this.foeT = ids.map((i, k) => this.mk(i, lv, { marca: k ? '' : marca, multVida: o.multVida * masa * (marca && !k ? this.D.marcas.vida : 1), multAtaque: o.multAtaque, ivs: this.M.tirarGenes(0, false).ivs, naturaleza: this.prog.naturalezaSalvaje(i, this.rnd) })); // un salvaje no trae mejoras, pero sí naturaleza
+    if (!this.segunda && this.ponSitios(s, r)) return; // en la primera sala, una sola mata y tres para elegir
+    const R = this.run, ids = this.salvajes(s), marca = s.grupoSalvaje[0].marca; this.foeT = s.grupoSalvaje.map(c => structuredClone(c)); // copias: si hay que repetir el combate, vuelven enteros
     // lejos de las puertas, para que te dé tiempo a prepararte
     let p = V(0, 0, 0), m = -1; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h), d = Math.min(7, ...r.doors.filter(q => !q.tapa).map(q => Math.hypot(q.pos.x - x, q.pos.z - z))) - Math.hypot(x, z) * .12; if (d > m && r.free(x, z, 1.1)) { m = d; p = V(x, 0, z); } }
-    necesita(ids); r.mata ||= plantaMata(r, p, (x, z) => r.free(x, z, .12), () => this.rnd()); this.mata = r.mata; if (marca && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(this.marcaDe(marca).color.slice(1), 16)), 4.5, 1.3, 2); const su = this.suerte(s); if (su.color && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(su.color.slice(1), 16)), 4.5, 1.5, 2); if (marca) this.ensenaAviso('marca', 'La hierba echa chispas: hay una criatura marcada. Es más dura, pero si la capturas conserva su ventaja.'); if (R.first) this.ui.tip('Algo se mueve entre la hierba alta. Písala para descubrir qué es: las puertas no se abren hasta que acabe el combate.');
+    necesita(ids); r.mata ||= plantaMata(r, p, (x, z) => r.free(x, z, .12), () => this.rnd()); this.mata = r.mata; if (marca && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(this.marcaDe(marca).color.slice(1), 16)), 4.5, 1.3, 2); const su = this.suerte(s); if (su.color && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(su.color.slice(1), 16)), 4.5, 1.5, 2); if (marca) this.ensenaAviso('marca', 'La hierba echa chispas: hay una criatura marcada. Es más dura, pero si la capturas conserva su ventaja.'); if (this.segunda) this.ui.tip('Zona de captura. Pisa la hierba alta y elige quién será tu segunda criatura'); else if (R.first) this.ui.tip('Algo se mueve entre la hierba alta. Písala para descubrir qué es: las puertas no se abren hasta que acabe el combate.');
   },
   // Pisar la hierba (o darle con el farol, que cuenta como emboscada) hace girar la ruleta de lo que se esconde ahí; salen los dos primeros y empieza el combate
   async asalta(golpe) {
-    const m = this.mata, R = this.run; if (!m || this.mode !== 'explore') return; this.mata = null; m.baja(); this.destino = null; this.visto(); this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); this.ui.tip('');
-    for (const q of m.focos) this.fx.burst(V(q.x, .5, q.z), 34, 'planta', 4, { up: 2.5, l: .8, x: { add: 0 } }); snd('encuentro', { gain: .7 }); await this.descubre(this.sala); if (this.run !== R) return;
+    const m = this.mata, R = this.run; if (!m || this.mode !== 'explore' || this.hero.position.y > .6) return; if (this.room.zona) { const s = this.sala; this.aparta(null, true); this.tr = null; if (m.sitio) { this.llenaSitios(s, this.firmaSalvaje()); this.foeT = m.sitio.grupo.map(c => structuredClone(c)); } } const segunda = this.segunda; this.mata = null; m.baja(); this.vaciaSitios(m); this.destino = null; if (!segunda) this.visto(); this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); this.ui.tip('');
+    for (const q of m.focos) this.fx.burst(V(q.x, .5, q.z), 34, m.clase && m.clase.forma !== 'hierba' ? 'agua' : 'planta', 4, { up: 2.5, l: .8, x: { add: 0 } }); snd('encuentro', { gain: .7 }); if (segunda) { await necesita(this.foeT.map(c => c.id)); await this.wait(.35); this.foeT = [this.foeT[await this.ui.segunda(this.foeT)]]; this.visto(); } else await this.descubre(this.sala, m.suerte); if (this.run !== R) return;
     this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(c.id), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.mode = 'explore'; return this.fight(golpe);
   },
-  // Los salvajes de la sala. Los que ya llevas se cambian por otros la primera vez que se ven
-  salvajes(s) { if (!s.fijos) { s.fijos = true; this.suerte(s); const own = this.team.map(c => this.prog.base(c.id)), mia = i => own.includes(this.prog.base(i)), P = this.pesosSalvajes(), L = s.criaturas; L.forEach((i, k) => { if (!mia(i)) return; const W = Object.keys(P).filter(q => !mia(q) && !L.includes(q)); if (W.length) L[k] = sortea(W, P, this.rnd); }); } return s.criaturas; },
-  // Cuánta vida de más tienen todos los rivales
-  dureza() { return 1 + this.riesgo('vida_rival') / 100; },
-  // Cuántos rivales de más salen en la sala s: más cuanto más cerca del jefe y en cada planta (partidaDemo.enemigos en partida.json)
-  refuerzo(quien, s) { const K = this.D.partidaDemo.enemigos, piso = this.run.mapa.piso; return K ? refuerzoEn(K[quien], s.prof / piso.salas.find(q => q.tipo === 'jefe').prof) + (quien === 'entrenador' ? 0 : Math.floor(this.run.planta * K.porPlanta)) + this.riesgo('rivales') : 0; },
+  // Los salvajes de la sala, elegidos a la medida de tu pareja (equilibrio.js). Se rehacen si ha cambiado tu equipo, para que lo que se enseña sea lo que sale
+  firmaSalvaje() { return JSON.stringify([this.run.wins, !!this.run.first, ...this.team.map(c => [c.id, c.nivel, c.vidaMax, c.atk, c.ate, c.def, c.dfe, c.vel, c.habilidad, c.objeto])]); },
+  salvajes(s) {
+    const R = this.run, firma = this.firmaSalvaje(); if (s.grupoSalvaje && s.firma === firma) return s.criaturas;
+    const P = this.D.partidaDemo.starters, entre = R.first ? R.sts.flatMap(id => P[id]?.primera ?? []) : [];
+    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2 }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
+  },
+  // Al salir de una sala de hierba sin combatir, las criaturas cambian. Solo pasa si esas salas se dejan abiertas (piso.captura.opcional en partida.json)
+  renueva(s) { const R = this.run, a = R.hierba; if (a && a !== s && !R.hecho[a.id]) { a.anteriores = a.criaturas; a.firma = null; if (a.sitios) for (const q of a.sitios) q.anteriores = q.grupo?.map(c => c.id); else this.salvajes(a); } R.hierba = s.tipo === 'captura' ? s : null; },
+  // Por cuánto se multiplican la vida (dureza) y el ataque (brio) de todos los rivales: suben en cada planta de la partida (partidaDemo.enemigos.crece) y con los riesgos
+  dureza() { return durezaEn(this.D.partidaDemo.enemigos, 'vida', this.recorrido.i, this.riesgo('vida_rival')); },
+  brio() { return durezaEn(this.D.partidaDemo.enemigos, 'ataque', this.recorrido.i, this.riesgo('ataque_rival')); },
+  // Cuántas criaturas de más llevan los rivales de la sala s: más cuanto más cerca del jefe (partidaDemo.enemigos en partida.json)
+  refuerzo(quien, s) { const K = this.D.partidaDemo.enemigos, piso = this.run.mapa.piso; return K ? (s.tipo === 'capitan' && this.recorrido.i + 1 < (K.eliteDesde ?? 1) ? 0 : refuerzoEn(K[quien], s.prof / piso.salas.find(q => q.tipo === 'jefe').prof)) + this.riesgo('rivales') : 0; },
   // Punto despejado al otro lado de la sala respecto a donde estás
   enfrente(r, d) { const h = this.hero.position, v = V(-h.x, 0, -h.z); if (v.length() < 1) v.copy(BACK); v.normalize(); for (const k of [d, d * .6, d * 1.3, 0]) for (const a of [0, .5, -.5, 1, -1]) { const q = v.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(k); if (r.free(q.x, q.z, .7)) return q; } return V(0, 0, 0); },
   rivales_entrenador(s, r) {
     if (s.trs?.length > 1) return this.rivales_grupo(s, r);
-    const L = this.D.entrenadores, cap = s.tr === 'capitan', o = cap ? L.capitan : L.porVictorias[Math.min(this.run.tw, L.porVictorias.length - 1)], cuantos = Math.min(6, o.equipo + this.refuerzo('entrenador', s)), masa = (this.D.partidaDemo.enemigos?.vidaPorExtra ?? 1) ** (cuantos - o.equipo) * this.dureza(), ids = this.rnd.shuffle(aTono(this.caben(L.lista[s.tr].criaturas), this.censo, this.tramo, cuantos)).slice(0, cuantos), lv = this.nivelSala(), forma = i => this.formaAqui(i, lv + (o.nivelExtra || 0));
-    this.foeT = ids.map(i => this.mk(forma(i), lv + (o.nivelExtra || 0), { multVida: o.multVida * masa, multAtaque: o.multAtaque, entrenador: true, elite: cap, objeto: cap ? this.menu.sortear('entrenador', this.rnd, q => q.equipa) : null, ...this.M.tirarGenes(o.ivsPerfectos || 0, false) })); necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, s.tr); this.actors.add(f); f.pos.copy(this.enfrente(r, 2.4)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 });
+    const L = this.D.entrenadores, cap = s.tipo === 'capitan', o = cap ? L.capitan : L.porVictorias[Math.min(this.run.tw, L.porVictorias.length - 1)], cuantos = Math.min(6, o.equipo + this.refuerzo('entrenador', s)), masa = (this.D.partidaDemo.enemigos?.vidaPorExtra ?? 1) ** (cuantos - o.equipo) * this.dureza(), ids = this.rnd.shuffle(aTono(this.caben(L.lista[s.tr].criaturas), this.censo, this.tramo, cuantos)).slice(0, cuantos), lv = this.nivelSala(), forma = i => this.formaAqui(i, lv + (o.nivelExtra || 0));
+    this.foeT = ids.map(i => this.mk(forma(i), lv + (o.nivelExtra || 0), { multVida: o.multVida * masa, multAtaque: o.multAtaque * this.brio(), entrenador: true, elite: cap, objeto: cap ? this.menu.sortear('entrenador', this.rnd, q => q.equipa) : null, ...this.M.tirarGenes(o.ivsPerfectos || 0, false) })); necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, s.tr); this.actors.add(f); f.pos.copy(this.enfrente(r, 2.4)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 });
   },
   rivales_capitan(s, r) { this.rivales_entrenador(s, r); },
   rivales_jefe(s, r) {
     if (this.lider) return this.rivales_lider(s, r);
-    const o = this.datosJefe(s.criatura), q = o.escolta, justo = modera(this.censo[o.id], this.censo, this.tramo, this.D.partidaDemo.jefes.tope), lv = this.nivelSala(), c = this.mk(o.id, lv + (o.nivelExtra || 0), { multVida: o.multVida * justo.vida * this.dureza() * (1 + this.riesgo('vida_jefe') / 100), multAtaque: o.multAtaque * justo.ataque, jefe: true }); c.nombre = o.nombre; const E = q.criaturas.map(i => this.mk(i, lv, { multVida: q.multVida * this.dureza(), multAtaque: q.multAtaque, entrenador: true })); this.foeT = [c, ...E];
+    const o = this.datosJefe(s.criatura), q = o.escolta, justo = modera(this.censo[o.id], this.censo, this.tramo, this.D.partidaDemo.jefes.tope), lv = this.nivelSala(), c = this.mk(o.id, lv + (o.nivelExtra || 0), { multVida: o.multVida * justo.vida * this.dureza() * (1 + this.riesgo('vida_jefe') / 100), multAtaque: o.multAtaque * justo.ataque * this.brio(), jefe: true }); c.nombre = o.nombre; const E = q.criaturas.map(i => this.mk(i, lv, { multVida: q.multVida * this.dureza(), multAtaque: q.multAtaque * this.brio(), entrenador: true })); this.foeT = [c, ...E];
     const f = this.foe = this.spawnAct(o.id), g = this.spawnAct(E[0].id), p = this.enfrente(r, 3.2); f.pos.copy(p); g.pos.copy(p).addScaledVector(RIGHT, p.dot(RIGHT) > 0 ? -2.4 : 2.4); r.move(g.pos, .5); this.foes = [f, g]; for (const a of this.foes) { this.aparece(a); a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); } this.visto(); snd('puerta', { gain: .6 }); this.music(null);
   },
   visto() { this.nuevas = [...new Set(this.foeT.slice(0, 2).map(c => c.id))].filter(i => !this.meta.seen.includes('m_' + i) && !this.tengo(i)); for (const c of this.foeT) for (const m of ['m_' + c.id, 'm_' + this.prog.base(c.id)]) if (!this.meta.seen.includes(m)) this.meta.seen.push(m); },
   hecha(id = this.pv.actual) { this.run.hecho[id] = 1; if (id === this.pv.actual) this.clear = true; },
   // Sala resuelta: se abren las puertas que estuvieran cerradas
-  open() { const cerrada = !this.pv.limpia(this.pv.actual); this.hecha(); this.pv.abrir(); this.mode = 'explore'; if (cerrada) { snd('puerta'); this.gfx.shake = .1; this.ui.tip('Las rejas se han abierto'); } },
+  open() { if (this.room.zona) { this.sigueZona(); if (!this.sala.resuelta) return; } const cerrada = !this.pv.limpia(this.pv.actual); this.hecha(); this.pv.abrir(); this.mode = 'explore'; if (cerrada) { snd('puerta'); this.gfx.shake = .1; this.ui.tip('Las rejas se han abierto'); } },
 
   // ---------- etiquetas y cosas que se usan con el farol
   etiquetas() {
@@ -217,19 +246,20 @@ export const Mazmorra = {
     });
     // Barreras: dicen qué son, si ya puedes abrirlas y qué te cuesta
     const paso = this.pv.bloqueo(h), tb = paso && this.pv.barrera(paso), B = tb && BARRERA[tb], q = tb && this.puedeAbrir(tb); ui.doorTag(BLOQUEO, paso?.pos.clone().setY(2.4), paso && !fuera ? `${icon(B.icono, '#e8d8c0', 2)}<b>${B.nombre}</b><span>${q.ok ? `${dedo ? '' : '<kbd>Espacio</kbd> '}${B.abre}` : B.falta}</span>${q.ok && q.gasta ? `${icon(q.gasta, q.gasta === 'llave' ? '#ffd45a' : '#8af0dc', 2)}` : ''}` : '', dedo && paso && (() => { if (this.mode === 'explore') this.pv.golpear(this.hero.position, 3.2); }));
-    const c = this.punto(); for (let i = 0; i < PUNTOS; i++) { const q = this.puntos[i], d = q ? Math.hypot(h.x - q.p.x, h.z - q.p.z) : 99; if (!q?.html || fuera || (q !== c && d > (q.lejos || 0))) { ui.doorTag(PUNTO0 + i); continue; } ui.doorTag(PUNTO0 + i, q.p.clone().setY(q.y), `${q === c && !tactil() ? '<kbd>Espacio</kbd>' : ''}${q.html(q === c)}`, dedo && (() => { if (this.mode !== 'explore') return; if (this.punto() === q) q.go(); else this.destino = { p: q.p.clone() }; })); ui.dt[PUNTO0 + i].classList.toggle('cerca', q === c); }
-    if (!dedo) return; const f = this.foe, act = document.querySelector('#act'), t = c && !c.solo ? 'Usar' : 'Farol'; if (act.textContent !== t) act.textContent = t;
-    if (this.mata && !this.clear && !fuera) ui.doorTag(RIVAL, this.mata.p.clone().setY(2.3), `${icon('planta', '#a8dc5c', 2)}<b>Hierba alta</b>`, () => { if (this.mode === 'explore' && this.mata) this.destino = { p: this.mata.p.clone() }; });
+    const c = this.punto(), lejos = q => Math.hypot(h.x - q.p.x, h.z - q.p.z) + Math.abs(h.y - q.p.y) * 2, L = (this.puntos.length > PUNTOS || this.room.zona ? [...this.puntos].sort((a, b) => lejos(a) - lejos(b)) : this.puntos).filter(q => q === c || q.tiro || !q.vale || q.vale(h)); for (let i = 0; i < PUNTOS; i++) { const q = L[i], d = q ? lejos(q) : 99; if (!q?.html || fuera || (q !== c && d > (q.lejos || 0))) { ui.doorTag(PUNTO0 + i); continue; } ui.doorTag(PUNTO0 + i, q.p.clone().setY(q.p.y + q.y), `${q === c && !tactil() ? '<kbd>Espacio</kbd>' : ''}${q.html(q === c)}`, dedo && (() => { if (this.mode !== 'explore') return; if (this.punto() === q) q.go(); else this.destino = { p: q.p.clone() }; })); ui.dt[PUNTO0 + i].classList.toggle('cerca', q === c); }
+    if (!dedo) return; const f = this.foe, act = document.querySelector('#act'), t = c && !c.solo ? 'Usar' : 'Golpear'; if (act.textContent !== t) act.textContent = t;
+    if (this.mata && !this.room.sitios && (!this.clear || this.room.zona) && !fuera) ui.doorTag(RIVAL, this.mata.p.clone().setY(2.3), `${icon('planta', '#a8dc5c', 2)}<b>Hierba alta</b>`, () => { if (this.mode === 'explore' && this.mata) this.destino = { p: this.mata.p.clone() }; });
     else if (f && !this.clear && !fuera && this.foeT) ui.doorTag(RIVAL, f.top, `${icon('combate', '#ffb35c', 2)}<b>${this.tr ? this.T[this.sala.tr].nombre : this.foeT[0].nombre}</b>`, () => { if (this.mode === 'explore' && this.foe) this.destino = { p: this.foe.pos.clone() }; }); else ui.doorTag(RIVAL);
   },
   // Lo que tienes delante y a mano. Hay que mirarlo: así el farol también sirve para golpear un muro que quede al lado
-  punto() { const h = this.hero.position, r = this.hero.rotation.y, ux = Math.sin(r), uz = Math.cos(r); let c = null, m = 1e9; for (const q of this.puntos) { const x = q.p.x - h.x, z = q.p.z - h.z, d = Math.hypot(x, z); if (d < q.cerca && d < m && (q.solo || x * ux + z * uz > d * .2)) { m = d; c = q; } } return c; },
+  punto() { const h = this.hero.position, r = this.hero.rotation.y, ux = Math.sin(r), uz = Math.cos(r); let c = null, m = 1e9; for (const q of this.puntos) { const x = q.p.x - h.x, z = q.p.z - h.z, d = Math.hypot(x, z); if (d < q.cerca && d < m && Math.abs(q.p.y - h.y) < (q.tiro ? 2 : 1.1) && (!q.vale || q.vale(h)) && (q.solo || x * ux + z * uz > d * .2)) { m = d; c = q; } } return c; },
 
   // ---------- viaje rápido desde el mapa del menú
-  puedeViajar(id) { return !!this.pv && !this.battle && ['explore', 'menu'].includes(this.mode) && !this.foe?.alert && this.pv.puedeViajar(id); },
-  async viajar(id) {
-    if (!this.puedeViajar(id)) return false; const h = this.hero.position, g = this.gfx; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; snd('escaleras'); g.wipeAt = h.clone().setY(1); await this.tween(.26, t => { g.wipe = 1 - t; });
-    h.set(0, 0, 0); this.pv.viajar(id); const r = this.room, L = [...r.doors.filter(d => !d.tapa).map(d => r.entrada(d.puerta.enlace)), V(2, 0, 2), V(2, 0, -1), V(-1, 0, 2), V(3, 0, 3)], F = this.mata?.p || this.foe?.pos, p = L.find(q => r.free(q.x, q.z, .5) && (!F || q.distanceTo(F) > 5)) || L.find(q => r.free(q.x, q.z, .5)) || V(1.5, 0, 1.5);
-    h.copy(p); this.allies.forEach((a, i) => { a.pos.copy(p).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); }); g.target.copy(h).addScaledVector(BACK, 1.3); if (this.mini) this.mini.cam = null; this.fx.burst(p.clone().setY(1), 50, 'vinculo', 3, { up: 1 }); await this.abreTelon(); this.mode = 'explore'; return true;
+  puedeViajar(id) { return !!this.pv && !this.battle && ['explore', 'menu'].includes(this.mode) && !this.foe?.alert && (this.pv.puedeViajar(id) || this.vuela(id)); },
+  // libre: por un túnel, que llega aunque no hayas pisado la sala
+  async viajar(id, libre = false) {
+    if (!libre && !this.puedeViajar(id)) return false; if (!libre && !this.pv.puedeViajar(id)) this.run.vuelo = this.run.planta; const h = this.hero.position, g = this.gfx; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; snd('escaleras'); g.wipeAt = h.clone().setY(1); await this.tween(.26, t => { g.wipe = 1 - t; });
+    h.set(0, 0, 0); this.mata = null; this.pv.viajar(id, true); const r = this.room, L = [...r.doors.filter(d => !d.tapa).map(d => r.entrada(d.puerta.enlace)), V(2, 0, 2), V(2, 0, -1), V(-1, 0, 2), V(3, 0, 3)], F = this.mata?.p || this.foe?.pos, p = L.find(q => r.free(q.x, q.z, .5) && (!F || q.distanceTo(F) > 5)) || L.find(q => r.free(q.x, q.z, .5)) || V(1.5, 0, 1.5);
+    this.posa(p.clone()); this.allies.forEach(a => this.pv.mover(a.pos, .35)); g.target.copy(h).addScaledVector(BACK, 1.3); if (this.mini) this.mini.cam = null; this.fx.burst(p.clone().setY(1), 50, 'vinculo', 3, { up: 1 }); await this.abreTelon(); this.mode = 'explore'; return true;
   }
 };

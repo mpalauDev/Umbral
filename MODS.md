@@ -139,7 +139,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```
 - `level_up`: lo aprende sola al llegar a ese nivel de la partida. En combate lleva cuatro como mucho, además de Golpe. Dale al menos cuatro, dos de ellos a nivel 1.
 - `species_unlock`: se compra en el Umbrario con `points` caramelos, y luego lo aprende a ese nivel.
-- `learnable`: queda apuntado, sin usarse todavía.
+- `learnable`: no lo aprende sola. Puede aprenderlo con un disco, si ese movimiento tiene uno. Los discos los elige el juego: de cada tipo, los movimientos que más familias aprenden.
 - Se sube más o menos un nivel por combate ganado, así que usa niveles bajos, no de 1 a 100.
 
 ## moves.json
@@ -184,7 +184,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos. Las evoluciones no salen salvajes.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
 ## items.json, natures.json y types.json
 ```json items.json
@@ -228,8 +228,10 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   "zone_numbers": { "planta_1": [1, 40], "planta_2": [1, 80], "planta_3": [1, 151] }
 }
 ```
-- `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
+- `later_starters`: las iniciales que se abren al llegar por primera vez a otro mundo: `{ "mundo_2": ["bicho_152", "bicho_155", "bicho_158"] }`, que es lo que trae la base. Con `{}` no se abre ninguna.
+- `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`. En `trainers` van los 16 rivales (los `id`, en `entrenadores/fichas.json`); al que falte le tocan criaturas de toda la lista. `first_encounters` limita quién puede salir en el primer combate; con listas vacías, cualquiera de la zona que no sea demasiado fuerte.
 - `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
+- `rival_growth`: cuánto suben la vida y el ataque de los rivales por cada planta ya superada: `{ "life": 0.3, "attack": 0.15 }` es un 30% y un 15% más de los de la primera. Los dos van de 0 a 2. La base usa 0.25 y 0.1, a la medida de sus criaturas. Si tu mod cambia la mitad de las criaturas o más y no lo escribe, vale 0.3 y 0.15.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
 - `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
 ```json game.json
@@ -251,6 +253,9 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   - `floors`: los nombres de sus plantas, por su `id`. También vale una lista en orden; si es más corta, el último nombre es el de la última planta. `rooms`: `start`, `capture`, `shop`, `campfire`, `altar`, `treasure`, `event` y `boss`.
   - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 (la primera planta), 2 (la última) o el `id` de una. Se leen en las estelas y quedan en el Diario.
   - `{jefe}` se cambia por el nombre del jefe vencido, así que no hace falta escribirlo.
+
+### El profesor del laboratorio
+Quien te recibe al empezar es la ficha `profesor`: un mod le cambia el nombre en `trainers.json` y el dibujo en `entrenadores/profesor.png`, como a cualquier entrenador. Lo que dice nombra solo a tu líder y tu medalla si los cambias.
 
 ### Líderes de gimnasio
 ```json game.json
@@ -274,7 +279,7 @@ Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo qu
 `settings.json` cambia números de `combate/ajustes.json`, más `progreso` para los de `criaturas/progreso.json`. Solo claves que ya existen y con la misma forma.
 ```json trainers.json
 {
-  "apagafaroles": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" },
+  "ascuas": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" },
   "lider_1": { "nombre": "Peña", "entrada": "Aquí mando yo.", "derrota": "Te la has ganado." }
 }
 ```

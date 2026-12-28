@@ -4,11 +4,14 @@ import { U, RIGHT, UP, BACK, VIEW, mat } from '../render/gfx.js';
 import { clamp, lerp, hex, easeOut, easeBack } from '../nucleo/util.js';
 import { RAMP } from '../render/fx.js';
 import { snd, enterCombat, setDark } from '../audio/audio.js';
+import { cierre } from '../audio/premios.js';
+import { confeti } from '../interfaz/festejos.js';
 import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
 import { nuevoCombate, conservaCurativo, curaRelevo } from '../roguelike/rasgos.js';
 import { noSePuede } from '../roguelike/bolas.js';
+import { nombra } from '../roguelike/nombres.js';
 
 import { KIND, VAR, FIN, CAE, FORMA, sfx, rockG, blockG } from './animaciones.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -30,7 +33,7 @@ export class Battle {
 
   async start() {
     const { G, gfx, fx, ui } = this, gw = gfx.W / this.zb * U; this.narrow = gw < 9.4; const c = this.center = this.findCenter(), lead = this.F[0], wild = !this.tr && !this.boss;
-    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1);
+    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1); if (G.room.zona) { for (const p of [this.ph, this.pt]) this.arrima(p); for (const a of G.actors) a.alza = 0; }
     enterCombat({ boss: this.boss || !!this.tr?.lider }); const hot = this.tr ? this.tr.act : lead.act;
     fx.star(hot.top, 1.3, 'luz', .3); gfx.shock = { t: 0, p: hot.mid, a: 7 }; gfx.ab = 2; gfx.shake = .25; gfx.flash = .35; gfx.flashC = [1, .95, .8]; G.slow(.25, .22);
     G.mode = 'battle'; ui.bars(true, this.boss); for (const u of this.all) { u.act.face(u.s); u.from = u.act.pos.clone(); }
@@ -45,9 +48,13 @@ export class Battle {
     ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
   }
   camHome() { return this.center.clone().addScaledVector(UP, this.boss ? (this.narrow ? 1 : 2.35) : this.narrow ? -.1 : .45); }
+  // En una zona, quien da órdenes no puede quedar encima de un foso: se le busca el sitio libre más cercano
+  arrima(p) { const r = this.G.room; if (r.free(p.x, p.z, .3)) return; for (let l = .5; l < 6; l += .5) for (let k = 0; k < 12; k++) { const x = p.x + Math.cos(k * .5236) * l, z = p.z + Math.sin(k * .5236) * l; if (r.free(x, z, .3) && this.all.every(u => Math.hypot(u.home.x - x, u.home.z - z) > 1.1)) return p.set(x, 0, z); } }
   // Centro de la sala donde caben las cuatro criaturas con menos estorbos
   findCenter() {
     const r = this.G.room, m = this.G.hero.position.clone().add(this.F[0].act.pos).multiplyScalar(.5); let best = V(.4, 0, .4), bs = 1e9;
+    // En una zona se pelea donde esté el rival, no en el centro
+    if (r.zona) { const f = this.F[0].act.pos; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const c = V(f.x + x, 0, f.z + z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .45)) bad++; } const d = bad * 9 + Math.hypot(x, z); if (d < bs) { bs = d; best = c; } } return best; }
     for (let x = -4; x <= 4.5; x += .5) for (let z = -4; z <= 4.5; z += .5) { const c = V(x, 0, z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .55)) bad++; } const d = bad * 9 + Math.hypot(x - m.x, z - m.z) + Math.hypot(x - .4, z - .4) * .4; if (d < bs) { bs = d; best = c; } }
     return best;
   }
@@ -57,14 +64,14 @@ export class Battle {
     const { M: E, G, ui, b } = this;
     for (;;) {
       this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
-      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0);
+      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
-      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } }
+      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
         const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
-        const ev = E.actuar(b, q); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
+        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
       if (this.A.length && this.F.length) for (const e of E.finRonda(b)) { n++; await this.tick(e); } for (const u of this.all) if (this.walls.has(u) && !u.c.muro) this.dropWall(u);
@@ -86,16 +93,18 @@ export class Battle {
     if (e.tipo === 'aplazado') return this.bolt(u, e);
     if (e.tipo === 'estado') {
       const d = this.M.estados.def(e.estado).display, llama = d.tick === 'llama', gotas = d.tick === 'gotas'; if (llama) fx.flame(u.act.pos, 1, 16); else fx.burst(u.act.mid, 16, gotas ? 'veneno' : 'polvo', 1.6, { g: 2 });
-      u.act.flash = llama ? .6 : .4; ui.dmg(u.act.top, e.dano, d.color); snd('quemadura', llama ? { gain: .7 } : { gain: .4, rate: .7 }); await this.wait(.07);
+      u.act.flash = llama ? .6 : .4; ui.dmg(u.act.top, e.dano, d.color); this.baja(u); snd('quemadura', llama ? { gain: .7 } : { gain: .4, rate: .7 }); await this.wait(.07);
     }
     if (e.tipo === 'pasiva') return this.efectos(u, { efectos: [{ ...e, tipo: e.que }] }, [], g => this.L[g.lado]?.[g.hueco], 'luz');
     if (e.tipo === 'regenera') { fx.rise(u.act.pos, u.act.w * .5, 'planta', 14); ui.dmg(u.act.top, `+${e.dano}`, '#9cf07c'); await this.wait(.07); }
   }
+  // Truco: todos los rivales caen ya, también los de la reserva, y se gana como en cualquier combate
+  async remata() { this.beaten.push(...this.res.map(c => ({ c }))); this.res = []; for (const u of this.F) u.c.vida = 0; await this.fallen(); return this.end('win'); }
   // Una orden por criatura, sin límite de tiempo; se puede volver a la anterior
   async decide() {
     const ui = this.ui, A = this.A, out = this.ordenes = []; this.dec = true;
-    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => ui.openCommands(this, A[k], out, k > 0, res)); snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
-    this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out;
+    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => { this.corta = () => res(null); ui.openCommands(this, A[k], out, k > 0, res); }); if (!o) break; snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
+    this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out.length < A.length ? null : out;
   }
   // Señalar a un rival. Solo cuenta cuando ya has elegido movimiento y falta decir contra quién
   aim(i) { if (!this.dec || !this.L[1][i]) return; if (this.ui.apunta) return this.ui.apunta(i); if (this.F.length > 1) this.ui.tipCombate('Elige primero un movimiento y después a quién'); }
@@ -113,7 +122,7 @@ export class Battle {
     if (ev.fallo) { fx.burst(p, 18, 'sombra', 2.5, { g: 1, l: .5 }); d.act.ghost(0x7a52c8, .8); this.tw(.22, t => { d.act.rot = Math.sin(t * Math.PI) * -.2 * side; d.act.shear = Math.sin(t * Math.PI) * .35 * side; }).then(() => { d.act.rot = d.act.shear = 0; }); ui.dmg(d.act.top, 'Falla', '#b896f0'); snd('fallo', { rate: 1.2 }); return; }
     if (ev.absorbido) { const w = this.walls.get(d); fx.burst(p.clone().addScaledVector(RIGHT, -side * .8), 16, 'piedra', 3.5, { s: 4 }); ui.dmg(d.act.top.addScaledVector(RIGHT, -side * .6), `Muro ${ev.absorbido}`, '#c4c8dc'); if (w) w.shake = 1; snd('muro'); if (!d.c.muro) this.dropWall(d); }
     if (ev.inmune) { fx.burst(p, 10, 'polvo', 1.6, { g: 1 }); ui.dmg(d.act.top, 'No afecta', '#a8a0c0'); snd('fallo', { rate: .8 }); return; }
-    if (!ev.dano) return; if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
+    if (!ev.dano) return; this.baja(d); if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
     const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = this.M.mult(type, d.c.tipos);
     d.act.hit(big); fx.star(p, .9 + big * .55, rp); fx.burst(p, 14 + big * 22 | 0, rp, 3 + big * 2.5); fx.ring(d.act.pos, 1.1 + big, rp, .4); fx.light(p, hex(RAMP[rp][2]), 7, 2.6, .28); gfx.kick.x += side * .12 * big; gfx.shake = Math.max(gfx.shake, .1 + .2 * big); if (big > .7) { gfx.ab = 1.6; gfx.shock = { t: 0, p, a: 3 + big * 3 }; } G.stop(.045 + .05 * big);
     if (ev.critico) { ui.float(d.act.top.addScaledVector(UP, .7), '¡Golpe crítico!', '#ff5a4a'); fx.star(p, 2.2, 'luz', .35); gfx.flash = Math.max(gfx.flash, .22); gfx.flashC = [1, .9, .7]; snd('critico', { rate: .75 }); } ui.dmg(d.act.top, ev.dano, ev.critico ? '#ff8a5a' : eff > 1.05 ? '#ffe08a' : eff < .95 ? '#a8a0c0' : '#ffffff', big); if (eff > 1.05) ui.float(d.act.top.addScaledVector(UP, .35), eff >= 3.9 ? '¡Devastador! ×4' : '¡Muy eficaz!', TC[type]); else if (eff < .95) ui.float(d.act.top.addScaledVector(UP, .35), eff < .3 ? 'Casi no afecta' : 'Poco eficaz', '#a8a0c0'); snd(eff > 1.05 ? 'critico' : 'golpe', { rate: .9 + Math.random() * .25 }); const home = d.home; this.tw(.26, t => { d.act.pos.copy(home).addScaledVector(RIGHT, side * .34 * big * Math.sin(Math.min(1, t * 1.2) * Math.PI)); }).then(() => d.act.pos.copy(home));
@@ -195,7 +204,7 @@ export class Battle {
     else { ui.float(a.mid, t, c); if (d.fx === 'caida') fx.fall(p, 1, 'sangre', 12, a.h); else if (d.fx === 'anillo') fx.ring(p, 1.5, 'hielo', .5); }
   }
   // Cambia el dibujo por el de su forma nueva, en el mismo sitio
-  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); u.c.nombre = this.G.D.criaturas[u.c.id].nombre; this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
+  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); nombra(this.G.D, u.c); this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
   // Remate propio de algunos ataques, encima del golpe de su forma
   async adorno(id, p, rp, s, x, T) {
     const { fx, gfx } = this, o = T[0]?.act; if (!o) return; const q = o.pos;
@@ -241,10 +250,10 @@ export class Battle {
 
   // Por qué no se puede lanzar una bola ahora ('' si se puede), y qué porcentaje tiene cada una
   get noCaptura() { return noSePuede({ enPie: this.F.length, reserva: this.res.length, capturados: this.caught.length }); }
-  prob(u, id) { return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
+  prob(u, id) { if (this.G.truco('captura') && !u.c.jefe && !u.c.entrenador && u.c.vida > 0) return 100; return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña la bola
   async lanza(prob, f, id) {
-    const { G, fx, ui, gfx } = this, act = f.act, RP = 'vinculo'; f.hide = true; ui.refresh(this);
+    const { G, fx, ui, gfx } = this, act = f.act, RP = 'vinculo'; f.c.bola = id; f.hide = true; ui.refresh(this);
     G.heroCast = 1; snd('capturar'); this.hush = .45; await this.wait(.16);
     const lm = G.bolaMesh(id), p0 = G.lampPos(), T = act.pos.clone().setY(act.fly + Math.min(2.5, act.h * .97)), L = { p: lm.position, c: [.6, 1.3, 1.2], r: 6, i: 1.4, pri: 3 }; lm.scale.setScalar(1); lm.position.copy(p0); gfx.scene.add(lm); gfx.lights.push(L);
     const tag = ui.capTag(prob), follow = () => ui.put(tag, lm.position.clone().setY(lm.position.y + .75)); this.cam = this.camHome().addScaledVector(RIGHT, .6);
@@ -265,7 +274,7 @@ export class Battle {
     }
     const done = () => { tag.remove(); gfx.scene.remove(lm); lm.children[0].geometry.dispose(); lm.children[0].material.dispose(); gfx.lights.splice(gfx.lights.indexOf(L), 1); this.cam = null; this.zk = 0; this.hush = 0; };
     if (ok) {
-      snd('captura_ok'); snd('reliquia', { gain: .7 }); tag.classList.add('ok'); G.stop(.12); this.hush = 0; gfx.flash = .4; gfx.flashC = [.6, 1, .95]; gfx.shock = { t: 0, p: G0.clone(), a: 8 }; gfx.shake = .2; const c = G0.clone().setY(.6); fx.star(c, 3.2, RP, .45); fx.burst(c, 70, RP, 5.5, { up: 2.5, l: 1.1 }); fx.burst(c, 40, 'electrico', 4, { up: 3, l: 1.2 }); fx.ring(G0, 3.4, RP, .6); fx.ring(G0, 2, 'electrico', .8);
+      cierre(); snd('reliquia', { gain: .5 }); confeti(...gfx.project(G0.clone().setY(.6)), 60, ['#8af0dc', '#ffe858', '#ffffff']); fx.pillar(G0, .35, 'luz', 70); fx.pillar(G0, .7, RP, 50); tag.classList.add('ok'); G.stop(.12); this.hush = 0; gfx.flash = .4; gfx.flashC = [.6, 1, .95]; gfx.shock = { t: 0, p: G0.clone(), a: 8 }; gfx.shake = .2; const c = G0.clone().setY(.6); fx.star(c, 3.2, RP, .45); fx.burst(c, 70, RP, 5.5, { up: 2.5, l: 1.1 }); fx.burst(c, 40, 'electrico', 4, { up: 3, l: 1.2 }); fx.ring(G0, 3.4, RP, .6); fx.ring(G0, 2, 'electrico', .8);
       for (const u of this.A) u.act.squash(.8, 1.3); ui.banner(f.c.nombre, '¡Capturado!', f.c.tipos[0]); // las tuyas lo celebran a saltos
       await this.tw(.8, t => { this.A.forEach((u, i) => { u.act.y = Math.abs(Math.sin((t + i * .12) * Math.PI * 3)) * .5 * (1 - t); }); L.i = 3 - t; follow(); if (Math.random() < .8) { const a = Math.random() * 6.3, r = Math.random() * .5; fx.p(G0.x + Math.cos(a) * r, .2, G0.z + Math.sin(a) * r, { vy: 3 + Math.random() * 3, l: .7, s: 4, s2: 1, ramp: Math.random() < .3 ? 'electrico' : RP }); } });
       const h = G.lampPos(), q0 = lm.position.clone(); this.zk = 0; this.cam = null; tag.remove(); await this.tw(.3, t => { lm.position.lerpVectors(q0, h, t * t); lm.position.y += Math.sin(t * Math.PI) * 1.4; lm.rotation.z = t * 6.28; lm.scale.setScalar(1.18 - t * .5); fx.p(lm.position.x, lm.position.y, lm.position.z, { l: .4, s: 4, s2: 1, ramp: RP }); }); fx.star(h, 1.2, RP); snd('recoger'); done(); return true;
@@ -274,7 +283,11 @@ export class Battle {
     snd('captura_mal'); fx.burst(G0, 36, 'luz', 5, { up: 1.5 }); fx.burst(G0, 24, RP, 4); fx.star(G0.clone().setY(.6), 1.8, 'luz'); gfx.shake = .28; gfx.kick.x += .1; done();
     f.hide = false; ui.refresh(this); act.vis = true; act.tx = 1; act.y = 0; u.uFlashC.value.set(1, 1, 1); act.squash(.6, 1.5); await this.tw(.16, t => { act.dis = 1 - t; act.flash = 1 - t; }); act.dis = 0; ui.float(act.top, n === 2 ? '¡Por muy poco!' : n ? '¡Casi!' : '¡Se ha soltado!', '#ffb0a0'); await this.wait(.25); return false;
   }
-  async ko(s) { const { fx, gfx, G } = this, a = s.act; snd('ko'); G.slow(.25, .22); this.cam = this.camHome().addScaledVector(RIGHT, -s.s * .8); this.zk = 1; a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
+  // Baja la barra de vida al recibir el daño. Si cae, apunta cuándo: ko() espera a que se vea vaciarse
+  baja(u) { const antes = u.cae; this.ui.vida(u); if (u.cae && !antes) u.caeEn = this.G.time; }
+  async ko(s) {
+    const { fx, gfx, G } = this, a = s.act; this.baja(s); this.cam = this.camHome().addScaledVector(RIGHT, -s.s * .8); this.zk = 1; const falta = (s.cae === 2 ? .55 : s.cae ? .42 : 0) - (G.time - s.caeEn); if (falta > 0) await this.wait(falta);
+    snd('ko'); G.slow(.25, .22); if (s.cae === 2) gfx.shake = Math.max(gfx.shake, .4); a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
   async flee(u) { const { fx, ui } = this, a = u.act; ui.float(a.top, '¡Huye con la luz!', '#b896f0'); snd('huida'); const p = a.pos.clone(); await this.tw(.5, t => { a.y = t * t * 6; a.pos.copy(p).addScaledVector(RIGHT, t * t * 5); if (Math.random() < .5) a.ghost(0x7a52c8); }); a.vis = false; }
   async end(why) {
     const { G, ui } = this; ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;

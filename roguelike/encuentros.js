@@ -8,6 +8,7 @@ import { figura, hayFigura, estela } from '../escenario/adornos.js';
 import { skinGeo } from '../refugio/skins.js';
 import { hex, rng } from '../nucleo/util.js';
 import { sortea } from './zonas.js';
+import { pisado } from './iniciales.js';
 import { prendidas } from './mechas.js';
 import { marcaDe, sorteaMarca, lazosDe, modsDe, augurioDe, riesgoDe, augura, falta, sale, eligeLance } from './lances.js';
 import { snd } from '../audio/audio.js';
@@ -18,7 +19,7 @@ export const Encuentros = {
   // ---------- marcas y lazos
   marcaDe(id) { return marcaDe(this.D.marcas, id); },
   // La marca que lleva la primera salvaje de una sala, siempre la misma para esa sala; '' si ninguna
-  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas')) ? sorteaMarca(this.D.marcas, r) : ''; },
+  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas') + (this.talento('marcadas') + this.favor('marcadas')) / 100) ? sorteaMarca(this.D.marcas, r) : ''; },
   premiaMarcadas(L) { const K = this.D.marcas; for (const c of L) if (this.marcaDe(c.marca)) { this.gana(K.ceniza, this.hero.position); this.premia(c.id, K.caramelos); } },
   lazos() { return lazosDe(this.D.lazos, this.team); },
   // Antes de cada combate: los lazos de ahora y los PP que recuperan las marcadas
@@ -30,7 +31,7 @@ export const Encuentros = {
   brillaMarca(dt) {
     if (!this.run) return; const chispa = (p, m, r, h, s = 3) => { if (Math.random() < dt * 9) this.fx.p(p.x + (Math.random() - .5) * r, .15 + Math.random() * h, p.z + (Math.random() - .5) * r, { vy: .9, l: .9, s, s2: 1, ramp: m.rampa, sw: 1.2 }); };
     if (this.battle) { for (const l of this.battle.L) for (const u of l) { const m = u && !u.hide && this.marcaDe(u.c.marca); if (m && u.act.vis) chispa(u.act.pos, m, 1.3, 1.6); } return; }
-    this.team.slice(0, 2).forEach((c, i) => { const m = this.marcaDe(c.marca), a = this.allies[i]; if (m && a && a.vis && !a.off) chispa(a.pos, m, 1, 1.2); }); const m = this.mata && !this.clear && this.marcaDe(this.foeT?.[0]?.marca); if (m) for (let i = 0; i < 4; i++) chispa(this.mata.p, m, 2.8, 1.6, 6);
+    this.team.slice(0, 2).forEach((c, i) => { const m = this.marcaDe(c.marca), a = this.allies[i]; if (m && a && a.vis && !a.off) chispa(a.pos, m, 1, 1.2); }); const S = this.room?.sitios, q = S ? S.find(q => !q.quieta && q.sitio.grupo[0].marca) : !this.clear && this.mata, m = q && this.marcaDe((q.sitio?.grupo ?? this.foeT)?.[0]?.marca); if (m) for (let i = 0; i < 4; i++) chispa(q.p, m, 2.8, 1.6, 6);
   },
 
   // ---------- riesgos: augurio de esta planta y sombras de la partida
@@ -44,9 +45,11 @@ export const Encuentros = {
 
   // ---------- hoguera: una cosa de tres, o dos con la habilidad hoguera_doble
   // Apunta un uso del fuego de esta sala; se apaga con el último
-  gastaHoguera() { const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
+  gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
+  // Parte de la vida que cura descansar, antes de los riesgos
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + this.talento('hoguera') / 100); },
   async hoguera(p) {
-    const cura = Math.round((this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera) * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
+    const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
       const v = await this.ui.cartas('El fuego aún calienta', this.don('hoguera_doble') && !this.sala.fuego ? 'Da para dos cosas' : 'Solo da para una cosa', [
         { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo y recupera sus PP`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
@@ -67,7 +70,7 @@ export const Encuentros = {
     if (E.opciones.some(o => o.da?.trueque)) { const W = this.pesosSalvajes(), T = this.team.map(c => this.prog.base(c.id)), L = Object.keys(W).filter(i => !T.includes(this.prog.base(i))); s.trueque = { id: sortea(L.length ? L : Object.keys(W), W, rn), marca: sorteaMarca(this.D.marcas, rn) }; necesita([s.trueque.id]); }
     let f; if (hayFigura(E.figura)) { f = figura(E.figura); r.tick = () => f.tick(this.time); } else { const m = new THREE.Mesh(skinGeo(this.hero, E.figura), this.hero.material.clone()); f = { g: m }; r.tick = () => { const h = this.hero.position; if (r === this.room) m.rotation.y = Math.atan2(h.x, h.z); m.position.y = Math.abs(Math.sin(this.time * 1.7)) * .03; }; }
     if (hayFigura(E.figura)) f.g.rotation.y = Math.PI / 4; r.group.add(f.g); r.colliders.push({ x: 0, z: 0, r: hayFigura(E.figura) ? 1.15 : .5 }); this.luz(r, V(.6, 2, .6), hex(parseInt(E.color.slice(1), 16)).map(v => v * 1.1), 6, 1.1, 3).slow = 1;
-    R.puntos[s.id] = [{ p, y: 3.2, cerca: 2.2, lejos: 7, html: () => `${icon(E.icono, E.color, 2)}<b>${E.nombre}</b>`, go: async () => { this.mode = 'choice'; if (await this.encuentro(E, s)) { this.quita(s); this.hecha(s.id); } this.ui.hud(); if (this.run) this.mode = 'explore'; } }];
+    R.puntos[s.id] = [{ p, y: 3.2, cerca: 2.2, lejos: 7, html: () => `${icon(E.icono, E.color, 2)}<b>${E.nombre}</b>`, go: async () => { this.mode = 'choice'; if (await this.encuentro(E, s)) { this.quita(s); this.hecha(s.id); this.suceso('trato'); if (this.favor('propina')) { this.daBolas(1, p); this.gana(10, p); } } this.ui.hud(); if (this.run) this.mode = 'explore'; } }];
     this.ensenaAviso('encuentro', 'Aquí hay alguien, o algo, con un trato. Acércate y decide; también puedes irte.');
   },
   bolsillo() { const R = this.run; return { ceniza: R.ceniza, llaves: R.llaves, bolas: this.cuantasBolas, mechas: Object.keys(R.pod).length, equipo: this.team.length }; },
@@ -117,7 +120,9 @@ export const Encuentros = {
   sitio(i = this.run.planta) { const L = this.D.plantas, w = L[i].mundo, n = L.slice(0, i).filter(p => p.mundo === w).length; return { n, ultima: L[i + 1]?.mundo !== w }; },
   lugar(i = this.run.planta) { return this.D.mundos?.[this.D.plantas[i].mundo - 1]?.plantas?.[this.sitio(i).n] || this.D.plantas[i].nombre; },
   // La primera vez que se pisa un mundo se cuenta su historia
-  async cuentaMundo() { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.historia?.length || V[m.id] || this.sitio().n) return; V[m.id] = { }; this.save(); await this.ui.prologo(m.historia, m.color); },
+  async cuentaMundo() { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m || V[m.id] || this.sitio().n) return; const L = pisado(this.D, this.meta, m.id) ? [] : this.D.reparto.luego[m.id] || []; V[m.id] = { }; this.save(); if (m.historia?.length) await this.ui.prologo(m.historia, m.color); if (L.length) await this.estrenaIniciales(L, m); },
+  // Llegar a un mundo por primera vez abre sus iniciales en el laboratorio
+  async estrenaIniciales(L, m) { await necesita(L); snd('mejora'); await this.ui.iniciales(L, m); },
   // Al vencer al último jefe de un mundo, su desenlace. Se recuerda quién era
   async cuentaFinal(jefe) { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.desenlace?.length || !this.sitio().ultima) return; const nuevo = !V[m.id]?.fin; V[m.id] = { fin: jefe }; this.save(); if (nuevo) await this.ui.prologo(m.desenlace.map(t => t.replaceAll('{jefe}', jefe)), m.color); },
   // Reparte por la planta hasta dos inscripciones de este mundo, primero las que no hayas leído

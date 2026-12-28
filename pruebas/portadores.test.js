@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hero } from '../render/models.js';
-import { SKINS, skinGeo, skinOwned, wear } from '../refugio/skins.js';
+import { TRAINER_SKINS, SKINS, skinGeo, skinOwned, wear } from '../refugio/skins.js';
 import { RASGOS, rasgoDe, disponible, consume, nuevoCombate, ganchosRasgo, conservaCurativo, curaRelevo, salaRevelada } from '../roguelike/rasgos.js';
 import { crearMotor } from '../motor/motor.js';
 import { puedeRenovar, renuevaMejoras, ofreceMejoras } from '../roguelike/lecciones.js';
 import { abre, montar, J, azar } from './util.js';
 
 const D = montar(await abre('umbral'));
-const nombres = ['vesper','aurelia','nerea','kairos','vulkan','sylva','astra','morvan'];
-const grupo = id => ({run:{portador:id, planta:0, rasgos:{}},team:[]});
+const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan'];
+const grupo = id => ({run:{entrenador:id, planta:0, rasgos:{}},team:[]});
 const duelo = id => {
   const g = grupo(id), M = crearMotor(D, () => .5, ganchosRasgo(g));
   const normal = Object.keys(D.criaturas).find(id => D.criaturas[id].tipos.includes('normal') && D.criaturas[id].rareza !== 'jefe');
@@ -17,13 +17,13 @@ const duelo = id => {
   g.team=[A]; nuevoCombate(g.run); return {g,M,A,B,campo:M.campo()};
 };
 
-test('quince apariencias: las siete anteriores y ocho esculturas nuevas, mismo esqueleto', () => {
+test('siete aspectos y catorce entrenadores: las siete anteriores y ocho esculturas nuevas, mismo esqueleto', () => {
   assert.deepEqual(SKINS.slice(0,7).map(k=>k.id),['farolera','brasa','ala','torre','escarcha','polilla','umbral']);
-  assert.deepEqual(SKINS.slice(7).map(k=>k.id),nombres);
+  assert.deepEqual(TRAINER_SKINS.slice(6).map(k=>k.id),nombres);
   const h=hero(), base=h.geometry; const lamp={c:[]};
   for(const id of nombres) {
-    const k=SKINS.find(k=>k.id===id);
-    assert.ok(skinOwned({},id)); assert.equal(k.rasgo,rasgoDe(id));
+    const k=TRAINER_SKINS.find(k=>k.id===id);
+    assert.ok(!skinOwned({},id)); assert.ok(rasgoDe(id));
     const a=skinGeo(h,id); assert.notEqual(a,base); assert.equal(a,skinGeo(h,id));
     for(const n of ['position','normal','acol','skinIndex','skinWeight']) assert.equal(a.attributes[n].count,a.attributes.position.count);
     a.computeBoundingBox(); assert.ok(a.boundingBox.max.y<2.35 && a.boundingBox.min.y>-.1);
@@ -47,7 +47,7 @@ test('un rasgo por partida y cargas independientes de planta o combate; guardado
   }
 });
 test('remate solo en impacto válido contra rival y una vez por combate; la previsión no lo gasta',()=>{
-  const {g,M,A,B,campo}=duelo('vesper'); B.vidaMax=1000; B.vida=250;
+  const {g,M,A,B,campo}=duelo('vesper_eclipse'); B.vidaMax=1000; B.vida=250;
   const n=M.dano(A,B,D.basico,campo,{azar:false});assert.ok(disponible(g.run,'remate'));
   const r=M.nucleo.actuar(A,B,D.basico,campo).golpes[0];assert.equal(r.dano,Math.round(n*1.25));assert.equal(disponible(g.run,'remate'),null);
   B.vida=250;assert.equal(M.nucleo.actuar(A,B,D.basico,campo).golpes[0].dano,n);
@@ -83,4 +83,36 @@ test('renovar lecciones es útil solo con alternativas y prioriza opciones no of
   const L=ofreceMejoras(K,t,c,azar(1));assert.ok(puedeRenovar(K,t,c,L));
   assert.ok(renuevaMejoras(K,t,c,azar(2),L).every(m=>!L.some(x=>x.id===m.id)));
   const inicial=ofreceMejoras(K,t,{},azar(1));assert.equal(puedeRenovar(K,t,{},inicial),false);
+});
+
+import { PERSONAJES, compraEntrenador, seleccionaEntrenador, actualizaEntrenadores, disponible as abierto } from '../roguelike/personajes.js';
+test('compras permanentes sin cobro duplicado ni pérdida de aspectos y entrenadores previos', () => {
+  for (const p of PERSONAJES.slice(6)) {
+    const m = { ceniza:p.coste-1, entrenadores:['nexo','vesper'], skins:['escarcha'] };
+    assert.equal(compraEntrenador(m,p.id),false);
+    assert.equal(seleccionaEntrenador(m,p.id),false);
+    m.ceniza++;
+    assert.ok(compraEntrenador(m,p.id)); assert.equal(m.ceniza,0);
+    assert.ok(seleccionaEntrenador(m,p.id)); assert.equal(m.skin,p.id);
+    const guardado = JSON.parse(JSON.stringify(m)); guardado.ceniza = 900;
+    assert.ok(abierto(guardado,p.id)); assert.ok(abierto(guardado,'vesper'));
+    assert.ok(skinOwned(guardado,'escarcha'));
+    assert.equal(compraEntrenador(guardado,p.id),false); assert.equal(guardado.ceniza,900);
+    assert.equal(compraEntrenador(guardado,'iris'),false);
+  }
+});
+test('cada misión reconoce el progreso previo, desbloquea gratis y conserva el premio', () => {
+  for (const p of PERSONAJES.slice(6)) {
+    const { tipo, n } = p.pide;
+    const m = {ceniza:999,hitos:{},marca:{}};
+    const progreso = k => {
+      if (tipo==='especies') m.veces=Object.fromEntries(Array.from({length:k},(_,i)=>[i,1]));
+      else if(tipo==='planta') m.marca.planta=k;
+      else m.hitos[tipo]=k;
+    };
+    progreso(n-1); assert.ok(!abierto(m,p.id)); progreso(n);
+    assert.ok(!compraEntrenador(m,p.id)); assert.equal(m.ceniza,999);
+    assert.ok(actualizaEntrenadores(m).some(q=>q.id===p.id));
+    progreso(0); assert.ok(seleccionaEntrenador(m,p.id)); assert.equal(m.ceniza,999);
+  }
 });

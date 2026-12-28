@@ -6,6 +6,7 @@ import { Trainer, necesita } from '../criaturas/actor.js';
 import { rng } from '../nucleo/util.js';
 import { snd } from '../audio/audio.js';
 import { sortea, aTono } from './zonas.js';
+import { repartirRivales } from './rivales.js';
 import { recorridoDe, liderDe, equipoDe, cenizaDe, gruposDe, suerteDe } from './lideres.js';
 import { ruleta, entregaMedalla } from '../interfaz/escenas.js';
 
@@ -29,35 +30,36 @@ export const Gimnasios = {
   },
   rivales_lider(s, r) {
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), duro = this.dureza() * (1 + this.riesgo('vida_jefe') / 100);
-    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque, entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
+    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * this.brio(), entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
     necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, l.id); this.actors.add(f); f.pos.copy(this.enfrente(r, 3.2)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 }); this.music(null);
   },
   // La primera medalla de cada líder enseña una habilidad; las siguientes se cambian por ceniza
   async premiaMedalla(l) {
     const M = this.meta.medallas ||= {}, nueva = !M[l.id], d = this.D.dones?.find(q => q.id === l.don && !this.meta.dones?.includes(q.id)); M[l.id] = (M[l.id] || 0) + 1; if (d) (this.meta.dones ||= []).push(d.id); this.save();
-    const p = this.hero.position; snd('mejora'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'luz'); const c = d ? 0 : this.gana(cenizaDe(this.D.gimnasios, this.recorrido.i)); await entregaMedalla(this, l, { nueva, don: d, ceniza: c, veces: M[l.id] });
+    const p = this.hero.position; snd('mejora'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'luz'); const c = d ? 0 : this.gana(cenizaDe(this.D.gimnasios, this.recorrido.i)); await entregaMedalla(this, l, { nueva, don: d, ceniza: c, veces: M[l.id] }); if (nueva) await this.llamaGuia();
   },
 
   // ---------- salas con varios entrenadores
-  // Reparte los entrenadores de la planta. s.trs lleva todos los de una sala; s.tr, el que da la cara
+  // Reparte los entrenadores y el rival de élite de la planta (rivales.js). s.trs lleva todos los de una sala; s.tr, el que da la cara
   ponEntrenadores(piso) {
-    const S = [...piso.salas].sort((a, b) => a.orden - b.orden), E = S.filter(s => s.tipo === 'entrenador'), G = gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)), T = Object.keys(this.D.entrenadores.lista).filter(t => t !== 'capitan');
-    let M = []; for (const s of E) { const n = Math.min(G[s.id], T.length); if (M.length < n) M = [...M, ...this.rnd.shuffle(T.filter(t => !M.includes(t)))]; s.trs = M.splice(0, n); s.tr = s.trs[0]; } for (const s of S) if (s.tipo === 'capitan') s.tr = 'capitan';
+    const E = piso.salas.filter(s => s.tipo === 'entrenador').sort((a, b) => a.orden - b.orden); repartirRivales(piso.salas, this.D.entrenadores.lista, this.run.rivales ||= [], this.rnd, gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)));
+    // En las zonas hay tantos como dibuje el mapa; en la guarida, dos o tres bandidos
+    const Z = piso.salas.filter(s => s.tipo === 'zona' || s.tipo === 'guarida').sort((a, b) => a.orden - b.orden).map(s => ({ s, id: s.id, orden: s.orden, tipo: 'entrenador', n: s.mapa ? s.mapa.join('').replace(/[^dg]/g, '').length : 2 + (s.semilla % 5 < 2) })).filter(q => q.n); repartirRivales(Z, this.D.entrenadores.lista, this.run.rivales, this.rnd, Object.fromEntries(Z.map(q => [q.id, q.n]))); for (const { s, trs } of Z) if (s.mapa) s.rivales = trs; else { s.trs = trs; s.tr = trs[0]; }
   },
   rivales_grupo(s, r) {
     const K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(), h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];
     for (const t of s.trs) {
-      if (s.vencidos.includes(t)) continue; const ids = this.rnd.shuffle(aTono(this.caben(L[t].criaturas), this.censo, this.tramo, K.equipo)).slice(0, K.equipo);
-      const T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque, entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); this.foeT = T; this.visto();
+      if (s.vencidos.includes(t)) continue; const n = K.equipo + this.riesgo('rivales'), ids = this.rnd.shuffle(aTono(this.caben(L[t].criaturas), this.censo, this.tramo, n)).slice(0, n);
+      const T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque * this.brio(), entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); this.foeT = T; this.visto();
       // Cada uno por su lado: lejos de ti y de los demás, para que elijas a quién te enfrentas primero
       let p = this.enfrente(r, 2.4), m = -1e9; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h); if (!r.free(x, z, .8)) continue; const d = Math.min(7, Math.hypot(x - h.x, z - h.z)) + Math.min(5, ...ya.map(q => Math.hypot(q.x - x, q.z - z))) * 1.4 - Math.hypot(x, z) * .25; if (d > m) { m = d; p = V(x, 0, z); } } ya.push(p);
       const act = new Trainer(this, t); this.actors.add(act); act.pos.copy(p); this.aparece(act); act.face(h.clone().sub(p).dot(RIGHT)); s.grupo.push({ tr: t, act, T });
     }
-    this.foe = this.tr = null; this.eligeRival(); snd('puerta', { gain: .6 }); if (s.grupo.length > 1) this.ensenaAviso('grupo', 'Aquí hay varios entrenadores. Se pelea con uno cada vez y tú eliges el orden. El último suelta lo bueno.');
+    this.foe = this.tr = null; this.eligeRival(); snd('puerta', { gain: .6 }); if (s.grupo.length > 1 && s.tipo !== 'guarida') this.ensenaAviso('grupo', 'Aquí hay varios entrenadores. Se pelea con uno cada vez y tú eliges el orden. El último suelta lo bueno.');
   },
   // El rival es siempre el que tengas más cerca. Quien ya te ha visto no cede el turno
   eligeRival() {
-    const G = this.sala?.grupo; if (!G?.length || this.clear || this.foe?.alert) return; const h = this.hero.position, d = q => Math.hypot(q.act.pos.x - h.x, q.act.pos.z - h.z), c = G.reduce((a, b) => d(b) < d(a) ? b : a); if (d(c) > 5.2) c.act.calma = false; if (this.foe === c.act) return;
+    const G = this.sala?.grupo; if (this.room?.zona || !G?.length || this.clear || this.foe?.alert) return; const h = this.hero.position, d = q => Math.hypot(q.act.pos.x - h.x, q.act.pos.z - h.z), c = G.reduce((a, b) => d(b) < d(a) ? b : a); if (d(c) > 5.2) c.act.calma = false; if (this.foe === c.act) return;
     this.foe = this.tr = c.act; this.foeT = c.T; this.room.spec.tr = this.sala.tr = c.tr;
   },
   // Los demás se apartan durante el combate y vuelven a su sitio después
@@ -71,8 +73,8 @@ export const Gimnasios = {
   // La suerte de una sala, siempre la misma para esa sala. Con un rastro raro, el primer hueco es de una criatura rara
   suerte(s) {
     if (s.suerte) return s.suerte; const K = this.D.gimnasios, r = rng(s.semilla + 17); s.suerte = K.salvajes.suerte[0]; if (s.prof === 1 && !this.recorrido.i) return s.suerte;
-    const q = suerteDe(K, r); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
+    const q = suerteDe(K, r, 1 + (this.talento('rastro') + this.favor('raras')) / 100); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
   },
   // Lo que se esconde en la hierba se descubre girando
-  async descubre(s) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), this.suerte(s), Object.keys(this.pesosSalvajes())); }
+  async descubre(s, suerte = this.suerte(s)) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), suerte, Object.keys(this.pesosSalvajes())); }
 };

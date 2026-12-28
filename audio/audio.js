@@ -8,9 +8,17 @@ export const snd = (n, o = {}) => safe(() => { if (SKIP.has(n) || !A()) return; 
 export const unlock = () => safe(() => A()?.unlock());
 export const music = n => safe(() => A()?.music(n));
 export const enterCombat = o => safe(() => A()?.enterCombat(o));
-export const endCombat = w => safe(() => A()?.endCombat(w));
+// Tras una captura la música calla: la fanfarria la pone la escena, que al acabar llama a vuelveMusica
+export const endCombat = w => safe(() => { if (w !== 'captura') return A()?.endCombat(w); setDanger(false); A()?.timerStop(); setDark(false); A()?.music(null, { fade: .35 }); });
+export const callaMusica = () => safe(() => A()?.music(null, { fade: .35 }));
+export const vuelveMusica = () => safe(() => A()?.music('exploracion', { fade: 1.6 }));
 export const setDark = v => safe(() => A()?.setDark(v));
 export const setDanger = v => safe(() => A()?.setDanger(v));
-export const mute = m => safe(() => A()?.mute(m));
-// Volumen de 'master', 'music' o 'sfx', de 0 a 1. Sin v, lo devuelve
-export const volumen = (k, v) => safe(() => A()?.volume(k, v));
+let mudo = false;
+export const callado = () => mudo;
+export const mute = m => { mudo = !!m; safe(() => A()?.mute(m)); };
+// Volumen de 'master', 'music' o 'sfx', de 0 a 1. Sin v, lo devuelve. Mientras el audio no ha cargado, se apunta donde él lo leerá al llegar
+export const volumen = (k, v) => safe(() => {
+  if (A()) return A().volume(k, v); const q = { master: 1, music: .8, sfx: .9, ...JSON.parse(localStorage.getItem('umbral-audio') || '{}') };
+  if (v == null) return q[k]; q[k] = Math.max(0, Math.min(1, v)); localStorage.setItem('umbral-audio', JSON.stringify(q));
+});

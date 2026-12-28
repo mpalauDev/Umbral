@@ -24,8 +24,9 @@ export function hero() {
     // vara y farol
     const pole = (a, b, r, c, bn = 'handR') => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo(bn, g, c); };
     pole([-.36, .3, .1], [-.36, 1.62, .1], .032, 0x70482e); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, 0x70482e); s.orb('handR', [-.36, 1.63, .1], .055, 0xffb84a, 0, false);
-    const bx = (y, w, h, c, e) => { const g = new THREE.BoxGeometry(w, h, w); g.translate(-.36, y, .42); s.geo('lamp', g, c, e); };
-    bx(1.52, .2, .05, 0x3a2030); bx(1.38, .15, .24, 0xffd45a, 1); bx(1.24, .21, .05, 0x3a2030); bx(1.38, .07, .25, 0xfff6d0, 1);
+    // la bola que cuelga de la vara: media de color, media clara y la faja, con su cierre delante
+    const bola = (g, c, e = 0) => { g.translate(-.36, 1.36, .42); s.geo('lamp', g, c, e); }, media = arriba => new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, arriba ? 0 : Math.PI / 2, Math.PI / 2);
+    bola(media(true), 0xffb84a, .85); bola(media(false), 0xfff6d0, .85); bola(new THREE.CylinderGeometry(.157, .157, .035, 12), 0x3a2030); bola(new THREE.SphereGeometry(.05, 8, 6).translate(0, 0, .14), 0xfff6d0, 1); bola(new THREE.CylinderGeometry(.015, .015, .14, 4).translate(0, .21, 0), 0x3a2030);
     HB.lamp = ['handR', -.36, 1.62, .42]; s.bones = HB; hg = s.build(.028);
   }
   const m = rig(hg, HB, mat({}, 12)); m.st = { ph: 0, spd: 0, sw: 9, yr: 0, py: 0, lag: 0, cast: 0 };
@@ -39,6 +40,9 @@ export function hero() {
     B.armR.rotation.set(ax, ay, -.12); B.handR.rotation.set(-ax * .8, 0, 0); B.lamp.rotation.set(Math.sin(t * 3 + s.ph) * .12 + .2 * k + ax * .2, 0, Math.sin(t * 2.1) * .1 + s.lag);
     const f = .35 * k; B.c1.rotation.set(.12 + f + br * .02, s.lag * .3, s.lag * .25); B.c2.rotation.set(f * .7 + Math.sin(t * 5 + s.ph) * .08 * (.3 + k), 0, s.lag * .3); B.c3.rotation.set(f * .4 + Math.sin(t * 5 - 1 + s.ph) * .14 * (.3 + k), 0, s.lag * .35);
     const dr = (1 - k) * -.95; B.s1.rotation.set(dr * .75, s.lag * .5, 0); B.s2.rotation.set(dr * .35 + Math.sin(t * 6) * .2 * (.25 + k), s.lag * .6, 0); B.s3.rotation.set(Math.sin(t * 6 - 1.2) * .3 * (.25 + k), s.lag * .6, 0);
+    // o.cae: morir. Hasta .5 hinca las rodillas y agacha la cabeza; de ahí a 1 se desploma de lado y suelta los brazos
+    const u = clamp((o.cae || 0) * 2), w = clamp((o.cae || 0) * 2 - 1), q = u * (1 - w * .6); B.root.rotation.z = -1.42 * w; B.root.position.y = .24 * w;
+    if (u) { B.hips.position.y -= .27 * u * (1 - w); B.chest.rotation.x += .4 * q; B.head.rotation.x += .5 * q; B.legL.rotation.x = -.15 * u - .5 * w; B.legR.rotation.x = -.1 * u; B.footL.rotation.x = 1.55 * u - .5 * w; B.footR.rotation.x = 1.55 * u - .9 * w; B.armL.rotation.set(-.3 * u - .7 * w, 0, .12 + .5 * w); B.armR.rotation.set(-.25 - .5 * u, 0, -.12 + .35 * w); }
   };
   return m;
 }

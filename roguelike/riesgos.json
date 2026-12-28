@@ -1,5 +1,5 @@
 {
- "nota": "Efectos: vida_rival y vida_jefe (% de vida de más), nivel_rival, rivales (criaturas de más por sala), precio (% de más en la tienda), cura (% de menos en todas las curas), ceniza (% de más), marcadas (veces de más que salen), caramelos (veces de más), oscuras (salas nuevas a oscuras), hierro (todos los cofres piden llave), sin_hoguera, reliquia_jefe (reliquias de más del jefe). da: lo que recibes al elegirlo.",
+ "nota": "Efectos: vida_rival y vida_jefe (% de vida de más), ataque_rival (% de ataque de más), nivel_rival, rivales (criaturas de más por entrenador), precio (% de más en la tienda), cura (% de menos en todas las curas), ceniza (% de más), marcadas (veces de más que salen), caramelos (veces de más), oscuras (salas nuevas a oscuras), hierro (todos los cofres piden llave), sin_hoguera, reliquia_jefe (reliquias de más del jefe). da: lo que recibes al elegirlo.",
  "augurios": {
   "nota": "Antes de bajar a cada planta se ofrecen tres; dura esa planta y se puede bajar sin ninguno.",
   "cuantos": 3,
@@ -27,7 +27,7 @@
     "nombre": "Estampida",
     "icono": "bicho",
     "color": "#c9ec74",
-    "malo": "Una criatura más en cada combate",
+    "malo": "Cada entrenador lleva una criatura más",
     "bueno": "El doble de caramelos",
     "efectos": {"rivales": 1, "caramelos": 1}
    },
@@ -85,14 +85,14 @@
  "sombras": {
   "nota": "Dificultad que se abre al terminar la partida, de una en una. Cada nivel suma lo suyo a lo de los anteriores.",
   "lista": [
-   {"texto": "Los rivales tienen un 10% más de vida", "efectos": {"vida_rival": 10, "ceniza": 15}},
-   {"texto": "La tienda cobra un 25% más", "efectos": {"precio": 25, "ceniza": 15}},
-   {"texto": "Los jefes tienen un 20% más de vida", "efectos": {"vida_jefe": 20, "ceniza": 15}},
-   {"texto": "Las curas hacen un 20% menos", "efectos": {"cura": 20, "ceniza": 15}},
-   {"texto": "Los rivales tienen un nivel más", "efectos": {"nivel_rival": 1, "ceniza": 15}},
-   {"texto": "Una criatura más en cada combate", "efectos": {"rivales": 1, "ceniza": 15}},
-   {"texto": "Los rivales tienen otro 15% más de vida", "efectos": {"vida_rival": 15, "ceniza": 15}},
-   {"texto": "Los jefes tienen otro 30% más de vida, y un nivel más los rivales", "efectos": {"vida_jefe": 30, "nivel_rival": 1, "ceniza": 25}}
+   {"texto": "Los rivales tienen un 25% más de vida", "efectos": {"vida_rival": 25, "ceniza": 15}},
+   {"texto": "Los rivales pegan un 15% más, y la tienda cobra un 25% más", "efectos": {"ataque_rival": 15, "precio": 25, "ceniza": 15}},
+   {"texto": "Los jefes tienen un 40% más de vida", "efectos": {"vida_jefe": 40, "ceniza": 15}},
+   {"texto": "Los rivales pegan otro 25% más, y las curas hacen un 25% menos", "efectos": {"ataque_rival": 25, "cura": 25, "ceniza": 15}},
+   {"texto": "Los rivales tienen otro 50% más de vida", "efectos": {"vida_rival": 50, "ceniza": 15}},
+   {"texto": "Cada entrenador lleva una criatura más, y los rivales pegan otro 30% más", "efectos": {"rivales": 1, "ataque_rival": 30, "ceniza": 15}},
+   {"texto": "Los rivales tienen otro 75% más de vida", "efectos": {"vida_rival": 75, "ceniza": 15}},
+   {"texto": "Los jefes tienen otro 60% más de vida, y los rivales pegan otro 50% más", "efectos": {"vida_jefe": 60, "ataque_rival": 50, "ceniza": 25}}
   ]
  }
 }

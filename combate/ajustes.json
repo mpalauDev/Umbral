@@ -43,7 +43,7 @@
  },
  "genes": {
   "ivMax": 31,
-  "equivale": { "vida": 0.85, "ataque": 4, "defensa": 4.5, "ataqueEsp": 4, "defensaEsp": 4.5, "velocidad": 6 },
+  "equivale": { "vida": 1.7, "ataque": 8, "defensa": 9, "ataqueEsp": 8, "defensaEsp": 9, "velocidad": 12 },
   "naturalezaPct": 0.1,
   "ivsPerfectosElite": 3
  },

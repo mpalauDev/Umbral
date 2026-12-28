@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Umbral</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="_web/portada.css">
+</head><body>
+<dialog id="act" aria-labelledby="act-t">
+<h1 id="act-t">Versiones</h1>
+<p id="act-e" role="status"></p>
+<form id="act-f" hidden>
+<label for="act-c">Clave del servidor</label>
+<input id="act-c" type="password" autocomplete="off" spellcheck="false" required>
+<label class="rec"><input id="act-r" type="checkbox" checked> Recordarla en este navegador</label>
+</form>
+<div class="bts"><button id="act-ok" type="button" hidden></button><button id="act-no" type="button">Cerrar</button></div>
+<section id="act-h" hidden><h2>Historial</h2><ul id="act-l"></ul></section>
+</dialog>
+<script src="_web/portada.js"></script>
+</body></html>

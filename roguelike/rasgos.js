@@ -1,7 +1,7 @@
 // Un solo rasgo por portador, independiente de lecciones, reliquias y dones.
 // Los efectos no conocen nombres propios: el id decide qué regla y carga lleva la partida.
 export const RASGOS = {
-  vesper: { nombre: 'Marca del verdugo', efecto: 'remate', ambito: 'combate', valor: .25, umbral: .30, texto: 'Primer impacto contra un rival con menos del 30% de vida: +25% de daño (una vez por combate).' },
+  vesper_eclipse: { nombre: 'Marca del verdugo', efecto: 'remate', ambito: 'combate', valor: .25, umbral: .30, texto: 'Primer impacto contra un rival con menos del 30% de vida: +25% de daño (una vez por combate).' },
   aurelia: { nombre: 'Último amanecer', efecto: 'salva', ambito: 'planta', texto: 'La primera criatura aliada que fuera a caer por un ataque directo aguanta a 1 PS (una vez por planta).' },
   nerea: { nombre: 'Purga de sal', efecto: 'purga', ambito: 'combate', texto: 'Evita el primer estado alterado negativo que fuera a recibir tu equipo (una vez por combate).' },
   kairos: { nombre: 'Segunda oportunidad', efecto: 'baraja', ambito: 'planta', texto: 'Renueva gratis las opciones de mejora de entrenador antes de elegir (una vez por planta).' },
@@ -13,7 +13,7 @@ export const RASGOS = {
 export const rasgoDe = id => Object.hasOwn(RASGOS, id) ? RASGOS[id] : null;
 const clave = (r, q) => q.ambito === 'planta' ? r.planta : r.combateRasgo;
 export function disponible(r, efecto) {
-  const q = rasgoDe(r?.portador);
+  const q = rasgoDe(r?.entrenador);
   return q?.efecto === efecto && clave(r, q) !== undefined && r.rasgos?.[efecto] !== clave(r, q) ? q : null;
 }
 export function consume(r, efecto) {
@@ -23,7 +23,7 @@ export function consume(r, efecto) {
 export function nuevoCombate(r) { if (r) r.combateRasgo = (r.combateRasgo || 0) + 1; }
 export function activa(g, efecto, condicion = () => true, anuncia = true) {
   const q = disponible(g.run, efecto); if (!q || !condicion(q)) return null;
-  consume(g.run, efecto); 
+  consume(g.run, efecto);
   if (anuncia && g.ui && g.hero) g.ui.float(g.hero.position.clone().setY(2.4), q.nombre, '#ffe08a');
   return q;
 }
@@ -36,7 +36,7 @@ export function curaRelevo(g, c) {
 }
 export function salaRevelada(g) {
   const r = g.run, m = r?.mapa;
-  if (!m || !g.pv || !rasgoDe(r.portador) || rasgoDe(r.portador).efecto !== 'revela') return null;
+  if (!m || !g.pv || !rasgoDe(r.entrenador) || rasgoDe(r.entrenador).efecto !== 'revela') return null;
   // Conserva la misma revelación al regenerar la planta de una partida guardada.
   if (r.revelacionRasgo?.planta === r.planta) return r.revelacionRasgo.id;
   const id = g.pv.enlaces(m.actual).filter(p => !p.e.secreto && (!p.e.barrera || p.abierto)).map(p => g.pv.otro(p, m.actual)).find(k => !m.visitadas.includes(k) && m.conocidas.includes(k));
@@ -54,7 +54,7 @@ export function ganchosRasgo(g) {
     },
     salva(atq, def) { return propia(def) && !propia(atq) && !!activa(g, 'salva'); },
     bloqueaEstado(c, d) { return propia(c) && !d.beneficial && !!activa(g, 'purga'); },
-    marcaEstado(c, quien, id) { const q = rasgoDe(g.run?.portador); return q?.efecto === 'residual' && propia(quien) && !propia(c) && q.estados.includes(id); },
+    marcaEstado(c, quien, id) { const q = rasgoDe(g.run?.entrenador); return q?.efecto === 'residual' && propia(quien) && !propia(c) && q.estados.includes(id); },
     residual(c, marca, n) {
       if (!marca || propia(c) || c.vida <= 0) return n;
       const q = activa(g, 'residual'); return q ? Math.round(n * (1 + q.valor)) : n;

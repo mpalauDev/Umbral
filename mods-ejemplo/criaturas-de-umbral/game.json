@@ -91,86 +91,150 @@
     }
   },
   "trainers": {
-    "apagafaroles": [
-      "bicho_002",
-      "bicho_006",
-      "bicho_009",
-      "bicho_020",
-      "bicho_026",
-      "bicho_014",
-      "bicho_032"
-    ],
-    "saqueador": [
-      "bicho_004",
-      "bicho_003",
-      "bicho_008",
-      "bicho_015",
-      "bicho_025",
-      "bicho_030"
-    ],
-    "alquimista": [
+    "ascuas": [
       "bicho_005",
-      "bicho_009",
-      "bicho_007",
-      "bicho_014",
-      "bicho_016",
+      "bicho_011",
+      "bicho_017",
       "bicho_021",
-      "bicho_010"
+      "bicho_034"
     ],
-    "campanero": [
-      "bicho_007",
-      "bicho_006",
+    "escarcha": [
       "bicho_004",
-      "bicho_019",
-      "bicho_022",
-      "bicho_027",
+      "bicho_006",
+      "bicho_007",
       "bicho_012",
+      "bicho_016",
+      "bicho_018",
+      "bicho_022",
+      "bicho_026",
       "bicho_035"
     ],
-    "capitan": [
-      "bicho_002",
-      "bicho_003",
-      "bicho_004",
-      "bicho_005",
-      "bicho_006",
+    "bobina": [
       "bicho_007",
-      "bicho_008",
+      "bicho_013",
+      "bicho_019",
+      "bicho_025",
+      "bicho_027",
+      "bicho_032"
+    ],
+    "peste": [
+      "bicho_005",
       "bicho_009",
-      "bicho_010",
-      "bicho_011",
-      "bicho_012",
       "bicho_013",
       "bicho_014",
+      "bicho_024",
+      "bicho_030"
+    ],
+    "asta": [
+      "bicho_004",
+      "bicho_008",
       "bicho_015",
-      "bicho_016",
-      "bicho_017",
-      "bicho_018",
-      "bicho_019",
-      "bicho_020",
       "bicho_021",
-      "bicho_022",
+      "bicho_025",
+      "bicho_027",
+      "bicho_033"
+    ],
+    "seta": [
+      "bicho_009",
+      "bicho_010",
+      "bicho_013",
+      "bicho_016",
       "bicho_023",
       "bicho_024",
-      "bicho_025",
+      "bicho_031"
+    ],
+    "velo": [
+      "bicho_012",
+      "bicho_020",
+      "bicho_022",
       "bicho_026",
-      "bicho_027",
       "bicho_028",
-      "bicho_029",
-      "bicho_030",
-      "bicho_031",
       "bicho_032",
-      "bicho_033",
+      "bicho_034"
+    ],
+    "veta": [
+      "bicho_004",
+      "bicho_008",
+      "bicho_015",
+      "bicho_021",
+      "bicho_025",
+      "bicho_030",
+      "bicho_033"
+    ],
+    "corsaria": [
+      "bicho_004",
+      "bicho_006",
+      "bicho_007",
+      "bicho_012",
+      "bicho_016",
+      "bicho_018",
+      "bicho_020",
+      "bicho_022",
+      "bicho_026",
+      "bicho_028",
       "bicho_034",
       "bicho_035"
     ],
-    "picapedrero": [
+    "bufon": [
       "bicho_008",
-      "bicho_003",
-      "bicho_005",
-      "bicho_033",
+      "bicho_018",
+      "bicho_024",
+      "bicho_029",
+      "bicho_031"
+    ],
+    "orbita": [
+      "bicho_008",
+      "bicho_009",
+      "bicho_018",
+      "bicho_020",
+      "bicho_024",
+      "bicho_029"
+    ],
+    "lobo": [
+      "bicho_012",
+      "bicho_020",
+      "bicho_022",
+      "bicho_028",
+      "bicho_029",
+      "bicho_031",
+      "bicho_034"
+    ],
+    "marea": [
+      "bicho_004",
+      "bicho_006",
+      "bicho_007",
+      "bicho_012",
+      "bicho_016",
+      "bicho_018",
+      "bicho_026",
+      "bicho_035"
+    ],
+    "ronin": [
       "bicho_011",
       "bicho_023",
-      "bicho_017"
+      "bicho_025",
+      "bicho_030",
+      "bicho_033"
+    ],
+    "alba": [
+      "bicho_005",
+      "bicho_011",
+      "bicho_015",
+      "bicho_017",
+      "bicho_021",
+      "bicho_028",
+      "bicho_034",
+      "bicho_035"
+    ],
+    "cuervo": [
+      "bicho_006",
+      "bicho_012",
+      "bicho_014",
+      "bicho_020",
+      "bicho_022",
+      "bicho_027",
+      "bicho_028",
+      "bicho_034"
     ]
   },
   "zone_numbers": {

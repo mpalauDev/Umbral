@@ -32,7 +32,7 @@ Si Marc te pasa su mod en un `.zip`, cópialo en `mods` sin descomprimir. **Ese 
 Cómo se hace un mod: [MODS.md](MODS.md).
 
 ## 4. Trabajar en tu rama
-Nadie trabaja directamente en `main`. Para cada cosa que hagas:
+`main` es la versión que se juega en la web: Marc publica desde ahí (apartado 5). Por eso el trabajo se hace en una rama y pasa a `main` cuando está probado. Para cada cosa que hagas:
 
 1. **Ponte al día y crea tu rama.** Usa un nombre que diga qué haces, con el tuyo delante.
    ```
@@ -54,7 +54,7 @@ Nadie trabaja directamente en `main`. Para cada cosa que hagas:
    git push -u origin tunombre/sala-de-puzles
    ```
    Mira lo que dice `git status` antes de `git add`: no debe salir nada que no hayas tocado tú.
-5. **Abre un pull request** en GitHub, con el botón «Compare & pull request». Explica qué cambia, cómo se prueba y pon una captura si se ve en pantalla. Marc lo revisa y lo une.
+5. **Abre un pull request** en GitHub, con el botón «Compare & pull request». Explica qué cambia, cómo se prueba y pon una captura si se ve en pantalla. Lo une Marc, o tú mismo si las pruebas pasan y el cambio no toca lo que está haciendo otro.
 
 Mejor varios pull requests pequeños que uno enorme.
 
@@ -67,7 +67,22 @@ git merge main
 ```
 Si hay un conflicto, Git marca el archivo con `<<<<<<<` y `>>>>>>>`. Deja la versión buena, borra las marcas, y luego `git add` y `git commit`. Muchos archivos tienen líneas muy largas y ahí los conflictos son incómodos: avisad de en qué carpeta está cada uno.
 
-## 5. Dónde está cada cosa
+## 5. De `main` a la web
+La web pública es <https://punkrecords.taila61afe.ts.net/umbral/>. No se actualiza sola: Marc pulsa «Buscar actualizaciones» en el título, ve qué ha entrado en `main` y lo instala con su clave. Si quieres que salga algo tuyo, avísale cuando esté en `main`. Antes de unir algo:
+
+- `npm test` tiene que pasar, y tienes que haber abierto el juego y jugado con el cambio.
+- Comprueba que no se cuela nada de otras marcas ni de otra persona sin permiso: quedaría a la vista de cualquiera.
+- Cuando Marc lo publique, abre la web y comprueba que arranca.
+
+Las ramas no se publican: sube la tuya cuando quieras.
+
+Si `main` se rompe, deshaz el cambio con otro commit y no con `push --force`: botón «Revert» del pull request, o `git revert`. Si el servidor rechaza una versión (falta `index.html`, un JSON está roto o hay un enlace simbólico), deja puesta la anterior y Marc ve el motivo.
+
+En la web, el juego corre en un marco aislado (`herramientas/web/LEEME.md`): `localStorage` funciona, pero no los catálogos importados ni las llamadas a otras webs sin CORS.
+
+Los mods de la web están en el servidor, no en el repositorio: para publicar uno, pásaselo a Marc.
+
+## 6. Dónde está cada cosa
 [MAPA.md](MAPA.md) dice qué archivo tocar para cada cambio. Es lo primero que hay que leer. En resumen:
 
 | Carpeta | Qué es |
@@ -82,7 +97,7 @@ Si hay un conflicto, Git marca el archivo con `<<<<<<<` y `>>>>>>>`. Deja la ver
 | `editor/` | «Editar fichas» |
 | `pruebas/` | Lo que comprueba `npm test` |
 
-## 6. Normas del proyecto
+## 7. Normas del proyecto
 - **Nada de otras marcas en el repositorio:** ni nombres, ni textos, ni dibujos, ni sonidos. Eso va en un mod aparte.
 - **El motor no conoce nombres propios.** Ningún archivo de código nombra una criatura, un movimiento o una habilidad concretos. Hay una prueba que lo comprueba.
 - **Los mods son datos e imágenes.** Nunca ejecutan código.
@@ -91,12 +106,14 @@ Si hay un conflicto, Git marca el archivo con `<<<<<<<` y `>>>>>>>`. Deja la ver
 - **Textos en español**, claros y cortos.
 - **Si añades una regla, añade una prueba** en `pruebas/`. Si cambias dónde está algo, actualiza `MAPA.md`.
 
-## 7. Trabajar con un agente de IA
+## 8. Trabajar con un agente de IA
 Si usas Claude Code u otro agente, ábrelo en la carpeta del proyecto. `CLAUDE.md` le dice cómo trabajar aquí. Para empezar puedes pedirle:
 
 > Lee MAPA.md y COLABORAR.md. Crea una rama con mi nombre y explícame cómo está montado el sistema de salas antes de cambiar nada.
 
-## 8. Qué se puede hacer ahora
+Dile también que de `main` sale la web pública: que trabaje en tu rama, pase `npm test` y no una nada a `main` sin que tú lo hayas probado.
+
+## 9. Qué se puede hacer ahora
 - Jugar partidas enteras y apuntar qué salas son demasiado fáciles o difíciles. La dificultad de las salas con varios enemigos aún está sin ajustar: está en `roguelike/partida.json`.
 - Más formas de sala, en `roguelike/plantillas.js`, y estilos nuevos en `escenario/estilos/`.
 - Animaciones de movimientos, en `combate/animaciones.js`.

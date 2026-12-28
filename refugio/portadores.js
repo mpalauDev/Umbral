@@ -67,11 +67,11 @@ function peloLargo(s,c,c2){
 export function portadores(body) {
   const base=(s,p,forma)=>body(s,{...p,farol:(s,m,l)=>jaula(s,m,l,forma)});
   return [
-    {id:'vesper',nombre:'Vesper · Verdugo del Eclipse',texto:'Un duelista de obsidiana y una capa de sangre seca.',coste:0,luz:[1.15,.42,1.3],muestra:[0x292335,0x972d4a,0xd78cff],
+    {id:'vesper_eclipse',nombre:'Vesper · Verdugo del Eclipse',texto:'Un duelista de obsidiana y una capa de sangre seca.',coste:0,luz:[1.15,.42,1.3],muestra:[0x292335,0x972d4a,0xd78cff],
       make(s){
         const A=0x292335,C=0x972d4a,M=0xb99f79;
         base(s,{C:A,D:0x6d1836,K:0x222030,B:0x35303d,hood:false,skin:0x343243,face:false,hair:0xe1dbe8,hair2:0xb1a6c3,S:[C,0x6d1836,0xc83e61],pin:0xd08bff,hem:.28,capeW:1.26,trim:0x4c2639,wood:0x36303f,metal:M,knob:M,lamp:[0xb44aff,0xffd1ff]},'eclipse');
-        s.orb('head',[0,1.43,.22],[.215,.175,.13],A,0,false); 
+        s.orb('head',[0,1.43,.22],[.215,.175,.13],A,0,false);
         s.leaf('head',[-.19,1.56,.31],[0,1.34,.38],.07,M,0,false,[0,0,1]);
         s.leaf('head',[.19,1.56,.31],[0,1.34,.38],.07,M,0,false,[0,0,1]);
         for(const x of [-.095,.095]) placa(s,'head',[x,1.44,.344],.065,.022,.018,0xf2bcff,.8,x>0?-.2:.2);
@@ -87,12 +87,12 @@ export function portadores(body) {
         s.ball('head',[0,1.46,0],[.29,.29,.28],G,.035);
         diamante(s,'head',[0,1.48,.26],.21,W,0,[.76,1,.48]);
         for(const x of [-.10,.10]) placa(s,'head',[x,1.46,.354],.095,.028,.025,0x342c3b,0,x>0?-.2:.2);
-        diamante(s,'head',[0,1.58,.33],.09,G,.1,[.65,1,.5]); 
+        diamante(s,'head',[0,1.58,.33],.09,G,.1,[.65,1,.5]);
         anillo(s,'head',[0,1.54,-.205],.345,.035,G,.1);
         for(let i=0;i<10;i++){let a=i*2*Math.PI/10;s.spike('head',[Math.cos(a)*.335,1.54+Math.sin(a)*.335,-.205],[Math.cos(a)*.45,1.54+Math.sin(a)*.45,-.205],.042,G,.1,false,.8);}
         peloLargo(s,0xe1ca96,0xf9e8c1); hombreras(s,G,W); peto(s,W,G);
         s.leaf('hips',[0,.65,.24],[0,.12,.19],.13,W,0,false,[0,0,1],G);
-        diamante(s,'handR',[-.36,1.69,.13],.085,G,.3); 
+        diamante(s,'handR',[-.36,1.69,.13],.085,G,.3);
       }},
     {id:'nerea',nombre:'Nerea · Señora del Abismo',texto:'Buzo de las ruinas que aprendió a respirar entre las sombras.',coste:0,luz:[.28,1.3,1.33],muestra:[0x285e65,0xa77b4d,0x63ffe5],
       make(s){
@@ -152,7 +152,7 @@ export function portadores(body) {
       make(s){
         const A=0x30345f,M=0xb8a5da,L=0xc17bff;
         base(s,{C:A,D:0x25284e,K:0x32304c,B:0x4e3e76,hood:false,hair:0xd4c9ef,hair2:0x9e91c7,S:[0x9c83c3,0x605398,M],tail:false,pin:L,trim:M,wood:0x52466a,metal:0xc5a1d6,knob:M,lamp:[0x9c47ff,0xe4caff]},'orbe');
-        peloLargo(s,0xcfc6e5,0xa196cf); 
+        peloLargo(s,0xcfc6e5,0xa196cf);
         const hat=new THREE.CylinderGeometry(.42,.43,.045,12);hat.rotateZ(-.10);hat.translate(0,1.65,-.015);s.geo('head',hat,A);
         s.cone('head',[0,1.68,-.03],.245,[.06,1.94,-.09],.13,A,.035).cone('head',[.06,1.92,-.09],.13,[.22,2.06,-.17],.025,A,.035);
         anillo(s,'head',[0,1.69,-.03],.245,.025,M,.1,Math.PI/2);

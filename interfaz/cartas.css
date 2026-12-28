@@ -1,0 +1,14 @@
+/* Cartas que se inclinan con el ratón (cartas.js). --z: de 0 a 1, cuánto está levantada; --dx: hacia dónde cae la sombra */
+.cards:has(>.c3){position:relative}
+.card.c3{--z:0;--dx:0px;background:none!important;border:0;box-shadow:none;padding:26px 18px 24px;transition:none;transform-style:preserve-3d;will-change:transform;touch-action:manipulation;overflow:visible}.card.c3.viva{z-index:2}.card.c3:focus-visible{outline:0}
+.card.c3>.lz{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.card.c3>.som{position:absolute;inset:6px;background:#08030ecc;translate:var(--dx) calc(6px + var(--z)*16px) -1px;pointer-events:none}
+.card.c3>:not(.lz):not(.som):not(kbd){position:relative;translate:0 0 calc(var(--z)*18px)}
+.card.c3>:is(.ic,.hal,.art,.pp,.gira){translate:0 0 calc(var(--z)*40px)!important}.card.c3>b{translate:0 0 calc(var(--z)*40px)!important}
+.card.c3>kbd{top:-7px;right:10px;translate:0 0 calc(var(--z)*50px)}
+.card.c3 b{text-shadow:0 2px 0 #0c0612,2px 0 0 #0c0612,-2px 0 0 #0c0612,0 -2px 0 #0c0612}.card.c3>span:not(:has(.tag)){color:#f2e6fa;text-shadow:0 2px 0 #0c0612,0 0 6px #0c0612}.card.c3>small{color:#fff3e0;text-shadow:0 2px 0 #0c0612}.modal .card.c3>.mal{color:#ffb8a8}.modal .card.c3>.bue{color:#c4f8a8}.card.c3>.an{color:#c8b4d8}
+.card.c3.tapa>:is(.lz,.som){visibility:visible}
+.modal.c3m .in{overflow:visible}
+.modal.out.gana{z-index:10;transition:opacity .2s .24s}.card.c3.elegida::before{content:"";position:absolute;inset:6px;background:#fff;z-index:3;animation:c3b .34s both;pointer-events:none}@keyframes c3b{0%{opacity:.95}100%{opacity:0}}
+@media(min-width:701px) and (min-height:560px){.card.c3{min-height:300px;justify-content:center;padding:34px 20px 30px}.cards.el .card.c3{min-height:250px}}
+@media(max-width:700px){.mechas .card.c3{padding:18px 20px}.mechas .card.c3>:is(.lz,.som){grid-area:auto}.cards.el .card.c3{padding:18px 12px 16px}.card.c3{padding:18px}}

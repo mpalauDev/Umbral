@@ -13,7 +13,7 @@ import { generarPiso } from '../roguelike/pisos.js';
 import { abre, abreLegado, montar, leeDisco, ajustes, azar, J } from './util.js';
 const U = await abre('umbral'), K = ajustes.captura, memoria = (o = {}) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = v; }, removeItem: k => { delete o[k]; } });
 function editado() {
-  const B = aFichas(U.tablas), b = B.find(x => x.estado === 'lista' && x.rareza === 'comun' && x.aprende.length > 1), [f] = b.aprende.splice(1, 1); b.desbloquea.ataques.push({ ataque: f.ataque, nivel: 2, caramelos: 6 });
+  const B = aFichas(U.tablas), b = B.find(x => x.estado === 'lista' && x.rareza === 'comun' && x.aprende.length > 1 && !U.tablas.evolutions.some(e => [e.from_creature_id, e.to_creature_id].includes(x.clave))), [f] = b.aprende.splice(1, 1); b.desbloquea.ataques.push({ ataque: f.ataque, nivel: 2, caramelos: 6 });
   const libre = U.tablas.moves.find(m => m.id !== U.manifest.basic_move && !U.tablas.learnsets.some(l => l.creature_id === b.clave && l.move_id === m.id)).id; b.puede.push(libre);
   Object.assign(b, { captura: { base: 5, baja: 25, ultima: 0 }, zonas: { planta_1: 12, planta_2: 0 } }); return { b, libre, mov: f.ataque, T: deFichas(U.tablas, B) };
 }

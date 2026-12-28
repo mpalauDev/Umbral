@@ -1,0 +1,179 @@
+UMBRAL · Entrenadores con definición
+
+La luz de las salas ya no les come el contorno ni les mete grano: se les ve la cara y la ropa con sus colores. En reposo respiran más despacio y casi sin encogerse. Vale para los rivales, los líderes, el profesor y los vecinos.
+
+UMBRAL · Más reto
+
+Con tantas mejoras ya no se perdía nunca, así que los rivales se ponen más serios según avanzas.
+
+En cada planta tienen más vida y pegan más fuerte que en la anterior. A cambio, el primer rival de élite lleva 4 criaturas en vez de 5, para que el principio no sea un muro.
+
+Ya no puedes sacarles tanta ventaja de nivel. Por encima del rival ganas cada vez menos experiencia, y el tope está más o menos en un 20% más tres niveles.
+
+En la Fragua, las ramas de Brasa y Coraza dan la mitad que antes, y los IV también cuentan la mitad. No pierdes nada de lo que has comprado y los precios son los mismos.
+
+Las sombras son ahora el reto de verdad para quien lo tiene todo: los rivales también pegan más, y desde la sexta cada entrenador lleva una criatura más.
+
+
+UMBRAL · Evoluciones en el juego base
+
+Tus criaturas evolucionan durante la partida aunque no tengas el mod al día: las 151 primeras ya traen sus evoluciones de serie. Las familias de tres suelen cambiar en los niveles 5 y 10, y las de dos, en el 7.
+
+La primera vez que alcanzas una evolución queda desbloqueada para siempre en el Umbrario, y el juego te lo dice.
+
+Los caramelos que tuvieras en una forma evolucionada pasan a su familia.
+
+
+UMBRAL · El inicial, con el profesor
+
+La criatura inicial ya no se elige en la casa. Bajas solo, y el Profesor Quejigo te enseña las cápsulas en su laboratorio al empezar cada partida: eliges una y salta de la mesa a tu lado.
+
+Si sois dos, elige primero el jugador 1 y luego el 2, y no podéis llevaros la misma. Las que se abren al llegar al segundo mundo salen en sombra hasta entonces.
+
+Si empiezas más abajo con el montacargas, el profesor te habla por la bola de la vara y te la manda.
+
+
+UMBRAL · Misiones secundarias
+
+Por el camino te encuentras a gente en apuros o a lo suyo: encerrada en una jaula, atacada por un rival de élite, dando de comer a sus criaturas, persiguiendo a una que se escapa, cavando un túnel o echándose la siesta. Son 19 personajes. Si les ayudas, te hacen un encargo.
+
+Hay 19 misiones y cada una da un desbloqueo permanente: un túnel de la entrada a la tienda, un silbato para volar a una sala sin pisar, una ganzúa, un huevo al empezar, rebajas en las tiendas, alguien que baja a rescatarte y más.
+
+La del abuelo Sedal es la larga: cuatro pasos y un duelo con la Abuela del Río. El premio es la caña de pescar.
+
+El Diario de misiones está en el menú (tecla N) y en el Refugio, junto al Umbrario. Dice qué te han pedido, cuánto llevas y qué has desbloqueado. Unas misiones valen solo para la partida en la que las aceptas; las demás siguen en las próximas.
+
+
+UMBRAL · Árbol de habilidades
+
+La Fragua es ahora un árbol de habilidades con 71 para aprender, en tres ramas que se bifurcan y se vuelven a cruzar: Brasa para pegar, Coraza para aguantar y Senda para llegar más lejos. Empiezas por arriba y eliges por dónde sigues.
+
+Hay habilidades que cambian el combate: quemar al golpear, crecer con cada rival derrotado, robar vida, devolver el daño, aguantar un golpe mortal, actuar antes o bajar el ataque del rival al salir. Otras cambian la partida: más bolas, llaves y ceniza al empezar, tiendas más baratas, el mapa a la vista, rastros raros más frecuentes o un inicial con más nivel.
+
+Cada rama acaba en tres cimas y solo puedes llevar una. Reiniciar el árbol devuelve toda la ceniza, así que puedes probar otra combinación cuando quieras.
+
+Se acabaron los faroles. Las mejoras que tenían están dentro del árbol, y las que ya habías comprado siguen siendo tuyas. Tu personaje lleva ahora una bola en la vara.
+
+
+UMBRAL · Zonas, corazones y guaridas
+
+Cada planta tiene ahora tres zonas grandes que se recorren: fuego que da vueltas, pinchos, losas que se caen, plataformas, bloques que se empujan, pebeteros que se prenden en orden y sitios altos. Las rejas se abren al resolver la zona, no peleando.
+
+Tu personaje tiene cinco corazones para toda la partida. Una trampa o una caída te quita uno y te devuelve al último sitio seguro. Se recuperan en la hoguera, en la tienda y al bajar de planta. Si te quedas sin ninguno, se acaba.
+
+Teclas nuevas: E esquiva y salta huecos, Mayús va despacio. En el móvil hay un botón de esquiva, y se va despacio con el dedo cerca del personaje.
+
+Hay rivales dormidos y guardias que hacen la ronda. Puedes pasar sin que te vean, o atacarles por sorpresa y empezar con ventaja. Si los evitas, no ganas nada.
+
+Los gimnasios enseñan habilidades para llegar a más sitios: cruzar el agua, gancho y trepar. En el segundo mundo, remontar cascadas y bucear. Lo que ya habías aprendido no se pierde.
+
+En algunas plantas duerme un guardián: lo peleas tú, sin criaturas. Esquiva, y dale cuando se canse. Y hay guaridas de bandidos, tras una llave o un paso cerrado, con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.
+
+
+UMBRAL · Rivales nítidos
+
+Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
+
+UMBRAL · Golpes que tumban
+
+Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
+UMBRAL · Vasijas
+
+Todas las salas tienen vasijas, cajas y barriles que se rompen de un golpe. Además de ceniza, algunos guardan una poción, una bola u otro objeto, que salta de entre los trozos y vuela hasta ti.
+
+
+UMBRAL · Discos
+
+Las tiendas venden discos de movimiento. Son caros, de 60 a 130 de ceniza, y se quedan contigo para siempre: enseñas su movimiento a tus criaturas las veces que quieras, en todas tus partidas.
+
+Cada tienda saca dos de los que te faltan, y el primero siempre le sirve a alguien de tu equipo mientras quede alguno así. Los aprenden las criaturas de su tipo y las que ya lo tengan en su familia; los normales, cualquiera. Los más fuertes piden nivel.
+
+Se enseñan desde la mochila, en «Discos». El álbum entero, con los que faltan, está en el Umbrario.
+
+
+UMBRAL · Cartas
+
+Cuando eliges entre varias opciones, ahora son cartas de verdad: se inclinan hacia donde pasas el ratón, el dibujo se despega del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen. Vale para reliquias, mechas, mejoras, augurios, criaturas y evoluciones.
+
+
+UMBRAL · Pueblo Candil
+
+La aventura empieza en un pueblo. El Profesor Quejigo te recibe en su laboratorio, te cuenta que hay ocho medallas y te manda a por la primera, la de Berrocal. Puedes volver a hablar con él: te dice algo distinto según las medallas que lleves. Al ganar la primera te llama por la bola de la vara.
+
+La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas.
+
+UMBRAL · Rarezas
+
+El Umbral esconde cosas. No vamos a decir cuáles ni dónde. Cuando encuentres la primera, los Récords del Refugio empezarán a llevar la cuenta y a darte pistas de las que faltan.
+
+
+UMBRAL · Linaje
+
+Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus partidas, con cualquiera de sus formas. Cada uno da caramelos y un don, una mejora que te pones en el Umbrario del Refugio: más vida, evolucionar antes, aguantar un golpe mortal... Empiezas con un hueco para dones y llegas a tres.
+
+Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conserva.
+
+Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
+
+
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
+
+
+UMBRAL · Cofres
+
+Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que es y revienta en luz, rayos, estrellas y monedas. Una ruleta va parando en cada cosa que lleva dentro. El de madera acaba en oro, el de hierro en azul, el maldito en rojo y el dorado en todos los colores.
+
+Las reliquias, las mechas y las mejoras de cofre giran antes de enseñarse, también las que te dan al vencer a un rival o a un líder. Un toque o una tecla lo acelera.
+
+UMBRAL · Nombres
+
+Al empezar cada partida le pones nombre a tu personaje. Si jugáis dos, cada uno pone el suyo. También le pones nombre a cada criatura que capturas y se queda en tu equipo: lo lleva en combate, en su ficha y cuando evoluciona. Los récords del Refugio guardan los dos.
+
+
+UMBRAL · Final de la partida
+
+Morir tiene su escena: el golpe, la caída, la luz que se apaga y tu equipo por el suelo. Al aceptarlo sale todo lo que te llevas: monedas que suben a tu cuenta, las cifras de la partida, y barras que se llenan con tus mejoras de entrenador, lo que ya puedes pagar en la Fragua y los caramelos de cada especie. Un toque o una tecla lo acelera.
+
+
+UMBRAL · Umbrario y fichas nuevas
+
+El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar y tipo) y vista en cuadrícula. La ficha de cada especie va por páginas: datos, estadísticas, movimientos y rasgos. Los caramelos se gastan en la página de lo que mejoran.
+
+El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movimientos y los que aprenderá, y bolsillos para los objetos. En el móvil, lista y ficha son dos pantallas.
+
+En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
+
+El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
+
+Teclas en las fichas: del 1 al 4 cambian de página, y Re Pág y Av Pág pasan a la anterior y a la siguiente.
+
+
+UMBRAL · Iniciales y talentos
+
+Ganar y capturar se celebran a lo grande. Al vencer a un entrenador saltan monedas que vuelan a tu bolsa y ves cuánta ceniza tienes para la tienda. La experiencia llena las barras a la vista, cada subida de nivel estalla con lo que ha mejorado, y cada captura tiene su propia escena. Un toque o una tecla lo acelera.
+
+Empiezas la partida con una sola criatura inicial, a elegir entre las tres de siempre. Al llegar al segundo mundo se abren otras tres en el Refugio. En partidas de dos, cada jugador elige la suya.
+
+La mejora de entrenador se elige ya dentro de la mazmorra. La primera sala es una zona de captura: eliges a una de tres criaturas, peleas con ella y pasa a ser tu segunda.
+
+La Fragua tiene doce talentos permanentes con niveles, en tres ramas: Brasa, Coraza y Senda. Se compran con la ceniza que ganas en cada partida. Los faroles de antes siguen ahí, en su pestaña, y ahora también se pueden comprar la llave y la mecha de salida.
+
+El botón «···» del borde izquierdo abre los trucos desde cualquier pantalla.
+
+
+UMBRAL · Rivales · 16 · Captura adaptativa
+
+Hay 16 rivales nuevos, con sus frases y un equipo de su tema. Los seis de antes se han retirado. Ninguno repite hasta que han salido los 16, y cualquiera puede ser el rival de élite de la planta. Los ocho líderes de gimnasio siguen igual.
+
+Las criaturas de la hierba alta se eligen a la medida de las dos primeras de tu equipo. Las primeras salas son más suaves y la dificultad sube con las plantas. Los rastros raros y las criaturas marcadas siguen saliendo.
+
+Tus criaturas evolucionan al terminar un combate o al subir de nivel con un objeto, también las de reserva. Si hay varias formas posibles, la eliges tú.
+
+Cada cofre añade una elección entre tres mejoras. Las que afectan al equipo duran hasta el final de la partida y se ven en el menú de mejoras.
+
+Si JUGAR.bat avisa de que el puerto está ocupado, cierra la ventana negra de la otra copia del juego.

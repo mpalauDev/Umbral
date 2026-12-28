@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { recorridoDe, liderDe, equipoDe, cenizaDe, gruposDe, salvajesDe, suerteDe, reubica } from '../roguelike/lideres.js';
+import { recorridoDe, liderDe, equipoDe, cenizaDe, gruposDe, suerteDe, reubica } from '../roguelike/lideres.js';
 import { FLUJOS, generarPiso } from '../roguelike/pisos.js';
 import { monta } from '../contenido/proyeccion.js';
 import { validaJuego } from '../contenido/validador.js';
@@ -31,9 +31,8 @@ test('grupos: siempre hay alguna sala con varios, y la primera de la partida es 
   for (let i = 0; i < 9; i++) for (let s = 1; s < 80; s++) { const S = gruposDe(K, ['x', 'y', 'z'], i, azar(s)), n = Object.values(S); assert.ok(n.some(v => v > 1)); assert.ok(n.every(v => v >= 1 && v <= 3)); if (!i) assert.equal(S.x, 1); if (i + 1 < K.grupos.tresDesde) assert.ok(n.every(v => v < 3)); }
   assert.deepEqual(gruposDe(K, [], 3, azar(1)), {});
 });
-test('hierba alta: una o dos salas por planta, y lo raro sale poco', () => {
-  for (let i = 0; i < 9; i++) for (let s = 1; s < 40; s++) assert.ok([1, 2].includes(salvajesDe(K, i, azar(s)))); assert.equal(salvajesDe(K, 0, () => .99), 2);
-  for (const [i] of FLUJOS.entries()) for (const n of [1, 2]) assert.equal(generarPiso({ semilla: 5 + i, flujo: i, barreras: ['rocas', 'sello'], criaturas: ['a', 'b', 'c', 'd'], secretos: [.9, .35], salvajes: n }).salas.filter(s => s.tipo === 'captura').length, n, FLUJOS[i].nombre);
+test('hierba alta: una sala de captura por planta, y lo raro sale poco', () => {
+  for (const [i] of FLUJOS.entries()) assert.equal(generarPiso({ semilla: 5 + i, flujo: i, barreras: ['rocas', 'sello'], criaturas: ['a', 'b', 'c', 'd'], secretos: [.9, .35] }).salas.filter(s => s.tipo === 'captura').length, 1, FLUJOS[i].nombre);
   const r = azar(9), T = {}; for (let i = 0; i < 2000; i++) { const q = suerteDe(K, r).id; T[q] = (T[q] || 0) + 1; } const [n, a, b] = K.salvajes.suerte.map(q => T[q.id]); assert.ok(n > a && a > b && b > 0);
 });
 test('partidas guardadas: las de antes caen en la misma planta, y una planta quitada no rompe nada', () => {

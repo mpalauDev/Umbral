@@ -21,7 +21,7 @@
    {"id": "saco_hondo", "nombre": "Saco hondo", "texto": "Todas las vasijas sueltan ceniza, y el doble", "efecto": "saco"},
    {"id": "moneda_de_canto", "nombre": "Moneda de canto", "texto": "Las tiendas te cobran un 25% menos", "efecto": "regateo", "valor": 0.25},
    {"id": "pan_de_ceniza", "nombre": "Pan de ceniza", "texto": "Las hogueras curan del todo", "efecto": "hoguera_entera"},
-   {"id": "vela_de_vigilia", "nombre": "Vela de vigilia", "texto": "La Capitana y los jefes empiezan con un 12% menos de vida", "efecto": "vigilia", "valor": 0.12},
+   {"id": "vela_de_vigilia", "nombre": "Vela de vigilia", "texto": "Los rivales de élite y los jefes empiezan con un 12% menos de vida", "efecto": "vigilia", "valor": 0.12},
    {"id": "cuarta_mecha", "nombre": "Cuarta mecha", "texto": "Eliges entre cuatro mechas en vez de tres", "efecto": "mecha_de_mas"},
    {"id": "brujula_rota", "nombre": "Brújula rota", "texto": "Al llegar a una planta el mapa marca al jefe, la tienda y el altar", "efecto": "brujula"},
    {"id": "manta_de_viaje", "nombre": "Manta de viaje", "texto": "Tras cada combate, las que esperan en reserva curan un 15% más", "efecto": "manta", "valor": 0.15},
@@ -30,19 +30,9 @@
   ]
  },
  "permanentes": {
-  "nota": "llegar: planta a la que hay que haber llegado para poder comprarla. fin: mundo que hay que haber terminado. mundo: abre esa salida del Refugio.",
+  "nota": "Lo que cuentan los talentos (talentos.json) y la ceniza que se gana. vitrina: reliquias que solo salen con el talento Vitrina.",
   "moneda": "Ceniza",
   "ganancia": {"porSalaSuperada": 5, "porCriaturaNueva": 15, "porJefe": 30},
-  "lista": [
-   {"id": "farol_extra", "nombre": "Cinto de bolas", "coste": 40, "texto": "Empiezas con 2 bolas más"},
-   {"id": "volver_a_elegir", "nombre": "Volver a elegir", "coste": 80, "texto": "Una vez por partida cambias las tres reliquias ofrecidas"},
-   {"id": "vitrina", "nombre": "Vitrina", "coste": 100, "texto": "Añade Relevo, Noche cerrada y Carbón negro a las posibles", "desbloquea": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]},
-   {"id": "reliquia_inicial", "nombre": "Reliquia de salida", "coste": 120, "texto": "Eliges 1 de 3 reliquias antes de la primera sala"},
-   {"id": "llave_inicial", "nombre": "Llave de repuesto", "coste": 50, "texto": "Empiezas cada partida con una llave"},
-   {"id": "mecha_inicial", "nombre": "Mecha de salida", "coste": 90, "texto": "Eliges 1 de 3 mechas para tu farol antes de la primera sala"},
-   {"id": "buen_cliente", "nombre": "Buen cliente", "coste": 110, "texto": "En cada tienda hay dos cosas rebajadas en vez de una"},
-   {"id": "bajada_2", "nombre": "Montacargas a las Grutas", "coste": 100, "fin": "mundo_1", "mundo": 2, "texto": "Abre el segundo mapa: puedes empezar la partida en las Grutas, con el equipo a su nivel"},
-   {"id": "bajada_3", "nombre": "Montacargas a la Ciudadela", "coste": 180, "fin": "mundo_2", "mundo": 3, "texto": "Puedes empezar la partida en la Ciudadela, con el equipo a su nivel"}
-  ]
+  "vitrina": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]
  }
 }

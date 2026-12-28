@@ -1,0 +1,48 @@
+// Modo trucos: ayudas para probar el juego. Se abre con el botón «···» (interfaz/trucos-ui.js) y nada cuenta hasta que se enciende algo.
+// Son métodos de Game (se añaden a su prototipo en game.js). Lo encendido vive en meta.trucos y dura entre partidas.
+// El motor los lee en criatura.mods como truco.<id>: solo los lleva tu equipo, porque sus criaturas comparten run.mods.
+export const TRUCOS = [
+  { id: 'dano', nombre: 'Daño infinito', texto: 'Todo golpe tuyo que acierte derriba' },
+  { id: 'inmortal', nombre: 'Inmortal', texto: 'Tu equipo no pierde vida' },
+  { id: 'primero', nombre: 'Atacar siempre primero', texto: 'Vas antes que cualquier rival' },
+  { id: 'acierto', nombre: 'No fallar nunca', texto: 'Tus ataques aciertan siempre' },
+  { id: 'pp', nombre: 'PP infinitos', texto: 'Tus movimientos no se gastan' },
+  { id: 'captura', nombre: 'Captura segura', texto: 'Tus bolas no fallan con salvajes' }
+];
+// Los que enciende «Modo dios» de una vez
+export const DIOS = ['dano', 'inmortal', 'primero', 'acierto'];
+export const esDios = activos => DIOS.every(id => activos?.[id]);
+export const modsTrucos = activos => Object.fromEntries(TRUCOS.filter(t => activos?.[t.id]).map(t => ['truco.' + t.id, 1]));
+
+const CENIZA = 500, BOLAS = 5;
+export const Trucos = {
+  truco(id) { return !!this.meta.trucos?.activos?.[id]; },
+  // Deja en run.mods justo lo encendido. Una partida con trucos queda apuntada: no entra en los récords
+  ponTrucos() { if (!this.run) return; const M = this.run.mods, T = modsTrucos(this.meta.trucos?.activos); for (const k in M) if (k.startsWith('truco.')) delete M[k]; Object.assign(M, T); if (Object.keys(T).length) this.run.trucos = 1; },
+  // Enciende o apaga uno, o los de «Modo dios» a la vez
+  cambiaTruco(id) {
+    const A = (this.meta.trucos ||= {}).activos ||= {}, on = id === 'dios' ? !esDios(A) : !A[id]; for (const k of id === 'dios' ? DIOS : [id]) if (on) A[k] = 1; else delete A[k];
+    this.ponTrucos(); this.save(); if (this.battle?.dec && !this.menu.on && !this.ui.key) this.ui.reopen?.(); return on;
+  },
+  // ¿Se puede usar ahora una acción? Solo andando por la mazmorra o mientras eliges órdenes, para no cortar nada a medias
+  puedeTruco(id) {
+    if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
+    return id === 'ganar' ? lucha : id === 'mapa' ? anda : lucha || anda;
+  },
+  haceTruco(id) {
+    if (!this.puedeTruco(id)) return false; this.run.trucos = 1; const p = this.hero.position;
+    if (id === 'ganar') { this.battle.corta(); return true; }
+    if (id === 'curar') for (const c of this.team) { c.vida = c.vidaMax; this.M.descansa(c); }
+    if (id === 'ceniza') this.run.ceniza += CENIZA;
+    if (id === 'bolas') this.daBolas(BOLAS, p);
+    if (id === 'mapa') this.revelaPlanta();
+    this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
+  }
+};
+export const ACCIONES = [
+  { id: 'ganar', nombre: 'Ganar el combate ya' },
+  { id: 'curar', nombre: 'Curar al equipo' },
+  { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
+  { id: 'bolas', nombre: `+${BOLAS} bolas` },
+  { id: 'mapa', nombre: 'Ver el mapa entero' }
+];

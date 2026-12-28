@@ -4,7 +4,7 @@ Bocetos originales para ampliar la selección, sin sustituir las skins actuales.
 
 | Personaje | Silueta y paleta | Habilidad exclusiva |
 | --- | --- | --- |
-| Vesper, Verdugo del Eclipse | Armadura de obsidiana, capa granate rasgada, cabello plata, máscara y farol violeta | **Marca del verdugo**: una vez por combate, el primer impacto dañino de tu equipo contra un rival con menos del 30% de PS inflige un 25% más de daño. |
+| Vésper del Eclipse | Armadura de obsidiana, capa granate rasgada, cabello plata, máscara y farol violeta | **Marca del verdugo**: una vez por combate, el primer impacto dañino de tu equipo contra un rival con menos del 30% de PS inflige un 25% más de daño. |
 | Aurelia, Custodia del Sol | Yelmo coronado por un sol, placas marfil y oro, capa azul, farol dorado | **Último amanecer**: una vez por planta, la primera criatura de tu equipo que fuera a caer por un ataque directo queda a 1 PS. |
 | Nerea, Señora del Abismo | Abrigo verde petróleo, placas de concha, respirador de latón y farol turquesa | **Purga de sal**: una vez por combate, evita el primer estado alterado negativo aplicado a una criatura de tu equipo. |
 | Kairos, Relojero del Vacío | Gabardina azul oscura, engranajes de bronce, farol de reloj de arena | **Segunda oportunidad**: una vez por planta, permite renovar las opciones de mejora de entrenador antes de confirmar la elección, cuando haya alternativas disponibles. |
@@ -25,7 +25,7 @@ Bocetos originales para ampliar la selección, sin sustituir las skins actuales.
 
 ## Integración
 
-Los ocho portadores están incluidos en el Espejo del Refugio, disponibles desde el inicio. Los modelos usan el mismo esqueleto y shader del juego (`refugio/portadores.js`); los rasgos se registran en `roguelike/rasgos.js`. Los usos se vinculan al portador elegido al iniciar la expedición y se guardan por planta o combate. El catálogo no tiene una categoría de rareza para consumibles, por lo que Temple de hierro usa un límite de precio.
+Los ocho portadores se consiguen en Entrenadores del Refugio por misión o compra permanente con ceniza. El nuevo Vésper del Eclipse tiene un identificador distinto del Vesper original. Los modelos usan el mismo esqueleto y shader del juego (`refugio/portadores.js`); los rasgos se registran en `roguelike/rasgos.js`. Los usos se vinculan al portador elegido al iniciar la expedición y se guardan por planta o combate. El catálogo no tiene una categoría de rareza para consumibles, por lo que Temple de hierro usa un límite de precio.
 
 ![Vista previa de las esculturas de los ocho portadores](portadores-modelos.png)
 

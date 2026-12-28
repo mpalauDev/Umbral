@@ -6,7 +6,7 @@ import { hex, clamp, damp, easeOut } from '../nucleo/util.js';
 import { construirSala, construirPasillo, COLOR, NORMAL } from './salas.js';
 
 // Salas que se cierran al entrar hasta vencer a quien haya dentro. Con piso.captura.opcional (partida.json) las de captura se quedan abiertas
-const HOSTIL = new Set(['entrenador', 'capitan', 'jefe', 'captura']), SIN_SABER = hex(0xb8a8d0);
+const HOSTIL = new Set(['entrenador', 'capitan', 'jefe', 'captura', 'zona', 'guarida']), SIN_SABER = hex(0xb8a8d0);
 // Donde se juntan sala y pasillo, los dos bordes dejan un cuello casi tan estrecho como el jugador. A 120 imágenes por segundo cada paso es tan corto
 // que el empujón del borde lo anula y parece un muro invisible, así que el hueco de la puerta se cuenta como suelo de sobra
 const FONDO = 2.2, ANCHO = 1.35;
@@ -99,6 +99,7 @@ export class PisoVivo {
   *llamas() { const o = this.sala[this.mapa.actual].s; for (const k in this.sala) { const q = this.sala[k]; if (!q.room?.group.visible || q.dis > .3) continue; for (const t of q.room.torches) if (!t.muro || q.muro < .4) yield { x: t.p.x + q.s.x - o.x, y: t.p.y, z: t.p.z + q.s.z - o.z, s: t.s, ramp: q.room.th.ramp }; } }
 
   puedeViajar(id) { return id !== this.mapa.actual && this.limpia(this.mapa.actual) && this.mapa.visitadas.includes(id); }
-  viajar(id) { if (!this.puedeViajar(id)) return false; this.construir(id); this.poner(id, null); this.sala[id].dis = 0; return true; }
+  // libre: quien llama ya ha comprobado que se puede, aunque la sala esté sin pisar
+  viajar(id, libre = false) { if (!libre && !this.puedeViajar(id)) return false; this.construir(id); this.poner(id, null); this.sala[id].dis = 0; return true; }
   destruir() { ENV.uOrg.value.set(0, 0, 0); for (const q of [...Object.values(this.sala).map(q => q.room), ...this.paso.map(p => p.pas)]) if (q) { this.gfx.scene.remove(q.group); this.gfx.lights = this.gfx.lights.filter(l => !q.lights.includes(l)); q.dispose(); } }
 }

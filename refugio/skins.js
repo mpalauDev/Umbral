@@ -1,9 +1,9 @@
 // Skins de la farolera. Cada una es una escultura completa sobre el mismo esqueleto:
-// se cambia solo la geometría, así que animaciones, choques y farol funcionan igual.
+// se cambia solo la geometría, así que animaciones, choques y luz funcionan igual.
+import { portadores } from './portadores.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
-import { portadores } from './portadores.js';
-import { rasgoDe } from '../roguelike/rasgos.js';
+import { PERSONAJES, disponible } from '../roguelike/personajes.js';
 
 const SK = 0xf6d9b8;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -27,14 +27,15 @@ function body(s, p) {
   const pole = (a, b, r, c) => { const A = V(...a), B = V(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo('handR', g, c); };
   const w = p.wood || 0x70482e, m = p.metal || 0x3a2030, l = p.lamp || [0xffd45a, 0xfff6d0];
   pole([-.36, .3, .1], [-.36, 1.62, .1], .032, w); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, w); s.orb('handR', [-.36, 1.63, .1], .055, p.knob || 0xffb84a, 0, false);
-  if (p.farol) { p.farol(s, m, l); return; }
-  const bx = (y, W, h, c, e) => { const g = new THREE.BoxGeometry(W, h, W); g.translate(-.36, y, .42); s.geo('lamp', g, c, e); };
-  bx(1.52, .2, .05, m); bx(1.38, .15, .24, l[0], 1); bx(1.24, .21, .05, m); bx(1.38, .07, .25, l[1], 1);
+  if (p.farol) return p.farol(s, m, l);
+  // la bola que cuelga de la vara: media de color, media clara y la faja, con su cierre delante
+  const bola = (g, c, e = 0) => { g.translate(-.36, 1.36, .42); s.geo('lamp', g, c, e); }, media = arriba => new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, arriba ? 0 : Math.PI / 2, Math.PI / 2);
+  bola(media(true), l[0], .85); bola(media(false), l[1], .85); bola(new THREE.CylinderGeometry(.157, .157, .035, 12), m); bola(new THREE.SphereGeometry(.05, 8, 6).translate(0, 0, .14), l[1], 1); bola(new THREE.CylinderGeometry(.015, .015, .14, 4).translate(0, .21, 0), m);
 }
 const box = (s, b, x, y, z, w, h, d, c, em = 0, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y, z); s.geo(b, g, c, em); };
 
 export const SKINS = [
-  { id: 'farolera', nombre: 'Farolera', texto: 'La capa de siempre, remendada tres veces.', coste: 0, luz: [1.25, .82, .42], muestra: [0x2f7d76, 0xff7a2e, 0xf4f0ff] },
+  { id: 'farolera', nombre: 'Domadora', texto: 'La capa de siempre, remendada tres veces.', coste: 0, luz: [1.25, .82, .42], muestra: [0x2f7d76, 0xff7a2e, 0xf4f0ff] },
   { id: 'brasa', nombre: 'Pelaje de brasa', texto: 'Capucha con orejas y una cola que no quema. Casi nunca.', coste: 0, luz: [1.35, .74, .34], muestra: [0xe05a2c, 0x3a2430, 0xffc84a],
     make(s) {
       body(s, { C: 0xd8522a, D: 0x9c3428, K: 0x33222c, B: 0x2a1c26, H: 0xe8662e, A: 0xd8522a, glove: 0x33222c, hair: 0xffe2a8, hair2: 0xf8b860, S: [0x4a2430, 0, 0], tail: false, pin: 0xffc84a, trim: 0xffc070, capeW: .85, wood: 0x4a2c2a, knob: 0xff8a3c, lamp: [0xff9a3c, 0xfff0a0] });
@@ -90,10 +91,68 @@ export const SKINS = [
       s.cone('head', [0, 1.4, .24], .12, [0, 1.26, .4], .07, H, .06); s.orb('head', [.095, 1.44, .3], [.075, .065, .045], 0x180c28, 0, true).orb('head', [.095, 1.44, .345], [.03, .03, .02], 0xff5a7a, 1, true); s.spot([0, 1.56, .3], [.045, .1, .12], 0xff5a7a, false, .8);
       s.cone('head', [.13, 1.68, 0], .045, [.32, 1.94, -.06], .042, H2, .03, true).cone('head', [.32, 1.94, -.06], .042, [.42, 2.24, -.04], .022, H2, .03, true).cone('head', [.32, 1.94, -.06], .036, [.56, 2.02, .02], .022, H2, .03, true).cone('head', [.24, 1.82, -.03], .03, [.18, 2.06, .02], .02, H2, .02, true);
       for (const x of [-.26, -.09, .09, .26]) s.spike('c3', [x, .24, -.36], [x * 1.35, -.0, -.46], .1, 0x32205c, 0, false, .5);
-    } },
-  ...portadores(body).map(s => ({ ...s, rasgo: rasgoDe(s.id) }))
+    } }
 ];
-export const skinOf = id => SKINS.find(s => s.id === id) || SKINS[0];
+// Modelos de entrenadores originales. Comparten el esqueleto, no la silueta.
+const MODELOS = [
+  { id: 'nexo', luz: [.72, 1.15, .95], muestra: [0x193a49, 0x5de9c2, 0xf2d6ae], make(s) {
+    body(s, { C: 0x234052, D: 0x162c42, K: 0x273446, B: 0x704935, hood: false, hair: false, S: [0x40b6a2, 0x257d86, 0x71e3c9], pin: 0x72ffe0, trim: 0xcda66c, skin: 0xd59d77, glove: 0x263e50, lamp: [0x55e6bd, 0xe9fff4], metal: 0x293d49 });
+    s.ball('head', [0, 1.55, -.04], [.285, .23, .26], 0x372a3e, .04);
+    for (const [x, y, z] of [[-.17,1.66,.08], [.03,1.72,.1], [.2,1.63,.13]]) s.cone('head', [x, y-.1, z-.12], .11, [x+.1,y+.14,z-.18], .025, 0x514050, .045);
+    s.cone('head', [.13,1.6,.24], .10, [.24,1.4,.28], .022, 0x514050, .035);
+    s.orb('head', [.10,1.42,.315], [.075,.055,.022], 0x314e63, 0, true).orb('head', [.10,1.42,.337], [.047,.032,.012], 0x75dfd4, .45, true);
+    box(s, 'head', 0, 1.42, .335, .054,.022,.028, 0xcda66c);
+    s.ball('chest', [.21,.83,-.18], [.18,.23,.17], 0x785643,.035).orb('chest', [.21,.83,-.34], [.085,.09,.028], 0x55e6bd,.7);
+    for (const x of [-.16, 0, .16]) s.orb('hips',[x,.62,.235],[.055,.055,.035],0x57caba,.5);
+  } },
+  { id: 'iris', luz: [1.05,.72,1.28], muestra: [0x6e52b2,0xeacaff,0x293656], make(s) {
+    body(s, { C: 0x6950ac, D: 0x4c4082, K: 0x293656, B: 0x353a62, hood: false, cape: false, hair: false, skin: 0xf1cfaf, S: [0xd5b4f0,0x9a72ca,0xe9d3ff], pin: 0x8ffaff, A: 0x8b6ecd, glove: 0x3c355e, lamp: [0xbe9dff,0xeaffff] });
+    s.ball('head',[0,1.57,-.03],[.3,.25,.27],0xded6fa,.05).cone('head',[-.09,1.62,.24],.13,[-.25,1.37,.25],.025,0xf2ebff,.05);
+    s.ball('head',[.25,1.68,-.12],[.145,.16,.15],0xc6b5ec,.035).cone('head',[.27,1.69,-.17],.12,[.43,1.39,-.44],.035,0x967cc8,.05);
+    s.leaf('c1',[.06,1.14,-.16],[.53,.55,-.58],.17,0x8570cd,0,true,[0,.3,-1],0xe9d3ff);
+    s.leaf('c2',[.03,.82,-.22],[.42,.28,-.43],.12,0x554ba0,0,true,[0,.4,-1],0xd1bbff);
+    for (const x of [-.15,.15]) { s.spike(x>0?'footL':'footR',[x,.15,-.015],[x*1.6,.37,-.24],.09,0xbcecff,.35,false,.55); }
+  } },
+  { id: 'darek', luz: [1.35,.83,.39], muestra: [0x71442d,0xbc954e,0xffcf76], make(s) {
+    body(s, { C: 0x72503a, D: 0x3a4651, K: 0x463b3d, B: 0x413038, hood: false, capeW: .7, hair: false, skin: 0xbc805a, S: [0xebb25a,0,0], tail: false, A: 0x8d6650, glove: 0x393e47, pin: 0xffb653, trim: 0xd49d5b, lamp: [0xffc267,0xfff0ab] });
+    const hat = new THREE.CylinderGeometry(.31,.38,.16,10); hat.translate(0,1.69,-.03); s.geo('head',hat,0x4b3540);
+    const brim = new THREE.CylinderGeometry(.47,.46,.045,12); brim.translate(0,1.62,.01); s.geo('head',brim,0x9d6943);
+    s.ball('head',[0,1.75,-.035],[.28,.14,.27],0x7d5140,.04).orb('head',[.12,1.66,.28],[.09,.08,.04],0xcc8d49,0,true).orb('head',[.12,1.66,.318],[.055,.055,.025],0x323d49,0,true);
+    s.ball('chest',[0,.83,-.36],[.32,.29,.2],0x544756,.04); box(s,'chest',0,.85,-.54,.34,.19,.09,0xbfa25b);
+    s.ball('chest',[.27,1.06,0],[.15,.13,.15],0xd4a66a,.04,true);
+    for (let j=0;j<3;j++) s.orb('chest',[.12+j*.055,.64,.2],[.035,.035,.025],0xffd485,.6);
+  } },
+  { id: 'selene', luz: [.73,1.3,.58], muestra: [0x284d3b,0x90d58a,0xe2caa3], make(s) {
+    body(s,{ C:0x426b4c,D:0x355844,K:0x293e39,B:0x725438,H:0x304f3f,hair:0xe9c9aa,hair2:0xb78d68,skin:0xf3ddbd,S:[0xb9d68b,0x76a66e,0xcde59e],pin:0xc2ffe5,trim:0xadc581,hem:.31,glove:0x52654d,lamp:[0x9ae77e,0xecffc5],capeW:1.04 });
+    for (const [x,y,z,X,Y,Z] of [[.12,1.65,-.04,.45,1.89,-.03],[.18,1.57,-.17,.54,1.63,-.25],[.1,1.7,-.12,.21,2.0,-.17]]) s.leaf('head',[x,y,z],[X,Y,Z],.12,0x72ac62,0,true,[0,0,1],0xc6e48d);
+    for (const x of [-.16,0,.16]) s.orb('head',[x,1.64,.25],[.048,.047,.045],0xffba87,.3);
+    s.ball('hips',[.26,.66,.05],[.13,.14,.13],0x96754d,.025); s.orb('hips',[.31,.65,.16],[.07,.08,.04],0x9df6ba,.7);
+    s.leaf('c2',[0,.77,-.32],[.27,.25,-.54],.15,0x7db96a,0,true,[0,.3,-1],0xbadc83);
+  } },
+  { id: 'orion', luz: [.56,.89,1.35], muestra: [0x182b55,0x79cfff,0xf4d785], make(s) {
+    body(s,{ C:0x253d6c,D:0x192a55,K:0x293353,B:0x4f5277,hood:false,hair:false,skin:0x9b6e55,S:[0x81d0ed,0x447fbd,0x76d9fa],pin:0xffe399,trim:0xe4c36e,capeW:1.12,eye:0x3f2547,lamp:[0x6ec9ff,0xedffff],metal:0x33466a });
+    s.ball('head',[0,1.56,-.03],[.29,.21,.27],0x1d2541,.04);
+    s.cone('head',[0,1.61,-.02],.3,[0,1.94,-.14],.13,0x314c81,.045).cone('head',[0,1.93,-.14],.13,[.22,2.08,-.32],.024,0x314c81,.04);
+    const brim = new THREE.CylinderGeometry(.46,.45,.055,12); brim.translate(0,1.63,0); s.geo('head',brim,0x5674a0);
+    for (let i=0;i<6;i++) { const a=i*Math.PI/3; s.orb('head',[Math.sin(a)*.33,1.67,Math.cos(a)*.33],[.035,.035,.035],0xffde86,.5); }
+    for (const [x,y] of [[.08,.94],[-.12,.8],[.13,.67],[-.08,.42]]) s.orb('c2',[x,y,-.44],[.028,.028,.022],0x8be4ff,.8);
+    const ring = new THREE.TorusGeometry(.105,.022,6,14); ring.translate(0,1.03,.26); s.geo('chest',ring,0xffd885,.4);
+  } },
+  { id: 'vesper', luz: [1.3,.44,.77], muestra: [0x2d233e,0x9b5080,0xf6d0bc], make(s) {
+    body(s,{ C:0x3e294c,D:0x251e3b,K:0x27243d,B:0x3e304f,hood:false,hair:false,skin:0xf2d4bd,face:false,S:[0xa23d70,0x692a62,0xef7da1],pin:0xfca4d7,trim:0x985e9b,glove:0x302440,A:0x5e3a71,capeW:1.15,lamp:[0xf87eaa,0xffe4f4],metal:0x423149 });
+    s.ball('head',[0,1.49,-.05],[.31,.29,.27],0x282238,.04);
+    s.ball('head',[0,1.41,.2],[.23,.22,.13],0xe6c6b7,.025);
+    s.orb('head',[.095,1.43,.322],[.064,.043,.018],0x372538,0,true).orb('head',[.095,1.43,.342],[.031,.02,.012],0xf680ba,.9,true);
+    s.spike('head',[.15,1.6,-.015],[.43,2.0,-.08],.14,0x5c3c75,0,true,.8,0xf4c5d9);
+    s.spike('head',[0,1.56,.26],[0,1.78,.17],.075,0xf0ced6,.1,false,.7);
+    for (const [x,y,z,X,Y,Z] of [[.18,1.12,-.1,.48,1.24,-.24],[.18,.88,-.22,.55,.49,-.48],[.10,.64,-.25,.36,.19,-.49]]) s.leaf('c1',[x,y,z],[X,Y,Z],.13,0x6a407c,0,true,[0,.25,-1],0xc16eaa);
+    s.orb('hips',[.21,.66,.14],[.08,.1,.035],0xf0ca87,.25);
+    for (let i=0;i<2;i++) box(s,'hips',.18+i*.06,.53,.2,.03,.16,.035,0xf0ca87);
+  } },
+  ...portadores(body)
+];
+export const TRAINER_SKINS = MODELOS.map(m => ({ ...m, nombre: PERSONAJES.find(p => p.id === m.id).nombre }));
+export const skinOf = id => TRAINER_SKINS.find(s => s.id === id) || SKINS.find(s => s.id === id) || SKINS[0];
 const geos = {};
 // Geometría de una skin para ese protagonista (se esculpe una vez y se guarda)
 export function skinGeo(hero, id) {
@@ -101,6 +160,6 @@ export function skinGeo(hero, id) {
   if (!geos[k.id]) { const s = new Sculpt(hero.B); k.make(s); geos[k.id] = s.build(.028); } return geos[k.id];
 }
 export const skinReady = id => !skinOf(id).make || !!geos[id];
-export const skinOwned = (meta, id) => { const k = skinOf(id); return k.requiere ? !!meta[k.requiere] : !k.coste || (meta.skins || []).includes(k.id); };
+export const skinOwned = (meta, id) => { const k = skinOf(id); if (k.id !== id) return false; if (TRAINER_SKINS.some(s => s.id === id)) return disponible(meta, id); return k.requiere ? !!meta[k.requiere] : !k.coste || (meta.skins || []).includes(k.id); };
 // Viste al protagonista de la partida y tiñe la luz de su farol
 export function wear(game, id) { const k = skinOf(id); game.hero.geometry = skinGeo(game.hero, k.id); if (game.lamp) game.lamp.c = k.luz.slice(); return k.id; }
