@@ -40,6 +40,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Qué salvajes salen según la fuerza de tu pareja: fases, topes y daño máximo | `roguelike/equilibrio.js` (`fase`, `fuerza`, `amenaza`, `encuentro`); se usa en `salvajes` de `roguelike/mazmorra.js`. Ensayo: `node pruebas/balance.mjs [mods/mi_mod]` | |
 | Poder salir de una sala de hierba sin combatir | `piso.captura.opcional` en `roguelike/partida.json`. Con `true`, las criaturas cambian al salir (`renueva` en `roguelike/mazmorra.js`) | |
 | Mejoras de cofre, las que se eligen entre tres | `roguelike/cofres.js`. Lo que dura toda la partida va en `run.bonus` | |
+| Evoluciones de las 151 del juego base: en qué y a qué nivel / qué pasa al evolucionar | `evoluciona` en `herramientas/base-151.json` y después `node herramientas/generar-base.mjs` / `evoluciona` y `alcanza` en `roguelike/crecer.js` | |
 | Elegir entre varias evoluciones | `ramas` en `criaturas/progreso.js`; pantalla, `rama` en `interfaz/ui.js` | |
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |

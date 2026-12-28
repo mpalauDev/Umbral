@@ -184,7 +184,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
 ## items.json, natures.json y types.json
 ```json items.json
@@ -231,7 +231,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 - `later_starters`: las iniciales que se abren al llegar por primera vez a otro mundo: `{ "mundo_2": ["bicho_152", "bicho_155", "bicho_158"] }`, que es lo que trae la base. Con `{}` no se abre ninguna.
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`. En `trainers` van los 16 rivales (los `id`, en `entrenadores/fichas.json`); al que falte le tocan criaturas de toda la lista. `first_encounters` limita quién puede salir en el primer combate; con listas vacías, cualquiera de la zona que no sea demasiado fuerte.
 - `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
-- `rival_growth`: cuánto suben la vida y el ataque de los rivales por cada planta ya superada: `{ "life": 0.3, "attack": 0.15 }` es un 30% y un 15% más de los de la primera. Los dos van de 0 a 2. La base usa 0.15 y 0.05, a la medida de sus criaturas. Si tu mod cambia la mitad de las criaturas o más y no lo escribe, vale 0.3 y 0.15.
+- `rival_growth`: cuánto suben la vida y el ataque de los rivales por cada planta ya superada: `{ "life": 0.3, "attack": 0.15 }` es un 30% y un 15% más de los de la primera. Los dos van de 0 a 2. La base usa 0.25 y 0.1, a la medida de sus criaturas. Si tu mod cambia la mitad de las criaturas o más y no lo escribe, vale 0.3 y 0.15.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
 - `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
 ```json game.json
