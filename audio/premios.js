@@ -56,3 +56,29 @@ export const soplo = () => { aire(0, .9, .22, 1800, 180); nota(220, .1, 1.1, { g
 export const toc = (i, alegre) => { nota(alegre ? sube(523, i) : 180 - i * 14, 0, alegre ? .12 : .16, { g: alegre ? .06 : .16, tipo: alegre ? 'square' : 'sine', hasta: alegre ? undefined : 60 }); };
 // Lo que queda de luz se va hacia arriba
 export const alma = () => { for (let i = 0; i < 9; i++) nota(sube(392, i), i * .05, .35, { g: .035, tipo: 'sine' }); };
+
+// ---------- los cofres
+// Una pista que se puede cortar a medias: f(nota) la escribe con las mismas notas de arriba. Devuelve cómo callarla
+function pista(f) {
+  const c = salida(); if (!c) return () => {}; const v = c.createGain(), de = bus; v.connect(de); bus = v; try { f(); } finally { bus = de; }
+  return () => { const T = c.currentTime; v.gain.setValueAtTime(1, T); v.gain.linearRampToValueAtTime(.0001, T + .06); setTimeout(() => v.disconnect(), 150); };
+}
+// Voces largas, como un coro: L, frecuencias
+const coro = (L, t, d, g) => { for (const f of L) for (const k of [.996, 1, 1.005]) nota(f * k, t, d, { g, tipo: 'triangle', ataque: Math.min(.3, d * .3) }); };
+export const caeCofre = () => { nota(130, 0, .28, { g: .34, tipo: 'sine', hasta: 36 }); aire(0, .16, .2, 900, 150); metal(540, .02, .07); metal(760, .1, .04); };
+// d segundos cargándose: zumbido que sube y golpes cada vez más seguidos
+export const carga = d => pista(() => { nota(80, 0, d, { g: .07, tipo: 'sawtooth', hasta: 640, ataque: d * .8 }); aire(0, d, .1, 300, 5200); for (let t = 0, p = .15; t < d; t += p, p = Math.max(.04, p * .91)) nota(140 + 240 * t / d, t, .05, { g: .11, hasta: 70 }); });
+// El cofre cambia de color. n: cuántas veces van
+export const escalon = n => { const f = 392 * 2 ** (n * 4 / 12); [1, 1.5, 2].forEach((k, i) => nota(f * k, i * .045, .28, { g: .06 })); metal(f * 4, 0, .1); nota(100, 0, .2, { g: .2, tipo: 'sine', hasta: 45 }); };
+export const rayo = () => { aire(0, .26, .13, 5200, 260); nota(1500, 0, .07, { g: .03, tipo: 'sawtooth', hasta: 120 }); };
+// Se abre: estallido, coro y brillos hacia arriba. n: lo bueno que es, de 1 a 3
+export const abreCofre = (n, malo) => { nota(150, 0, .8, { g: .38, tipo: 'sine', hasta: 30 }); aire(0, .6, .3, 6000, 300); coro(malo ? [220, 262, 330, 440] : [262, 330, 392, 523, 659], .05, 2.2 + n * .3, .022); for (let i = 0; i < 12 + n * 4; i++) nota(sube(523, i), .08 + i * .035, .22, { g: .032, tipo: i % 2 ? 'sine' : 'square' }); };
+// Mientras gira la ruleta: arpegios de feria con bajo, durante d segundos
+export const ruleta = (d, malo) => pista(() => {
+  const A = malo ? [[220, 262, 330], [175, 220, 262], [196, 247, 294], [208, 247, 330]] : [[262, 330, 392], [294, 370, 440], [330, 415, 494], [349, 440, 523]], p = .085;
+  for (let i = 0; i * p < d; i++) { const a = A[(i >> 3) % 4], o = 2 ** (i >> 5); nota(a[[0, 1, 2, 1][i % 4]] * 2 * o * (i % 8 === 6 ? 2 : 1), i * p, p * .95, { g: .034 }); if (i % 4 === 0) nota(a[0] / 2, i * p, .15, { g: .1, tipo: 'triangle' }); if (i % 4 === 2) nota(a[0], i * p, .08, { g: .06, tipo: 'triangle' }); }
+});
+// Pasa un dibujo por la ruleta. k: lo cerca que está de parar
+export const pasa = k => nota(700 + 500 * k, 0, .03, { g: .04 });
+// La ruleta se para en algo. i: cuántas van; ultima: la que cierra
+export const encaja = (i, ultima) => { const f = sube(523, Math.min(i, 7)); nota(150, 0, .16, { g: .24, tipo: 'sine', hasta: 50 }); [1, 1.25, 1.5, ...(ultima ? [2, 3] : [])].forEach((k, j) => nota(f * k, j * .03, ultima ? .5 : .25, { g: .06 })); metal(f * 4, .01, .1); };

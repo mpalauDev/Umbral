@@ -12,21 +12,22 @@ import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
 import { Fx, registraRampa } from '../render/fx.js';
 import { buildRoom } from '../escenario/world.js';
 import { hero } from '../render/models.js';
-import { premios, premioCofre } from '../roguelike/cofres.js';
+import { premios, premioCofre, quedanPremios } from '../roguelike/cofres.js';
 import { Actor, loadTrainer, necesita, registra } from '../criaturas/actor.js';
 import { Battle } from '../combate/battle.js';
 import { registraAnimaciones } from '../combate/animaciones.js';
-import { PROPIOS, registraTipos } from '../interfaz/icons.js';
+import { icon, PROPIOS, registraTipos } from '../interfaz/icons.js';
 import { POR_DEFECTO } from '../contenido/cargador.js';
 import { UI, textos, deQuien } from '../interfaz/ui.js';
 import { cargarDatos } from './datos.js';
 import { migra } from '../contenido/mods.js';
-import { registraArte } from '../interfaz/menu-arte.js';
+import { arte, dibujoDe, registraArte } from '../interfaz/menu-arte.js';
 import { panelMods, avisoMods } from '../interfaz/mods-ui.js';
 import { temasDe } from '../escenario/estilos.js';
 import { crearMotor } from '../motor/motor.js';
 import { clamp, lerp, damp, angDiff, hex, rng, easeOut, camino } from './util.js';
 import { escenaCaptura, escenaPremio } from '../interfaz/festejos.js';
+import { escenaCofre } from '../interfaz/cofre.js';
 import { escenaBotin, escenaMuerte } from '../interfaz/caida.js';
 import { alEmpezar, deCaramelos, deEntrenador, deFragua, mejora } from '../roguelike/metas.js';
 import { panelVolumen, nivelSonido } from '../interfaz/volumen.js';
@@ -37,6 +38,7 @@ import { Menu } from '../interfaz/menu.js';
 import { Mazmorra } from '../roguelike/mazmorra.js';
 import { Crecer } from '../roguelike/crecer.js';
 import { Farol } from '../roguelike/farol.js';
+import { Linaje, deLinaje } from '../roguelike/linaje.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
 import { Encuentros } from '../roguelike/encuentros.js';
@@ -122,7 +124,7 @@ class Game {
   mk(id, nivel, { marca, ...ex } = {}) { const c = this.M.crear(id, nivel, { ataques: this.prog.ataques(id, nivel), habilidad: this.prog.habilidadDeSerie(id), ...ex }); nombra(this.D, c); return ponMarca(this.D.marcas, c, marca); }
   // planta: en cuál empieza. Más abajo de la primera, el equipo baja con el nivel, las reliquias y las mechas de quien ha llegado andando (piso.bajada en partida.json)
   async newRun(sts = this.D.reparto.porDefecto, planta = 0) {
-    this.cierraAMedias(); const nombres = await this.pideNombres(!!this.meta.dos && sts.length > 1 ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
+    this.cierraAMedias(); const nombres = (this.meta.nombres || []).slice(0, this.meta.dos && sts.length > 1 ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
     const b = this.meta.buy, K = this.D.captura; this.run = null; const ayuda = this.punteria(); actualizaEntrenadores(this.meta); const entrenador = this.meta.entrenador; wear(this, this.meta.skin || entrenador); this.run = { entrenador, skin: this.meta.skin || entrenador, i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + (b.includes('llave_inicial') ? 1 : 0) + pasiva(entrenador, 'llaves'), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: 0, ent: {}, first: true, dos: !!this.meta.dos && sts.length > 1, salida: { mejoras: 1 + Math.ceil(salto * B.mejoras), reliquias: (b.includes('reliquia_inicial') ? 1 : 0) + Math.ceil(salto * B.reliquias), mechas: (b.includes('mecha_inicial') ? 1 : 0) + Math.ceil(salto * B.mechas) }, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], nombres, cuenta: this.cuenta(), reroll: b.includes('volver_a_elegir') }; this.rnd = rng(this.run.seed);
     this.run.sts = sts; this.ponMejoras(); this.menu.empezar();
     this.team = sts.map((id, j) => { const c = this.mio(ventaja ? this.cabe(id) ? this.formaAqui(id, 1 + ventaja) : this.prog.forma(id, 1 + ventaja) : id, 1 + ventaja); if (this.run.dos) c.j = j; return c; }); this.active = 0; this.luzFarol(); this.abreMejoras();
@@ -155,9 +157,10 @@ class Game {
   // Planta en la que estás (roguelike/plantas.json)
   get planta() { return this.D.plantas[this.run?.planta || 0]; }
   level() { return 1 + (this.run.ventaja || 0) + this.run.wins * this.D.partidaDemo.nivelPorCombate; }
-  // Cada partida empieza poniendo nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir
+  // Antes de bajar se pone nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir. Devuelve false si se echa atrás
   async pideNombres(n) {
-    const L = []; for (let j = 0; j < n; j++) L.push(await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton: 'Bajar' })); this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return L;
+    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton: 'Bajar', volver: 'Aún no, volver al Refugio' }); if (!t) return false; L.push(t); }
+    this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return true;
   }
   // Toda criatura capturada que se queda en el equipo recibe un nombre
   async bautiza(c) { const q = this.D.criaturas[c.id]; c.mote = await this.ui.nombra({ titulo: `${deQuien(c, 1)}Ponle nombre`, texto: `Es ${q.nombre} y ya va contigo. ¿Cómo se llamará?`, dibujo: this.ui.dibujo(c.id), boton: 'Ponerle este nombre' }); nombra(this.D, c); }
@@ -173,7 +176,7 @@ class Game {
     this.foes = []; this.foe = null; Au.endCombat(r.why === 'lose' ? 'derrota' : r.caught.length ? 'captura' : r.why === 'flee' ? 'huida' : 'victoria'); const cap = tr && this.room.spec.kind === 'capitan', nivelRival = T.reduce((s, c) => s + c.nivel, 0) / T.length; this.premiaCombate(r.derrotadas); if (r.why !== 'lose') this.premiaMarcadas([...r.derrotadas, ...r.caught]); this.run.vencidos += r.derrotadas.length; if (r.why === 'lose') return await this.rescate() || this.over(false, { por: info?.nombre ?? (T.find(c => c.vida > 0) || T[0]).nombre });
     this.allies = r.allies.map(u => u.act); const P = this.D.partidaDemo; this.mode = 'choice'; if (r.fled) { R.dark = true; this.ui.float(this.hero.position.clone().setY(2.4), 'La próxima sala nueva estará a oscuras', '#b896f0'); }
     { const n = r.why === 'win' ? this.R.reduce((s, q) => s + (q.pp_victoria && this.has(q.id) ? q.pp_victoria : 0), 0) : 0; if (n) for (const c of this.team) this.M.daPP(c, n); }
-    R.wins++; this.anota('combates'); const w = this.D.entrenadores.recompensa; await this.cobra([['Combate', this.P.ganancia.porSalaSuperada], enteras && r.why === 'win' && ['Sin caídas', this.D.partidaDemo.sinCaidas], boss ? [lider ? 'Líder' : 'Jefe', this.P.ganancia.porJefe] : tr && [cap ? 'Rival de élite' : 'Entrenador', cap ? w.cenizaCapitan : w.ceniza]], { gana: r.why === 'win' && !r.caught.length, tr, nombre: info?.nombre ?? (boss ? T[0].nombre : ''), gala: !!tr || boss }); if (boss) { if (!lider) this.meta.jefe = 1; if (lider) await this.premiaMedalla(lider); else await this.premiaDon(); await this.cuentaFinal(lider ? info.nombre : T[0].nombre); if (this.final) return this.over(true); }
+    this.combateLinaje(b, r, boss); R.wins++; this.anota('combates'); const w = this.D.entrenadores.recompensa; await this.cobra([['Combate', this.P.ganancia.porSalaSuperada], enteras && r.why === 'win' && ['Sin caídas', this.D.partidaDemo.sinCaidas], boss ? [lider ? 'Líder' : 'Jefe', this.P.ganancia.porJefe] : tr && [cap ? 'Rival de élite' : 'Entrenador', cap ? w.cenizaCapitan : w.ceniza]], { gana: r.why === 'win' && !r.caught.length, tr, nombre: info?.nombre ?? (boss ? T[0].nombre : ''), gala: !!tr || boss }); if (boss) { if (!lider) this.meta.jefe = 1; if (lider) await this.premiaMedalla(lider); else await this.premiaDon(); await this.cuentaFinal(lider ? info.nombre : T[0].nombre); if (this.final) return this.over(true); }
     const antes = [...this.team]; for (const c of r.caught) await this.join(c); if (r.why === 'win') await this.huevos();
     const heal = ((this.has('vendas_de_musgo') ? .28 : P.curaTrasCombate) + this.mecha('cura_combate') / 100 + pasiva(R.entrenador, 'cura') / 100 + (R.bonus?.cura || 0)) * (1 - this.riesgo('cura') / 100), manta = this.has('manta_de_viaje') ? .15 : 0; this.team.forEach((t, i) => { t.vida = t.vida <= 0 ? Math.round(t.vidaMax * Math.min(1, (this.has('campana_de_rescate') ? .5 : P.vidaAlRevivir) + this.entrena('revive') / 100 + (R.bonus?.revive || 0) + this.entrena('regenera') / 100)) : Math.min(t.vidaMax, Math.round(t.vida + t.vidaMax * (heal + this.entrena('regenera') / 100 + (i > 1 ? manta : 0)))); }); this.followers(); this.ui.hud(); snd('curar', { gain: .6 }); const K = this.prog.K.partida; await this.crece(antes.filter(t => this.team.includes(t)), r.jugaron, nivelRival, (cap ? K.capitan : r.why === 'flee' ? K.huida : 1) * (1 + this.entrena('experiencia') / 100)); this.avisaMejoras(); this.ui.hud();
     if (tr && !lider) { const quedan = this.vence(tr); R.tw++; if (cap) this.daLlaves(this.D.piso.llaves.capitan, this.hero.position); this.item('entrenador', this.hero.position); if (this.room.zona ? this.sala.vencidos.length > 1 : quedan) return this.room.zona ? this.open() : this.sigueGrupo(); if (this.sala.tipo === 'guarida') return this.abreJaula(); await this.relic(cap ? `${info.nombre} suelta una reliquia` : `Botín de ${info.nombre}`, cap ? 3 : 1); } if (boss) { for (let i = 0; i <= this.riesgo('reliquia_jefe'); i++) await this.relic(lider ? `Regalo de ${info.nombre}` : `${T[0].nombre} ha caído`); await this.eligeMecha('Su luz prende en tu farol'); await this.eligeAugurio(); R.planta++; this.avisaMejoras(); await this.eligeMejora('Nueva planta: elige una mejora de entrenador'); this.save(); return this.bajar(); } this.open();
@@ -191,10 +194,14 @@ class Game {
     const pool = () => { const L = this.rnd.shuffle(this.R.filter(r => !r.ef && !R.rel.includes(r.id) && !lock.includes(r.id) && (!r.soloSi || at.has(r.soloSi)))).slice(0, cuantas); return [...L, ...this.rnd.shuffle(B)].slice(0, 3); }; let L = pool(); snd('reliquia', { gain: .5 }); let v = await this.ui.relics(L, title, R.reroll); if (v === 'reroll') { R.reroll = false; L = pool(); v = await this.ui.relics(L, title); }
     const bo = B.find(q => q.id === v); if (bo) return this.daBotin(bo); const r = this.R.find(q => q.id === v); R.rel.push(v); if (r.ruta) R.mods[r.ruta] = r.valor; else R.mods[r.efecto] = true; if (v === 'farol_de_repuesto') this.daBolas(3, this.hero.position); if (v === 'llavero_viejo') this.daLlaves(1, this.hero.position); snd('reliquia'); this.fx.burst(this.hero.position.clone().setY(1.2), 40, 'luz', 3.5, { up: 1 }); this.fx.ring(this.hero.position, 2, 'luz'); this.ui.hud();
   }
-  // K: qué lleva dentro (piso.cofres en partida.json)
-  async openChest(c, l, K) {
-    this.mode = 'choice'; snd('cofre'); await this.tween(.4, t => { c.lid.rotation.x = -1.9 * easeOut(t); l.base = 1.2 + 2.5 * t; }); const p = c.g.position; this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); await this.wait(.3); this.daBolas(K.bolas, p); if (K.ceniza) this.gana(K.ceniza, p); if (K.objeto) this.item('tesoro', p); await this.wait(.35);
-    if (K.reliquia) await this.relic(`Dentro: ${K.nombre.toLowerCase()}`); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); await premioCofre(this); this.open();
+  // K: qué lleva dentro (piso.cofres en partida.json). La escena, en interfaz/cofre.js
+  async openChest(c, l, K, clase) {
+    this.mode = 'choice'; const p = c.g.position, ui = this.ui; ui.hasModal = true; snd('cofre'); await this.tween(.3, t => { c.lid.rotation.x = -.35 * Math.abs(Math.sin(t * 9.4)); l.base = 1.2 + 2.5 * t; });
+    // Se reparte antes de la escena, que solo lo enseña: aunque se salte, ya es tuyo
+    const bolas = this.daBolas(K.bolas) || {}, ceniza = K.ceniza ? this.gana(K.ceniza) : 0, ob = K.objeto && this.item('tesoro'), dib = o => arte(dibujoDe(o), 4), B = this.D.bolas.map(b => ui.dibBola(b.id, 4)), T = this.D.objetos.filter(o => o.pesos.tesoro > 0).map(dib);
+    const L = [...Object.entries(bolas).map(([id, n]) => ({ nombre: `${n} × ${this.bola(id).nombre}`, dib: ui.dibBola(id, 4), color: '#8af0dc' })), ceniza && { nombre: `+${ceniza} de ceniza`, dib: icon('ceniza', '#ffc94a', 5), color: '#ffc94a' }, ob && { nombre: this.menu.def(ob).nombre, dib: dib(this.menu.def(ob)), color: '#c9ec74' }, K.reliquia && { nombre: 'Reliquia', dib: icon('reliquia', '#ffd45a', 5), color: '#ffd45a', elige: true }, K.mecha && { nombre: 'Mecha', dib: icon('mecha', '#ff9a5a', 5), color: '#ff9a5a', elige: true }, quedanPremios(this).length && { nombre: 'Mejora', dib: icon('luz', '#ff9ad8', 5), color: '#ff9ad8', elige: true }].filter(Boolean);
+    Au.callaMusica(); const luz = await escenaCofre(this, { clase, nombre: K.nombre, premios: L, adornos: [...B, ...T, icon('ceniza', '#ffc94a', 5), icon('llave', '#ffd45a', 5), icon('reliquia', '#ffd45a', 5), icon('mecha', '#ff9a5a', 5), icon('luz', '#ff9ad8', 5)] }); c.lid.rotation.x = -1.9; ui.hasModal = false;
+    if (K.reliquia) await this.relic('Reliquia del cofre: elige una'); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); await premioCofre(this); luz.cierra(); Au.vuelveMusica(); this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); this.open();
   }
   async rest(p) { this.mode = 'choice'; for (let i = 0; i < 3; i++) { this.fx.ring(p, 2 + i, 'fuego', .5); this.fx.flame(p.clone().setY(.4), .8, 30, 'fuego', 1.6); await this.wait(.16); } this.cura(this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera); this.daCorazones(this.D.piso.heroe.hoguera, this.hero.position); for (const c of this.team) this.M.descansa(c); this.gana(this.P.ganancia.porSalaSuperada); await this.wait(.4); this.open(); }
   // Rescoldo (mecha, una vez por planta) y Llama terca (talento, unas veces por partida; run.llamas cuenta las gastadas): el equipo se levanta en la puerta de la sala y los rivales vuelven a estar enteros. Devuelve si ha pasado
@@ -209,14 +216,14 @@ class Game {
   }
   // Se acaba la partida. caido: { por: quién te ha vencido }; sin él y sin ganar, la has abandonado. Todo queda guardado antes de enseñar nada
   async over(win, caido) { this.hero.visible = true; this.alPulsar = null; this.tabla(false);
-    const R = this.run, m = this.meta, q = m.marca, r = this.recorrido, antes = m.ceniza; this.mode = 'choice'; const marca = { planta: R.planta + 1, wins: R.wins }, record = mejora(marca, q); if (record) m.marca = marca; m.ceniza += R.ceniza; this.anota('partidas'); const nuevosEntrenadores = actualizaEntrenadores(m); const puesto = R.trucos ? 0 : apunta(m, resumen(R, this.team, win)); this.abreMejoras(); const S = this.D.riesgos.sombras.lista, mas = win && R.sombra >= (m.sombras || 0) && (m.sombras || 0) < S.length; if (mas) m.sombras = R.sombra + 1; delete m.partida; const esp = this.cobraEspecies(); this.save();
+    const R = this.run, m = this.meta, q = m.marca, r = this.recorrido, antes = m.ceniza; this.mode = 'choice'; const marca = { planta: R.planta + 1, wins: R.wins }, record = mejora(marca, q); if (record) m.marca = marca; m.ceniza += R.ceniza; this.anota('partidas'); const nuevosEntrenadores = actualizaEntrenadores(m); const puesto = R.trucos ? 0 : apunta(m, resumen(R, this.team, win)); this.abreMejoras(); const S = this.D.riesgos.sombras.lista, mas = win && R.sombra >= (m.sombras || 0) && (m.sombras || 0) < S.length; if (mas) m.sombras = R.sombra + 1; delete m.partida; if (win) for (const c of this.team) this.cuentaLinaje(c, 'final'); const esp = this.cobraEspecies(); this.save();
     const donde = `planta ${r.i + 1} de ${r.n}`, C = this.cuenta(), tope = q ? q.planta - r.desde : 0, fragua = deFragua(this.enVenta(), antes, m.ceniza);
     const viaje = { icono: 'escalera', nombre: win ? 'Recorrido completo' : `Has llegado a la ${donde}`, dice: win || !q ? 'Cada planta cuenta' : r.i + 1 > tope ? 'Más lejos que nunca' : tope > r.i + 1 ? `Tu récord está en la planta ${tope}` : 'Igualas tu mejor planta', de: 0, a: r.i + 1, max: r.n, hecha: !!win, marca: tope > r.i + 1 && tope <= r.n ? tope : 0 };
     if (caido) await escenaMuerte(this, { ...caido, donde }); else if (!win) { this.gfx.sat = .25; await this.wait(.6); }
     await escenaBotin(this, {
       titulo: win ? 'Has devuelto la luz al Umbral' : 'Lo que te llevas', frase: win ? `${this.planta.cierre ? this.planta.cierre + ' ' : ''}${this.foeT[0].nombre} ha caído.` : '', record: record ? '¡Es tu mejor partida!' : puesto ? `Puesto ${puesto} entre tus mejores partidas` : '',
       ceniza: { gana: R.ceniza, antes, ahora: m.ceniza }, cifras: [[R.wins, 'combates'], [R.caught, 'capturas'], [R.rel.length, 'reliquias'], [Object.values(R.pod).reduce((a, b) => a + b, 0), 'mechas'], [R.atajos, 'atajos'], [R.secretos, 'secretos'], [R.mapa.visitadas.length, 'salas'], [`${Math.floor(R.seg / 60)}:${String(Math.floor(R.seg % 60)).padStart(2, '0')}`, 'tiempo']],
-      metas: [viaje, ...deEntrenador(this.D.entrenador, alEmpezar(R, C), C).map(t => ({ ...t, sello: '¡Mejora abierta!' })), ...(fragua ? [{ ...fragua, sello: '¡Te llega!' }] : [])], especies: esp.map(f => ({ ...f, meta: deCaramelos(this.prog, f.id, f.n) })), notas: [...(mas ? [`Se abre la sombra ${m.sombras}: ${S[m.sombras - 1].texto.toLowerCase()}. La eliges al salir del Refugio.`] : []), ...(nuevosEntrenadores.length ? [`Nuevos entrenadores: ${nuevosEntrenadores.map(p => p.nombre).join(', ')}. Elígelos en el Refugio.`] : [])]
+      metas: [viaje, ...deEntrenador(this.D.entrenador, alEmpezar(R, C), C).map(t => ({ ...t, sello: '¡Mejora abierta!' })), ...deLinaje(this.prog, R.linaje).map(t => ({ ...t, sello: '¡Desafío superado!' })), ...(fragua ? [{ ...fragua, sello: '¡Te llega!' }] : [])], especies: esp.map(f => ({ ...f, meta: deCaramelos(this.prog, f.id, f.n) })), notas: [...(mas ? [`Se abre la sombra ${m.sombras}: ${S[m.sombras - 1].texto.toLowerCase()}. La eliges al salir del Refugio.`] : []), ...(nuevosEntrenadores.length ? [`Nuevos entrenadores: ${nuevosEntrenadores.map(p => p.nombre).join(', ')}. Elígelos en el Refugio.`] : [])]
     });
     const w = this.gfx.wipe; if (w > 0) await this.tween(.4, t => { this.gfx.wipe = w * (1 - t); }); this.cae = 0; this.gfx.sat = 1.08; this.vacia(); this.salir(); this.toHub();
   }
@@ -233,7 +240,7 @@ class Game {
     for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { this.ptr = null; }); c.addEventListener('contextmenu', e => e.preventDefault());
     $('#act').addEventListener('pointerdown', e => { e.preventDefault(); this.swipe(); }); $('#esq').addEventListener('pointerdown', e => { e.preventDefault(); this.esquiva(); }); $('#mu').onclick = () => panelVolumen(this); $('#fs').onclick = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.().catch(() => {}); }; this.pintaSonido();
   }
-  item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); }
+  item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; if (p) { this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); } return id; }
   swipe() { if (this.alPulsar) return this.alPulsar(); if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); if (this.room.zona) this.ruido = Math.max(this.ruido || 0, 1.8); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(h.position.y + .9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (this.room.zona && this.golpeaZona(p) || this.golpeaGuardian(p)) return; if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && (!this.clear || this.room.zona) && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
   smash(j) { j.on = false; j.m.visible = false; const p = V(j.x, .3, j.z); this.fx.burst(p, 26, 'fuego', 3, { l: .8, x: { r0: .55, r1: .9, add: 0 } }); this.fx.dust(p, 8); snd('jarra'); if (this.run && !this.room.rolled) { this.room.rolled = true; this.item('vasijas', p); } if (this.run && !this.room.llave) { this.room.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); } if (this.run && Math.random() < (this.has('saco_hondo') ? 1 : .55)) { const saco = this.has('saco_hondo'), h = this.hero.position; this.gana(saco ? 2 : 1, p); for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); } }
   lampPos() { const v = new THREE.Vector3(); this.hero.B.lamp.getWorldPosition(v); return v.setY(v.y - .25); }
@@ -292,6 +299,7 @@ class Game {
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Mazmorra));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Crecer));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Linaje));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));

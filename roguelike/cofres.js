@@ -13,10 +13,10 @@ export const premios = [
   ['suerte', 'Dado de cristal', 'Puedes volver a sortear una elección de reliquia', 'reliquia', { reroll: true }]
 ].map(([id, nombre, texto, icono, ef]) => ({ id: 'tesoro_' + id, nombre, texto, icono, ef }));
 const DURAN = ['salud', 'fuerza', 'exp', 'cura', 'revive'];
-// g: la partida (Game)
+// g: la partida (Game). Las que aún pueden salir
+export function quedanPremios(g) { const R = g.run, cabe = n => g.menu.def('fruto') && (g.menu.bolsa.fruto || 0) + n <= (g.menu.obj.max || 9); return premios.filter(p => !R.rel.includes(p.id) && (!p.ef.frutos || cabe(p.ef.frutos)) && (!p.ef.reroll || !R.reroll)); }
 export async function premioCofre(g) {
-  const R = g.run, cabe = n => g.menu.def('fruto') && (g.menu.bolsa.fruto || 0) + n <= (g.menu.obj.max || 9);
-  const L = g.rnd.shuffle(premios.filter(p => !R.rel.includes(p.id) && (!p.ef.frutos || cabe(p.ef.frutos)) && (!p.ef.reroll || !R.reroll))).slice(0, 3); if (!L.length) return;
+  const R = g.run, L = g.rnd.shuffle(quedanPremios(g)).slice(0, 3); if (!L.length) return;
   const id = await g.ui.relics(L, 'Mejora del cofre: elige una', false), { ef } = L.find(p => p.id === id); R.rel.push(id);
   for (const k of DURAN) if (ef[k]) (R.bonus ||= {})[k] = (R.bonus[k] || 0) + ef[k];
   if (ef.bolas) g.daBolas(ef.bolas, g.hero?.position); if (ef.ceniza) g.gana(ef.ceniza, g.hero?.position); if (ef.reroll) R.reroll = true; if (ef.frutos) g.menu.dar('fruto', ef.frutos);
