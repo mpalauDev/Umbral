@@ -53,9 +53,9 @@ export function geometriaElio(){
   [[-.20,1.47,-.02],[-.23,1.26,.04],.09,0x58318f]
  ])s.spike('head',a,z,r,c,0,false,.64);
  for(const q of [-1,1]){
-  s.orb('head',[q*.095,1.409,.281],[.047,.062,.025],K,0,false);
-  s.orb('head',[q*.097,1.397,.302],[.027,.040,.014],0x8663bb,.22,false);
-  s.orb('head',[q*.105,1.43,.315],[.013,.018,.009],0xffeafa,.65,false);
+  s.orb('head',[q*.095,1.409,.264],[.047,.062,.025],K,0,false);
+  s.orb('head',[q*.097,1.397,.284],[.027,.040,.014],0x8663bb,.22,false);
+  s.orb('head',[q*.105,1.43,.296],[.013,.018,.009],0xffeafa,.65,false);
  }
  // Solapas oscuras y ribetes de oro, manga blanca acampanada y medallón frontal.
  tube(s,'chest',[0,1.10,0],[0,1.21,0],.211,N,.17);
@@ -101,10 +101,10 @@ export function geometriaElio(){
  hat(new THREE.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI/2).scale(.316,.19,.253).translate(-.045,.04,-.015),P);
  hat(new THREE.CylinderGeometry(.30,.325,.043,14).translate(0,.026,0),0x6a4298);
  // Emblema de luna creciente y estrella grande en un lateral, como en el dibujo.
- crescent(s,'hat',[.153,1.805,.239],.106,H,-.43);
- star(s,'hat',[.287,1.782,.211],.088,H,.38,-.16);
- tube(s,'hat',[.05,1.70,.29],[.205,1.65,.27],.017,G,.015);
- tube(s,'hat',[.205,1.65,.27],[.355,1.64,.17],.017,G,.015);
+ crescent(s,'hat',[.153,1.791,.163],.106,H,-.43);
+ star(s,'hat',[.257,1.757,.126],.088,H,.38,-.16);
+ tube(s,'hat',[.05,1.70,.259],[.205,1.65,.224],.017,G,.015);
+ tube(s,'hat',[.205,1.65,.224],[.355,1.64,.099],.017,G,.015);
  star(s,'hat',[-.13,1.77,-.20],.043,G,.25);
  // Esfera armilar más prominente, núcleo azul/violeta y armazón dorado pesado.
  const Q=[-.63,1.32,.30];
@@ -117,6 +117,55 @@ export function geometriaElio(){
  for(let i=0;i<4;i++){const a=Math.PI/2*i;gem(s,'orb',[Q[0]+Math.cos(a)*.196,Q[1]+Math.sin(a)*.196,Q[2]],.048,G,.18,[.75,1.2,.78]);}
  tube(s,'handR',[-.52,1.005,.29],[-.58,1.123,.30],.032,G,.035);
  gem(s,'orb',[-.63,1.087,.30],.054,G,.1,[.78,1.24,.78]);
+ // Mechones superpuestos y reflejos en el flequillo.
+ for(const [a,z,w] of [
+ [[-.11,1.66,.25],[-.29,1.39,.24],.074],
+ [[.02,1.66,.29],[-.13,1.46,.344],.069],
+ [[.09,1.63,.24],[.24,1.45,.27],.082],
+ [[.19,1.55,.14],[.23,1.25,.185],.064],
+ [[.20,1.53,.04],[.39,1.39,-.08],.064]
+ ])s.leaf('head',a,z,w,0x7936a8,0,false,[0,0,1],0xcb7be7);
+ for(const q of [-1,1]){
+  bar(s,'head',[q*.098,1.458,.281],[.099,.022,.021],K,q*.18);
+  gem(s,'head',[q*.231,1.304,.106],.039,H,.32,[.66,1.6,.6]);
+  s.leaf('head',[q*.12,1.56,-.21],[q*.20,1.21,-.19],.106,0x512877,0,false,[0,0,-1],L);
+ }
+ // Cinta del tocado y costura de estrellas.
+ ring(s,'hat',[.035,1.697,-.035],.337,.011,G,Math.PI/2,0,-.27);
+ for(let i=0;i<5;i++){
+  const a=i*.50+.34;
+  gem(s,'hat',[.035+.31*Math.cos(a),1.797-.076*Math.cos(a),-.035+.239*Math.sin(a)],i===4?.029:.016,H,.34);
+ }
+ // Capa interior azul con mapa del cielo y doble orla.
+ const ruta=[[.33,.68,-.22],[.48,.57,-.23],[.59,.59,-.25],[.52,.46,-.24],[.40,.38,-.24]];
+ for(let i=0;i<ruta.length;i++){
+  if(i)tube(s,'cape',ruta[i-1],ruta[i],.008,0xd39861,.008,.12,4);
+  gem(s,'cape',ruta[i],i===1?.042:.023,H,.4,[.85,1.25,.6]);
+ }
+ for(const [a,z] of [[ [.35,.96,-.24],[.62,.965,-.36] ],[[.62,.965,-.36],[.74,1.00,-.41]],[[.72,.52,-.38],[.39,.21,-.37]]])tube(s,'cape',a,z,.012,H,.012,.14);
+ for(const [x,y,z] of [[-.12,.7,-.47],[.02,.52,-.56],[.165,.34,-.535],[.322,.46,-.53],[-.19,.56,-.52]])gem(s,'cape',[x,y,z],.026,H,.24,[.7,1.35,.5]);
+ // Broche de hombro, cadena y faldón.
+ gem(s,'armL',[.304,1.093,.125],.083,G,.08,[1,.92,.6]);
+ gem(s,'armL',[.304,1.093,.17],.047,0x94cfff,.45);
+ for(let i=0;i<8;i++){
+  const t=i/7;
+  gem(s,'chest',[.03+t*.266,1.083-.093*Math.sin(t*Math.PI),.268-.074*t],.021,H,.18);
+ }
+ panel(s,'hips',[[.04,.612,.26],[.177,.59,.274],[.225,.28,.25],[.164,.196,.24],[.081,.29,.238]],[.142,.42,.29],0x503286,G,[1,2,3]);
+ star(s,'hips',[.14,.42,.302],.045,H,.24);
+ for(const q of [-1,1]){
+  bar(s,q>0?'footL':'footR',[q*.31,.18,.18],[.059,.054,.03],G,q*.2);
+  bar(s,q>0?'footL':'footR',[q*.31,.18,.20],[.031,.028,.02],N,q*.2);
+ }
+ // Meridiano exterior, remates y destellos del cristal.
+ ring(s,'orb',Q,.205,.013,0x92602a,0,0,0,.1,24);
+ for(let i=0;i<8;i++){
+  const a=Math.PI*(i+.5)/4;
+  gem(s,'orb',[Q[0]+.207*Math.cos(a),Q[1]+.207*Math.sin(a),.30],.018,H,.35);
+ }
+ star(s,'orb',[-.633,1.336,.435],.053,0xe4eeff,.85);
+ tube(s,'handR',[-.526,1.01,.285],[-.49,.807,.259],.024,G,.018);
+ gem(s,'handR',[-.49,.798,.259],.042,0x9885ee,.44,[.8,1.5,.8]);
  geo=s.build(.028);return geo;
 }
 export function elio3D(){
