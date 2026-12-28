@@ -1,5 +1,7 @@
 // Umbral: exploración, partida y bucle principal
 import { apunta, resumen } from '../roguelike/records.js';
+import { Trucos } from '../roguelike/trucos.js';
+import { preparaTrucos } from '../interfaz/trucos-ui.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
 import { Fx, registraRampa } from '../render/fx.js';
@@ -62,7 +64,7 @@ class Game {
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
     this.prog = new Progreso(D, this.meta);
-    wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
+    wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
     this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
   }
   leeMeta() { try { this.meta = JSON.parse(localStorage.getItem(this.clave) || 'null'); } catch { /* */ } this.meta = { ceniza: 0, buy: [], seen: [], ...(this.meta || {}) }; }
@@ -184,7 +186,7 @@ class Game {
   // Qué ha cambiado con esta partida: mejor marca y mejoras a las que ya llega la ceniza
   logros(R, antes) { const L = [], m = this.meta; if (!antes || m.marca.planta > antes.planta || m.marca.wins > antes.wins && m.marca.planta === antes.planta) L.push('Es tu mejor partida'); const t = this.D.talentos.lista.map(t => ({ t, e: estado(this.D.talentos, m.talentos, t) })).filter(({ e }) => e.coste !== null && !e.faltan && e.coste <= m.ceniza).sort((a, b) => b.e.coste - a.e.coste)[0]; if (t) L.push(`En la Fragua te llega para ${t.t.nombre}, nivel ${t.e.nivel + 1}`); const P = t ? [] : this.P.lista.filter(p => !m.buy.includes(p.id) && p.coste <= m.ceniza && (!p.llegar || m.marca.planta >= p.llegar) && (!p.fin || m.mundos?.[p.fin]?.fin)); if (P.length) L.push(`En la Fragua te llega para ${P[0].nombre}`); return L.length ? `<p class="lo">${L.join('. ')}.</p>` : ''; }
   async over(win) {
-    const R = this.run, q = this.meta.marca; this.mode = 'choice'; if (!q || R.planta + 1 > q.planta || R.planta + 1 === q.planta && R.wins > q.wins) this.meta.marca = { planta: R.planta + 1, wins: R.wins }; this.meta.ceniza += R.ceniza; this.anota('partidas'); const puesto = apunta(this.meta, resumen(R, this.team, win)); this.abreMejoras().forEach(m => (R.abiertas ||= []).push(m.id)); const mas = win && R.sombra >= (this.meta.sombras || 0) && (this.meta.sombras || 0) < this.D.riesgos.sombras.lista.length; if (mas) this.meta.sombras = R.sombra + 1; delete this.meta.partida; const esp = this.cobraEspecies(); this.save(); if (!win) { this.gfx.sat = .25; await this.wait(.6); }
+    const R = this.run, q = this.meta.marca; this.mode = 'choice'; if (!q || R.planta + 1 > q.planta || R.planta + 1 === q.planta && R.wins > q.wins) this.meta.marca = { planta: R.planta + 1, wins: R.wins }; this.meta.ceniza += R.ceniza; this.anota('partidas'); const puesto = R.trucos ? 0 : apunta(this.meta, resumen(R, this.team, win)); this.abreMejoras().forEach(m => (R.abiertas ||= []).push(m.id)); const mas = win && R.sombra >= (this.meta.sombras || 0) && (this.meta.sombras || 0) < this.D.riesgos.sombras.lista.length; if (mas) this.meta.sombras = R.sombra + 1; delete this.meta.partida; const esp = this.cobraEspecies(); this.save(); if (!win) { this.gfx.sat = .25; await this.wait(.6); }
     await this.ui.modal(`<h2>${win ? 'Has devuelto la luz al Umbral' : 'El farol se apaga'}</h2><p>${win ? `${this.planta.cierre ? this.planta.cierre + ' ' : ''}${this.foeT[0].nombre} ha caído.` : `Has llegado a la planta ${this.recorrido.i + 1} de ${this.recorrido.n}. Has explorado ${R.mapa.visitadas.length} de las ${R.mapa.piso.salas.filter(s => s.tipo !== 'secreta').length} salas del piso.`}</p><div class="sum">${[[R.wins, 'combates'], [R.caught, 'capturas'], [R.rel.length, 'reliquias'], ['+' + R.ceniza, 'ceniza'], [Object.values(R.pod).reduce((a, b) => a + b, 0), 'mechas'], [R.atajos, 'atajos'], [R.secretos, 'secretos'], [`${Math.floor(R.seg / 60)}:${String(Math.floor(R.seg % 60)).padStart(2, '0')}`, 'tiempo']].map(([v, n]) => `<span><b>${v}</b>${n}</span>`).join('')}</div>${mas ? `<p class="lo">Se abre la sombra ${this.meta.sombras}: ${this.D.riesgos.sombras.lista[this.meta.sombras - 1].texto.toLowerCase()}. La eliges al salir del Refugio.</p>` : ''}${R.abiertas?.length ? `<p class="lo">${R.abiertas.length > 1 ? 'Mejoras' : 'Mejora'} de entrenador para tus próximas partidas: ${R.abiertas.map(i => this.D.entrenador.lista.find(m => m.id === i)?.nombre).filter(Boolean).join(', ')}.</p>` : ''}${puesto > 1 ? `<p class="lo">Entra en tus mejores partidas, en el puesto ${puesto}.</p>` : ''}${this.logros(R, q)}${this.ui.especies(esp)}<button class="go" data-v="ok" data-k="1" data-enter>Volver al Refugio</button>`);
     await this.tween(.4, t => { this.gfx.wipe = 1 - t; }); this.gfx.sat = 1.08; this.vacia(); this.salir(); this.toHub();
   }
@@ -262,4 +264,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol))
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

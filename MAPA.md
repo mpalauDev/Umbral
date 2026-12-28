@@ -81,6 +81,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
+| Modo trucos (escondido): cuáles hay y qué hacen / panel y cómo se descubre | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
 | Menú: mochila, mapa, equipo, mejoras, Umbrario | `interfaz/menu.js`, `interfaz/menu.css`; árbol de progreso en `interfaz/progreso-ui.js`; dibujos en `interfaz/menu-arte.js` | |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
