@@ -3,7 +3,7 @@ Lo que hay aquí envuelve el juego en el servidor de Marc. **No se publica desde
 
 | Archivo | Qué hace |
 |---|---|
-| `portada/portada.*` | La página que se abre. Mete el juego en un marco aislado, le guarda las partidas y enseña las actualizaciones |
+| `portada/portada.*` | La página que se abre. Mete el juego en un marco aislado, le guarda las partidas y enseña el historial de `main` y las actualizaciones |
 | `portada/puente.js` | Va dentro del marco, antes que el juego. Imita `localStorage`, `sessionStorage` y la base de los mods importados |
 | `actualizador.py`, `Dockerfile` | Servicio que compara la versión puesta con `main` y, con la clave, llama a `actualizar.sh` (que solo está en el servidor) |
 

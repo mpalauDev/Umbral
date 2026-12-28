@@ -33,19 +33,26 @@
   const boton = (t, f) => { ok.hidden = !t; ok.textContent = t || ''; alPulsar = f; };
   estado().then(s => { cargada = s.publicado; }).catch(() => { });
   const recarga = () => { location.replace(location.pathname); };
-  function lista(L, mas) {
-    $('act-l').replaceChildren(...L.map(c => { const li = document.createElement('li'), s = document.createElement('small'), f = new Date(c.fecha); li.textContent = c.titulo; s.textContent = `${c.autor}, ${Number.isNaN(+f) ? c.fecha : f.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}`; li.append(s); return li; }), ...(mas > 0 ? [Object.assign(document.createElement('li'), { textContent: `Y ${mas} cambios más.` })] : []));
+  // El historial de main. "puesta" es la que sirve el servidor; las que van por encima son nuevas
+  function lista(L = [], puesta = null) {
+    const n = L.findIndex(c => c.commit === puesta); $('act-h').hidden = !L.length;
+    $('act-l').replaceChildren(...L.map((c, i) => {
+      const li = document.createElement('li'), s = document.createElement('small'), f = new Date(c.fecha), m = i === n ? 'Instalada' : i < n ? 'Nueva' : '';
+      if (m) { const b = document.createElement('b'); b.textContent = m; b.className = i === n ? 'si' : ''; li.append(b); }
+      s.textContent = `${Number.isNaN(+f) ? c.fecha : f.toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })}, ${c.autor}, ${c.commit.slice(0, 7)}`; li.append(c.titulo, s); return li;
+    }));
   }
   async function abre() {
     if (caja.open) return; caja.showModal(); await busca();
   }
   async function busca() {
-    boton(''); lista([], 0); $('act-f').hidden = true; dice('Buscando una versión nueva…');
+    boton(''); lista(); $('act-f').hidden = true; dice('Buscando una versión nueva…');
     let s; try { s = await estado(); } catch { dice('No se ha podido comprobar. Inténtalo dentro de un momento.'); return boton('Reintentar', busca); }
     if (s.error) { dice('El servidor no ha podido consultar GitHub. Inténtalo dentro de un momento.'); return boton('Reintentar', busca); }
+    lista(s.historial, s.publicado);
     if (cargada && s.publicado !== cargada && s.publicado === s.disponible) { dice('El servidor ya tiene una versión más nueva que la que estás jugando. Recarga para usarla: vuelves al título.'); return boton('Recargar', recarga); }
     if (s.publicado === s.disponible) return dice('Tienes la última versión.');
-    visto = s.disponible; lista(s.cambios, s.total - s.cambios.length); $('act-f').hidden = !!clave();
+    visto = s.disponible; $('act-f').hidden = !!clave();
     dice(`Hay una versión nueva, con ${s.ficheros} ${s.ficheros === 1 ? 'archivo cambiado' : 'archivos cambiados'}. Se instala para todo el que juegue aquí y te devuelve al título.${clave() ? '' : ' Solo puede instalarla quien lleva el servidor.'}`); boton('Instalar y recargar', instala);
   }
   async function instala() {

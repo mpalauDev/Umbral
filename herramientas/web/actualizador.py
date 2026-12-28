@@ -1,7 +1,7 @@
 """Busca e instala versiones nuevas de main para la web pública de Umbral.
 
 Lo del repositorio es contenido de terceros: aquí solo se leen datos de Git. Publicar lo hace actualizar.sh, que vive fuera del repositorio.
-  GET  /estado   qué versión hay puesta, cuál es la última y qué cambia
+  GET  /estado   qué versión hay puesta, cuál es la última y el historial de main
   POST /aplicar  {"clave": "...", "commit": "..."} instala justo el commit que se ha enseñado
 """
 import hmac, json, os, re, subprocess, threading, time
@@ -13,7 +13,7 @@ REPO, SCRIPT = f'{BASE}/repo', f'{BASE}/actualizar.sh'
 SHA = re.compile(r'[0-9a-f]{40}')
 ENTORNO = {'PATH': '/usr/local/bin:/usr/bin:/bin', 'LC_ALL': 'C.UTF-8', 'HOME': '/tmp', 'GIT_CONFIG_GLOBAL': '/dev/null',
            'GIT_CONFIG_NOSYSTEM': '1', 'GIT_TERMINAL_PROMPT': '0', 'GIT_NO_REPLACE_OBJECTS': '1'}
-VALE, TOPE = 30, 30  # segundos que vale una consulta a GitHub; cambios que se enseñan
+VALE, TOPE = 30, 50  # segundos que vale una consulta a GitHub; versiones que se enseñan
 cerrojo, instalando = threading.Lock(), threading.Lock()
 guardado = {'cuando': 0.0, 'datos': None}
 fallos = []
@@ -33,22 +33,39 @@ def publicado():
         return None
 
 
+def visto():
+    try:
+        return git('rev-parse', '--verify', '-q', 'refs/umbral/visto^{commit}').strip()
+    except subprocess.CalledProcessError:
+        return None
+
+
+def versiones(hasta):
+    """Una por cada cosa que ha entrado en main, de la más nueva a la más vieja."""
+    L = []
+    for trozo in git('log', '--first-parent', f'--max-count={TOPE}', '--format=%H%x00%an%x00%cI%x00%s%x00%b%x01', hasta).split('\x01'):
+        if not trozo.strip():
+            continue
+        sha, autor, fecha, titulo, cuerpo = trozo.strip('\n').split('\0')
+        if titulo.startswith('Merge pull request'):  # GitHub pone el título del pull request en el cuerpo
+            titulo = next((x.strip() for x in cuerpo.splitlines() if x.strip()), titulo)
+        elif titulo.startswith('Merge '):
+            titulo = 'Unión de ramas'
+        L.append({'commit': sha, 'autor': autor[:80], 'fecha': fecha, 'titulo': titulo[:200]})
+    return L
+
+
 def mira():
     puesto = publicado()
     ultimo = git('ls-remote', 'origin', 'refs/heads/main', tiempo=20).split('\t')[0]
     if not SHA.fullmatch(ultimo):
         raise ValueError('main ilegible')
-    s = {'publicado': puesto, 'disponible': ultimo, 'cambios': [], 'total': 0, 'ficheros': 0}
-    if puesto and puesto != ultimo:
-        # La referencia es propia: no se cruza con la de actualizar.sh
+    # La referencia es propia: no se cruza con la de actualizar.sh
+    if ultimo != visto():
         git('fetch', '-q', '--no-tags', '--no-recurse-submodules', 'origin', '+refs/heads/main:refs/umbral/visto', tiempo=120)
-        ultimo = s['disponible'] = git('rev-parse', '--verify', 'refs/umbral/visto^{commit}').strip()
-        rango = f'{puesto}..{ultimo}'
-        s['total'] = int(git('rev-list', '--count', '--no-merges', rango))
-        for linea in git('log', '--no-merges', f'--max-count={TOPE}', '--format=%an%x00%cI%x00%s%x01', rango).split('\x01'):
-            if linea.strip():
-                autor, fecha, titulo = linea.strip('\n').split('\0')
-                s['cambios'].append({'autor': autor[:80], 'fecha': fecha, 'titulo': titulo[:200]})
+        ultimo = visto()
+    s = {'publicado': puesto, 'disponible': ultimo, 'historial': versiones(ultimo), 'ficheros': 0}
+    if puesto and puesto != ultimo:
         s['ficheros'] = len(git('diff', '--name-only', '--no-ext-diff', '--no-textconv', '-z', puesto, ultimo).split('\0')) - 1
     return s
 
