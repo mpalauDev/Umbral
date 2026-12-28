@@ -1,0 +1,11 @@
+UMBRAL · Rivales · 16 · Captura adaptativa
+
+Hay 16 rivales nuevos, con sus frases y un equipo de su tema. Los seis de antes se han retirado. Ninguno repite hasta que han salido los 16, y cualquiera puede ser el rival de élite de la planta. Los ocho líderes de gimnasio siguen igual.
+
+Las criaturas de la hierba alta se eligen a la medida de las dos primeras de tu equipo. Las primeras salas son más suaves y la dificultad sube con las plantas. Los rastros raros y las criaturas marcadas siguen saliendo.
+
+Tus criaturas evolucionan al terminar un combate o al subir de nivel con un objeto, también las de reserva. Si hay varias formas posibles, la eliges tú.
+
+Cada cofre añade una elección entre tres mejoras. Las que afectan al equipo duran hasta el final de la partida y se ven en el menú de mejoras.
+
+Si JUGAR.bat avisa de que el puerto está ocupado, cierra la ventana negra de la otra copia del juego.

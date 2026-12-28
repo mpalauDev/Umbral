@@ -1,53 +1,82 @@
 {
- "nota": "Las criaturas de entrenador se crean con extra.entrenador = true y no se pueden capturar. Salen dos; al caer una, entra la siguiente de la reserva al final de la ronda. Qué criaturas lleva cada uno está en trainers, en game.json del catálogo.",
- "porVictorias": [
-  {
-   "equipo": 2,
-   "multVida": 0.7,
-   "multAtaque": 0.75
-  },
-  {
-   "equipo": 3,
-   "multVida": 0.6,
-   "multAtaque": 0.8
-  },
-  {
-   "equipo": 3,
-   "multVida": 0.7,
-   "multAtaque": 0.85
-  }
- ],
- "capitan": {
-  "equipo": 4,
-  "multVida": 0.47,
-  "multAtaque": 0.85,
-  "nivelExtra": 1,
-  "ivsPerfectos": 3
- },
- "recompensa": {
-  "reliquia": true,
-  "ceniza": 5,
-  "cenizaCapitan": 15
- },
- "lista": {
-  "apagafaroles": {
-   "nombre": "Cerillo"
-  },
-  "saqueador": {
-   "nombre": "Don Expolio"
-  },
-  "alquimista": {
-   "nombre": "Doña Cicuta"
-  },
-  "campanero": {
-   "nombre": "Tañida"
-  },
+  "nota": "Las criaturas de entrenador se crean con extra.entrenador = true y no se pueden capturar. Salen dos; al caer una, entra la siguiente de la reserva al final de la ronda. Qué criaturas lleva cada uno está en trainers, en game.json del catálogo.",
+  "porVictorias": [
+    {
+      "equipo": 2,
+      "multVida": 0.7,
+      "multAtaque": 0.75
+    },
+    {
+      "equipo": 3,
+      "multVida": 0.6,
+      "multAtaque": 0.8
+    },
+    {
+      "equipo": 3,
+      "multVida": 0.7,
+      "multAtaque": 0.85
+    }
+  ],
   "capitan": {
-   "nombre": "Capitana Sinluz",
-   "elite": true
+    "equipo": 4,
+    "multVida": 0.47,
+    "multAtaque": 0.85,
+    "nivelExtra": 1,
+    "ivsPerfectos": 3
   },
-  "picapedrero": {
-   "nombre": "Mazorro"
+  "recompensa": {
+    "reliquia": true,
+    "ceniza": 5,
+    "cenizaCapitan": 15
+  },
+  "lista": {
+    "ascuas": {
+      "nombre": "Vera"
+    },
+    "escarcha": {
+      "nombre": "Nival"
+    },
+    "bobina": {
+      "nombre": "Lía"
+    },
+    "peste": {
+      "nombre": "Doctor Vaho"
+    },
+    "asta": {
+      "nombre": "Bronce"
+    },
+    "seta": {
+      "nombre": "Mora"
+    },
+    "velo": {
+      "nombre": "Yun"
+    },
+    "veta": {
+      "nombre": "Pico"
+    },
+    "corsaria": {
+      "nombre": "Salma"
+    },
+    "bufon": {
+      "nombre": "Pirueta"
+    },
+    "orbita": {
+      "nombre": "Elio"
+    },
+    "lobo": {
+      "nombre": "Fen"
+    },
+    "marea": {
+      "nombre": "Nereo"
+    },
+    "ronin": {
+      "nombre": "Akane"
+    },
+    "alba": {
+      "nombre": "Áurea"
+    },
+    "cuervo": {
+      "nombre": "Corva"
+    }
   }
- }
 }

@@ -6,11 +6,13 @@ import { snd } from '../audio/audio.js';
 
 export const Crecer = {
   // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
-  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, multAtaque: 1 + this.mecha('ataque') / 100, ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
+  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(), ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
+  // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre y mechas
+  crecida(rep = 0) { const B = this.run.bonus; return { multVida: 1 + rep + (B?.salud || 0), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + this.mecha('ataque') / 100) }; },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
-    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, multVida: 1 + (c.rep || 0), multAtaque: (1 + (c.rep || 0)) * (1 + this.mecha('ataque') / 100), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
-    for (const p of ['nombre', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
+    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, ...this.crecida(c.rep), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
+    for (const p of ['nombre', 'evoluciona', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
   premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; n = Math.round(n * (1 + this.riesgo('caramelos')) * (1 + this.entrena('caramelos') / 100) + (this.entrena('caramelos') ? this.rnd() - .5 : 0)); if (n < 1) n = 1; this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
@@ -22,7 +24,7 @@ export const Crecer = {
   ensena(c, L, cola, nuevos = []) { for (const a of L) if (!c.ataques.includes(a)) { if (c.ataques.length - 1 < this.prog.K.partida.ataquesMax) { c.ataques.push(a); nuevos.push(a); } else cola.push([c, a]); } },
   async preguntaYEvoluciona(cola, equipo) {
     for (const [c, a] of cola) { const v = +await this.ui.aprende(c, a); if (v > 0) c.ataques[v] = a; }
-    for (const c of equipo) { const e = this.prog.evoluciona(c.id, c.nivel, null, c); if (e) await this.evoluciona(c, e); }
+    for (const c of equipo) { const e = this.prog.evoluciona(c.id, c.nivel, null, c); if (!e) continue; const L = this.prog.ramas(c.id, c.nivel); await necesita(L); await this.evoluciona(c, L.length > 1 && L.includes(e) ? await this.ui.rama(c, L) : e); }
   },
   // Objetos que suben de nivel o hacen evolucionar
   async creceCon(o, c) {
@@ -36,7 +38,7 @@ export const Crecer = {
   async crece(equipo, jugaron, nivelRival, mult) {
     const K = this.prog.K.partida, filas = [], cola = [];
     for (const c of equipo) {
-      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [] }; filas.push(f);
+      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (1 + (this.run.bonus?.exp || 0)) * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [] }; filas.push(f);
       for (let i = 0; i < n; i++) { this.subeUno(c, cola, f.nuevos); }
     }
     this.ui.exp(filas, this.avisoCaramelos()); if (filas.some(f => f.sube)) snd('mejora', { gain: .6 }); for (const [i, a] of this.allies.entries()) if (a && filas.some(f => f.sube && f.c === this.team[i])) { this.fx.burst(a.mid, 24, 'planta', 2.4, { g: -1 }); this.fx.ring(a.pos, 1.5, 'planta'); }
