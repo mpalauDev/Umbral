@@ -253,6 +253,9 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 (la primera planta), 2 (la última) o el `id` de una. Se leen en las estelas y quedan en el Diario.
   - `{jefe}` se cambia por el nombre del jefe vencido, así que no hace falta escribirlo.
 
+### El profesor del laboratorio
+Quien te recibe al empezar es la ficha `profesor`: un mod le cambia el nombre en `trainers.json` y el dibujo en `entrenadores/profesor.png`, como a cualquier entrenador. Lo que dice nombra solo a tu líder y tu medalla si los cambias.
+
 ### Líderes de gimnasio
 ```json game.json
 {
