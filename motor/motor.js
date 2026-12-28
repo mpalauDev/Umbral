@@ -56,7 +56,8 @@ export function crearMotor(D, rnd = Math.random) {
 
   // ---------- daño
   // Lo que dan las mejoras de entrenador a quien las lleva (roguelike/entrenador.json), en tanto por uno
-  const de = (c, efecto) => c.mods?.['entrenador.' + efecto] || 0;
+  // y los dones de su linaje (criaturas/linaje.json), que son de cada criatura y van en %
+  const de = (c, efecto) => (c.mods?.['entrenador.' + efecto] || 0) + (c.linaje?.[efecto] || 0) / 100;
   // Trucos encendidos (roguelike/trucos.js). Solo los llevan las criaturas del jugador
   const truco = (c, id) => !!c?.mods?.['truco.' + id];
   // e: efecto "damage" que se calcula; si falta, el primero del movimiento
@@ -92,7 +93,7 @@ export function crearMotor(D, rnd = Math.random) {
       if (atq.jefe) d = Math.round(d * C.apagonContraJefe); else { out.fallo = true; return out; }
     }
     if (!e?.pierce_shield) { out.absorbido = Math.min(def.muro, d); def.muro -= out.absorbido; d -= out.absorbido; }
-    if (d >= def.vida && def.vida > 1 && !def.aguantado && hab.dispara(def, 'survive_ko', { target: atq })) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
+    if (d >= def.vida && def.vida > 1 && !def.aguantado && (hab.dispara(def, 'survive_ko', { target: atq }) || def.linaje?.aguanta && def.vida > def.vidaMax / 2 && !def.gastado?.brasa && ((def.gastado ??= {}).brasa = 1))) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
     out.dano = Math.min(def.vida, d); def.vida -= out.dano; if (out.dano) (def.gastado ??= {}).tocado = 1;
     if (daCarga && !PP) def.carga = Math.min(C.cargaMax, def.carga + C.cargaAlRecibirGolpe);
     return out;
