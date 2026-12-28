@@ -36,7 +36,7 @@ const primero = async L => { for (const a of L) try { return [a, await pide(a)];
 // Sin dibujo ni silueta en el paquete sale este bulto oscuro: un bicho nunca puede quedar invisible
 const vacio = () => { const q = new Uint8ClampedArray(64 * 64 * 4); for (let y = 22; y < 62; y++) for (let x = 0; x < 64; x++) { const d = Math.hypot((x - 31.5) / 17, (y - 44) / (y < 44 ? 22 : 18)); if (d < 1) q.set(d > .88 ? [132, 104, 176, 255] : [52, 38, 78, 255], (y * 64 + x) * 4); } return { w: 64, h: 64, cuadros: [q], orden: [[0, 1000]], total: 1000 }; };
 const imagen = async (k, src) => { if (imgs[k]) return imgs[k]; const i = new Image(); i.src = src; await i.decode(); return imgs[k] = i; };
-const hoja = (k, img, glow, pies, g) => { const s = sheets[k] = sheet(img, g ? g.cuadros.length : 4, glow); if (pies) s.foot = img.height - pies; if (g) { s.orden = g.orden; s.total = g.total; } };
+const hoja = (k, img, glow, pies, g, liso) => { const s = sheets[k] = sheet(img, g ? g.cuadros.length : 4, glow, liso); if (pies) s.foot = img.height - pies; if (g) { s.orden = g.orden; s.total = g.total; } };
 // Fotograma que toca a los t segundos, con la duración que trae cada uno en el GIF
 export const cuadro = (s, t) => { let m = t * 1000 % s.total; for (const [n, d] of s.orden) if ((m -= d) < 0) return n; return 0; };
 // Carga perezosa: cada criatura se pide una sola vez. Reposo primero y después lo demás: ataque, daño, victoria y espalda, si los tiene
@@ -56,7 +56,7 @@ const recorte = (id, x, y, n) => { const c = document.createElement('canvas'); c
 export function portrait(id, w) { const s = medidas(id), W = s.celdaX || s.celda, H = s.celda, L = Math.max(W, H), n = w || (L < 48 ? L : L < 96 ? 40 : L < 128 ? 48 : 72), k = (v, m) => m <= n ? Math.round((m - n) / 2) : Math.round(Math.max(0, Math.min(m - n, v - n / 2))); return recorte(id, k(s.cara[0], W), k(s.cara[1], H), n); }
 export const fullPortrait = id => { const s = medidas(id), W = s.celdaX || s.celda, n = Math.max(W, s.celda); return recorte(id, (W - n) >> 1, (s.celda - n) >> 1, n); };
 let vacia; const blanco = () => vacia ||= (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 2; return sheet(c, 4, () => 0); })();
-let nid = 200;
+let nid = 200, pid = 250; // identificador de cada dibujo para la luz: 201 a 250, bichos; 251 a 254, personas
 export class Actor {
   constructor(game, id, def) {
     this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.alza = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
@@ -77,7 +77,7 @@ export class Actor {
     this.t += dt; const u = this.u; this.flash = Math.max(0, this.flash - dt * 7); this.hitp = Math.max(0, this.hitp - dt * 4); this.wob *= Math.exp(-dt * 9);
     this.sx = damp(this.sx, this.tx, 16, dt); this.sy = damp(this.sy, this.ty, 16, dt); u.uFlash.value = this.flash; u.uDis.value = this.dis; this.m.visible = this.vis && this.dis < 1;
     const bob = this.fly > .1 ? Math.round(Math.sin(this.t * 2.2) * 1.6) * U : 0, w = Math.sin(this.t * 60) * this.wob;
-    this.m.position.copy(this.pos); this.m.position.y = this.alza + this.y + this.fly + bob; // alza: la altura del suelo que pisa this.m.position.addScaledVector(RIGHT, w);
+    this.m.position.copy(this.pos); this.m.position.y = this.alza + this.y + this.fly + bob; this.m.position.addScaledVector(RIGHT, w); // alza: la altura del suelo que pisa
     // Animación que toca: daño, ataque, victoria o reposo. Las que la criatura no tiene se ven como el reposo
     this.hurt = Math.max(0, this.hurt - dt); this.celebra = Math.max(0, this.celebra - dt); const H = !this.trainer && SPR[this.id]?.hojas, S = sheets[this.id], al = S && H ? this.hurt > 0 && H.hurt || (this.wind > 0 || this.cast > 0) && H.attack || this.celebra > 0 && H.victory || this.flip && H.back : null, dorso = !!al && al === H.back; if (S && !this.trainer) this.hojaDe(al ? al.s : S);
     { u.uFrame.value = al ? al.f ? al.f[Math.floor(this.t * 9) % al.f.length] : cuadro(al.s, this.t) : S?.orden ? cuadro(S, this.t) : Math.floor(this.t * this.fps) % 4; u.uFlip.value = dorso ? 0 : this.flip; u.uXf.value.set(this.sx * this.esc, this.sy * this.esc, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
@@ -92,7 +92,7 @@ export class Actor {
 const brilloDe = (r, g, b) => r > 240 && g > 190 && b < 130 ? .5 : 0;
 export const loadTrainer = (id, dibujo) => cola['t_' + id] ||= (async () => {
   if (dibujo) try { return await deMod(id, dibujo); } catch (e) { console.warn(e.message); } // el dibujo de un mod que no se puede leer deja paso al del juego
-  for (const [k, f] of [['t_' + id, id], ['t_' + id + '_a', id + '_accion']]) hoja(k, await imagen(k, `entrenadores/sprites/${f}.png`), brilloDe);
+  for (const [k, f] of [['t_' + id, id], ['t_' + id + '_a', id + '_accion']]) hoja(k, await imagen(k, `entrenadores/sprites/${f}.png`), brilloDe, 0, null, true);
 })();
 // Un entrenador dibujado por un mod: un GIF, una imagen quieta o una tira de cuatro fotogramas, de cualquier tamaño. Sin imagen de acción se queda como en reposo
 const cuatro = async src => { let f = await pide({ path: src }); if (f.tira && f.w >= f.h * 2.5) f = await pide({ path: src, meta: { columns: 4 } }); const n = f.cuadros.length; return { w: f.w, h: f.h, cuadros: [0, 1, 2, 3].map(i => f.cuadros[n > 4 ? Math.floor(i * n / 4) : i % n]) }; };
@@ -101,7 +101,7 @@ async function deMod(id, { base, accion }) {
   imgs['t_' + id] = tira(f); hoja('t_' + id, imgs['t_' + id], brilloDe, m.pies); hoja('t_' + id + '_a', tira(a), brilloDe, a === f ? m.pies : mideGif(a).pies);
 }
 export class Trainer extends Actor {
-  constructor(game, id) { super(game, 't_' + id, {}); this.trainer = true; this.alt = sprite(sheets['t_' + id + '_a'], nid = nid >= 250 ? 201 : nid + 1); this.alt.visible = false; game.gfx.scene.add(this.alt); }
+  constructor(game, id) { super(game, 't_' + id, {}); this.trainer = true; this.fps = 3.5; this.u.uId.value = pid = pid >= 254 ? 251 : pid + 1; this.alt = sprite(sheets['t_' + id + '_a'], pid); this.alt.visible = false; game.gfx.scene.add(this.alt); }
   pose(n) { this.ps = n; this.pt = 0; this.squash(n === 'manda' ? .9 : 1.15, n === 'manda' ? 1.12 : .85); }
   update(dt) { super.update(dt); this.pt = (this.pt || 0) + dt; if (this.ps === 'manda' && this.pt > .9) this.ps = null; const on = !!this.ps; this.alt.visible = on && this.m.visible; if (!on) return; const v = this.alt.material.uniforms; this.alt.position.copy(this.m.position); for (const k of ['uFlip', 'uFlash', 'uRot']) v[k].value = this.u[k].value; v.uXf.value.copy(this.u.uXf.value); v.uFrame.value = (this.ps === 'manda' ? 0 : 2) + (Math.floor(this.pt * 4) % 2); this.m.visible = false; }
   dispose() { if (this.off) return; super.dispose(); this.g.gfx.scene.remove(this.alt); this.alt.geometry.dispose(); this.alt.material.dispose(); }
