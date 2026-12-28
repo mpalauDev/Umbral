@@ -182,14 +182,14 @@ export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
 // salvajes: cuántas salas de captura tiene el piso, contando la primera; de 1 a 3.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], salvajes = 3 } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], salvajes = 3 } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
   while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
-  const [t1, t2 = t1] = R.baraja(temas);
+  const azarosos = R.baraja(temas), [t1, t2 = t1] = enOrden ? temas : azarosos; // se baraja siempre, para que el resto del piso salga igual
   // La primera de la lista es la primera sala, que nunca cambia. Se sortean aparte para que el resto del piso salga igual
   const [primera, ...demas] = F.capturas.split(' '), capturas = [primera, ...azar(semilla ^ 0x2c1b3c6d).baraja(demas).slice(0, Math.max(0, salvajes - 1))];
   const salas = nodos.map(n => {
@@ -212,6 +212,7 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   const lejos = de.j.prof;
   for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;
+  if (temaInicio) de.i.tema = temaInicio;
   // bichos salvajes: tantos por sala como diga cuantos(k), con k de 0 (entrada) a 1 (jefe), y distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
   if (criaturas.length) {
     // cada hueco es un sorteo aparte: la probabilidad es la del peso, sin repetir dentro de la misma sala

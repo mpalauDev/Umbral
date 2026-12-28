@@ -48,6 +48,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Cartas de elegir una entre varias: inclinación con el ratón, reflejos, marco en píxeles, qué pasa al elegir | `interfaz/cartas.js` (`GRADOS`, cuánto se inclinan; `ilumina`, los reflejos) y `.css`. Se ponen solas en toda ventana de `ui.modal` con botones `.card` dentro de `.cards`; el color sale de `--c` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
+| Profesor que te recibe en la primera sala: qué dice, cuándo y cómo se llama su sala / nombre y dibujo / reglas | `guia` en `roguelike/mundos.json` / `profesor` en `entrenadores/fichas.json` y `entrenadores/sprites/profesor*.png` / `roguelike/guia.js`; la caja de diálogo, `interfaz/dialogo.js` | |
+| Ambiente de la primera sala de una planta; que sus dos ambientes salgan en orden | `temaInicio` y `enOrden` en `roguelike/plantas.json` | código |
+| Objetivo de la planta (la medalla que te falta), arriba a la izquierda | `objetivo` en `roguelike/guia.js`; se pinta en `hud` de `interfaz/ui.js` | |
 | Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
 | Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
 | Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
