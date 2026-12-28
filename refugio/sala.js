@@ -1,4 +1,4 @@
-// Decorado de El Refugio: muros, puerta, espejo, fragua, faroles, pedestales y muebles.
+// Decorado de El Refugio: muros, puerta, espejo, fragua, bolas colgadas, pedestales y muebles.
 import * as THREE from '../vendor/three.module.min.js';
 import { surfaceNets, Sculpt } from '../render/sculpt.js';
 import { mat, ENV, RIGHT, BACK } from '../render/gfx.js';
@@ -75,10 +75,11 @@ export function buildHub(game) {
   F(cyl(.55, .4, .16, 9), 0, .1, 1.05, 0x4a3c50); F(new THREE.CylinderGeometry(.46, .46, .06, 9), 0, .17, 1.05, 0x9a8aa8, 0, wood);   // cuenco de ceniza
   const local = (x, y, z) => { const c = Math.SQRT1_2; return V(hx + (x + z) * c, y, hz + (z - x) * c); };
   room.torches.push({ p: local(0, .42, .1), s: 2.6 }); room.forge = local(0, 0, 1.05); coll(...[local(-.8, 0, 0)].flatMap(p => [p.x, p.z]), 1.05); coll(...[local(.8, 0, 0)].flatMap(p => [p.x, p.z]), 1.05); coll(room.forge.x, room.forge.z, .5);
-  // un farol colgado por cada mejora: se enciende al comprarla
-  const L = game.P.lista, n = L.length, A = local(-3.6, 3.55, .7), B = local(3.6, 3.55, .7), rope = k => A.clone().lerp(B, k).add(V(0, -Math.sin(k * Math.PI) * .42, 0)).add(V(.7, 0, .7).multiplyScalar(Math.sin(k * Math.PI)));
+  // tres bolas colgadas por cada rama del árbol de talentos: se encienden al llevar 1, 8 y 20 niveles
+  const L = game.D.talentos.ramas.flatMap(r => [1, 8, 20].map(desde => ({ rama: r.id, desde, c: parseInt(r.color.slice(1), 16) }))), n = L.length, A = local(-3.6, 3.55, .7), B = local(3.6, 3.55, .7), rope = k => A.clone().lerp(B, k).add(V(0, -Math.sin(k * Math.PI) * .42, 0)).add(V(.7, 0, .7).multiplyScalar(Math.sin(k * Math.PI)));
   for (let i = 0; i < 24; i++) { const a = rope(i / 24), b = rope((i + 1) / 24), d = b.clone().sub(a), g = cyl(.022, .022, d.length() + .02, 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); a.add(b).multiplyScalar(.5); g.translate(a.x, a.y, a.z); wood.push(col(g, 0x5a3a44)); }
-  room.lamps = L.map((p, i) => { const q = rope((i + .75) / (n + .5)), g = new THREE.Group(), k = 0x3a2432; const fr = new THREE.Mesh(merge([col(at(cyl(.015, .015, .3, 4), 0, -.12, 0), k), col(at(new THREE.ConeGeometry(.25, .18, 6), 0, -.32, 0), k), col(at(cyl(.21, .17, .07, 6), 0, -.8, 0), k), ...[0, 1, 2].map(j => col(at(bx(.035, .4, .035), Math.cos(j * 2.1) * .16, -.6, Math.sin(j * 2.1) * .16), k))]), mat({}, 0)); const off = new THREE.Mesh(col(at(cyl(.13, .13, .36, 6), 0, -.6, 0), 0x50425e), mat({}, 0)), on = new THREE.Mesh(merge([col(at(cyl(.14, .14, .36, 6), 0, -.6, 0), 0xffb84a, 1), col(at(cyl(.07, .07, .37, 6), 0, -.6, 0), 0xfff6d0, 1)]), mat({}, 1)); g.add(fr, off, on); g.position.copy(q); G.add(g); const l = { p: q.clone().add(V(.2, -.65, .2)), c: [1.3, .85, .4], r: 3.4, i: 0, base: 0, fl: i * 2 }; room.lights.push(l); return { id: p.id, g, on, off, l, sw: R() * 6 }; });
+  const media = (r, arriba) => new THREE.SphereGeometry(r, 12, 6, 0, TAU, arriba ? 0 : Math.PI / 2, Math.PI / 2), bola = (c, c2, faja, em) => merge([col(at(media(.2, true), 0, -.5, 0), c, em), col(at(media(.2, false), 0, -.5, 0), c2, em), col(at(cyl(.21, .21, .045, 12), 0, -.5, 0), faja), col(at(new THREE.SphereGeometry(.06, 8, 6), .14, -.5, .14), c2, em)]);
+  room.lamps = L.map((p, i) => { const q = rope((i + .75) / (n + .5)), g = new THREE.Group(), fr = new THREE.Mesh(col(at(cyl(.015, .015, .32, 4), 0, -.15, 0), 0x3a2432), mat({}, 0)), off = new THREE.Mesh(bola(0x50425e, 0x6a5a78, 0x2a1c34, 0), mat({}, 0)), on = new THREE.Mesh(bola(p.c, 0xfff6e0, 0x3a2432, .8), mat({}, 1)); g.add(fr, off, on); g.position.copy(q); G.add(g); const l = { p: q.clone().add(V(.2, -.55, .2)), c: hex(p.c).map(v => v * 1.2), r: 3.4, i: 0, base: 0, fl: i * 2 }; room.lights.push(l); return { rama: p.rama, desde: p.desde, g, on, off, l, sw: R() * 6 }; });
 
   // alfombra tejida, píxel a píxel
   { const W = 44, D = 30, q = .1, P = [], C = [], X = [], c = [0x7c2c44, 0xa84450, 0xe08a48, 0x3a2348, 0xf4d8a0, 0x3c7c80]; const ox = -.55, oz = -.55;

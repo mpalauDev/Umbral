@@ -17,6 +17,6 @@
   {"id": "ni_un_rasguno", "nombre": "Ni un rasguño", "icono": "escudo", "que": "intactas", "n": 12, "texto": "Gana {n} combates peleando sin que le hagan daño", "caramelos": 20, "don": {"nombre": "Reflejos", "texto": "Un 12% más de velocidad al decidir quién actúa antes", "efectos": {"velocidad": 12}}},
   {"id": "buena_escuela", "nombre": "Buena escuela", "icono": "reliquia", "que": "niveles", "n": 50, "texto": "Sube {n} niveles entre todas tus partidas", "caramelos": 20, "don": {"nombre": "Aprende rápido", "texto": "Gana un 25% más de experiencia", "efectos": {"experiencia": 25}}},
   {"id": "rompemedallas", "nombre": "Rompemedallas", "icono": "jefe", "que": "lideres", "n": 5, "texto": "Vence a {n} líderes o jefes peleando", "caramelos": 25, "don": {"nombre": "Segundo aliento", "texto": "Recupera un 6% de su vida tras cada combate", "efectos": {"cura": 6}}},
-  {"id": "hasta_el_final", "nombre": "Hasta el final", "icono": "farol", "que": "final", "n": 1, "texto": "Termina una partida con ella en el equipo", "caramelos": 40, "don": {"nombre": "Última brasa", "texto": "Una vez por combate, con más de media vida, aguanta con 1 un golpe que la derrotaría", "efectos": {"aguanta": 1}}}
+  {"id": "hasta_el_final", "nombre": "Hasta el final", "icono": "bola", "que": "final", "n": 1, "texto": "Termina una partida con ella en el equipo", "caramelos": 40, "don": {"nombre": "Última brasa", "texto": "Una vez por combate, con más de media vida, aguanta con 1 un golpe que la derrotaría", "efectos": {"aguanta": 1}}}
  ]
 }

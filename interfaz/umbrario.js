@@ -49,7 +49,7 @@ export function registro(M, tab) {
 // En qué plantas sale salvaje una especie, juntadas por mundo
 function habitat(M, id) {
   const D = M.g.D, Z = M._zonas ??= (() => { const Q = Object.fromEntries(Object.entries(D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, tipos: c.tipos, raiz: c.raiz, cifras: cifrasDe(c) }])); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
-  const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('farol', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
+  const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('bola', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
 }
 const comoPasa = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };
 // La familia entera, por generaciones. cap: hasta dónde se sabe
@@ -70,7 +70,7 @@ export function entrada(M) {
 const editar = id => `<button class="lk2" data-a="editar" data-v="${id}">${icon('orden', '#6b3a3a', 1.5)}Editar ficha</button>`;
 function datos(M, id, { q, C, todo }) {
   const h = habitat(M, id), f = familia(M, id, C); return `<div class="tx1"><p>${todo ? DESC[id] || 'Nadie ha escrito nada sobre ella todavía.' : 'La has visto, pero no la conoces. Captúrala para apuntar su historia, sus estadísticas y sus movimientos.'}</p></div>
-    ${f ? `<h3>Evolución</h3>${f}` : ''}<h3>Daño que recibe</h3>${debilidades(M.g, q.tipos)}<h3>Dónde vive</h3><div class="hab"><p>${icon('reliquia', '#c8743c', 2)}<span><b>Rareza</b> ${RAR[q.rareza]?.toLowerCase() || 'desconocida'}</span></p>${h || `<p>${icon('farol', '#c8743c', 2)}<span>${q.previa ? 'No aparece salvaje: se consigue al evolucionar' : 'No aparece salvaje'}</span></p>`}</div>${M.hub ? editar(id) : ''}`;
+    ${f ? `<h3>Evolución</h3>${f}` : ''}<h3>Daño que recibe</h3>${debilidades(M.g, q.tipos)}<h3>Dónde vive</h3><div class="hab"><p>${icon('reliquia', '#c8743c', 2)}<span><b>Rareza</b> ${RAR[q.rareza]?.toLowerCase() || 'desconocida'}</span></p>${h || `<p>${icon('bola', '#c8743c', 2)}<span>${q.previa ? 'No aparece salvaje: se consigue al evolucionar' : 'No aparece salvaje'}</span></p>`}</div>${M.hub ? editar(id) : ''}`;
 }
 function stats(M, id, { q, sube }) {
   const { g } = M, P = g.prog, total = PUNTAS.reduce((s, k) => s + q[k], 0), T = tope(g.D), ivs = PUNTAS.reduce((s, k) => s + P.iv(id, k), 0), max = P.K.iv.max, R = P.rango(id);

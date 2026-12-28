@@ -1,4 +1,4 @@
-// Lo que el personaje gana y gasta durante la partida: mechas del farol, llaves, ceniza, bolas de captura, barreras de los atajos, botín, y guardar la partida entre plantas.
+// Lo que el personaje gana y gasta durante la partida: mechas, llaves, ceniza, bolas de captura, barreras de los atajos, botín, y guardar la partida entre plantas.
 // Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en poderes.json y partida.json; las reglas de las mechas, en mechas.js.
 import { alDia, cuantas, quedan, sorteaBola } from './bolas.js';
 import { mechaDe, prendidas, nivelReal, valorDe, textoDe, ofrece } from './mechas.js';
@@ -11,7 +11,7 @@ import { snd } from '../audio/audio.js';
 export const BARRERA = {
   rocas: { nombre: 'Paso con rocas', icono: 'piedra', abre: 'rómpelo a golpes', falta: 'te falta una habilidad', no: 'Aún no sabes romper rocas', hecho: 'Atajo abierto' },
   reja: { nombre: 'Atajo cerrado', icono: 'cerradura', abre: 'rómpelo a golpes', falta: 'se abre desde el otro lado', no: 'Se abre desde el otro lado', hecho: 'Atajo abierto' },
-  zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas con el farol', falta: 'necesitas fuego que las queme', no: 'Tu farol aún no quema zarzas', hecho: 'Atajo abierto' },
+  zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas', falta: 'necesitas fuego que las queme', no: 'Aún no sabes quemar zarzas', hecho: 'Atajo abierto' },
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
 };
@@ -24,9 +24,9 @@ export const Farol = {
   mechas() { const K = this.D.poderes, T = this.run?.pod || {}, P = prendidas(K, T); return K.lista.filter(m => T[m.id]).map(m => { const n = nivelReal(K, T, m); return { ...m, nivel: T[m.id], real: n, prendida: P.includes(m.llama), dice: textoDe(m, n), color: K.llamas[m.llama].color }; }); },
   luzFarol() { const K = this.D.poderes, P = this.run ? prendidas(K, this.run.pod) : [], u = K.lista.find(m => m.id === this.run?.ultima)?.llama, l = P.includes(u) ? u : P[0]; this.lamp.c = (l ? K.llamas[l].luz : skinOf(this.run ? (this.run.skin || this.meta.skinAnterior || 'farolera') : this.meta.skin).luz).slice(); },
   // Elegir una mecha. Barajar cuesta ceniza, cada vez más. Devuelve si se ha llevado alguna
-  async eligeMecha(titulo = 'Elige una mecha para tu farol') {
+  async eligeMecha(titulo = 'Elige una mecha') {
     const R = this.run, K = this.D.poderes, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
-    if (!L.length) { this.gana(25, this.hero.position); this.ui.float(this.hero.position.clone().setY(2.4), 'Tu farol no admite más mechas', '#ffe08a'); return false; }
+    if (!L.length) { this.gana(25, this.hero.position); this.ui.float(this.hero.position.clone().setY(2.4), 'No te caben más mechas', '#ffe08a'); return false; }
     snd('reliquia', { gain: .5 }); let id; for (;;) {
       const P = prendidas(K, R.pod), F = L.map(m => { const t = { ...R.pod, [m.id]: (R.pod[m.id] || 0) + 1 }, a = nivelReal(K, R.pod, m), d = nivelReal(K, t, m); return { ...m, tengo: R.pod[m.id] || 0, max: K.max, antes: a ? textoDe(m, a) : '', dice: textoDe(m, d), F: K.llamas[m.llama], prende: !P.includes(m.llama) && prendidas(K, t).includes(m.llama) }; });
       id = await this.ui.mechas(F, titulo, R.ceniza >= precio ? precio : 0); if (id !== 'baraja') break;
@@ -46,7 +46,7 @@ export const Farol = {
   // Las que te quedan, de peor a mejor
   get misBolas() { return quedan(this.D.bolas, this.run.bolas); },
   // Lo que ayudan a capturar las mejoras. Una mejora nueva de entrenador se suma aquí. salida: bolas de más al empezar; puntos: los que se suman al porcentaje
-  punteria() { const b = this.meta.buy; return { salida: b.includes('farol_extra') ? 2 : 0, puntos: this.mecha('captura') + this.entrena('captura') }; },
+  punteria() { return { salida: this.talento('bolas_salida'), puntos: this.mecha('captura') + this.entrena('captura') }; },
   ponBola(id, n = 1) { const T = this.run.bolas; T[id] = (T[id] || 0) + n; this.ui.hud(); },
   // Encuentras n bolas: cada una se sortea según la planta
   daBolas(n, p) { if (!n) return; const T = {}; for (let i = 0; i < n; i++) { const id = sorteaBola(this.D.bolas, 'hallazgo', this.run.planta, this.rnd); if (id) T[id] = (T[id] || 0) + 1; } for (const [id, k] of Object.entries(T)) { this.ponBola(id, k); if (p) this.ui.float(p.clone().setY(2.2), `${this.ui.dibBola(id, 1.5)} +${k} ${this.bola(id).nombre}`, '#8af0dc'); } return T; },

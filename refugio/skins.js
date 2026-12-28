@@ -1,5 +1,5 @@
 // Skins de la farolera. Cada una es una escultura completa sobre el mismo esqueleto:
-// se cambia solo la geometría, así que animaciones, choques y farol funcionan igual.
+// se cambia solo la geometría, así que animaciones, choques y luz funcionan igual.
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
 import { PERSONAJES, disponible } from '../roguelike/personajes.js';
@@ -26,13 +26,14 @@ function body(s, p) {
   const pole = (a, b, r, c) => { const A = V(...a), B = V(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo('handR', g, c); };
   const w = p.wood || 0x70482e, m = p.metal || 0x3a2030, l = p.lamp || [0xffd45a, 0xfff6d0];
   pole([-.36, .3, .1], [-.36, 1.62, .1], .032, w); pole([-.36, 1.6, .1], [-.36, 1.66, .42], .028, w); s.orb('handR', [-.36, 1.63, .1], .055, p.knob || 0xffb84a, 0, false);
-  const bx = (y, W, h, c, e) => { const g = new THREE.BoxGeometry(W, h, W); g.translate(-.36, y, .42); s.geo('lamp', g, c, e); };
-  bx(1.52, .2, .05, m); bx(1.38, .15, .24, l[0], 1); bx(1.24, .21, .05, m); bx(1.38, .07, .25, l[1], 1);
+  // la bola que cuelga de la vara: media de color, media clara y la faja, con su cierre delante
+  const bola = (g, c, e = 0) => { g.translate(-.36, 1.36, .42); s.geo('lamp', g, c, e); }, media = arriba => new THREE.SphereGeometry(.15, 12, 6, 0, Math.PI * 2, arriba ? 0 : Math.PI / 2, Math.PI / 2);
+  bola(media(true), l[0], .85); bola(media(false), l[1], .85); bola(new THREE.CylinderGeometry(.157, .157, .035, 12), m); bola(new THREE.SphereGeometry(.05, 8, 6).translate(0, 0, .14), l[1], 1); bola(new THREE.CylinderGeometry(.015, .015, .14, 4).translate(0, .21, 0), m);
 }
 const box = (s, b, x, y, z, w, h, d, c, em = 0, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y, z); s.geo(b, g, c, em); };
 
 export const SKINS = [
-  { id: 'farolera', nombre: 'Farolera', texto: 'La capa de siempre, remendada tres veces.', coste: 0, luz: [1.25, .82, .42], muestra: [0x2f7d76, 0xff7a2e, 0xf4f0ff] },
+  { id: 'farolera', nombre: 'Domadora', texto: 'La capa de siempre, remendada tres veces.', coste: 0, luz: [1.25, .82, .42], muestra: [0x2f7d76, 0xff7a2e, 0xf4f0ff] },
   { id: 'brasa', nombre: 'Pelaje de brasa', texto: 'Capucha con orejas y una cola que no quema. Casi nunca.', coste: 0, luz: [1.35, .74, .34], muestra: [0xe05a2c, 0x3a2430, 0xffc84a],
     make(s) {
       body(s, { C: 0xd8522a, D: 0x9c3428, K: 0x33222c, B: 0x2a1c26, H: 0xe8662e, A: 0xd8522a, glove: 0x33222c, hair: 0xffe2a8, hair2: 0xf8b860, S: [0x4a2430, 0, 0], tail: false, pin: 0xffc84a, trim: 0xffc070, capeW: .85, wood: 0x4a2c2a, knob: 0xff8a3c, lamp: [0xff9a3c, 0xfff0a0] });

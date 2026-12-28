@@ -50,7 +50,7 @@ function futuro(M, c) {
 }
 
 // ---------- mochila
-export const BOLSILLOS = [['objetos', 'Objetos', 'unguento'], ['equipar', 'Para equipar', 'mejoras'], ['bolas', 'Bolas', 'bola_1'], ['discos', 'Discos', 'disco'], ['clave', 'Clave', 'farol']];
+export const BOLSILLOS = [['objetos', 'Objetos', 'unguento'], ['equipar', 'Para equipar', 'mejoras'], ['bolas', 'Bolas', 'bola_1'], ['discos', 'Discos', 'disco'], ['clave', 'Clave', 'bola_1']];
 export function mochila(M) {
   const g = M.g, r = g.run, L = Object.keys(M.bolsa).map(id => M.def(id)).filter(o => o && M.quedan(o.id) > 0).sort((a, b) => g.D.objetos.indexOf(a) - g.D.objetos.indexOf(b)).map(o => ({ ...o, n: M.quedan(o.id) }));
   const B = { objetos: L.filter(o => !o.equipa), equipar: L.filter(o => o.equipa), bolas: g.D.bolas.filter((o, i) => !i || r.bolas[o.id] > 0).map(o => ({ ...o, n: r.bolas[o.id] || 0, texto: `${o.texto}. Se captura a uno por combate. Las más sencillas también abren los sellos de luz.` })), clave: [{ id: 'llave', nombre: 'Llave', n: r.llaves, texto: 'Abre los cofres de hierro y las cámaras selladas. Las sueltan los rivales de élite y algunas vasijas, y las venden en la tienda.' }, { id: 'ceniza', nombre: 'Ceniza', n: r.ceniza, texto: `Lo que recoges en esta partida. Al terminar se suma a lo que tienes guardado (${g.meta.ceniza}) y sirve para comprar mejoras permanentes.` }] };

@@ -66,7 +66,7 @@ export class Battle {
       const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
-      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } }
+      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
         const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);

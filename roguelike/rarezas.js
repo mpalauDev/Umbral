@@ -11,7 +11,7 @@ export const RAREZAS = [
   { id: 'mareo', nombre: 'Peonza', pista: 'Dar vueltas no lleva a ninguna parte. Insiste.' },
   { id: 'vasijas', nombre: 'Enemigo de la cerámica', pista: 'El gremio de alfareros lleva la cuenta.' },
   { id: 'ocupada', nombre: 'Vasija ocupada', pista: 'Alguna vasija no está vacía. Llama antes.' },
-  { id: 'tendero', nombre: 'Se mira, no se toca', pista: 'En la tienda no gustan los golpes de farol.' },
+  { id: 'tendero', nombre: 'Se mira, no se toca', pista: 'En la tienda no gustan los golpes de vara.' },
   { id: 'respuesta', nombre: 'La respuesta', pista: 'Lleva encima la cantidad exacta de ceniza. Ya sabes cuál.' },
   { id: 'espejo', nombre: 'El otro lado', pista: 'Mírate en el espejo hasta que se canse de ti.' },
   { id: 'ojos', nombre: 'Alguien espera', pista: 'El título también se aburre cuando no tocas nada.' },
@@ -35,7 +35,7 @@ const llano = t => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLow
 const NOMBRES = {
   umbral: { texto: 'Ese nombre ya tiene dueño. Y te está mirando.' }, noveno: { texto: 'Qué curioso. El del laboratorio también se llama así.' }, nadie: { texto: 'Nadie ha bajado. Nadie volverá.' },
   teseo: { texto: 'Alguien te ha dejado un hilo atado a la entrada.', vista: 1 }, ariadna: { texto: 'Esta vez el hilo te lo quedas tú.', vista: 1 }, dedalo: { texto: '¿No te acuerdas? Esto lo construiste tú.', vista: 1 },
-  orfeo: { texto: 'Baja tranquilo, pero no mires atrás.' }, euridice: { texto: 'Viene a por ti. Que no mire atrás.' }, icaro: { texto: 'Ojo con acercarte mucho al farol.' }, caronte: { texto: 'Hoy el viaje lo pagas tú.' },
+  orfeo: { texto: 'Baja tranquilo, pero no mires atrás.' }, euridice: { texto: 'Viene a por ti. Que no mire atrás.' }, icaro: { texto: 'Ojo con acercarte mucho a la luz.' }, caronte: { texto: 'Hoy el viaje lo pagas tú.' },
   minotauro: { texto: 'Bienvenido a casa.' }, cerbero: { texto: '¿Quién es la mejor criatura? Las tres cabezas lo son.' }, pandora: { texto: 'Por favor, no abras todos los cofres.' }, zagreo: { texto: 'Tu padre dice que hoy tampoco sales.' },
   isaac: { texto: 'Otra vez en el sótano. Que no se entere tu madre.' }, picaro: { texto: 'De ti viene el nombre de todo esto.' }
 };
