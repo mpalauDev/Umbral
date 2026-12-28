@@ -10,6 +10,7 @@ const S = {
   equipo: '.....y........|....yO...y....|....OO..yO....|..y.OOO.OO....|..OOOOOOOOO...|.OOyyyyyyOOO..|.OyYYYYYYyOO..|OOyYkYYkYyOOO.|OOyYkYYkYyOOO.|OOyYYYYYYyOOO.|.OOyYkkYyOOO..|.oOOyyyyOOOo..|..ooOOOOOoo...|....ooooo.....',
   mejoras: '.....yyyy.....|...yyOOOOyy...|..yOaaaaaaOy..|.yOawaaaaCCOy.|.yOwaaaaCCCOy.|yOaaaaaaCCCcOy|yOaaaaaCCCccOy|yOaaaaCCCcccOy|yOCaaCCCccccOy|.yOCCCCccccOy.|.yOCCCcccccOy.|..yOCcccccOy..|...yyOOOOyy...|.....yyyy.....',
   umbrario: '.PPPPPPPPPPP..|PvvvvvvvvvvPN.|PvPPPPPPPPPPNN|PvPPyyyyyPPPNN|PvPyYYYYYyPPNN|PvyYYkkkYYyPNN|PvyYYkwkYYyPNN|PvyYYkkkYYyPNN|PvPyYYYYYyPPNN|PvPPyyyyyPPPNN|PvPPPPPPPPPPNN|pPPPPPPPPPPpNN|pNNNNNNNNNNNNn|.pppppppppppp.',
+  misiones: '.NNNNNNNNNNN..|NNnnnnnnnnnNN.|nnNNNNRRNNNNn.|..NNNNRRNNNN..|..NnnNRRNnnN..|..NNNNRRNNNN..|..NNNNRRNNNN..|..NNNNNNNNNN..|..NnnNRRNnnN..|..NNNNRRNNNN..|..NNNNNNNNNNNN|.nNNNNNNNNNNnn|..nnnnnnnnnnn.',
   farol: '.....tttt.....|....S....S....|.....StTS.....|...SSttTTSS...|..SStttttSSs..|...saaaaaas...|...tCawwaCt...|...tCawwaCt...|...tCawwaCt...|...tcCaaCct...|...tccCCcct...|..SStttttSSs..|..sSSSSSSSSs..',
   bola_1: '.....nnnn.....|...nnnnnnnn...|..nnnnnnnnnn..|.nnNNNnnnnnBB.|.nnNNNnnnnBBy.|nnnnnnnnnByyyy|nnnnnnnnyyyBBb|nnnnnYyyyBBBbb|nnnYYYyBBBBbbb|.YYYYBBBBBbbb.|.YnnBBBBBbbbb.|..nBBBBBbbbb..|...BBBBbbbb...|.....Bbbb.....',
   bola_2: '.....OOOO.....|...OOOOOOOO...|..OOOOOOOOOO..|.OOYYYOOOOOoo.|.OOYYYOOOOooa.|OOOOOOOOOoaaaa|OOOOOOOOaaaoor|OOOOOwaaaooorr|OOOwwwaoooorrr|.wwwwooooorrr.|.wOOooooorrrr.|..Oooooorrrr..|...oooorrrr...|.....orrr.....',

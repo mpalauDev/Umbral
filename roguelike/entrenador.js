@@ -7,7 +7,7 @@ import { snd } from '../audio/audio.js';
 
 export const Entrenador = {
   // Cuánto vale un efecto de entrenador.json: lo elegido en esta partida y el talento permanente que haga lo mismo; 0 si nada
-  entrena(efecto) { return this.run ? vale(this.D.entrenador, this.run.ent, efecto) + this.talento(efecto) + pasiva(this.run.entrenador, efecto) : 0; },
+  entrena(efecto) { return this.run ? vale(this.D.entrenador, this.run.ent, efecto) + this.talento(efecto) + pasiva(this.run.entrenador, efecto) + this.favor('entrena:' + efecto) : 0; },
   // Cuánto vale un talento de la Fragua (talentos.json)
   talento(efecto) { return valeTalento(this.D.talentos, this.meta.talentos, efecto); },
   // Lo conseguido entre todas las partidas, que es lo que abre mejoras nuevas

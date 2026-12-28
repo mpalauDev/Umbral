@@ -33,14 +33,14 @@ export const Vasijas = {
   // Romper una
   smash(j) {
     const t = ROMPIBLES[j.tipo] || ROMPIBLES.vasija, p = new THREE.Vector3(j.x, .3, j.z), r = this.room, R = this.run; j.on = false; j.m.visible = false;
-    this.fx.burst(p, 26, t.rampa, 3, { l: .8, x: { r0: t.r0, r1: .9, add: 0 } }); this.fx.burst(p, 7, t.rampa, 2.4, { l: 1.1, s: 6, up: 1.6, x: { r0: t.r0, r1: t.r0 + .2, s2: 4, add: 0 } }); this.fx.dust(p, 8); snd('jarra', { rate: t.tono }); this.rompeRareza(p); if (!R) return;
+    this.fx.burst(p, 26, t.rampa, 3, { l: .8, x: { r0: t.r0, r1: .9, add: 0 } }); this.fx.burst(p, 7, t.rampa, 2.4, { l: 1.1, s: 6, up: 1.6, x: { r0: t.r0, r1: t.r0 + .2, s2: 4, add: 0 } }); this.fx.dust(p, 8); snd('jarra', { rate: t.tono }); this.rompeRareza(p); if (!R) return; this.suceso('vasija');
     if (!r.llave) { r.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); }
     const K = this.D.piso.vasijas, saco = this.has('saco_hondo'), que = premioVasija(K, r.premios || 0, Math.random); let dado = false;
     if (que === 'bola') { const [id] = Object.keys(this.daBolas(1, p) || {}); if (id) { dado = true; this.salta(this.bolaMesh(id), p); } }
     else if (que === 'pocion' || que === 'objeto') { const id = this.menu.sortear('vasijas', Math.random, o => !!(o.vida || o.vidaPct) === (que === 'pocion')); if (id && this.menu.dar(id)) { dado = true; this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); this.salta(frasco(this.hero.material, que === 'pocion'), p); } }
     if (dado) { r.premios = (r.premios || 0) + 1; snd('recoger'); this.fx.star(p.clone().setY(.8), 1.1, 'luz'); }
     // Lo que no cabe en la mochila se cambia por ceniza. Con el saco, todas la sueltan
-    if (saco || que && !dado) { this.gana(saco ? 2 : 1, p); const h = this.hero.position; for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); }
+    if (saco || que && !dado) { this.gana((saco ? 2 : 1) + this.favor('vasijas'), p); const h = this.hero.position; for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); }
   },
   // El premio salta de entre los trozos, se ve un momento en el aire y vuela hasta ti. Ya está en la mochila: esto es solo el dibujo
   async salta(m, p) {

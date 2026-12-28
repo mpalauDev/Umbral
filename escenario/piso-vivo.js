@@ -99,6 +99,7 @@ export class PisoVivo {
   *llamas() { const o = this.sala[this.mapa.actual].s; for (const k in this.sala) { const q = this.sala[k]; if (!q.room?.group.visible || q.dis > .3) continue; for (const t of q.room.torches) if (!t.muro || q.muro < .4) yield { x: t.p.x + q.s.x - o.x, y: t.p.y, z: t.p.z + q.s.z - o.z, s: t.s, ramp: q.room.th.ramp }; } }
 
   puedeViajar(id) { return id !== this.mapa.actual && this.limpia(this.mapa.actual) && this.mapa.visitadas.includes(id); }
-  viajar(id) { if (!this.puedeViajar(id)) return false; this.construir(id); this.poner(id, null); this.sala[id].dis = 0; return true; }
+  // libre: quien llama ya ha comprobado que se puede, aunque la sala esté sin pisar
+  viajar(id, libre = false) { if (!libre && !this.puedeViajar(id)) return false; this.construir(id); this.poner(id, null); this.sala[id].dis = 0; return true; }
   destruir() { ENV.uOrg.value.set(0, 0, 0); for (const q of [...Object.values(this.sala).map(q => q.room), ...this.paso.map(p => p.pas)]) if (q) { this.gfx.scene.remove(q.group); this.gfx.lights = this.gfx.lights.filter(l => !q.lights.includes(l)); q.dispose(); } }
 }
