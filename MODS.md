@@ -228,7 +228,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   "zone_numbers": { "planta_1": [1, 40], "planta_2": [1, 80], "planta_3": [1, 151] }
 }
 ```
-- `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`.
+- `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`. En `trainers` van los 16 rivales (los `id`, en `entrenadores/fichas.json`); al que falte le tocan criaturas de toda la lista. `first_encounters` limita quién puede salir en el primer combate; con listas vacías, cualquiera de la zona que no sea demasiado fuerte.
 - `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
 - `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
@@ -274,7 +274,7 @@ Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo qu
 `settings.json` cambia números de `combate/ajustes.json`, más `progreso` para los de `criaturas/progreso.json`. Solo claves que ya existen y con la misma forma.
 ```json trainers.json
 {
-  "apagafaroles": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" },
+  "ascuas": { "nombre": "Mecha", "entrada": "¡Quieto ahí!" },
   "lider_1": { "nombre": "Peña", "entrada": "Aquí mando yo.", "derrota": "Te la has ganado." }
 }
 ```

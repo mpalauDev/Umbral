@@ -40,10 +40,13 @@ X.abilities = H; X.assets = R.filter(a => ['placeholder', 'move_animation'].incl
 if (N >= 150) X.assets.unshift({ id: 'bicho_150.idle', role: 'idle', creature_id: idDe(150), path: '/criaturas/sprites/150.gif', meta: { pies: 184, alto: 182, ancho: 176, cara: [84, 46], aura: '#6ff0d0' } }), X.assets.push(...[['attack', [0, 1]], ['hurt', [2, 3]]].map(([role, frames]) => ({ id: 'bicho_150.' + role, role, creature_id: idDe(150), path: '/criaturas/sprites/150_accion.gif', frames })));
 for (const a of ['creatures', 'learnsets', 'abilities', 'evolutions', 'assets']) writeFileSync(new URL(a + '.json', B), escribeArchivo(a, Object.fromEntries(tablasDe(a).map(t => [t, X[t]]))));
 const ini = INICIALES.map(idDe), todos = Array.from({ length: Math.min(N, 151) }, (_, i) => i + 1).filter(n => !JEFES.includes(n) && !INICIALES.includes(n)), tanda = (a, k) => todos.filter(n => n % k === a % k).map(idDe);
+// Equipo de cada rival: las criaturas de las 151 que tengan alguno de sus tipos
+const TEMAS = { ascuas: ['fuego'], escarcha: ['hielo', 'agua'], bobina: ['electrico', 'acero'], peste: ['veneno'], asta: ['acero', 'roca'], seta: ['planta', 'bicho'], velo: ['siniestro', 'volador'], veta: ['roca', 'tierra'], corsaria: ['agua', 'volador'], bufon: ['hada', 'normal'], orbita: ['psiquico'], lobo: ['normal'], marea: ['agua'], ronin: ['lucha', 'tierra'], alba: ['dragon', 'fuego'], cuervo: ['fantasma', 'volador'] };
+const de = L => todos.map(idDe).filter(id => X.creature_types.some(t => t.creature_id === id && L.includes(t.type_id)));
 const juego = {
   note: 'Quién sale en la partida. Lo que falte se deduce de las criaturas del catálogo.', starters: ini, default_starters: ini.slice(0, 2), title_creature: ini[0],
   first_encounters: Object.fromEntries(ini.map((i, k) => [i, tanda(k, 3)])), bosses: Object.fromEntries(JEFES.map((n, k) => [idDe(n), { multVida: 2.5 + k * .3, escolta: [idDe(20 + k * 7), idDe(23 + k * 7)] }])),
-  trainers: Object.fromEntries(['apagafaroles', 'saqueador', 'alquimista', 'campanero', 'picapedrero'].map((t, k) => [t, tanda(k, 12)])), starting_items: ['unguento', 'unguento']
-}; juego.trainers.capitan = tanda(5, 4);
+  trainers: Object.fromEntries(Object.entries(TEMAS).map(([t, L]) => [t, de(L)])), starting_items: ['unguento', 'unguento']
+};
 writeFileSync(new URL('game.json', B), '{\n' + Object.entries(juego).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 console.log(`${N} criaturas, ${X.learnsets.length} movimientos aprendidos`);

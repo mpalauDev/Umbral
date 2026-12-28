@@ -14,7 +14,7 @@ export const BARRERA = {
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
 };
-const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car']; // lo que se rehace al volver a generar la planta
+const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car', 'hierba']; // lo que se rehace al volver a generar la planta
 
 export const Farol = {
   // ---------- mechas

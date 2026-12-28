@@ -6,7 +6,8 @@ $tipos = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; char
 $url = 'http://localhost:8017/'
 $s = New-Object System.Net.HttpListener
 $s.Prefixes.Add($url)
-try { $s.Start() } catch { Write-Host 'No se pudo arrancar. Puede que el juego ya este abierto en otra ventana.'; if (-not $SinNavegador) { Start-Process ($url + $Pagina); exit 0 }; exit 1 }
+# Si ya hay un Umbral abierto puede ser otra version: el juego avisa en vez de abrirla. El editor y los catalogos si usan el que este abierto
+try { $s.Start() } catch { if ($Pagina -and -not $SinNavegador) { Start-Process ($url + $Pagina); exit 0 }; Write-Host 'No se pudo arrancar: el puerto 8017 esta ocupado. Cierra la ventana negra de la otra copia de Umbral y vuelve a abrir JUGAR.bat.'; exit 1 }
 Write-Host "Umbral en $url  Cierra esta ventana para apagarlo."
 if (-not $SinNavegador) { Start-Process ($url + $Pagina) }
 # Los mods van en la carpeta mods. Se crea si falta, para que solo haya que copiar dentro

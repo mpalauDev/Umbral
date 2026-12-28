@@ -33,6 +33,11 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Plantas: cuántas, en qué orden, a qué mundo van, estilo, dificultad, barreras, qué números salen (`numeros`), jefe fijo (`jefes`) y cómo aparece (`entrada`) | `roguelike/plantas.json` | |
 | Dónde termina una partida | `"fin": true` en una planta de `roguelike/plantas.json` (hoy, el laboratorio); `cierre`, la frase del final. Las que van detrás son otro mapa, que se abre con el montacargas. La cuenta, `recorridoDe` en `roguelike/lideres.js`; en el juego, `recorrido` de `roguelike/gimnasios.js` | |
 | Gimnasios: qué líder guarda cada planta, tipo, cuántas criaturas, medalla, qué desbloquea, ceniza al repetirla | `roguelike/gimnasios.json` (`lideres`, `medallas`). Nombre y frases: `lider_*` en `entrenadores/fichas.json`. Reglas: `roguelike/lideres.js`. En pantalla: `roguelike/gimnasios.js` | `battle.js` |
+| Qué rival toca en cada sala. El rango de élite lo da la sala (`tipo` `capitan`), no el dibujo | `roguelike/rivales.js`; se llama desde `ponEntrenadores` en `roguelike/gimnasios.js`. Equipos del juego base: `TEMAS` en `herramientas/generar-base.mjs` | |
+| Qué salvajes salen según la fuerza de tu pareja: fases, topes y daño máximo | `roguelike/equilibrio.js` (`fase`, `fuerza`, `amenaza`, `encuentro`); se usa en `salvajes` de `roguelike/mazmorra.js`. Ensayo: `node pruebas/balance.mjs [mods/mi_mod]` | |
+| Poder salir de una sala de hierba sin combatir | `piso.captura.opcional` en `roguelike/partida.json`. Con `true`, las criaturas cambian al salir (`renueva` en `roguelike/mazmorra.js`) | |
+| Mejoras de cofre, las que se eligen entre tres | `roguelike/cofres.js`. Lo que dura toda la partida va en `run.bonus` | |
+| Elegir entre varias evoluciones | `ramas` en `criaturas/progreso.js`; pantalla, `rama` en `interfaz/ui.js` | |
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
 | Cuántas salas salvajes hay por planta y con qué suerte sale algo raro | `salvajes` en `roguelike/gimnasios.json` | |
@@ -95,6 +100,7 @@ Reglas de los datos (el detalle, en `MODS.md`):
 - Toda la familia comparte los caramelos y los desbloqueos de la primera forma. Las evoluciones no salen salvajes.
 - Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
 - `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.
+- `herramientas/portatil.py` junta el juego y los mods de `mods/` en un solo HTML que se abre con doble clic (Python 3 y esbuild). Con `--sin-mods`, solo el juego base. Si lleva mods, no se sube a ningún sitio.
 
 ## Sprites
 Van en el mod, en `sprites/17.gif` para el número 17, sin ceros delante: un GIF con fondo transparente, mirando a la izquierda, recortado al cuerpo. Los nuevos, de unos 40 píxeles de lado y 16 colores. Vale cualquier número de fotogramas y se respeta la duración de cada uno.

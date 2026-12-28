@@ -6,6 +6,7 @@ import { Trainer, necesita } from '../criaturas/actor.js';
 import { rng } from '../nucleo/util.js';
 import { snd } from '../audio/audio.js';
 import { sortea, aTono } from './zonas.js';
+import { repartirRivales } from './rivales.js';
 import { recorridoDe, liderDe, equipoDe, cenizaDe, gruposDe, suerteDe } from './lideres.js';
 import { ruleta, entregaMedalla } from '../interfaz/escenas.js';
 
@@ -39,10 +40,9 @@ export const Gimnasios = {
   },
 
   // ---------- salas con varios entrenadores
-  // Reparte los entrenadores de la planta. s.trs lleva todos los de una sala; s.tr, el que da la cara
+  // Reparte los entrenadores y el rival de élite de la planta (rivales.js). s.trs lleva todos los de una sala; s.tr, el que da la cara
   ponEntrenadores(piso) {
-    const S = [...piso.salas].sort((a, b) => a.orden - b.orden), E = S.filter(s => s.tipo === 'entrenador'), G = gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)), T = Object.keys(this.D.entrenadores.lista).filter(t => t !== 'capitan');
-    let M = []; for (const s of E) { const n = Math.min(G[s.id], T.length); if (M.length < n) M = [...M, ...this.rnd.shuffle(T.filter(t => !M.includes(t)))]; s.trs = M.splice(0, n); s.tr = s.trs[0]; } for (const s of S) if (s.tipo === 'capitan') s.tr = 'capitan';
+    const E = piso.salas.filter(s => s.tipo === 'entrenador').sort((a, b) => a.orden - b.orden); repartirRivales(piso.salas, this.D.entrenadores.lista, this.run.rivales ||= [], this.rnd, gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)));
   },
   rivales_grupo(s, r) {
     const K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(), h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];

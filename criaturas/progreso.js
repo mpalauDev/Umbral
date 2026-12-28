@@ -72,6 +72,8 @@ export class Progreso {
   // En qué evoluciona a ese nivel, o con ese objeto; null si no toca
   evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura }); }
   // Forma que le toca a un rival de ese nivel
+  // Todas las formas a las que puede pasar solo por nivel. Con más de una, elige el jugador
+  ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' && nivel >= q.value)).map(r => r.a); }
   forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel); if (!e) break; id = e; } return id; }
   // Suma a c la experiencia de un combate y devuelve cuántos niveles sube. No toca sus estadísticas
   ganar(c, nivelRival, mult = 1) {
