@@ -43,6 +43,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Evoluciones de las 151 del juego base: en qué y a qué nivel / qué pasa al evolucionar | `evoluciona` en `herramientas/base-151.json` y después `node herramientas/generar-base.mjs` / `evoluciona` y `alcanza` en `roguelike/crecer.js` | |
 | Elegir entre varias evoluciones | `ramas` en `criaturas/progreso.js`; pantalla, `rama` en `interfaz/ui.js` | |
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
+| Cómo ilumina el juego a las personas (sin trama, con menos tinte y sin resplandor encima) | `per` y `halo` en `LIGHT`, en `render/gfx.js`; sus identificadores, 251 a 254, en `criaturas/actor.js` | |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
 | Con qué suerte sale algo raro en la hierba | `salvajes` en `roguelike/gimnasios.json` | |
 | Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |

@@ -143,13 +143,14 @@ void main(){ vec2 u=vU; if(uFlip>.5)u.x=1.-u.x; vec2 t=vec2((u.x+uFrame)/uFrames
  if(uDis>0.){float q=vn(vec2(ip)/5.)*.65+h21(vec2(ip))*.35; if(q<uDis)discard; if(q<uDis+.12){a=uFlashC;em=1.;}}
  a=mix(a,uFlashC,uFlash); em=max(em,uFlash*.9);
  o0=vec4(a,em); o1=vec4(N*.5+.5,uId/255.); }`;
-export function sheet(img, frames, glow) {
+// liso: el relieve sale solo de la silueta. Para dibujos con mucho detalle fino, donde el del brillo mete ruido en la luz
+export function sheet(img, frames, glow, liso) {
   const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
   const d = x.getImageData(0, 0, w, h).data, fw = w / frames, H = new Float32Array(w * h), out = new Uint8Array(w * h * 4), col = new Uint8Array(w * h * 4);
   const A = (i, j, f) => i >= f * fw && i < (f + 1) * fw && j >= 0 && j < h && d[(j * w + i) * 4 + 3] > 127;
   const Y = new Uint8Array(w * h); // distancia vertical al borde de la silueta, hasta 9
   for (let i = 0; i < w; i++) { let n = 0; for (let j = 0; j < h; j++) { n = d[(j * w + i) * 4 + 3] > 127 ? Math.min(9, n + 1) : 0; Y[j * w + i] = n; } n = 0; for (let j = h - 1; j >= 0; j--) { n = d[(j * w + i) * 4 + 3] > 127 ? Math.min(9, n + 1) : 0; if (n < Y[j * w + i]) Y[j * w + i] = n; } }
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const f = i / fw | 0; if (!A(i, j, f)) continue; let m = 9; for (let a = -9; a <= 9; a++) { const k = i + a, y = k < f * fw || k >= (f + 1) * fw ? 0 : Y[j * w + k], q = Math.sqrt(a * a + y * y); if (q < m) m = q; } const o = (j * w + i) * 4, l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255; H[j * w + i] = Math.sqrt(1 - (1 - m / 9) ** 2) * 7 + l * 1.6; }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const f = i / fw | 0; if (!A(i, j, f)) continue; let m = 9; for (let a = -9; a <= 9; a++) { const k = i + a, y = k < f * fw || k >= (f + 1) * fw ? 0 : Y[j * w + k], q = Math.sqrt(a * a + y * y); if (q < m) m = q; } const o = (j * w + i) * 4, l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255; H[j * w + i] = Math.sqrt(1 - (1 - m / 9) ** 2) * 7 + (liso ? 0 : l * 1.6); }
   const B = new Float32Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = H[clamp(j + b, 0, h - 1) * w + clamp(i + a, 0, w - 1)]; s += q; n++; } B[j * w + i] = s / n; }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -173,11 +174,12 @@ const LIGHT = `
 precision highp float; precision highp sampler2D; in vec2 vU; out vec4 o;
 uniform sampler2D t0,t1,tD,tS; uniform mat4 uInv,uSV,uVP; uniform vec2 uR; uniform vec3 uSun,uSunC,uAT,uAB,uFog,uSky1,uSky2,uCam,uV,uOrg; uniform vec4 uL[${MAXL}]; uniform vec3 uLC[${MAXL}]; uniform int uN; uniform float uTime,uDim,uRay;
 ${NOISE}
+float halo=1.; // cuánto resplandor de lo que le rodea recibe cada píxel
 vec3 wp(vec2 u){float z=texture(tD,u).r;vec4 p=uInv*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
 float sh(vec3 p){vec4 q=uSV*vec4(p,1.);vec3 s=q.xyz*.5+.5; if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)return 1.; return texture(tS,s.xy).r+.0016>s.z?1.:0.;}
 float bd(float x,float b){return clamp(floor(x*4.+b*.45+.28)/4.,0.,1.);}
 void main(){
- ivec2 ip=ivec2(vU*uR); vec4 g0=texelFetch(t0,ip,0),g1=texelFetch(t1,ip,0); float z=texelFetch(tD,ip,0).r; float b=bayer(vec2(ip)); float id=floor(g1.a*255.+.5);
+ ivec2 ip=ivec2(vU*uR); vec4 g0=texelFetch(t0,ip,0),g1=texelFetch(t1,ip,0); float z=texelFetch(tD,ip,0).r; float b=bayer(vec2(ip)); float id=floor(g1.a*255.+.5); if(id>250.)b=.5; // las personas (251 a 254) se iluminan sin trama
  vec3 P=wp((vec2(ip)+.5)/uR); vec2 px=1./uR; vec3 col;
  vec3 Pw=P+uOrg; vec2 sp=vec2(dot(Pw,vec3(.7071,0.,-.7071)),dot(Pw,vec3(-.3536,.866,-.3536)));
  if(z>=.99999){
@@ -185,7 +187,7 @@ void main(){
   float s=h21(floor(sp*14.)); if(s>.9965&&n<.5)col+=uSky2*(.7+.6*sin(uTime*2.+s*900.));
   float m2=fbm(q*vec2(1.3,3.)-vec2(uTime*.03,3.)); if(m2+b*.06>.62)col=mix(col,uSky2*1.15,.5);
  } else {
-  vec3 N=normalize(g1.xyz*2.-1.), A=g0.rgb; bool spr=id>=200., mdl=id>=10.&&id<200., fol=id==1.;
+  vec3 N=normalize(g1.xyz*2.-1.), A=g0.rgb; bool spr=id>=200., per=id>250., mdl=id>=10.&&id<200., fol=id==1.;
   // oclusión por contacto
   float ao=0.; if(!spr&&!mdl){ for(int i=0;i<8;i++){float a=float(i)*.785+.3; vec2 d=vec2(cos(a),sin(a))*(i%2==0?4.:9.)*px; vec3 q=wp(vU+d)-P; float l=length(q); ao+=max(0.,dot(q/ (l+.001),N)-.15)*smoothstep(1.4,.1,l);} ao=clamp(ao/8.*2.2,0.,.8);} 
   float s=sh(P+N*.05); float nl=dot(N,uSun); if(fol)nl=nl*.5+.5; float k=bd(clamp(nl*1.25,0.,1.),b)*s; if(spr)k=(.55+.45*k)*s;
@@ -196,6 +198,7 @@ void main(){
    if(i<3&&!fol){ float tt=.12+b*.1; for(int j=0;j<14;j++){ vec3 q=P+N*.06+dn*tt; if(tt>l-.45)break; vec4 c=uVP*vec4(q,1.); vec2 u=c.xy*.5+.5; float zz=texture(tD,u).r, d2=(c.z*.5+.5)-zz; if(d2>.0009&&d2<.0095){occ=.18;break;} tt+=.11+tt*.1; } }
    float q=at*w; float e=max(uLC[i].r,max(uLC[i].g,uLC[i].b)); q=floor(q*e*8.+b*.6+.2)/(8.*e); Lg+=(spr?uLC[i]*.38:uLC[i])*q*occ; if(spr||mdl)rim+=uLC[i]*at*.55;
   }
+  if(per)Lg=mix(vec3(dot(Lg,vec3(.3,.59,.11))),Lg,.45)*.75+.3*mix(.4,1.,uDim); // luz más pareja y con menos tinte, para que se vean sus colores
   { float q=max(Lg.r,max(Lg.g,Lg.b)); Lg/=1.+max(0.,q-1.25)*.55; } float em=g0.a; col=A*Lg; float lm=dot(Lg,vec3(.33)); col=mix(col,col*col*1.2+col*.35,.25);
   col=mix(col,A*(1.05+em*.75),min(1.,em*1.15));
   // contornos y cantos de luz
@@ -205,13 +208,15 @@ void main(){
    vec3 n2=texelFetch(t1,jp,0).xyz*2.-1.; if(abs(dd)<.002&&dot(n2,N)<.55&&N.y>n2.y+.1)ce=1.; }
   if(id==0.){ if(ce>.5)col*=1.42; else if(dz>.5)col*=.62; }
   if(mdl&&sil&&em<.3){ float r=dot(N,vec3(-.6,.7,-.4)); col=mix(A*vec3(.16,.10,.22),col,.12); if(r>.45)col+=rim*.25; }
-  if(spr&&sil)col+=rim*A*.8;
+  if(spr&&sil&&!per)col+=rim*A*.8;
+  // y sin pasar del punto en que el resplandor se come el contorno y la cara
+  if(per)halo=.25; if(per&&em<.1){ float m=max(col.r,max(col.g,col.b)); col*=min(1.,.86/max(m,.001)); }
   // bruma del abismo
   float f=clamp((-P.y-.6)/4.2,0.,1.); f=floor(f*7.+b*.9)/7.; col=mix(col,mix(uSky1,uSky2,.35),clamp(f,0.,1.));
  }
  // haces de luz volumétricos
  if(uRay>0.){ float r=0.; vec3 q=z>=.99999?wp(vU):P; if(z>=.99999)q=P; vec3 st=uV*.62; q+=st*.5; for(int i=0;i<12;i++){ if(q.y>0.&&q.y<7.)r+=sh(q)*(1.-q.y*.09); q+=st; if(q.y>7.)break; } r=max(0.,r/12.-.12); float dust=.75+.5*vn(sp*3.+vec2(uTime*.2,-uTime*.1)); r=floor(r*dust*8.+.5)/8.; col+=uSunC*r*uRay; }
- o=vec4(col,1.);
+ o=vec4(col,halo);
 }`;
 const BRIGHT = `precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t;void main(){vec3 c=texture(t,vU).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.82,1.25,l),1.);}`;
 const BLUR = `precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture(t,vU).rgb*.227;c+=(texture(t,vU+d*1.38).rgb+texture(t,vU-d*1.38).rgb)*.316;c+=(texture(t,vU+d*3.23).rgb+texture(t,vU-d*3.23).rgb)*.07;o=vec4(c,1.);}`;
@@ -222,7 +227,7 @@ vec3 S(vec2 p){ return texelFetch(t,ivec2(clamp(p,vec2(0.),uR-1.)),0).rgb; }
 void main(){ vec2 p=(gl_FragCoord.xy-uS*.5)/uZ+uR*.5+uOff; vec2 ip=floor(p);
  if(uShock.z>0.){vec2 d=ip-uShock.xy;float l=length(d);float w=smoothstep(14.,0.,abs(l-uShock.z));ip+=floor(d/(l+.01)*w*uShock.w+.5);}
  vec3 c=S(ip); if(uAb>0.){float a=floor(min(uAb,2.)+.5);c.r=S(ip+vec2(a,0.)).r;c.b=S(ip-vec2(a,0.)).b;}
- vec2 u=(ip+.5)/uR; c+=texture(b1,u).rgb*.55+texture(b2,u).rgb*.6; 
+ vec2 u=(ip+.5)/uR; c+=(texture(b1,u).rgb*.55+texture(b2,u).rgb*.6)*clamp(texelFetch(t,ivec2(clamp(ip,vec2(0.),uR-1.)),0).a,0.,1.); 
  vec2 v=(gl_FragCoord.xy/uS-.5); float vg=dot(v,v); float by=bayer(ip); c*=1.-floor(smoothstep(.12,.62,vg)*10.+by*.6)/10.*.6; 
  c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uSat); c=c/(1.+max(vec3(0.),c-.78)*.8); 
  float l=dot(c,vec3(.3,.59,.11)); c+=vec3(.012,.0,.03)*(1.-l); c=floor(c*48.+(by-.5)*.35+.5)/48.; c=mix(c,uFlC,uFl);
