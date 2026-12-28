@@ -27,10 +27,10 @@
 #menu .vuelve{display:none}
 
 /* ---------- pestañas */
-#menu .pst{display:grid;grid-template-columns:repeat(4,auto);gap:4px;margin:9px 3px 0;border-bottom:4px solid var(--ink)}
+#menu .pst{display:grid;grid-auto-flow:column;gap:4px;margin:9px 3px 0;border-bottom:4px solid var(--ink)}
 #menu .pst button{position:relative;display:flex;justify-content:center;align-items:center;gap:6px;height:38px;padding:0 7px;background:#a8704e;color:#fff0d8;font-size:20px;white-space:nowrap;box-shadow:inset 0 3px 0 #ffffff24;clip-path:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% 100%,0 100%,0 3px,3px 3px)}
 #menu .pst button:not(:disabled):hover{background:#8a5238}#menu .pst .on,#menu .pst .on:hover{background:var(--ink)!important;color:#ffe08a}#menu .pst button:disabled{opacity:1;background:#bf9468;color:#7a5038}
-#menu .pst kbd{display:none}#menu .pst u{position:absolute;right:5px;top:6px;width:9px;height:9px;background:var(--oro);box-shadow:0 0 0 2px var(--ink)}
+#menu .pst kbd{display:none}#menu:not(.mov) .pst:has(button:nth-child(5)) .ic{display:none}#menu .pst u{position:absolute;right:5px;top:6px;width:9px;height:9px;background:var(--oro);box-shadow:0 0 0 2px var(--ink)}
 #menu .pst :focus-visible{outline-offset:-4px;box-shadow:none}
 #menu .pgn{padding:10px 3px 4px}
 #menu:not(.mov) #p2:has(.pgn){display:flex;flex-direction:column;overflow:hidden}#menu:not(.mov) :is(.fh,.pst){flex:none}#menu:not(.mov) .pgn{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}#menu .pgn:has(>.mls){display:flex;flex-direction:column}#menu .pgn:has(>.mls)>:not(.mls){flex:none}
@@ -58,6 +58,13 @@
 #menu .br{display:block;height:13px;background:var(--ink);padding:3px}#menu .br i{display:block;height:100%;background:#8ddc5c;box-shadow:inset 0 -2px 0 #00000033}#menu .br.iv i{background:repeating-linear-gradient(90deg,var(--oro) 0 5px,#c87a1c 5px 6px)}#menu .br.lleno i{background:#ff9ac0}#menu .br.xp i{background:#8af0dc}
 #menu .mx{font-style:normal;font-size:18px;color:var(--grn);white-space:nowrap}
 #menu .si2 .mj{min-height:24px;padding:0 7px;font-size:18px}#menu .pgn .nt{font-size:18px;line-height:1.15;margin:10px 3px 0!important}
+
+/* ---------- linaje: desafíos y dones de la familia (linaje-ui.js) */
+#menu .lcm{display:flex;align-items:center;gap:10px;background:var(--osc);color:#f0dcc8;box-shadow:0 0 0 3px var(--ink);margin:3px 3px 10px;padding:4px 12px 4px 4px;line-height:1.1;font-size:18px}#menu .lcm span{display:flex;flex-wrap:wrap}#menu .lcm .mini{width:46px;height:44px}#menu .lcm:has(i:nth-child(5)) .mini{width:34px}#menu .lcm:has(i:nth-child(5)){flex-wrap:wrap}#menu .lcm .som{filter:brightness(0) invert(.36);opacity:1}#menu .lcm p{flex:1;min-width:140px}
+#menu .lrg{display:flex;align-items:center;gap:14px;background:var(--pap);box-shadow:0 0 0 3px #a8784e;margin:3px 3px 11px;padding:7px 12px 9px;line-height:1.1}#menu .lrg.max{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--oro);margin:7px 7px 14px}#menu .lrg>b{font-size:34px;line-height:1}#menu .lrg>b small{font-size:20px;color:var(--in2)}#menu .lrg>div{flex:1}#menu .lrg .br{margin-top:5px}#menu .lrg>span{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#menu .lrg>span small{font-size:17px;color:var(--in2)}#menu .lrg u{width:14px;height:14px;background:#c49e74;box-shadow:0 0 0 2px var(--ink)}#menu .lrg u.si{background:var(--oro)}
+#menu .lls{display:grid;gap:7px;padding:3px}#menu .lds{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:11px;align-items:center;background:#e0c494;box-shadow:inset 5px 0 0 #a8784e;padding:7px 10px 8px 13px;line-height:1.1}#menu .lds.si{background:var(--pap);box-shadow:inset 5px 0 0 var(--oro)}#menu .lds.on{box-shadow:inset 5px 0 0 var(--red),0 0 0 3px var(--ink)}
+#menu .lds .li{display:grid;place-items:center;width:40px;height:40px;background:var(--osc)}#menu .lds b{font-size:23px;line-height:1.05}#menu .lds p{font-size:19px}#menu .lpg{display:flex;align-items:center;gap:9px;margin:4px 0}#menu .lpg .br{flex:1}#menu .lpg small{font-size:17px;color:var(--in2);min-width:44px;text-align:right}#menu .ldn{display:flex;gap:6px;color:var(--in2)}#menu .ldn i{font-style:normal;color:var(--red)}#menu .ldn .ic{flex:none;margin-top:3px}#menu .lpr{font-size:19px;color:var(--red);white-space:nowrap}
+#menu .tp2{color:#7a5038;display:inline-flex;gap:4px;align-items:center}
 
 /* ---------- movimientos */
 #menu .mt,#menu .mf>button{display:grid;grid-template-columns:30px minmax(0,1fr) 20px 40px 58px;gap:8px;align-items:center}
