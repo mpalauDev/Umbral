@@ -22,7 +22,7 @@ export function cambiosDe(T0, T1) {
 // Un archivo del mod, con una fila por línea
 export function escribeMod(archivo, { tablas, empty }, nota) {
   const T = tablasDe(archivo), L = T.filter(t => tablas[t]?.length).map(t => `  ${J(t)}: [\n${tablas[t].map(r => '    ' + J(r)).join(',\n')}\n  ]`), E = Object.fromEntries(T.filter(t => empty[t]?.length).map(t => [t, empty[t]]));
-  return `{\n${[`  "schema_version": ${VERSION_ESQUEMA}`, ...(nota ? [`  "note": ${J(nota)}`] : []), ...(Object.keys(E).length ? [`  "empty": ${J(E)}`] : []), ...L].join(',\n')}\n}\n`;
+  return `{\n${[`  "schema_version": ${VERSION_ESQUEMA}`, ...(nota ? [`  "note": ${J(nota)}`] : []), ...(archivo === 'evolutions' && tablas.evolutions?.length ? ['  "own_levels": true'] : []), ...(Object.keys(E).length ? [`  "empty": ${J(E)}`] : []), ...L].join(',\n')}\n}\n`;
 }
 // Los archivos que hay que escribir para que el mod, puesto sobre T0, dé T1: [[archivo, texto]]. antes: los JSON que ya tenía.
 // Tipos y dibujos no se editan desde el juego, así que esos archivos no se tocan

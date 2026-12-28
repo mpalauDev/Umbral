@@ -85,7 +85,7 @@ Un mod solo lleva JSON, GIF y PNG. Cualquier otro archivo se ignora y nunca se e
 ```json manifest.json
 { "id": "mi_mod", "name": "Mi mod", "version": "1.0.0", "schema_version": 1, "game": false }
 ```
-- `id`: minúsculas, números, `-` y `_`. No puede haber dos mods con el mismo.
+- `id`: minúsculas, números, `-` y `_`. No puede haber dos mods con el mismo: si los hay, vale el de `version` más alta y el otro no se usa.
 - `former_ids`: opcional. `{ "id_antiguo": "bicho_001" }` pasa el progreso guardado de un nombre a otro.
 
 ## Cómo se junta con la base
@@ -180,10 +180,13 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```json evolutions.json
 {
   "schema_version": 1,
+  "own_levels": true,
   "evolutions": [{ "id": "lumino_evo", "from_creature_id": "bicho_004", "to_creature_id": "bicho_005" }],
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
+`own_levels`: los niveles de este archivo son los que quieres. Sin él, un nivel más bajo que el del juego base para la misma evolución se da por antiguo, se usa el del juego y el panel «Mods» avisa. El editor de fichas lo pone solo.
+
 `kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Para `item` hace falta un objeto con `"evolves": true` en `items.json`: la tienda lo ofrece cuando alguien del equipo lo necesita, y los rivales cambian a partir del nivel `progreso.partida.nivelObjeto` de los ajustes. Al evolucionar se le ofrecen los dos últimos movimientos que la forma nueva ya sabría. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
 ## items.json, natures.json y types.json

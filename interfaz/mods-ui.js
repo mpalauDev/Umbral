@@ -24,7 +24,7 @@ export async function panelMods(g) {
     if (!f) return; if (!/\.zip$/i.test(f.name)) return dice('Tiene que ser un archivo .zip', true); if (f.size > TOPES.zip) return dice(`Pesa más de ${Math.round(TOPES.zip / 1e6)} MB`, true);
     const buf = await f.arrayBuffer(); let m; try { m = await leeMod(await deZip(f.name, buf)); } catch (e) { return dice(`No se puede abrir: ${e.message}`, true); }
     if (m.errores.length) return dice(`«${m.nombre}» no vale: ${m.errores[0]}`, true);
-    const nombre = m.id + '.zip', igual = F.find(q => q.nombre !== nombre && info.get(q.nombre)?.id === m.id); if (igual) return dice(`Ya tienes ese mod en «${igual.nombre}». Quítalo antes de poner otra versión`, true);
+    const nombre = m.id + '.zip', igual = F.find(q => q.nombre !== nombre && info.get(q.nombre)?.id === m.id && !(m.version.localeCompare(info.get(q.nombre).version, 'en', { numeric: true }) > 0)); if (igual) return dice(`Ya tienes ese mod en «${igual.nombre}». Quítalo antes de poner otra versión`, true);
     const era = F.some(q => q.nombre === nombre); if (!await enCarpeta('PUT', nombre, buf)) try { await guardaZip(nombre, buf); } catch { return dice('El navegador no deja guardar un mod tan grande', true); }
     info.delete(nombre); estado.no = estado.no.filter(n => n !== nombre); await relee(); guarda(); dice(era ? `«${m.nombre}» se ha actualizado` : `«${m.nombre}» añadido`);
   }
