@@ -31,7 +31,7 @@ export const Encuentros = {
   brillaMarca(dt) {
     if (!this.run) return; const chispa = (p, m, r, h, s = 3) => { if (Math.random() < dt * 9) this.fx.p(p.x + (Math.random() - .5) * r, .15 + Math.random() * h, p.z + (Math.random() - .5) * r, { vy: .9, l: .9, s, s2: 1, ramp: m.rampa, sw: 1.2 }); };
     if (this.battle) { for (const l of this.battle.L) for (const u of l) { const m = u && !u.hide && this.marcaDe(u.c.marca); if (m && u.act.vis) chispa(u.act.pos, m, 1.3, 1.6); } return; }
-    this.team.slice(0, 2).forEach((c, i) => { const m = this.marcaDe(c.marca), a = this.allies[i]; if (m && a && a.vis && !a.off) chispa(a.pos, m, 1, 1.2); }); const m = this.mata && !this.clear && this.marcaDe(this.foeT?.[0]?.marca); if (m) for (let i = 0; i < 4; i++) chispa(this.mata.p, m, 2.8, 1.6, 6);
+    this.team.slice(0, 2).forEach((c, i) => { const m = this.marcaDe(c.marca), a = this.allies[i]; if (m && a && a.vis && !a.off) chispa(a.pos, m, 1, 1.2); }); const S = this.room?.sitios, q = S ? S.find(q => !q.quieta && q.sitio.grupo[0].marca) : !this.clear && this.mata, m = q && this.marcaDe((q.sitio?.grupo ?? this.foeT)?.[0]?.marca); if (m) for (let i = 0; i < 4; i++) chispa(q.p, m, 2.8, 1.6, 6);
   },
 
   // ---------- riesgos: augurio de esta planta y sombras de la partida

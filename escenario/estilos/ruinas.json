@@ -1,6 +1,6 @@
 {
   "nombre": "Ruinas hundidas",
-  "nota": "salas: los ambientes que se reparten por la planta (dos al azar en cada una). jefe: el de la sala final. Los colores son #rrggbb; los de luz y abismo van en rojo, verde y azul, con 1 como normal.",
+  "nota": "salas: los ambientes que se reparten por la planta (dos al azar en cada una). jefe: el de la sala final. Los colores son #rrggbb; los de luz y abismo van en rojo, verde y azul, con 1 como normal. adornos: lo que puede salir en cada ambiente (lista en escenario/muebles.js y adornos.js); cada sala saca unos cuantos al azar, y repetir uno de pared lo hace más frecuente.",
   "salas": ["aljibe", "jardin", "hornos"],
   "jefe": "umbral",
   "ambientes": {
@@ -23,7 +23,8 @@
       "llama": "fuego",
       "motas": "vinculo",
       "calderos": false,
-      "telas": false
+      "telas": false,
+      "adornos": ["fuente", "mural", "estatuas", "fosil", "charcos", "algas", "helechos", "setas", "piedras", "huesos", "huellas", "nido", "velas"]
     },
     "jardin": {
       "nombre": "El Jardín Hundido",
@@ -44,7 +45,8 @@
       "llama": "fuego",
       "motas": "luz",
       "calderos": false,
-      "telas": false
+      "telas": false,
+      "adornos": ["santuario", "nidal", "tronco_hueco", "estatuas", "huerto", "fuente", "flores", "helechos", "setas", "tocones", "macetas", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
     },
     "hornos": {
       "nombre": "Los Hornos",
@@ -65,7 +67,8 @@
       "llama": "fuego",
       "motas": "fuego",
       "calderos": true,
-      "telas": false
+      "telas": false,
+      "adornos": ["horno", "horno", "mural", "lenera", "tuberias", "piedras", "fogata", "sacos", "huesos", "velas", "huellas", "engranajes"]
     },
     "umbral": {
       "nombre": "El Umbral",
@@ -86,7 +89,8 @@
       "llama": "sangre",
       "motas": "sangre",
       "calderos": false,
-      "telas": true
+      "telas": true,
+      "adornos": ["mural", "estatuas", "candelabros", "santuario", "velas", "huesos", "cristalitos", "piedras", "farolillos", "plumas"]
     }
   }
 }
