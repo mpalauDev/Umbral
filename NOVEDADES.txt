@@ -46,7 +46,7 @@ La mejora de entrenador se elige ya dentro de la mazmorra. La primera sala es un
 
 La Fragua tiene doce talentos permanentes con niveles, en tres ramas: Brasa, Coraza y Senda. Se compran con la ceniza que ganas en cada partida. Los faroles de antes siguen ahí, en su pestaña, y ahora también se pueden comprar la llave y la mecha de salida.
 
-El título guarda un secreto para quien insista en llamar a la puerta.
+El botón «···» del borde izquierdo abre los trucos desde cualquier pantalla.
 
 
 UMBRAL · Rivales · 16 · Captura adaptativa
