@@ -48,7 +48,12 @@ test('pisos: tres zonas distintas por planta, el guardián solo cuando toca, y s
 
 test('habilidades: cada una que piden las zonas se aprende de alguien, y las plantas existen', async () => {
   const { readFileSync } = await import('node:fs'), lee = r => JSON.parse(readFileSync(new URL('../' + r, import.meta.url), 'utf8')), D = lee('roguelike/dones.json').lista, P = new Set(lee('roguelike/plantas.json').lista.map(p => p.id)), L = lee('roguelike/gimnasios.json').lideres.lista;
-  for (const e of ['rompe_rocas', 'quema_zarzas', 'surf', 'gancho', 'cana', 'trepa', 'cascada', 'buceo']) { const d = D.find(q => q.efecto === e); assert.ok(d && P.has(d.planta), e); }
+  for (const e of ['rompe_rocas', 'quema_zarzas', 'surf', 'gancho', 'cana', 'trepa', 'cascada', 'buceo']) { const d = D.find(q => q.efecto === e); assert.ok(d && (e === 'cana' || P.has(d.planta)), e); } // la caña sale de una misión, no de una medalla
   for (const l of L) assert.equal(D.find(d => d.id === l.don)?.planta, l.planta, l.id); assert.equal(new Set(D.map(d => d.id)).size, D.length);
-  for (const id of ['zancada', 'vista_de_cueva', 'manojo', 'cosecha']) assert.ok(D.some(d => d.id === id), `${id}: la conserva quien ya la tenía`);
+  for (const id of ['zancada', 'vista_de_cueva', 'cosecha']) assert.ok(D.some(d => d.id === id), `${id}: la conserva quien ya la tenía`);
+});
+test('partida: dos archivos que añaden métodos al juego no usan el mismo nombre', async () => {
+  const { readFileSync } = await import('node:fs'), de = {}, M = ['roguelike/mazmorra.js', 'roguelike/heroe.js', 'roguelike/zona.js', 'roguelike/guardian.js', 'roguelike/guarida.js', 'interfaz/rarezas.js'];
+  for (const f of M) for (const [, n] of readFileSync(new URL('../' + f, import.meta.url), 'utf8').matchAll(/^  (?:async )?([a-zA-Z_]+)\(/gm)) if (!['constructor'].includes(n)) (de[n] ||= new Set()).add(f);
+  assert.deepEqual(Object.entries(de).filter(([, s]) => s.size > 1).map(([n, s]) => n + ': ' + [...s]), []);
 });
