@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Doctor Vaho · Umbral</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5d7cf;background:#15101c;font-family:system-ui,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}header{position:fixed;left:4%;top:5%;right:4%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}h1{font-size:clamp(25px,3vw,48px);margin:0 0 6px;letter-spacing:-.04em}p{margin:0;color:#bb9bc7;font-size:clamp(13px,1.3vw,19px)}.sprite{width:128px;height:128px;background:url('../entrenadores/sprites/peste.png') 0 0/512px 128px no-repeat;image-rendering:pixelated}.original{display:flex;align-items:center;text-align:right;gap:12px;font-size:14px;color:#c2b2c9}.views{position:absolute;bottom:15%;left:10%;right:10%;display:flex;justify-content:space-between;text-align:center;pointer-events:none}.views span{flex:1;font-size:14px;letter-spacing:.13em;color:#cbb6d7;text-transform:uppercase}footer{position:absolute;bottom:5%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;gap:20px}button{background:#33243e;color:#f0d7fa;border:1px solid #83618b;padding:12px 20px;border-radius:4px;font:inherit;cursor:pointer}button:active{background:#6a467d}#estado{font-size:13px;color:#aa91b5}header,footer,.views{text-shadow:0 2px 6px #100a19}
+</style>
+<canvas id="vista"></canvas><header><div><h1>Doctor Vaho</h1><p>Médico de la niebla · Prototipo 3D</p></div><div class="original">Sprite original<div class="sprite" role="img" aria-label="Sprite original de Doctor Vaho"></div></div></header>
+<div class="views"><span>Isométrico</span><span>Frontal</span><span>Espalda</span></div>
+<footer><span id="estado">Malla 3D · Render de Umbral</span><button id="gira">Girar modelos</button></footer>
+<script type="module">
+import * as THREE from '../vendor/three.module.min.js';
+import { Gfx, mat, RIGHT } from '../render/gfx.js';
+import { vaho3D } from '../entrenadores/vaho-3d.js';
+import { hex } from '../nucleo/util.js';
+const gfx=new Gfx(document.querySelector('#vista'));
+gfx.th={sunC:[1.15,.88,1.16],aT:[.46,.39,.59],aB:[.32,.24,.43],s1:[.07,.04,.11],s2:[.20,.12,.27],ray:0};
+gfx.target.set(0,1.02,0);gfx.sat=1.1;
+function paint(g,c){const a=[];for(let i=0;i<g.attributes.position.count;i++)a.push(...hex(c),0);g.setAttribute('acol',new THREE.Float32BufferAttribute(a,4));return g;}
+const actors=[];
+for(let i=0;i<3;i++){
+ const a=vaho3D();a.rotation.y=[0,Math.PI/4,Math.PI*1.25][i];gfx.scene.add(a);actors.push(a);
+ const base=new THREE.Mesh(paint(new THREE.CylinderGeometry(.76,.84,.17,8),0x55435b),mat({},3));base.position.y=-.09;gfx.scene.add(base);a.userData.base=base;
+ const lamp={p:new THREE.Vector3(),c:[.92,.28,1.1],i:.55,r:1.75};gfx.lights.push(lamp);a.userData.lamp=lamp;
+}
+function layout(){
+ gfx.resize();gfx.zoom=Math.max(2,Math.floor(Math.min(innerHeight/140,innerWidth/245)));
+ const sep=innerWidth*.2667/gfx.zoom/32;
+ actors.forEach((a,i)=>{a.position.copy(RIGHT).multiplyScalar((i-1)*sep);a.userData.base.position.x=a.position.x;a.userData.base.position.z=a.position.z;});
+}
+layout();addEventListener('resize',layout);
+let rotate=false,prev=0;
+document.querySelector('#gira').onclick=e=>{rotate=!rotate;e.target.textContent=rotate?'Detener giro':'Girar modelos';if(!rotate)actors.forEach((a,i)=>a.rotation.y=[0,Math.PI/4,Math.PI*1.25][i]);};
+function frame(t){let dt=prev?Math.min(.04,(t-prev)/1000):0;prev=t;for(const a of actors){if(rotate)a.rotation.y+=dt*.7;a.pose(dt);a.userData.lamp.p.copy(new THREE.Vector3(-.5,1.05,.34).applyAxisAngle(new THREE.Vector3(0,1,0),a.rotation.y)).add(a.position);}gfx.render(dt);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></html>
