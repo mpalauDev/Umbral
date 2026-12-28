@@ -1,0 +1,12 @@
+{
+ "nota": "Discos de movimiento: se compran en las tiendas con la ceniza de la partida y se conservan para siempre. Qué movimientos tienen disco se calcula solo, con los del catálogo activo (juego base o mod).",
+ "enTienda": 2,
+ "familiasMin": 2,
+ "notaClases": "De cada tipo sale un disco por clase: el movimiento que más familias aprenden. potencia: [desde, hasta], por su potencia media contando la precisión. nivel: el que necesita la criatura para aprenderlo. precio: en ceniza.",
+ "clases": [
+  {"id": "ligero", "nombre": "Ligero", "potencia": [14, 20], "nivel": 1, "precio": 60},
+  {"id": "medio", "nombre": "Medio", "potencia": [20, 27], "nivel": 5, "precio": 90},
+  {"id": "pesado", "nombre": "Pesado", "potencia": [27, 41], "nivel": 9, "precio": 130},
+  {"id": "tecnico", "nombre": "Técnico", "estado": true, "nivel": 3, "precio": 75}
+ ]
+}

@@ -52,7 +52,7 @@ Un movimiento es una fila de `moves` y una o varias de `move_effects`, en orden.
 - Un número puede ser `{ "rule": "combate.quemaduraTurnos" }`, que sale de `combate/ajustes.json` y que las reliquias pueden cambiar.
 
 ## Aprendizaje, versiones y evolución
-- `acquisition_method`: `level_up`, `species_unlock` (se compra en el Umbrario; `points` en `additional_conditions` es su precio en caramelos), `learnable` (en la lista, sin asignar), `training_item`, `breeding`, `tutor`, `evolution`, `special_event`.
+- `acquisition_method`: `level_up`, `species_unlock` (se compra en el Umbrario; `points` en `additional_conditions` es su precio en caramelos), `learnable` (solo con su disco), `training_item`, `breeding`, `tutor`, `evolution`, `special_event`.
 - `content_version` vacío vale en todas las versiones. Con valor, solo en esa. La versión se elige en `catalogos.html`.
 - Condiciones de evolución: `level`, `item`, `knows_move`, `condition`. Tienen que cumplirse todas las de una misma evolución.
 

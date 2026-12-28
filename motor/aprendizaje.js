@@ -5,7 +5,7 @@ const nada = () => [], cuadra = (k, x, f) => !f.additional_conditions?.[k] || []
 export const METODOS = {
   level_up: { nivel: true, puede: (f, x) => x.nivel >= f.acquisition_level },
   species_unlock: { nivel: true, revisa: c => c.points === undefined ? ['"species_unlock" necesita "points" (su precio en caramelos) en additional_conditions'] : [], puede: (f, x) => !!x.desbloqueados?.includes(f.move_id) && x.nivel >= f.acquisition_level },
-  learnable: { puede: () => false }, // puede aprenderlo, pero todavía no se ha decidido cómo
+  learnable: { puede: () => false }, // solo con su disco (roguelike/discos.js)
   training_item: { puede: (f, x) => cuadra('item', x, f) },
   breeding: { puede: (f, x) => !!x.padres?.some(p => p.ataques?.includes(f.move_id)) },
   tutor: { puede: (f, x) => cuadra('tutor', x, f) },
