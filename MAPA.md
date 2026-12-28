@@ -63,11 +63,12 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
 | Mechas del farol (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
 | Cofres, secretos, llaves, botín de los entrenadores, precios | `piso`, en `roguelike/partida.json`. Qué pasa al usarlos: `cofre`, `ara` y `monta_*` en `roguelike/mazmorra.js` | |
+| Vasijas, cajas y barriles que se rompen: cuántos hay por sala y qué sueltan / dónde se ponen / dibujo | `piso.vasijas` en `roguelike/partida.json` / `llenaVasijas` y `sitios` en `roguelike/vasijas.js` (una sala que no los quiera pone `room.sinVasijas = true`) / `escenario/rompibles.js` | |
 | Guardar la partida y continuar | `guardaPartida`, `aMedias` y `continuar` en `roguelike/farol.js`. Se guarda al llegar a cada planta, con el `id` de la planta. Si cambia la lista de plantas, `reubica` en `roguelike/lideres.js` recoloca lo guardado | |
 | Empezar en otro mundo desde el Refugio | `bajada_*` en `roguelike/mejoras.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
-| Ajustes: sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
+| Ajustes: sacudidas, salir y abandonar. En el Refugio los abre el botón «Menú» | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js`; salir desde el Refugio, `alTitulo` en `refugio/hub.js` | |
 | Volumen: las barras y el panel del botón «Sonido» | `interfaz/volumen.js`; estilos en `interfaz/partida.css` | `audio/umbral-audio.js` |
 | Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
@@ -75,6 +76,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
+| Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
 | Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
 | Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
 | Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
@@ -84,6 +86,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
 | Placas, órdenes de combate, avisos | `interfaz/ui.js` (`refresh`, `openCommands`, `verEquipo`), `interfaz/combate.css` | |
+| Cómo baja la barra de vida al recibir un golpe, y cómo se vacía en rojo al caer | `vida` y `barra` en `interfaz/ui.js`; `.plate.cae` y `.seco` en `interfaz/combate.css`; cuánto se espera antes de que desaparezca, `baja` y `ko` en `combate/battle.js` | motor |
 | Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
 | Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
 | PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
@@ -118,7 +121,7 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 - Antes de subir nada, comprueba que no va contenido ajeno.
 
 Reglas de los datos (el detalle, en `MODS.md`):
-- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` está apuntado sin usarse. Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
+- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` solo se aprende con su disco (`roguelike/discos.js`). Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
 - Toda la familia comparte caramelos, IV, desafíos y dones, guardados en la primera forma. Los movimientos y habilidades que se compran son los de todas sus formas: los que solo trae una evolución se abren al alcanzarla una vez. Las evoluciones no salen salvajes.
 - Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
 - `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.

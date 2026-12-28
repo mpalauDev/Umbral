@@ -2,6 +2,7 @@
 import { apunta, resumen } from '../roguelike/records.js';
 import { nombra } from '../roguelike/nombres.js';
 import { Trucos } from '../roguelike/trucos.js';
+import { Vasijas } from '../roguelike/vasijas.js';
 import { preparaTrucos } from '../interfaz/trucos-ui.js';
 import { Rarezas, preparaRarezas } from '../interfaz/rarezas.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -38,6 +39,7 @@ import { Farol } from '../roguelike/farol.js';
 import { Linaje, deLinaje } from '../roguelike/linaje.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
+import { Discos } from '../roguelike/discos.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
 import { Guia } from '../roguelike/guia.js';
@@ -107,14 +109,16 @@ class Game {
     this.fx.ring(h, 2.4, 'luz'); await this.tween(.85, t => { const k = t * t * (3 - 2 * t); g.target.lerpVectors(t0, a, k); g.zoom = lerp(z0, g.zB * 1.7, k); this.lampMul = 1 + 1.6 * k; if (Math.random() < .7) { const w = Math.random() * 6.3, r = 1.6 * (1 - t) + .4; this.fx.p(h.x + Math.cos(w) * r, .2, h.z + Math.sin(w) * r, { to: this.lampPos(), vy: 1, l: .4, s: 4, s2: 1, ramp: 'luz' }); } });
     snd('escaleras'); g.flash = .7; g.flashC = [1, .9, .6]; g.wipeAt = this.lampPos(); await this.tween(.4, t => { g.wipe = 1 - t; }); g.wipeAt = null; this.heroCast = 0; this.lampMul = 1; g.zoom = g.zB; document.body.classList.remove('title');
   }
-  // Ajustes durante la partida. Salir al título conserva la partida desde la entrada de esta planta; abandonar la cierra y cobra
+  // Ajustes en el Refugio y durante la partida. En el Refugio no hay partida que perder: se sale al título sin preguntar. En la partida, salir al título conserva la partida desde la entrada de esta planta; abandonar la cierra y cobra
   async ajustes() {
-    if (this.battle || this.mode !== 'explore') return; this.mode = 'choice'; const v = await this.ui.ajustes(true); if (v !== 'titulo' && v !== 'deja') { this.mode = 'explore'; return; }
+    if (this.battle || this.mode !== 'explore') return; this.mode = 'choice'; this.keys = {}; this.ptr = this.destino = null; this.heroSpd = 0;
+    if (!this.run) { if (await this.ui.ajustes('refugio') !== 'titulo') { this.mode = 'explore'; return; } this.mode = 'trans'; await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); return this.room.alTitulo(); }
+    const v = await this.ui.ajustes(true); if (v !== 'titulo' && v !== 'deja') { this.mode = 'explore'; return; }
     const ok = await this.ui.modal(v === 'titulo' ? '<h2>Salir al título</h2><p>La partida se guarda al llegar a cada planta. Al continuar volverás a la entrada de esta, como estabas al llegar.</p><button class="go" data-v="si" data-k="1" data-enter>Salir</button><button class="lnk" data-v="no" data-k="Escape">Seguir jugando</button>' : '<h2>Abandonar la partida</h2><p>Vuelves al Refugio con la ceniza y los caramelos que llevas. Las criaturas de esta partida se quedan abajo.</p><button class="go" data-v="si" data-k="1">Abandonar</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Seguir jugando</button>');
     if (ok !== 'si') { this.mode = 'explore'; return; } if (v === 'deja') return this.over(false); await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.vacia(); this.salir(); this.title();
   }
   vacia() { $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
-  async toHub() { this.run = null; this.newRun(await enterHub(this), this.salida || 0); }
+  async toHub() { this.run = null; const sts = await enterHub(this); if (!sts) { this.vacia(); return this.title(); } this.newRun(sts, this.salida || 0); }
   pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
   toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
 
@@ -240,7 +244,6 @@ class Game {
   }
   item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; if (p) { this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); } return id; }
   swipe() { if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(.9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && !this.clear && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
-  smash(j) { j.on = false; j.m.visible = false; const p = V(j.x, .3, j.z); this.fx.burst(p, 26, 'fuego', 3, { l: .8, x: { r0: .55, r1: .9, add: 0 } }); this.fx.dust(p, 8); snd('jarra'); this.rompeRareza(p); if (this.run && !this.room.rolled) { this.room.rolled = true; this.item('vasijas', p); } if (this.run && !this.room.llave) { this.room.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); } if (this.run && Math.random() < (this.has('saco_hondo') ? 1 : .55)) { const saco = this.has('saco_hondo'), h = this.hero.position; this.gana(saco ? 2 : 1, p); for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); } }
   lampPos() { const v = new THREE.Vector3(); this.hero.B.lamp.getWorldPosition(v); return v.setY(v.y - .25); }
 // La bola que se lanza, con los tres colores de su ficha: arriba, franja inclinada y abajo
   bolaMesh(id) {
@@ -299,8 +302,10 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol))
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Linaje));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Discos));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Vasijas));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Rarezas));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

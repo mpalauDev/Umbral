@@ -3,6 +3,7 @@ import { icon, TC, TN } from './icons.js';
 import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
 import { clamp } from '../nucleo/util.js';
 import { arte, dibujoDe, hayArte, tieneSuyo } from './menu-arte.js';
+import { detalle } from './ficha-ui.js';
 import { ficha, mejorada, masDetalle, aprender } from './combate-ui.js';
 import { snd } from '../audio/audio.js';
 import { barras, conecta } from './volumen.js';
@@ -29,11 +30,21 @@ export class UI {
   banner(n, sub, ty, long) { $('.ban')?.remove(); const e = E('div', 'ban' + (long ? ' lg' : ''), `<div><small>${sub}</small><b>${n}</b></div>`); e.style.setProperty('--c', TC[ty] || '#ffe08a'); this.root.append(e); setTimeout(() => e.remove(), long ? 2600 : 1250); }
   bars(on, jefe) { document.body.classList.toggle('fight', on); document.body.classList.toggle('conjefe', !!(on && jefe)); } dark(on) { document.body.classList.toggle('dark', on); }
   battle(b) { this.b = b; this.alto = 0; for (const k in this.pl) this.pl[k].hidden = true; if (b) this.refresh(b); else this.closeCommands(); }
+  // Barra y cifra de una placa. Quien está cayendo (u.cae) la enseña en rojo: 1, caída normal; 2, de un solo golpe
+  barra(p, u) {
+    const c = u.c, h = c.vida / c.vidaMax * 100, v = p.querySelector('.hp u'); v.style.width = h + '%'; v.className = h < 25 ? 'lo' : h < 50 ? 'md' : ''; p.querySelector('.hp s').style.width = h + '%'; p.querySelector('.hp em').textContent = `${c.vida}/${c.vidaMax}`;
+    p.classList.toggle('cae', !!u.cae); p.classList.toggle('seco', u.cae === 2); p.classList.toggle('quieta', !!this.g.meta.quieto);
+  }
+  // La vida baja en el momento del golpe, sin esperar a que acabe el ataque. Devuelve cuánto ha bajado, de 0 a 1
+  vida(u) {
+    const p = this.pl[`${u.l}${u.i}`]; if (!p || p.hidden) return 0; const antes = (parseFloat(p.querySelector('.hp u').style.width) || 0) / 100, baja = antes - u.c.vida / u.c.vidaMax;
+    if (u.c.vida <= 0 && !u.cae) u.cae = baja >= .6 ? 2 : 1; this.barra(p, u); return baja;
+  }
   refresh(b) {
     if (!this.b) return; const { D, M } = this.g, F = b.F;
     for (const k in this.pl) {
-      const p = this.pl[k], s = b.L[+k[0]][+k[1]]; p.hidden = !s || !!s.hide; if (p.hidden) continue; const c = s.c, h = c.vida / c.vidaMax * 100, $q = q => p.querySelector(q), foe = k[0] === '1';
-      $q('b').innerHTML = foe ? c.nombre + (b.boss && c.jefe ? '' : this.g.tengo(c.id) ? `<span class="ya" title="Ya la tienes">${icon('bola', '#8af0dc', 1.5)}</span>` : '<span class="ya no" title="Aún no la has capturado">nueva</span>') : deQuien(c) + c.nombre; $q('b').insertAdjacentHTML('afterbegin', this.sello(c)); p.classList.toggle('j2', !foe && c.j === 1); $q('i').innerHTML = c.tipos.map(t => icon(t, TC[t], 2)).join('') + 'Nv ' + c.nivel; const u = $q('u'); u.style.width = h + '%'; u.className = h < 25 ? 'lo' : h < 50 ? 'md' : ''; $q('s').style.width = h + '%'; $q('em').textContent = `${c.vida}/${c.vidaMax}`; 
+      const p = this.pl[k], s = b.L[+k[0]][+k[1]]; p.hidden = !s || !!s.hide; if (p.hidden) continue; const c = s.c, $q = q => p.querySelector(q), foe = k[0] === '1';
+      $q('b').innerHTML = foe ? c.nombre + (b.boss && c.jefe ? '' : this.g.tengo(c.id) ? `<span class="ya" title="Ya la tienes">${icon('bola', '#8af0dc', 1.5)}</span>` : '<span class="ya no" title="Aún no la has capturado">nueva</span>') : deQuien(c) + c.nombre; $q('b').insertAdjacentHTML('afterbegin', this.sello(c)); p.classList.toggle('j2', !foe && c.j === 1); $q('i').innerHTML = c.tipos.map(t => icon(t, TC[t], 2)).join('') + 'Nv ' + c.nivel; this.barra(p, s);
       // Una estrella y sus puntos: la especie salvaje que ya tienes mejorada en el Refugio
       const mj = foe && !c.jefe && !c.entrenador && mejorada(this.g, c.id); $q('.mej').innerHTML = mj ? `${icon('luz', '#ffd45a', 1.5)}Tuya: ${mj.iv ? `+${mj.iv}` : 'mejorada'}` : '';
       $q('.et').innerHTML = [['atk', 'Atq'], ['def', 'Def'], ['ate', 'AtE'], ['dfe', 'DfE'], ['vel', 'Vel'], ['precision', 'Pre'], ['evasion', 'Eva']].filter(([q]) => c.etapas[q]).map(([q, n]) => `<span class="${c.etapas[q] > 0 ? 'up' : 'dn'}">${n}${c.etapas[q] > 0 ? '▲' : '▼'}${Math.abs(c.etapas[q]) > 1 ? Math.abs(c.etapas[q]) : ''}</span>`).join(' ');
@@ -133,9 +144,10 @@ export class UI {
       e.addEventListener('pointerdown', v => { if (v.target.closest('button')) return; sigue(); }); e.querySelector('button').onclick = fin; this.key = k => k === 'Escape' ? fin() : sigue(); sigue(); });
   }
   // Volumen, sacudidas y, en partida, salir
+  // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button><button class="lnk mal" data-v="deja">Abandonar la partida</button>' : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
       if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js
@@ -168,6 +180,8 @@ export class UI {
   tip(t) { const e = $('#tip'); if (this._tip === t) return; this._tip = t; e.innerHTML = t || ''; e.hidden = !t; }
   // Con go se puede tocar, y si lo que señala cae fuera de la pantalla se queda en el borde con una flecha
   doorTag(i, v, html, go) { let e = (this.dt ||= [])[i]; if (!e) { e = this.dt[i] = E('div', 'door'); this.root.append(e); } e.hidden = !html; if (html) { if (e._h !== html) { e.innerHTML = html; e._h = html; } const p = this.g.gfx.project(v), w = e.offsetWidth / 2 + 10; e.onclick = go || null; e.classList.toggle('ir', !!go); let [x, y] = enBorde(e, p, w, 96, go); if (go) for (let j = 0; j < i; j++) { const o = this.dt[j]; if (o && !o.hidden && o._p && Math.abs(o._p[0] - x) < o._p[2] + w && Math.abs(o._p[1] - y) < 50) y = o._p[1] + 50; } e._p = [x, y, w]; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; } }
+  // Un disco recién comprado. van y hay: cuántos llevas y cuántos existen. ya: alguien del equipo lo puede aprender ahora
+  disco(d, van, hay, ya) { const a = this.g.D.ataques[d.id]; return this.modal(`<div class="fj apr dsc">${icon('disco', TC[d.tipo], 9)}<h2>Disco nuevo: ${a.nombre}</h2><div class="nue">${detalle(this.g, d.id, { tipoGolpe: d.tipo })}</div><p>Es tuyo para siempre: enséñalo las veces que quieras, en todas tus partidas. Está en la mochila, en «Discos». Llevas ${van} de ${hay}.</p>${ya ? '<button class="go" data-v="ya" data-k="1" data-enter>Enseñarlo ahora</button><button class="lnk" data-v="ok" data-k="Escape">Más tarde</button>' : '<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'}</div>`, 0, 'apm'); }
   modal(html, n, cls = '') { return new Promise(res => { const e = E('div', 'modal ' + cls, `<div class="in">${html}</div>`); document.body.append(e); this.hasModal = true; const gana = animaCartas(e), fin = (v, b) => { this.key = null; this.hasModal = false; snd('ui_confirmar'); const ms = gana?.(b) || 180; e.classList.add('out'); setTimeout(() => e.remove(), ms); res(v); }; e.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => fin(b.dataset.v, b); b.onpointerenter = () => snd('ui_mover'); }); this.key = k => { const b = e.querySelector(`[data-k="${k}"]`) || (k === 'Enter' && e.querySelector('[data-enter]')); if (b && !b.disabled) fin(b.dataset.v, b); }; }); }
   // Pedir un nombre. El botón lleva lo escrito, ya limpio, y no se activa hasta que vale. Con volver (el texto de otro botón) se puede echar atrás y devuelve ''; sin él, no se cierra sin poner uno
   nombra({ titulo, texto, valor, dibujo = '', boton, volver }) {

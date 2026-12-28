@@ -8,6 +8,7 @@ import { panelVolumen, nivelSonido } from './volumen.js';
 import { arte, dibujoDe, hayArte, libro, mapa } from './menu-arte.js';
 import { registro, entrada, repasa, marca, filtradas, dexNuevo, PAGINAS } from './umbrario.js';
 import { equipo, mochila, RESUMEN } from './equipo-ui.js';
+import { album } from './discos-ui.js';
 import { signo as mul } from './ficha-ui.js';
 import { abreFichas } from '../editor/en-juego.js';
 import { medalla } from './escenas.js';
@@ -25,7 +26,7 @@ export class Menu {
     this.listo = fetch('roguelike/objetos.json').then(r => r.json()).then(o => { this.obj = o; }).catch(() => { });
     const d = this.dock = document.createElement('div'); d.id = 'dock'; d.innerHTML = SEC.map(([k, n, t]) => `<button data-s="${k}" aria-label="${n}" title="${n}">${arte(k, 2)}<kbd>${t.toUpperCase()}</kbd></button>`).join(''); document.body.append(d);
     d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.open(b.dataset.s); });
-    const b = document.createElement('button'); b.id = 'mn'; b.textContent = 'Menú'; b.onclick = () => this.open(); document.querySelector('#sys')?.prepend(b);
+    const b = document.createElement('button'); b.id = 'mn'; b.textContent = 'Menú'; b.onclick = () => { b.blur(); this.g.run ? this.open() : this.g.ajustes(); }; document.querySelector('#sys')?.prepend(b);
     g.abrirMapa = () => this.open('mapa');
     addEventListener('keydown', e => { if (e.key === 'Tab' && (this.on || this.puede())) e.preventDefault(); });
     addEventListener('resize', () => { if (this.on) { clearTimeout(this.rz); this.rz = setTimeout(() => this.marco(), 80); } });
@@ -78,7 +79,7 @@ export class Menu {
   ir(s) { if (s === this.sec) return; this.sec = s; this.aviso = ''; this.dentro = false; snd('ui_mover', { rate: .8 }); this.marco(); if (this.tec) this.el.querySelector('nav .on')?.focus({ preventScroll: true }); }
   // El juego llama aquí con cada tecla. Devuelve true si el menú se la queda.
   key(k) {
-    if (!this.on) { const s = SEC.find(q => q[2] === k); if ((k === 'Tab' || s) && this.puede()) { this.open(s?.[0]); return true; } return false; }
+    if (!this.on) { const s = SEC.find(q => q[2] === k); if (k === 'Tab' && !this.g.run) { this.g.ajustes(); return true; } if ((k === 'Tab' || s) && this.puede()) { this.open(s?.[0]); return true; } return false; }
     this.tec = true; const S = this.secs, n = S.findIndex(q => q[0] === this.sec), s = S.find(q => q[2] === k); if (k === 'Escape' || k === 'Tab' || k === 'Backspace') this.close(); else if (s) s[0] === this.sec ? this.close() : this.ir(s[0]); else if (k === 'q' || k === 'e') this.ir(S[(n + (k === 'e' ? 1 : S.length - 1)) % S.length][0]); else if (this.hojas && +k >= 1 && +k <= this.hojas.length) this.hojaN(+k - 1); else if (k === 'PageUp' || k === 'PageDown') this.paso(k === 'PageUp' ? -1 : 1); else if (k === ' ') document.activeElement?.closest('#menu') && document.activeElement.click(); else if (k.startsWith('Arrow') || 'wasd'.includes(k)) this.mueve({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' }[k] || k); return true;
   }
   mueve(k) { // foco al botón más cercano en esa dirección
@@ -95,7 +96,7 @@ export class Menu {
   }
   act(a, v, ev) {
     const g = this.g; if (a === 'x') return this.close(); if (a === 'sec') return this.ir(v); if (a === 'mute') return panelVolumen(g).then(() => { if (this.on) this.pinta(); }); if (a === 'ajustes') { this.close(); return g.ajustes(); }
-    if (a === 'usar') return this.usar(this.sel.mochila, +v); if (a === 'cambia') return this.cambia(+v); if (a === 'quitar') return this.equipa(null, g.team[+v]); if (a === 'llevar') { this.sel.mochila = v; this.bolsillo = 'equipar'; this.ir('mochila'); if (this.movil) { this.dentro = true; this.pinta(); } return; } if (a === 'paso') return this.paso(+v); const F = this.dex; if (a === 'viajar') return this.viaja(v); if (['nodo', 'elige', 'reinicia', 'don'].includes(a)) return this.mejora(a, v); if (a === 'editar') { this.close(); return abreFichas(g, v, 'refugio').catch(() => { }); } if (a === 'fuera') this.dentro = false; else if (a === 'vista') this.vista = v; else if (a === 'ver') F.ver = F.ver === v ? 'todas' : v; else if (a === 'orden') F.orden = F.orden === 'num' ? 'abc' : 'num'; else if (a === 'modo') F.modo = F.modo === 'lista' ? 'cuadros' : 'lista'; else if (a === 'abretipos') F.abre = !F.abre; else if (a === 'filtipo') { F.tipo = F.tipo === v ? '' : v; F.abre = false; } else if (a === 'bolsillo') { this.bolsillo = v; this.sel.mochila = null; this.aviso = ''; } else if (a === 'pagina') { this.pagina = v; this.sel.mov = null; } else if (a === 'plano') { const r = ev.currentTarget && this.el.querySelector('.plano canvas').getBoundingClientRect(), id = this.M?.sala((ev.clientX - r.left) / r.width * this.mw, (ev.clientY - r.top) / r.height * this.mh); if (id === undefined) return; this.sel.mapa = id; } else if (a === 'hoja') { this.hoja = v; this.sel.mov = null; } else { this.sel[a] = a === 'equipo' ? +v : v; this.aviso = ''; if (['equipo', 'umbrario', 'mochila'].includes(a)) { this.dentro = true; this.sel.mov = null; } } snd('ui_mover'); this.pinta();
+    if (a === 'usar') return this.usar(this.sel.mochila, +v); if (a === 'ensena') { const id = this.sel.mochila; if (g.battle) return snd('ui_error'); this.close(); return g.usaDisco(id, g.team[+v]); } if (a === 'cambia') return this.cambia(+v); if (a === 'quitar') return this.equipa(null, g.team[+v]); if (a === 'llevar') { this.sel.mochila = v; this.bolsillo = 'equipar'; this.ir('mochila'); if (this.movil) { this.dentro = true; this.pinta(); } return; } if (a === 'paso') return this.paso(+v); const F = this.dex; if (a === 'viajar') return this.viaja(v); if (['nodo', 'elige', 'reinicia', 'don'].includes(a)) return this.mejora(a, v); if (a === 'editar') { this.close(); return abreFichas(g, v, 'refugio').catch(() => { }); } if (a === 'fuera') this.dentro = false; else if (a === 'vista') this.vista = v; else if (a === 'ver') F.ver = F.ver === v ? 'todas' : v; else if (a === 'orden') F.orden = F.orden === 'num' ? 'abc' : 'num'; else if (a === 'modo') F.modo = F.modo === 'lista' ? 'cuadros' : 'lista'; else if (a === 'abretipos') F.abre = !F.abre; else if (a === 'filtipo') { F.tipo = F.tipo === v ? '' : v; F.abre = false; } else if (a === 'bolsillo') { this.bolsillo = v; this.sel.mochila = null; this.aviso = ''; } else if (a === 'pagina') { this.pagina = v; this.sel.mov = null; } else if (a === 'plano') { const r = ev.currentTarget && this.el.querySelector('.plano canvas').getBoundingClientRect(), id = this.M?.sala((ev.clientX - r.left) / r.width * this.mw, (ev.clientY - r.top) / r.height * this.mh); if (id === undefined) return; this.sel.mapa = id; } else if (a === 'hoja') { this.hoja = v; this.sel.mov = null; } else { this.sel[a] = a === 'equipo' ? +v : v; this.aviso = ''; if (['equipo', 'umbrario', 'mochila'].includes(a)) { this.dentro = true; this.sel.mov = null; } } snd('ui_mover'); this.pinta();
   }
   // Gasta caramelos, pone o quita lo desbloqueado, o devuelve los caramelos gastados
   mejora(a, v) {
@@ -164,8 +165,8 @@ export class Menu {
   // Lo que decide si la lista de la izquierda hay que volver a pintarla. Con mil especies, cambiar de una a otra solo mueve la marca
   get listaDe() { const { ver, tipo, modo, orden, abre } = this.dex; return this.sec === 'umbrario' ? [this.vista, ver, tipo, modo, orden, abre].join() : this.sec + this.bolsillo; }
   umbrario() {
-    const g = this.g, tab = `<div class="tb">${[['criaturas', 'Criaturas'], ['tipos', 'Tabla de tipos'], ['diario', 'Diario']].map(([k, n]) => `<button data-a="vista" data-v="${k}" class="${this.vista === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-    if (this.vista !== 'criaturas') { this.listado = ''; return this.vista === 'tipos' ? this.tabla(tab) : this.diario(tab); }
+    const g = this.g, tab = `<div class="tb">${[['criaturas', 'Criaturas'], ['tipos', 'Tabla de tipos'], ['discos', 'Discos'], ['diario', 'Diario']].map(([k, n]) => `<button data-a="vista" data-v="${k}" class="${this.vista === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (this.vista !== 'criaturas') { this.listado = ''; return this.vista === 'discos' ? album(this, tab) : this.vista === 'tipos' ? this.tabla(tab) : this.diario(tab); }
     if (!g.D.criaturas[this.sel.umbrario]) this.sel.umbrario = (this.hub ? g.meta.starters?.[0] : g.prog.base(g.team[0]?.id)) || Object.keys(g.D.criaturas)[0];
     const b = entrada(this), k = this.listaDe; if (this.listado === k && this.el.querySelector('.dxl')) return [null, b]; const a = registro(this, tab); this.listado = k; return [a, b];
   }
