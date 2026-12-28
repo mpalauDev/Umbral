@@ -10,7 +10,9 @@ import { snd } from '../audio/audio.js';
 import { verRecords } from './records.js';
 import { abierta, elegidas, mundoDe } from '../roguelike/iniciales.js';
 import { verTalentos } from './talentos.js';
-import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
+import { SKINS, TRAINER_SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
+
+import { PERSONAJES, actualizaEntrenadores, disponible, progresoPersonaje, seleccionaEntrenador, personajeDe } from '../roguelike/personajes.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
@@ -23,7 +25,7 @@ const coarse = () => matchMedia('(pointer:coarse)').matches;
 /** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. */
 export async function enterHub(g) {
   const m = g.meta, own = id => abierta(g.D, m, id);
-  m.skins ||= []; if (!m.skin || !skinOwned(m, m.skin)) m.skin = 'farolera'; m.starters = elegidas(g.D, m, m.dos ? 2 : 1); if (m.starters.length < 2) m.dos = false;
+  m.skins ||= []; const nuevos = actualizaEntrenadores(m); if (!m.skin || !skinOwned(m, m.skin)) m.skin = m.entrenador; m.starters = elegidas(g.D, m, m.dos ? 2 : 1); if (m.starters.length < 2) m.dos = false; g.save();
   g.mode = 'trans'; g.run = null; g.team = []; g.ui.tip(''); (g.ui.dt || []).forEach((_, i) => g.ui.doorTag(i)); if (g.gfx.wipe > 0) { g.gfx.wipeAt = g.hero.position.clone().setY(1); await g.tween(.3, t => { g.gfx.wipe = 1 - t; }); }
   g.setRoom({ theme: 'jardin', kind: 'hub', exits: [], build: () => buildHub(g) }); wear(g, m.skin); g.gfx.sat = 1.08; g.gfx.dim = g.base = g.lampMul = 1; g.music('exploracion'); document.body.classList.remove('title', 'fight', 'dark'); document.body.classList.add('hub');
   const room = g.room, h = g.hero, root = E('div', 'hubui'), card = E('div', 'hcard'); card.hidden = true; g.ui.root.append(root); document.body.append(card);
@@ -46,12 +48,15 @@ export async function enterHub(g) {
 
   const ST = [
     ...room.peds.map(q => ({ k: 'ped', q, p: q.p, r: 1.75, y: 2.75, name: g.D.criaturas[q.id].nombre, ic: own(q.id) ? g.D.criaturas[q.id].tipos[0] : 'cerradura', c: TC[g.D.criaturas[q.id].tipos[0]], go: () => { if (!own(q.id)) snd('ui_error'); else if (!m.dos) pick(q); } })),
-    { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
+    { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Entrenadores', verb: 'Elegir entrenador', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
     { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
   ];
+  const selector = E('button', 'htrainer'); selector.type = 'button'; root.append(selector);
+  const pintaEntrenador = () => { const p = personajeDe(m.entrenador); selector.innerHTML = `${icon('cambio', p.color, 2)}<span><b>Entrenadores</b><small>${p.nombre} · ${p.pasiva}</small></span>`; };
+  pintaEntrenador(); selector.onclick = () => { if (g.mode === 'explore') { walk = null; g.destino = null; void mirror(true); } };
   for (const s of ST) { s.el = E('button', 'htag'); s.el.style.setProperty('--c', s.c); s.el.onclick = () => { if (g.mode === 'explore') near === s ? s.go() : (g.destino = null, walk = s, route = path(h.position, s.p)); }; root.append(s.el); s.w = s.p; }
   let near = null, walk = null, done, cardOf = ''; const out = new Promise(r => { done = r; }), key = coarse() ? '' : '<kbd>E</kbd>';
 
@@ -70,24 +75,47 @@ export async function enterHub(g) {
   }
 
   // panel lateral con lista: lo usan el espejo y la fragua
-  function panel({ title, sub, items, start = 0, on, act }) {
+  function panel({ title, sub, items, start = 0, on, act, extra, clase = '' }) {
     return new Promise(res => {
-      g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true; let i = start; const e = E('div', 'hpan', `<h2>${title}</h2><p class="sub"></p><div class="ls" role="listbox"></div><p class="tx"></p><button class="go"></button><button class="lnk">Volver${coarse() ? '' : ' (Esc)'}</button>`); document.body.append(e);
+      g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; show(null); root.hidden = true; let i = start; const e = E('div', 'hpan ' + clase, `<h2>${title}</h2><p class="sub"></p><div class="ls" role="listbox"></div><p class="tx"></p><button class="go"></button>${extra ? `<button class="hsecondary">${extra}</button>` : ''}<button class="lnk">Volver${coarse() ? '' : ' (Esc)'}</button>`); document.body.append(e);
       const ls = e.querySelector('.ls'), go = e.querySelector('.go');
       const draw = () => { const L = items(); e.querySelector('.sub').innerHTML = sub(); ls.innerHTML = L.map((x, j) => `<button role="option" aria-selected="${j === i}" class="${j === i ? 'on' : ''} ${x.dim ? 'dim' : ''}">${x.pic}<b>${x.name}</b><i>${x.tag}</i></button>`).join(''); [...ls.children].forEach((b, j) => { b.onclick = () => sel(j); }); const x = L[i]; e.querySelector('.tx').textContent = x.text; go.innerHTML = x.btn; go.disabled = !x.can; ls.children[i].scrollIntoView({ block: 'nearest' }); };
-      const sel = j => { const n = items().length; j = (j + n) % n; if (j === i) return; i = j; snd('ui_mover'); draw(); on?.(i); }, ok = async () => { if (!items()[i].can) { snd('ui_error'); return; } if (await act(i)) fin(); else draw(); }, fin = () => { g.ui.key = null; e.classList.add('out'); setTimeout(() => e.remove(), 180); root.hidden = false; res(); };
-      go.onclick = ok; e.querySelector('.lnk').onclick = () => { snd('ui_cancelar'); fin(); }; g.ui.key = k => { if (['ArrowDown', 'ArrowRight', 's', 'd'].includes(k)) sel(i + 1); else if (['ArrowUp', 'ArrowLeft', 'w', 'a'].includes(k)) sel(i - 1); else if (['Enter', 'e', ' '].includes(k)) ok(); else if (k === 'Escape') { snd('ui_cancelar'); fin(); } }; draw();
+      const sel = j => { const n = items().length; j = (j + n) % n; if (j === i) return; i = j; snd('ui_mover'); draw(); on?.(i); }, ok = async () => { if (e.classList.contains('out') || go.disabled) { snd('ui_error'); return; } if (!items()[i].can) { snd('ui_error'); return; } if (await act(i)) fin(); else draw(); }, fin = (resultado) => { if (e.classList.contains('out')) return; g.ui.key = null; e.classList.add('out'); setTimeout(() => e.remove(), 180); root.hidden = false; res(resultado); };
+      go.onclick = ok; if (extra) e.querySelector('.hsecondary').onclick = () => fin('extra'); e.querySelector('.lnk').onclick = () => { snd('ui_cancelar'); fin(); }; g.ui.key = k => { if (['ArrowDown', 'ArrowRight', 's', 'd'].includes(k)) sel(i + 1); else if (['ArrowUp', 'ArrowLeft', 'w', 'a'].includes(k)) sel(i - 1); else if (['Enter', 'e', ' '].includes(k)) ok(); else if (k === 'Escape') { snd('ui_cancelar'); fin(); } }; draw();
     });
   }
   const price = n => `${icon('ceniza', '#ffc94a', 2)}${n}`;
-  async function mirror() {
-    const spot = V(-H + 2.0, 0, MZ - 1.45), from = h.position.clone(); cam = { p: spot, y: .95, ry: Math.PI * .25 }; walkTo = { a: from, b: spot }; snd('ui_confirmar');
+  async function mirror(directo = false) {
+    if (g.mode !== 'explore') return;
+    const spot = directo ? h.position.clone() : V(-H + 2.0, 0, MZ - 1.45), from = h.position.clone();
+    cam = { p: spot, y: 1.05, ry: Math.PI * .25 }; walkTo = { a: from, b: spot }; snd('ui_confirmar');
     const fx = () => { g.fx.burst(h.position.clone().setY(1), 22, 'vinculo', 2.2, { g: -1, l: .7 }); g.fx.ring(h.position, 1.2, 'vinculo'); h.material.uniforms.uFlash.value = .9; g.heroCast = 1; setTimeout(() => { g.heroCast = 0; }, 260); cam.ry += TAU; };
-    await panel({ title: 'Skins', sub: () => `${SKINS.filter(s => skinOwned(m, s.id)).length} de ${SKINS.length} tuyas <span>${price(m.ceniza)}</span>`, start: Math.max(0, SKINS.findIndex(s => s.id === m.skin)),
-      items: () => SKINS.map(s => { const o = skinOwned(m, s.id), w = s.id === m.skin; return { name: s.nombre, dim: !o, pic: `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`, tag: w ? 'Puesta' : o ? 'Tuya' : s.requiere ? 'Bloqueada' : price(s.coste), text: s.texto, btn: w ? 'La llevas puesta' : o ? 'Ponérmela' : s.requiere ? s.falta : `Comprar por ${s.coste}`, can: !w && (o || (!s.requiere && m.ceniza >= s.coste)) }; }),
-      on: i => { wear(g, SKINS[i].id); rf.geometry = h.geometry; fx(); snd('cambio', { gain: .5 }); },
-      act: i => { const s = SKINS[i], had = skinOwned(m, s.id); if (!had) { m.ceniza -= s.coste; m.skins.push(s.id); bag(); } m.skin = s.id; g.save(); snd(had ? 'ui_confirmar' : 'reliquia'); wear(g, s.id); rf.geometry = h.geometry; fx(); return had; } });
-    wear(g, m.skin); rf.geometry = h.geometry; cam = null; walkTo = null; g.mode = 'explore';
+    const muestra = id => { wear(g, id); rf.geometry = h.geometry; fx(); };
+    const swatch = s => `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`;
+    muestra(m.entrenador);
+    const resultado = await panel({ title: 'Elige entrenador', clase: 'hpersonajes', extra: 'Aspectos clásicos',
+      sub: () => `${PERSONAJES.filter(p => disponible(m,p.id)).length} / ${PERSONAJES.length} desbloqueados`, start: Math.max(0, PERSONAJES.findIndex(p => p.id === m.entrenador)),
+      items: () => PERSONAJES.map(p => {
+        const o = disponible(m,p.id), elegido = p.id === m.entrenador, w = elegido && m.skin === p.id, skin = TRAINER_SKINS.find(s => s.id === p.id);
+        const progreso = p.pide ? Math.min(p.pide.n, progresoPersonaje(m, p.pide.tipo)) : 0;
+        return { name: p.nombre, dim: !o, pic: swatch(skin), tag: elegido ? 'Elegido' : o ? 'Disponible' : `🔒 ${progreso}/${p.pide.n}`,
+          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')'}`,
+          btn: w ? 'Entrenador seleccionado' : o ? (elegido ? 'Restaurar aspecto' : 'Elegir entrenador') : p.pide.texto, can: o && !w };
+      }),
+      on: i => { muestra(PERSONAJES[i].id); snd('cambio', { gain: .5 }); },
+      act: i => { if (!seleccionaEntrenador(m, PERSONAJES[i].id)) return false; g.save(); pintaEntrenador(); snd('ui_confirmar'); muestra(m.skin); return true; }
+    });
+    if (resultado === 'extra') {
+      // Los aspectos que ya tenías siguen disponibles, sin modificar la pasiva elegida.
+      const elegidos = [{ id: m.entrenador, nombre: 'Aspecto del entrenador', texto: 'Vuelve a su diseño original.', muestra: TRAINER_SKINS.find(s => s.id === m.entrenador).muestra }, ...SKINS];
+      muestra(m.skin);
+      await panel({ title: 'Aspectos clásicos', sub: () => `Solo modifican la apariencia <span>${price(m.ceniza)}</span>`, start: Math.max(0, elegidos.findIndex(s => s.id === m.skin)),
+        items: () => elegidos.map(s => { const o = skinOwned(m,s.id), w = m.skin === s.id; return { name:s.nombre, dim:!o, pic:swatch(s), tag:w?'Puesto':o?'Tuyo':s.requiere?'Bloqueado':price(s.coste), text:s.texto, btn:w?'Lo llevas puesto':o?'Equipar aspecto':s.requiere?s.falta:`Comprar por ${s.coste}`, can:!w&&(o||(!s.requiere&&m.ceniza>=s.coste)) }; }),
+        on: i => muestra(elegidos[i].id),
+        act: i => { const s = elegidos[i]; if (!skinOwned(m,s.id)) { m.ceniza -= s.coste; m.skins.push(s.id); bag(); } m.skin = s.id; g.save(); muestra(m.skin); snd('ui_confirmar'); return true; }
+      });
+    }
+    wear(g, m.skin); rf.geometry = h.geometry; cam = null; walkTo = null; g.mode = 'explore'; pintaEntrenador();
   }
   // Lo que hay que hacer antes de poder comprar una mejora; '' si ya se puede
   const falta = p => p.llegar && (m.marca?.planta || 0) < p.llegar ? `Llega a la planta ${p.llegar}` : p.fin && !m.mundos?.[p.fin]?.fin ? `Antes, termina ${g.D.mundos.find(w => w.id === p.fin)?.nombre ?? 'el mapa anterior'}` : '';
@@ -119,7 +147,7 @@ export async function enterHub(g) {
   // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
   const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (near.k === 'ped' && m.dos && (k === '1' || k === '2')) { e.stopImmediatePropagation(); pick(near.q, k - 1); return; } if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
   g.swipe = () => { if (g.mode === 'explore' && near && (near.k !== 'door' || coarse())) near.go(); else Object.getPrototypeOf(g).swipe.call(g); };
-  let cam = null, walkTo = null, hang = -1, idle = SKINS.map(s => s.id), it = 0;
+  let cam = null, walkTo = null, hang = -1, idle = [...TRAINER_SKINS, ...SKINS].map(s => s.id), it = 0;
   const kill = () => { pal?.dispose(); pal = null; };
   room.off = () => { removeEventListener('keydown', onKey, true); delete g.swipe; act.textContent = actT; root.remove(); card.remove(); document.body.classList.remove('hub'); rf.visible = false; h.material.uniforms.uFlash.value = 0; g.heroCast = 0; for (const q of room.peds) if (q.a) { q.a.dispose(); q.a = null; } room.off = null; kill(); };
   room.tick = dt => {
@@ -147,6 +175,7 @@ export async function enterHub(g) {
     if ((it += dt) > .5 && idle.length && g.heroSpd === 0) { it = 0; const id = idle.shift(); if (!skinReady(id)) skinGeo(h, id); }
   };
   g.gfx.target.copy(h.position).addScaledVector(BACK, 1.3); g.gfx.zoom = g.gfx.zE; room.tick(0); g.ui.room('Antes de bajar', 'El Refugio'); g.gfx.wipeAt = h.position.clone().setY(1); await g.tween(.42, t => { g.gfx.wipe = t; }); g.gfx.wipeAt = null; g.mode = 'explore';
+  if (nuevos.length) g.ui.banner(nuevos.map(p => p.nombre).join(', '), 'Nuevo entrenador disponible', 'luz', true);
   if (!m.hub) { m.hub = 1; g.save(); g.ui.tip(coarse() ? 'Toca «Mazmorra» para bajar. También puedes tocar el suelo o mantener el dedo para caminar.' : '<kbd>WASD</kbd> o clic para moverte, <kbd>E</kbd> para usar lo que tengas delante'); g.wait(7).then(() => { if (g.room === room) g.ui.tip(''); }); }
   return out;
 }
