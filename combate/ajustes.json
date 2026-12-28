@@ -171,23 +171,23 @@
   }
  },
  "captura": {
-  "farolesIniciales": 3,
-  "base": {
-   "comun": 20,
-   "rara": 10
+  "bolasIniciales": {
+   "bola_1": 5
   },
-  "porPuntoDeVida": 0.75,
-  "bonusEstado": 15,
-  "tope": 95,
+  "base": {
+   "comun": 5,
+   "rara": 3
+  },
+  "porPuntoDeVida": {
+   "comun": 0.35,
+   "rara": 0.2
+  },
+  "bonusEstado": 10,
+  "tope": 90,
   "vidaAlUnirse": 0.5,
   "equipoMax": 6,
   "equipoPorJugador": 3,
   "bonusRepetida": 0.15,
-  "ultimaLuz": {
-   "comun": 40,
-   "rara": 25
-  },
-  "farolesPorRonda": 1,
   "pesoSalvaje": {
    "comun": 3,
    "rara": 1

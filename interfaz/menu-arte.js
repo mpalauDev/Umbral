@@ -11,6 +11,10 @@ const S = {
   mejoras: '.....yyyy.....|...yyOOOOyy...|..yOaaaaaaOy..|.yOawaaaaCCOy.|.yOwaaaaCCCOy.|yOaaaaaaCCCcOy|yOaaaaaCCCccOy|yOaaaaCCCcccOy|yOCaaCCCccccOy|.yOCCCCccccOy.|.yOCCCcccccOy.|..yOCcccccOy..|...yyOOOOyy...|.....yyyy.....',
   umbrario: '.PPPPPPPPPPP..|PvvvvvvvvvvPN.|PvPPPPPPPPPPNN|PvPPyyyyyPPPNN|PvPyYYYYYyPPNN|PvyYYkkkYYyPNN|PvyYYkwkYYyPNN|PvyYYkkkYYyPNN|PvPyYYYYYyPPNN|PvPPyyyyyPPPNN|PvPPPPPPPPPPNN|pPPPPPPPPPPpNN|pNNNNNNNNNNNNn|.pppppppppppp.',
   farol: '.....tttt.....|....S....S....|.....StTS.....|...SSttTTSS...|..SStttttSSs..|...saaaaaas...|...tCawwaCt...|...tCawwaCt...|...tCawwaCt...|...tcCaaCct...|...tccCCcct...|..SStttttSSs..|..sSSSSSSSSs..',
+  bola_1: '.....nnnn.....|...nnnnnnnn...|..nnnnnnnnnn..|.nnNNNnnnnnBB.|.nnNNNnnnnBBy.|nnnnnnnnnByyyy|nnnnnnnnyyyBBb|nnnnnYyyyBBBbb|nnnYYYyBBBBbbb|.YYYYBBBBBbbb.|.YnnBBBBBbbbb.|..nBBBBBbbbb..|...BBBBbbbb...|.....Bbbb.....',
+  bola_2: '.....OOOO.....|...OOOOOOOO...|..OOOOOOOOOO..|.OOYYYOOOOOoo.|.OOYYYOOOOooa.|OOOOOOOOOoaaaa|OOOOOOOOaaaoor|OOOOOwaaaooorr|OOOwwwaoooorrr|.wwwwooooorrr.|.wOOooooorrrr.|..Oooooorrrr..|...oooorrrr...|.....orrr.....',
+  bola_3: '.....TTTT.....|...TTTTTTTT...|..TTTTTTTTaa..|.TTwwwTTaaaat.|.TTwwwaaaTttt.|TTTTaaaTTttttt|TaaaaTTwwtttta|aaaTTTwwtttaaa|aTTTTTwttaaass|.TTTTtaaaasss.|.TTTaaaatssss.|..aaatttssss..|...ttttssss...|.....tsss.....',
+  bola_4: '.....YYYY.....|...YYYYYYYY...|..YYYYYYYYYY..|.YYwwwvvYYYyy.|.YYwwwvvYYyyy.|YYYYYvvvvyyyyy|YYYvvvwwvvvyyO|YYYvvvwwvvvyOO|YYYYYvvvvyyOOO|.YYYYyvvyyOOO.|.YYYyyvvyOOOO.|..YyyyyyOOOO..|...yyyyOOOO...|.....yOOO.....',
   ceniza: '..............|..............|..............|......tT......|.....tTTt.....|....tTTTSt....|...tTTtttSS...|..ttTtttSSSs..|.tTttOttSSSSs.|ttttOyOtSSSsss|sSSSsOsSSSssss|.ssssssssssss.',
   unguento: '...BBBBBBBB...|..BNnnnnnnBb..|..BBBBBBBBBb..|...tttttttt...|..tTlllllGGt..|.tTlllllGGGSt.|.tTlYlllGGGSt.|.tTllllGGGgSt.|.tlNNNNNNNNSt.|.tlNNgGgNNNSt.|.tlNNNgNNNNSt.|.tlNNNNNNNNSt.|..tGGGGGgggt..|...tttttttt...',
   mecha: '.......y......|......yY......|......OYy.....|.....OyYO.....|.....oOOo.....|......NN......|......Nn......|...NNNNnnn....|..NNnnnnnnB...|.NNnNNNNnnnB..|.NnNNnnnNnnB..|.NnnnnnnnnnB..|..BnnnnnnBB...|...BBBBBBB....',
@@ -29,7 +33,7 @@ const S = {
   vitrina: '..yyyyyyyyyy..|..yaaaaaaaay..|..yawaaaaaay..|..yaaaeeaaay..|..yaaeEEeaay..|..yaaeEEeaay..|..yaaaeeaaay..|..yaaaaaaaCy..|..yyyyyyyyyy..|.BBnnnnnnnnBB.|.BnnnnnnnnnnB.|.Bbbbbbbbbbbb.',
   jefe: '.....tttt.....|...ttttttTt...|..tttttttTTt..|.SttttttttTtt.|.SttttttttTtt.|.StkkkttkkkTt.|.StkRkttkRkTt.|.StkkkttkkktS.|..SttttttttS..|...SttkkttS...|...SkttttkS...|...StktktkS...|....SSSSSS....'
 };
-S.farol_de_repuesto = S.farol_extra = S.farol; S.volver_a_elegir = S.relevo; S.reliquia_inicial = S.mejoras; S.pulso_firme = S.umbrario;
+S.farol_de_repuesto = S.farol_extra = S.bola_2; S.volver_a_elegir = S.relevo; S.reliquia_inicial = S.mejoras; S.pulso_firme = S.umbrario;
 const memo = {};
 // Iconos que trae un mod (iconos/<id>.png): mandan sobre los dibujados aquí
 const suyos = {}; export const registraArte = L => Object.assign(suyos, L);

@@ -22,6 +22,8 @@ export async function leeCarpeta(id, lee = leeWeb) {
 export async function presta(p, lee, reglas) {
   const T = { ...p.tablas }; for (const a of OPCIONALES) if (tablasDe(a).every(t => !T[t]?.length)) { let o = null; try { o = await lee(`paquetes/${POR_DEFECTO}/${a}.json`); } catch { /* sin ellos */ } for (const t of tablasDe(a)) if (o?.[t]) T[t] = o[t]; }
   if (T.items !== p.tablas.items) { const hay = new Set(T.status_conditions.map(e => e.id)), solo = o => Array.isArray(o.cures) ? { ...o, cures: o.cures.filter(e => hay.has(e)) } : o; T.items = T.items.map(solo).filter((o, i, L) => !(L[i].cures && !L[i].cures.length)); const malos = new Set(valida({ manifest: p.manifest, tablas: T }, { reglas }).filter(a => a.nivel === 'error' && a.tabla === 'items').map(a => a.id)); T.items = T.items.filter(o => !malos.has(o.id)); }
+  // Un catálogo con objetos propios pero sin bolas usa las del juego: sin ellas no se podría capturar
+  if (!T.items.some(o => o.capture_power > 0 || o.capture_always)) { let o = null; try { o = await lee(`paquetes/${POR_DEFECTO}/items.json`); } catch { /* sin ellas */ } const hay = new Set(T.items.map(q => q.id)); T.items = [...T.items, ...(o?.items ?? []).filter(q => q.capture_power > 0 && !hay.has(q.id))]; }
   return T;
 }
 export function revisa(p, reglas) { const L = [...p.avisos ?? [], ...valida(p, { reglas })]; if (!hayErrores(L)) L.push(...validaJuego(p.juego, p.tablas)); return L; }

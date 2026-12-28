@@ -1,11 +1,11 @@
 {
- "nota": "Habilidades del personaje. Se consiguen al vencer por primera vez al jefe de la planta que dice 'planta' y se conservan entre partidas. efecto: rompe_rocas abre a golpes los pasos con rocas y las rejas que solo se abren desde el otro lado; velocidad multiplica lo rápido que caminas por 'valor'; revela enseña en el mapa todas las salas del piso y qué hay en ellas; quema_zarzas abre los pasos con zarzas; llave_por_planta da 'valor' llaves al empezar cada planta; abre_sellos abre los sellos de luz sin gastar farol.",
+ "nota": "Habilidades del personaje. Se consiguen al vencer por primera vez al jefe de la planta que dice 'planta' y se conservan entre partidas. efecto: rompe_rocas abre a golpes los pasos con rocas y las rejas que solo se abren desde el otro lado; velocidad multiplica lo rápido que caminas por 'valor'; revela enseña en el mapa todas las salas del piso y qué hay en ellas; quema_zarzas abre los pasos con zarzas; llave_por_planta da 'valor' llaves al empezar cada planta; abre_sellos abre los sellos de luz sin gastar bola.",
  "lista": [
   {"id": "rompemuros", "nombre": "Rompemuros", "texto": "Tu farol abre a golpes los pasos bloqueados con rocas y las rejas de los atajos", "planta": 1, "efecto": "rompe_rocas", "icono": "piedra"},
   {"id": "zancada", "nombre": "Zancada", "texto": "Caminas un 35% más deprisa por toda la mazmorra", "planta": 2, "efecto": "velocidad", "valor": 1.35, "icono": "cambio"},
   {"id": "vista_de_cueva", "nombre": "Vista de cueva", "texto": "Al llegar a una planta ya sabes dónde está cada sala y qué hay dentro", "planta": 3, "efecto": "revela", "icono": "ojo"},
   {"id": "quemazarzas", "nombre": "Quemazarzas", "texto": "Tu farol prende las zarzas que cierran algunos atajos", "planta": 4, "efecto": "quema_zarzas", "icono": "fuego"},
   {"id": "manojo", "nombre": "Manojo de llaves", "texto": "Empiezas cada planta con una llave más", "planta": 5, "efecto": "llave_por_planta", "valor": 1, "icono": "llave"},
-  {"id": "voz_de_luz", "nombre": "Voz de luz", "texto": "Los sellos se abren ante ti sin gastar un farol", "planta": 6, "efecto": "abre_sellos", "icono": "luz"}
+  {"id": "voz_de_luz", "nombre": "Voz de luz", "texto": "Los sellos se abren ante ti sin gastar una bola", "planta": 6, "efecto": "abre_sellos", "icono": "luz"}
  ]
 }

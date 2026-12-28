@@ -7,7 +7,7 @@ import { hero } from '../render/models.js';
 import { Actor, loadTrainer, necesita, registra } from '../criaturas/actor.js';
 import { Battle } from '../combate/battle.js';
 import { registraAnimaciones } from '../combate/animaciones.js';
-import { registraTipos } from '../interfaz/icons.js';
+import { PROPIOS, registraTipos } from '../interfaz/icons.js';
 import { POR_DEFECTO } from '../contenido/cargador.js';
 import { UI, textos, deQuien } from '../interfaz/ui.js';
 import { cargarDatos } from './datos.js';
@@ -23,6 +23,7 @@ import { Menu } from '../interfaz/menu.js';
 import { Mazmorra } from '../roguelike/mazmorra.js';
 import { Crecer } from '../roguelike/crecer.js';
 import { Farol } from '../roguelike/farol.js';
+import { deSalida } from '../roguelike/bolas.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { ponMarca } from '../roguelike/lances.js';
 import { Progreso } from '../criaturas/progreso.js';
@@ -44,7 +45,7 @@ class Game {
   async boot() {
     const bar = k => { $('#ld i').style.width = k * 100 + '%'; };
     this.gfx = new Gfx($('#c')); this.fx = new Fx(this.gfx); addEventListener('resize', () => this.gfx.resize());
-    const { D, fichas: T, mejoras: R, mods, antiguos, iconos, catalogo } = await cargarDatos(); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
+    const { D, fichas: T, mejoras: R, mods, antiguos, iconos, catalogo } = await cargarDatos(); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); if (iconos[D.bolas[0]?.id]) PROPIOS.bola = iconos[D.bolas[0].id]; registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
     // Cada catálogo tiene su partida guardada; la de siempre sigue donde estaba
     this.clave = catalogo.id === POR_DEFECTO ? 'umbral' : 'umbral:' + catalogo.id; this.leeMeta(); this.cambiaNombres(antiguos); registra(D, catalogo.recursos, `paquetes/${catalogo.id}/`, this.meta.variantes); registraAnimaciones(catalogo.recursos, D); textos(D); bar(.2);
     this.D = D; this.R = R.reliquias.lista.filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
@@ -100,7 +101,7 @@ class Game {
   // planta: en cuál empieza. Más abajo de la primera, el equipo baja con el nivel, las reliquias y las mechas de quien ha llegado andando (piso.bajada en partida.json)
   async newRun(sts = this.D.reparto.porDefecto, planta = 0) {
     this.cierraAMedias(); const B = this.D.piso.bajada, ventaja = planta * B.nivelPorPlanta;
-    const b = this.meta.buy, K = this.D.captura; this.run = { i: 0, wins: 0, vencidos: 0, faroles: K.farolesIniciales + (b.includes('farol_extra') ? 1 : 0) + (planta ? B.faroles : 0), llaves: this.D.piso.llaves.salida + (b.includes('llave_inicial') ? 1 : 0), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: 0, first: true, dos: !!this.meta.dos && sts.length > 1, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], reroll: b.includes('volver_a_elegir') }; this.rnd = rng(this.run.seed);
+    const b = this.meta.buy, K = this.D.captura; this.run = null; const ayuda = this.punteria(); this.run = { i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + (b.includes('llave_inicial') ? 1 : 0), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: 0, first: true, dos: !!this.meta.dos && sts.length > 1, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], reroll: b.includes('volver_a_elegir') }; this.rnd = rng(this.run.seed);
     this.run.sts = sts; this.menu.empezar();
     this.team = sts.map((id, j) => { const c = this.mio(ventaja ? this.formaAqui(id, 1 + ventaja) : id, 1 + ventaja); if (this.run.dos) c.j = j; return c; }); this.active = 0; this.luzFarol(); for (let i = 0; i < (b.includes('reliquia_inicial') ? 1 : 0) + (planta ? B.reliquias : 0); i++) await this.relic('Reliquia de salida'); for (let i = 0; i < (b.includes('mecha_inicial') ? 1 : 0) + (planta ? B.mechas : 0); i++) await this.eligeMecha('Mecha de salida');
     await this.bajar();
@@ -127,7 +128,7 @@ class Game {
   // Cómo va la partida: [[nombre, valor]]. Las cuatro primeras son las que enseña el cartel de cada planta
   estadisticas() {
     const R = this.run, [van, hay] = this.salasVistas(), n = this.team.length, q = this.meta.marca;
-    return [['Combates ganados', R.wins], ['Rivales vencidos', R.vencidos], ['Capturas', R.caught], ['Reliquias', R.rel.length], ['Mechas', Object.values(R.pod).reduce((a, b) => a + b, 0)], ['Atajos abiertos', R.atajos], ['Secretos encontrados', R.secretos], ['Salas de esta planta', `${van} de ${hay}`], ['Planta', `${R.planta + 1} de ${this.D.plantas.length}`], ['Nivel de tu equipo', n ? Math.round(this.team.reduce((s, c) => s + c.nivel, 0) / n * 10) / 10 : 0].map((v, i) => i ? String(v).replace('.', ',') : v), ['Nivel de los rivales', this.nivelSala()], ...(R.sombra ? [['Sombra', R.sombra]] : []), ...(this.augurio() ? [['Augurio', this.augurio().nombre]] : []), ['Faroles', R.faroles], ['Llaves', R.llaves], ['Ceniza', R.ceniza], ...(q ? [['Tu mejor partida', `Planta ${q.planta}, ${q.wins} combates`]] : [])];
+    return [['Combates ganados', R.wins], ['Rivales vencidos', R.vencidos], ['Capturas', R.caught], ['Reliquias', R.rel.length], ['Mechas', Object.values(R.pod).reduce((a, b) => a + b, 0)], ['Atajos abiertos', R.atajos], ['Secretos encontrados', R.secretos], ['Salas de esta planta', `${van} de ${hay}`], ['Planta', `${R.planta + 1} de ${this.D.plantas.length}`], ['Nivel de tu equipo', n ? Math.round(this.team.reduce((s, c) => s + c.nivel, 0) / n * 10) / 10 : 0].map((v, i) => i ? String(v).replace('.', ',') : v), ['Nivel de los rivales', this.nivelSala()], ...(R.sombra ? [['Sombra', R.sombra]] : []), ...(this.augurio() ? [['Augurio', this.augurio().nombre]] : []), ['Bolas', this.cuantasBolas], ['Llaves', R.llaves], ['Ceniza', R.ceniza], ...(q ? [['Tu mejor partida', `Planta ${q.planta}, ${q.wins} combates`]] : [])];
   }
   // Planta en la que estás (roguelike/plantas.json)
   get planta() { return this.D.plantas[this.run?.planta || 0]; }
@@ -135,7 +136,7 @@ class Game {
   async fight(ambush) {
     if (this.mode !== 'explore' || !this.foe) return; this.sinEtiquetas(); this.mode = 'battle'; this.ui.tip(''); const T = this.foeT, tr = this.tr, info = tr && this.T[this.room.spec.tr], boss = T[0].jefe; for (const t of [...this.team, ...T]) this.M.entrar(this.M.recarga(t)); const duro = boss || this.room.spec.tr === 'capitan';
     // Lo que el farol hace antes de empezar
-    { const menos = (1 - this.mecha('vida_rival') / 100) * (duro && this.has('vela_de_vigilia') ? .88 : 1), mas = duro ? this.mecha('carga_dura') : 0, facil = this.mecha('captura'); for (const c of T) { if (menos < 1) c.vida = Math.max(1, Math.round(c.vida * menos)); if (facil) c.facil = facil; } if (mas) for (const c of this.team) c.carga = Math.min(this.D.combate.cargaMax, c.carga + mas); }
+    { const menos = (1 - this.mecha('vida_rival') / 100) * (duro && this.has('vela_de_vigilia') ? .88 : 1), mas = duro ? this.mecha('carga_dura') : 0, facil = this.punteria().puntos; for (const c of T) { if (menos < 1) c.vida = Math.max(1, Math.round(c.vida * menos)); if (facil) c.facil = facil; } if (mas) for (const c of this.team) c.carga = Math.min(this.D.combate.cargaMax, c.carga + mas); }
     this.preparaEquipo(T);
     if (!tr && !boss && this.nuevas?.length) { await necesita(this.nuevas); await this.ui.primera(this.nuevas.map(id => ({ id })), 'vista'); } this.nuevas = null;
     if (tr) { tr.pose('manda'); this.foes = T.slice(0, 2).map((c, i) => { const a = this.spawnAct(c.id); a.pos.copy(tr.pos).addScaledVector(RIGHT, i ? .5 : -.5); a.squash(.5, 1.6); a.flash = 1; return a; }); snd('cambio'); }
@@ -156,11 +157,11 @@ class Game {
   async relic(title, cuantas = 3) {
     const R = this.run, lock = this.meta.buy.includes('vitrina') ? [] : this.P.lista.find(p => p.id === 'vitrina').desbloquea, at = new Set(this.team.flatMap(c => c.ataques)), B = this.D.piso.botin.lista;
     const pool = () => { const L = this.rnd.shuffle(this.R.filter(r => !R.rel.includes(r.id) && !lock.includes(r.id) && (!r.soloSi || at.has(r.soloSi)))).slice(0, cuantas); return [...L, ...this.rnd.shuffle(B)].slice(0, 3); }; let L = pool(); snd('reliquia', { gain: .5 }); let v = await this.ui.relics(L, title, R.reroll); if (v === 'reroll') { R.reroll = false; L = pool(); v = await this.ui.relics(L, title); }
-    const bo = B.find(q => q.id === v); if (bo) return this.daBotin(bo); const r = this.R.find(q => q.id === v); R.rel.push(v); if (r.ruta) R.mods[r.ruta] = r.valor; else R.mods[r.efecto] = true; if (v === 'farol_de_repuesto') R.faroles++; if (v === 'llavero_viejo') this.daLlaves(1, this.hero.position); snd('reliquia'); this.fx.burst(this.hero.position.clone().setY(1.2), 40, 'luz', 3.5, { up: 1 }); this.fx.ring(this.hero.position, 2, 'luz'); this.ui.hud();
+    const bo = B.find(q => q.id === v); if (bo) return this.daBotin(bo); const r = this.R.find(q => q.id === v); R.rel.push(v); if (r.ruta) R.mods[r.ruta] = r.valor; else R.mods[r.efecto] = true; if (v === 'farol_de_repuesto') this.daBolas(3, this.hero.position); if (v === 'llavero_viejo') this.daLlaves(1, this.hero.position); snd('reliquia'); this.fx.burst(this.hero.position.clone().setY(1.2), 40, 'luz', 3.5, { up: 1 }); this.fx.ring(this.hero.position, 2, 'luz'); this.ui.hud();
   }
   // K: qué lleva dentro (piso.cofres en partida.json)
   async openChest(c, l, K) {
-    this.mode = 'choice'; snd('cofre'); await this.tween(.4, t => { c.lid.rotation.x = -1.9 * easeOut(t); l.base = 1.2 + 2.5 * t; }); const p = c.g.position; this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); await this.wait(.3); this.daFaroles(K.faroles, p); if (K.ceniza) this.gana(K.ceniza, p); if (K.objeto) this.item('tesoro', p); await this.wait(.35);
+    this.mode = 'choice'; snd('cofre'); await this.tween(.4, t => { c.lid.rotation.x = -1.9 * easeOut(t); l.base = 1.2 + 2.5 * t; }); const p = c.g.position; this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); await this.wait(.3); this.daBolas(K.bolas, p); if (K.ceniza) this.gana(K.ceniza, p); if (K.objeto) this.item('tesoro', p); await this.wait(.35);
     if (K.reliquia) await this.relic(`Dentro: ${K.nombre.toLowerCase()}`); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); this.open();
   }
   async rest(p) { this.mode = 'choice'; for (let i = 0; i < 3; i++) { this.fx.ring(p, 2 + i, 'fuego', .5); this.fx.flame(p.clone().setY(.4), .8, 30, 'fuego', 1.6); await this.wait(.16); } this.cura(this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera); this.gana(this.P.ganancia.porSalaSuperada); await this.wait(.4); this.open(); }
@@ -193,7 +194,12 @@ class Game {
   swipe() { if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(.9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && !this.clear && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
   smash(j) { j.on = false; j.m.visible = false; const p = V(j.x, .3, j.z); this.fx.burst(p, 26, 'fuego', 3, { l: .8, x: { r0: .55, r1: .9, add: 0 } }); this.fx.dust(p, 8); snd('jarra'); if (this.run && !this.room.rolled) { this.room.rolled = true; this.item('vasijas', p); } if (this.run && !this.room.llave) { this.room.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); } if (this.run && Math.random() < (this.has('saco_hondo') ? 1 : .55)) { const saco = this.has('saco_hondo'), h = this.hero.position; this.gana(saco ? 2 : 1, p); for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); } }
   lampPos() { const v = new THREE.Vector3(); this.hero.B.lamp.getWorldPosition(v); return v.setY(v.y - .25); }
-  lanternMesh() { if (!this.lm) { const mk = (w, h, y, c, e) => { const g = new THREE.BoxGeometry(w, h, w), n = g.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set([...hex(c), e], i * 4); g.setAttribute('acol', new THREE.BufferAttribute(a, 4)); return new THREE.Mesh(g, this.hero.material.clone()); }; this.lm = new THREE.Group(); this.lm.add(mk(.42, .1, .3, 0x3a2030, 0), mk(.32, .5, 0, 0x8af0dc, 1), mk(.16, .52, 0, 0xffffff, 1), mk(.44, .1, -.28, 0x3a2030, 0)); } return this.lm; }
+// La bola que se lanza, con los tres colores de su ficha: arriba, franja inclinada y abajo
+  bolaMesh(id) {
+    const K = this.bola(id).colores.map(c => hex(parseInt(c.slice(1), 16))), g = new THREE.IcosahedronGeometry(.31, 3), q = g.attributes.position, a = new Float32Array(q.count * 4);
+    for (let i = 0; i < q.count; i += 3) { const y = (q.getY(i) + q.getY(i + 1) + q.getY(i + 2)) / 3, x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, h = y + x * .45, f = Math.abs(h) < .065 ? 1 : h > 0 ? 0 : 2; for (let j = i; j < i + 3; j++) a.set([...K[f], f === 1 ? .8 : .45], j * 4); }
+    g.setAttribute('acol', new THREE.BufferAttribute(a, 4)); const m = new THREE.Mesh(g, this.hero.material.clone()), G = new THREE.Group(); G.add(m); return G;
+  }
 
   // Camina solo hasta this.destino: { p } es un punto del suelo; { sala, enlace }, la sala que hay tras esa puerta. Devuelve la dirección, o null si ya ha llegado
   haciaDestino(dt) {

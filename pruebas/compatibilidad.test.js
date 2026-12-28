@@ -6,7 +6,7 @@ import { crearMotor as motorAntiguo } from './legado/reglas.js';
 import { prepara } from './legado/progreso.js';
 import { abreLegado, montar, legado, azar } from './util.js';
 
-const p = await abreLegado(), N = montar(p);
+const p = await abreLegado(), N = montar(p); N.captura = legado('ajustes.json').captura; // los porcentajes de captura han cambiado; la cuenta con una bola normal, no
 const A = { ...legado('ajustes.json'), tipos: legado('tipos.json'), ataques: legado('ataques.json'), habilidades: legado('habilidades.json') };
 A.criaturas = Object.fromEntries(legado('bestiario.json').filter(b => b.estado === 'lista').map(({ id, clave, ...c }) => [clave, { ...c, num: id }])); prepara(A.criaturas);
 const relevantes = ['id', 'nivel', 'tipos', 'tipoGolpe', 'habilidad', 'vidaMax', 'vida', 'atk', 'def', 'ate', 'dfe', 'vel', 'carga', 'esquiva', 'muro', 'muroRondas', 'apoyos', 'racha', 'tormenta', 'ultimo', 'bloqueo', 'bloqueoRondas', 'aguantado'];
@@ -45,7 +45,7 @@ test('3.000 combates con las mismas tiradas: cada golpe, estado y elección de l
       const acc = (L, I) => [...mios.map(m => ({ c: L[0][m.i], ataque: m.ataque, objetivo: m.objetivo })), ...I.map((q, i) => q && { c: L[1][i], ...q }).filter(Boolean)];
       const ea = MA.ronda(...ba.lados, acc(ba.lados, ia), ba.campo), eb = MN.ronda(...bn.lados, acc(bn.lados, ib), bn.campo);
       assert.deepEqual(eb.map(suceso), ea.map(suceso), `combate ${n}, ronda ${r}`); assert.deepEqual(b.map(foto), a.map(foto), `criaturas, combate ${n}, ronda ${r}`); assert.deepEqual(bn.campo, ba.campo);
-      for (const e of ea) if (e.ataque) vistos.add(e.ataque); a.forEach(c => usadas.add(c.habilidad)); for (const i of [2, 3]) assert.equal(MN.probCaptura(b[i], bn.campo), MA.probCaptura(a[i], ba.campo));
+      for (const e of ea) if (e.ataque) vistos.add(e.ataque); a.forEach(c => usadas.add(c.habilidad)); for (const i of [2, 3]) if (a[i].vida > 0) assert.equal(MN.probCaptura(b[i], bn.campo), MA.probCaptura(a[i], ba.campo));
     }
     assert.equal(rn(), ra(), 'las dos versiones han hecho el mismo número de tiradas');
   }

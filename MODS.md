@@ -114,7 +114,7 @@ Las criaturas de la base son `bicho_001` a `bicho_1000`. **Conserva esos `id`** 
 ```
 - `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes.
 - `basic_type_id`: el tipo de su Golpe. `floats`: flota.
-- `capture_rate`, `capture_rate_low`, `last_light_rate`: probabilidad de captura de 0 a 100 con casi toda la vida, con casi nada y tras vencerla. Vacío, la de su rareza.
+- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con casi toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
 - `flees_at_round`: huye en esa ronda.
 - Escala de las características de la base: vida entre 70 y 115, ataques y defensas entre 14 y 30, velocidad entre 4 y 20. Si traes cifras de otro juego, redúcelas a esa escala.
 - Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
@@ -194,8 +194,26 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```
 - Para cambiar solo el nombre o el icono de un objeto de la base, usa su `id` (lista en `paquetes/umbral/items.json`) y pon el dibujo en `iconos/<id>.png`.
 - `held`: lo que hace al llevarlo equipado, con los mismos ganchos que las habilidades. `uses`: cuántas veces por combate.
-- `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`) y con cuánto peso.
+- `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`; para las bolas, `found` y `shop`) y con cuánto peso.
 - `natures`: `{ "id", "name", "raises", "lowers" }`. `types`: `{ "id", "name", "color" }`, y `type_effectiveness`: `{ "attacking_type_id", "defending_type_id", "multiplier" }`.
+
+### Bolas de captura
+Son filas de `items.json` con `capture_power`. La base trae cuatro: `bola_1` (barro), `bola_2` (cobre), `bola_3` (plata) y `bola_4` (alba, no falla). Para ponerles otro nombre, cambia `name`; para otro dibujo, pon `iconos/bola_1.png`, `iconos/bola_2.png`… Lo demás se queda como estaba.
+```json items.json
+{
+  "schema_version": 1,
+  "items": [
+    { "id": "bola_1", "name": "Bola sencilla", "description": "La de toda la vida", "colors": ["#58a8f8", "#ffffff", "#284a78"] },
+    { "id": "bola_2", "name": "Bola buena" },
+    { "id": "bola_lunar", "name": "Bola lunar", "description": "Captura casi el triple de bien", "price": 20, "capture_power": 2.8, "from_floor": 4, "colors": ["#b48ce4", "#fffaf0", "#38225c"], "weights": { "found": 1, "shop": 2 } }
+  ]
+}
+```
+- `colors`: los tres colores de la bola que se ve volar en el combate: arriba, franja y abajo. El icono no los cambia, así que pon los que peguen con tu dibujo.
+- `capture_power`: por cuánto multiplica la probabilidad. La de `capture_power` más bajo es la sencilla: con ella se empieza, y su icono es el que sale junto a las criaturas que ya has capturado.
+- `capture_always: true`: no falla nunca. `from_floor`: desde qué planta (1 a 6) aparece.
+- Una bola con un `id` nuevo es otra clase más. Necesita `capture_power` y algún peso en `found` o `shop`.
+- Con cuántas se empieza: `{ "captura": { "bolasIniciales": { "bola_1": 8 } } }` en `settings.json`.
 
 ## game.json
 Quién sale en la partida. Escribe solo las claves que cambies; cada una sustituye a la de la base entera.

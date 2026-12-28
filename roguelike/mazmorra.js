@@ -13,6 +13,7 @@ import { PisoVivo } from '../escenario/piso-vivo.js';
 import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
+import { sorteaBola } from './bolas.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -130,7 +131,7 @@ export const Mazmorra = {
   // Tras un muro hueco: provisiones, un altar o un trato (piso.secreta en partida.json)
   monta_secreta(s, r) {
     const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
-    if (q === 'alijo') { this.daFaroles(K.alijo.faroles * doble, p); this.daLlaves(K.alijo.llaves * doble, p); this.gana(K.alijo.ceniza * doble, p); return; }
+    if (q === 'alijo') { this.daBolas(K.alijo.bolas * doble, p); this.daLlaves(K.alijo.llaves * doble, p); this.gana(K.alijo.ceniza * doble, p); return; }
     if (doble > 1) this.gana(K.alijo.ceniza, p);
     if (q === 'santuario') return this.monta_altar(s, r);
     const v = K.trato.vida; this.ara(s, r, ['#ff4a6a'], () => `${icon('jefe', '#ff5a8a', 2)}<b>Un trato</b><span>una reliquia por el ${Math.round(v * 100)}% de tu vida</span>`, async () => { this.pagaVida(v); await this.wait(.3); await this.relic('Trato hecho'); return true; });
@@ -139,9 +140,11 @@ export const Mazmorra = {
   monta_tienda(s, r) {
     const T = this.D.piso.tienda, m = this.hero.material, malla = L => { const g = new THREE.Group(); for (const q of L) g.add(new THREE.Mesh(q, m.clone())); return g; }, B = (w, h, y, c, e) => pieza(new THREE.BoxGeometry(w, h, w), c, e, y), giro = (g, f) => { f(g); return g; };
     const objeto = ob => ({ n: ob.nombre, precio: ob.precio, ic: ['cofre', '#c9ec74'], d: ob.texto.toLowerCase(), g: malla([pieza(new THREE.CylinderGeometry(.2, .27, .4, 8), 0x7ab85a, .5, 0), pieza(new THREE.CylinderGeometry(.1, .1, .16, 8), 0x8a4a2c, 0, .27)]), da: p => { if (this.menu.dar(ob.id)) { snd('recoger'); return true; } this.ui.float(p.clone().setY(1.8), 'No te caben más', '#ffb0a0'); snd('ui_error'); return false; } });
-    const obs = []; for (let k = 0; k < 12 && obs.length < 2; k++) { const id = this.menu.sortear('tienda'); if (id && !obs.includes(id)) obs.push(id); }
+    const obs = []; for (let k = 0; k < 12 && obs.length < 1; k++) { const id = this.menu.sortear('tienda'); if (id && !obs.includes(id)) obs.push(id); }
+    // Un lote de la bola más sencilla y otra mejor, según la planta
+    const A = this.D.bolas[0], mejor = A && sorteaBola(this.D.bolas, 'tienda', this.run.planta, this.rnd, [A.id]), enVenta = [...(A?.pesos.tienda > 0 ? [[A.id, T.lote]] : []), ...(mejor ? [[mejor, 1]] : [])];
     const L = [
-      { n: 'Farol', precio: T.farol, ic: ['farol', '#8af0dc'], d: 'para capturar', g: malla([B(.42, .1, .3, 0x3a2030, 0), B(.32, .5, 0, 0x8af0dc, 1), B(.44, .1, -.28, 0x3a2030, 0)]), da: () => { this.run.faroles++; snd('recoger'); return true; } },
+      ...enVenta.map(([id, n]) => { const b = this.bola(id), g = this.bolaMesh(id); g.scale.setScalar(1.25); return { n: n > 1 ? `${n} × ${b.nombre}` : b.nombre, precio: b.precio * n, dib: this.ui.dibBola(id, 1.5), d: b.segura ? 'captura sin fallar' : b.potencia > 1 ? `captura ×${String(b.potencia).replace('.', ',')}` : 'para capturar', g, da: () => { this.ponBola(id, n); snd('recoger'); return true; } }; }),
       { n: 'Llave', precio: T.llave, ic: ['llave', '#ffd45a'], d: 'abre cofres de hierro y cámaras', g: malla([giro(pieza(new THREE.TorusGeometry(.17, .06, 6, 12), 0xffc84a, .4, .22), () => { }), B(.09, .5, -.12, 0xf0b840, .3), giro(pieza(new THREE.BoxGeometry(.2, .08, .08), 0xf0b840, .3, -.32), g => g.translate(.1, 0, 0))]), da: () => { this.run.llaves++; snd('recoger'); return true; } },
       { n: 'Mecha', precio: T.mecha, ic: ['mecha', '#ff9a5a'], d: 'un poder para tu farol', g: malla([pieza(new THREE.ConeGeometry(.2, .5, 7), 0xff8a3c, 1, .12), pieza(new THREE.SphereGeometry(.2, 8, 6), 0xffc84a, 1, -.14), pieza(new THREE.SphereGeometry(.1, 6, 5), 0xffffff, 1, -.1)]), da: () => this.eligeMecha('Elige tu compra') },
       { n: 'Reliquia', precio: T.reliquia.precio, ic: ['reliquia', '#ffd45a'], d: `eliges 1 de ${T.reliquia.opciones}`, g: malla([pieza(new THREE.OctahedronGeometry(.34), 0xffd45a, .7, 0), pieza(new THREE.OctahedronGeometry(.17), 0xffffff, 1, 0)]), da: async () => { await this.relic('Elige tu compra'); return true; } },
@@ -149,7 +152,7 @@ export const Mazmorra = {
       { n: 'Caldo', precio: T.curarEquipo.precio, ic: ['hoguera', '#c9ec74'], d: `cura al equipo un ${Math.round(T.curarEquipo.cura * 100)}%`, g: malla([pieza(new THREE.CylinderGeometry(.34, .22, .34, 10), 0x8a4a2c, 0, 0), pieza(new THREE.CylinderGeometry(.29, .29, .06, 10), 0xb8e85a, .8, .17)]), da: p => this.cura(T.curarEquipo.cura, p) }
     ], rb = rng(s.semilla).shuffle(L.map((_, i) => i)).slice(0, this.meta.buy.includes('buen_cliente') ? 2 : 1); for (const i of rb) L[i].rebaja = true;
     const precio = o => Math.max(1, Math.round(o.precio * (o.rebaja ? 1 - T.rebaja : 1) * (1 - (this.has('moneda_de_canto') ? this.R.find(q => q.id === 'moneda_de_canto').valor : 0)) * (1 + this.riesgo('precio') / 100)));
-    this.run.puntos[s.id] = r.pedestales.slice(0, L.length).map((q, i) => { const o = L[i], p = q.clone().setY(0); o.g.position.copy(q).setY(q.y + .55); r.group.add(o.g); const u = { p, y: 2.1, cerca: 1.9, lejos: 5, g: o.g, html: c => `${icon(...o.ic, 2)}${c ? `<b>${o.n}</b><span>${o.d}</span>` : ''}<b class="${this.run.ceniza < precio(o) ? 'no' : ''}">${icon('ceniza', '#d8cfe8', 2)}${precio(o)}</b>${o.rebaja ? '<em class="reb">rebaja</em>' : ''}`,
+    this.run.puntos[s.id] = r.pedestales.slice(0, L.length).map((q, i) => { const o = L[i], p = q.clone().setY(0); o.g.position.copy(q).setY(q.y + .55); r.group.add(o.g); const u = { p, y: 2.1, cerca: 1.9, lejos: 5, g: o.g, html: c => `${o.dib ?? icon(...o.ic, 2)}${c ? `<b>${o.n}</b><span>${o.d}</span>` : ''}<b class="${this.run.ceniza < precio(o) ? 'no' : ''}">${icon('ceniza', '#d8cfe8', 2)}${precio(o)}</b>${o.rebaja ? '<em class="reb">rebaja</em>' : ''}`,
       go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p); if (ok) { this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
     r.tick = dt => { for (const u of this.run?.puntos?.[s.id] || []) { u.g.rotation.y += dt * 1.2; u.g.position.y = u.p.y + 1.24 + Math.sin(this.time * 2 + u.p.x) * .07; } };
   },
