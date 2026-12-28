@@ -37,9 +37,9 @@
    {"id": "farol_extra", "nombre": "Cinto de bolas", "coste": 40, "texto": "Empiezas con 2 bolas más"},
    {"id": "volver_a_elegir", "nombre": "Volver a elegir", "coste": 80, "texto": "Una vez por partida cambias las tres reliquias ofrecidas"},
    {"id": "vitrina", "nombre": "Vitrina", "coste": 100, "texto": "Añade Relevo, Noche cerrada y Carbón negro a las posibles", "desbloquea": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]},
-   {"id": "reliquia_inicial", "nombre": "Reliquia de salida", "coste": 120, "texto": "Eliges 1 de 3 reliquias antes de la primera sala"},
+   {"id": "reliquia_inicial", "nombre": "Reliquia de salida", "coste": 120, "texto": "Eliges 1 de 3 reliquias nada más entrar"},
    {"id": "llave_inicial", "nombre": "Llave de repuesto", "coste": 50, "texto": "Empiezas cada partida con una llave"},
-   {"id": "mecha_inicial", "nombre": "Mecha de salida", "coste": 90, "texto": "Eliges 1 de 3 mechas para tu farol antes de la primera sala"},
+   {"id": "mecha_inicial", "nombre": "Mecha de salida", "coste": 90, "texto": "Eliges 1 de 3 mechas para tu farol nada más entrar"},
    {"id": "buen_cliente", "nombre": "Buen cliente", "coste": 110, "texto": "En cada tienda hay dos cosas rebajadas en vez de una"},
    {"id": "bajada_2", "nombre": "Montacargas a las Grutas", "coste": 100, "fin": "mundo_1", "mundo": 2, "texto": "Abre el segundo mapa: puedes empezar la partida en las Grutas, con el equipo a su nivel"},
    {"id": "bajada_3", "nombre": "Montacargas a la Ciudadela", "coste": 180, "fin": "mundo_2", "mundo": 3, "texto": "Puedes empezar la partida en la Ciudadela, con el equipo a su nivel"}

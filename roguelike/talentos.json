@@ -1,0 +1,22 @@
+{
+ "nota": "Talentos: mejoras permanentes con niveles. Se compran con ceniza en la Fragua del Refugio, valen para todas las partidas y no se pierden. ramas: las columnas de la pantalla. valores[n - 1] es lo que vale a nivel n y costes[n - 1], lo que cuesta llegar a él. texto lleva {v} donde va el valor; textos, si está, dice qué hace cada nivel. pide: niveles que hay que tener ya comprados en su rama. Los id no se cambian: las partidas guardadas dependen de ellos. Un efecto que ya usan las mejoras de entrenador (entrenador.json) se suma a ellas; los demás se consultan con talento(efecto): vida y ataque, en crecer.js; ceniza, en farol.js; llama, en rescate de nucleo/game.js.",
+ "ramas": [
+  {"id": "brasa", "nombre": "Brasa", "lema": "para pegar", "icono": "fuego", "color": "#ff7a5a"},
+  {"id": "coraza", "nombre": "Coraza", "lema": "para aguantar", "icono": "escudo", "color": "#ffd45a"},
+  {"id": "senda", "nombre": "Senda", "lema": "para llegar más lejos", "icono": "farol", "color": "#8af0dc"}
+ ],
+ "lista": [
+  {"id": "colmillo", "rama": "brasa", "nombre": "Colmillo", "icono": "fuego", "efecto": "ataque", "texto": "Tus criaturas tienen un {v}% más de ataque y ataque especial", "valores": [3, 6, 9, 12, 15], "costes": [30, 60, 100, 150, 220]},
+  {"id": "instinto", "rama": "brasa", "nombre": "Instinto", "icono": "diana", "efecto": "critico", "texto": "Tus criaturas tienen un {v}% más de probabilidad de golpe crítico", "valores": [3, 6, 9], "costes": [50, 110, 190], "pide": 1},
+  {"id": "punto_debil", "rama": "brasa", "nombre": "Punto débil", "icono": "ojo", "efecto": "eficaz", "texto": "Los ataques muy eficaces de tu equipo hacen un {v}% más de daño", "valores": [5, 10, 15], "costes": [80, 160, 260], "pide": 3},
+  {"id": "remate", "rama": "brasa", "nombre": "Remate", "icono": "elite", "efecto": "critico_dano", "texto": "Tus golpes críticos hacen un {v}% más de daño", "valores": [10, 20, 30], "costes": [120, 220, 340], "pide": 6},
+  {"id": "corazon", "rama": "coraza", "nombre": "Corazón", "icono": "luz", "efecto": "vida", "texto": "Tus criaturas tienen un {v}% más de vida máxima", "valores": [4, 8, 12, 16, 20], "costes": [30, 60, 100, 150, 220]},
+  {"id": "segundo_aire", "rama": "coraza", "nombre": "Segundo aire", "icono": "hoguera", "efecto": "regenera", "texto": "Al acabar cualquier combate, todas tus criaturas recuperan un {v}% de su vida", "valores": [2, 4, 6], "costes": [50, 110, 190], "pide": 1},
+  {"id": "pellejo", "rama": "coraza", "nombre": "Pellejo", "icono": "escudo", "efecto": "aguante", "texto": "Tus criaturas reciben un {v}% menos de daño de los ataques", "valores": [3, 6, 9], "costes": [80, 160, 260], "pide": 3},
+  {"id": "llama_terca", "rama": "coraza", "nombre": "Llama terca", "icono": "mecha", "efecto": "llama", "textos": ["Una vez por partida, si cae todo tu equipo se levanta con la mitad de la vida y repites el combate", "Dos veces por partida, tu equipo se levanta con la mitad de la vida cuando cae entero", "Tres veces por partida, tu equipo se levanta con la mitad de la vida cuando cae entero"], "valores": [1, 2, 3], "costes": [150, 300, 500], "pide": 4},
+  {"id": "veterania", "rama": "senda", "nombre": "Veteranía", "icono": "sube", "efecto": "experiencia", "texto": "Tu equipo gana un {v}% más de experiencia al terminar cada combate", "valores": [6, 12, 18, 24, 30], "costes": [30, 60, 100, 150, 220]},
+  {"id": "recolecta", "rama": "senda", "nombre": "Recolecta", "icono": "ceniza", "efecto": "ceniza", "texto": "Consigues un {v}% más de ceniza", "valores": [10, 20, 30], "costes": [50, 110, 190], "pide": 1},
+  {"id": "buena_mano", "rama": "senda", "nombre": "Buena mano", "icono": "bola", "efecto": "captura", "texto": "Tus bolas tienen {v} puntos más de probabilidad de capturar", "valores": [3, 6, 9], "costes": [80, 160, 260], "pide": 3},
+  {"id": "zancada", "rama": "senda", "nombre": "Zancada", "icono": "cambio", "efecto": "velocidad", "texto": "Tus criaturas son un {v}% más rápidas al decidir quién actúa antes", "valores": [6, 12, 18], "costes": [120, 220, 340], "pide": 6}
+ ]
+}
