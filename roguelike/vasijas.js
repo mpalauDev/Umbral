@@ -44,9 +44,10 @@ export const Vasijas = {
   },
   // El premio salta de entre los trozos, se ve un momento en el aire y vuela hasta ti. Ya está en la mochila: esto es solo el dibujo
   async salta(m, p) {
-    const g = this.gfx.scene, h = this.hero.position; g.add(m); m.scale.setScalar(1.25);
+    const g = this.gfx.scene, h = this.hero.position; g.add(m); m.scale.setScalar(.9);
+    m.traverse(o => { const c = o.geometry?.attributes.acol; if (c) for (let i = 0; i < c.count; i++) c.setW(i, c.getW(i) * .12); }); // con menos brillo propio, para que se le vean los colores al lado del farol
     await this.tween(.5, t => { m.position.set(p.x, .3 + easeOut(t) * 1.25, p.z); m.rotation.y = t * 7; }); const y = m.position.y;
-    await this.tween(.26, t => { const k = t * t; m.position.set(p.x + (h.x - p.x) * k, y + (1 - y) * k, p.z + (h.z - p.z) * k); m.scale.setScalar(1.25 - k * .8); });
+    await this.tween(.26, t => { const k = t * t; m.position.set(p.x + (h.x - p.x) * k, y + (1 - y) * k, p.z + (h.z - p.z) * k); m.scale.setScalar(.9 - k * .55); });
     g.remove(m); m.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
   }
 };
