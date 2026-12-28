@@ -14,7 +14,7 @@ export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c
 export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
-function entorno(th) {
+export function entorno(th) {
   const e = { uF: { value: th.f.map(c => V(...hex(c))) }, uM1: { value: V(...hex(th.m1)) }, uM2: { value: V(...hex(th.m2)) }, uPool: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) }, uDis: { value: 0 }, uMuro: { value: 0 }, uFlashC: { value: V(...hex(th.f[5])).multiplyScalar(.55) } };
   e.mat = (defs, id, muro) => { const m = mat(defs, id); Object.assign(m.uniforms, { uF: e.uF, uM1: e.uM1, uM2: e.uM2, uPool: e.uPool, uDis: muro ? e.uMuro : e.uDis, uFlashC: e.uFlashC }); return m; };
   return e;
@@ -33,7 +33,7 @@ function contorno(s, nada = false) {
 }
 
 // Malla de roca con suelo plano a partir de un borde 2D; edge < 0 es suelo
-function roca(edge, lo, hi, ox, oz, musgo, e, hondo = 5.5) {
+export function roca(edge, lo, hi, ox, oz, musgo, e, hondo = 5.5) {
   const h = .3, nx = Math.ceil((hi[0] - lo[0]) / h) + 1, nz = Math.ceil((hi[1] - lo[1]) / h) + 1, E = new Float32Array(nx * nz);
   for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) E[k * nx + i] = edge(lo[0] + i * h, lo[1] + k * h);
   const f = (x, y, z) => { const b = E[Math.round((z - lo[1]) / h) * nx + Math.round((x - lo[0]) / h)], dn = Math.max(0, -y), m = Math.min(1, dn), base = b + dn * .42; if ((base + m * 1.2) * .8 < y) return y; if (base - m * 1.2 > .5) return (base - m) * .8; return Math.max(y, (base + (noise((x + ox) * .7, y * .9, (z + oz) * .7) - .5) * m * 1.9 + (noise((x + ox) * 1.8, y * 1.4, (z + oz) * 1.8) - .5) * m * .5) * .8); };

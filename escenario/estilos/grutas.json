@@ -33,7 +33,7 @@
    "motas": "vinculo",
    "calderos": false,
    "telas": false,
-   "adornos": ["cristales", "vagoneta", "puntales"]
+   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "mural", "cristalitos", "estalagmitas", "piedras", "huesos", "huellas", "madriguera", "charcos"]
   },
   "hongos": {
    "nombre": "El Bosque de Hongos",
@@ -64,7 +64,7 @@
    "motas": "planta",
    "calderos": false,
    "telas": false,
-   "adornos": ["cristales", "vagoneta", "puntales"]
+   "adornos": ["seta_gigante", "seta_gigante", "tronco_hueco", "cristales", "puntales", "nidal", "setas", "helechos", "estalagmitas", "piedras", "nido", "huellas", "madriguera", "charcos"]
   },
   "aguas": {
    "nombre": "El Lago Negro",
@@ -95,7 +95,7 @@
    "motas": "vinculo",
    "calderos": false,
    "telas": false,
-   "adornos": ["cristales", "vagoneta", "puntales"]
+   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "fuente", "charcos", "algas", "corales", "estalagmitas", "cristalitos", "piedras", "huellas"]
   },
   "nido": {
    "nombre": "El Corazón de la Veta",
@@ -126,7 +126,7 @@
    "motas": "vinculo",
    "calderos": false,
    "telas": true,
-   "adornos": ["cristales", "vagoneta", "puntales"]
+   "adornos": ["cristales", "nidal", "nidal", "fosil", "mural", "nido", "cristalitos", "estalagmitas", "huesos", "plumas", "huellas"]
   }
  }
 }

@@ -38,7 +38,7 @@ const vacio = () => { const q = new Uint8ClampedArray(64 * 64 * 4); for (let y =
 const imagen = async (k, src) => { if (imgs[k]) return imgs[k]; const i = new Image(); i.src = src; await i.decode(); return imgs[k] = i; };
 const hoja = (k, img, glow, pies, g) => { const s = sheets[k] = sheet(img, g ? g.cuadros.length : 4, glow); if (pies) s.foot = img.height - pies; if (g) { s.orden = g.orden; s.total = g.total; } };
 // Fotograma que toca a los t segundos, con la duración que trae cada uno en el GIF
-const cuadro = (s, t) => { let m = t * 1000 % s.total; for (const [n, d] of s.orden) if ((m -= d) < 0) return n; return 0; };
+export const cuadro = (s, t) => { let m = t * 1000 % s.total; for (const [n, d] of s.orden) if ((m -= d) < 0) return n; return 0; };
 // Carga perezosa: cada criatura se pide una sola vez. Reposo primero y después lo demás: ataque, daño, victoria y espalda, si los tiene
 export const loadCreature = id => cola[id] ||= (async () => {
   const s = SPR[id], g = GLOW[id] || (() => 0); let [a, f] = await primero(s.L); if (!f) { [a, f] = await primero(R.silueta ? [R.silueta] : []); s.falta = true; } if (!f) f = vacio(); s.foto = a ?? null; s.tira = !!f.tira && f.cuadros.length > 1 || !a;
@@ -49,6 +49,8 @@ export const loadCreature = id => cola[id] ||= (async () => {
 })();
 export const necesita = ids => Promise.all([...new Set(ids.filter(Boolean))].map(loadCreature));
 export const cargada = id => !!imgs[id];
+// Hoja de reposo ya cargada de una criatura con dibujo propio, o null: para verla de lejos sin ponerla en juego
+export const hojaSuelta = id => !SPR[id]?.falta && sheets[id]?.orden ? sheets[id] : null;
 const recorte = (id, x, y, n) => { const c = document.createElement('canvas'); c.width = c.height = n; if (imgs[id]) { const W = SPR[id]?.celdaX || imgs[id].height, a = Math.max(0, x), b = Math.min(W, x + n); c.getContext('2d').drawImage(imgs[id], a, 0, b - a, imgs[id].height, a - x, -y, b - a, imgs[id].height); } return c.toDataURL(); };
 // Retrato de la cabeza, siempre a escala 1 en su lienzo
 export function portrait(id, w) { const s = medidas(id), W = s.celdaX || s.celda, H = s.celda, L = Math.max(W, H), n = w || (L < 48 ? L : L < 96 ? 40 : L < 128 ? 48 : 72), k = (v, m) => m <= n ? Math.round((m - n) / 2) : Math.round(Math.max(0, Math.min(m - n, v - n / 2))); return recorte(id, k(s.cara[0], W), k(s.cara[1], H), n); }
