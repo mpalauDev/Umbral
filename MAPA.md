@@ -42,6 +42,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
 | Cuántas salas salvajes hay por planta y con qué suerte sale algo raro | `salvajes` en `roguelike/gimnasios.json` | |
 | Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |
+| Final de la partida: animación de muerte y recuento de lo ganado / qué barras salen | `interfaz/caida.js` (`escenaMuerte`, `escenaBotin`) y `.css`; se llaman desde `over` en `nucleo/game.js`; la caída del personaje, `cae` en `render/models.js`; sonidos, `audio/premios.js` / `roguelike/metas.js` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
 | Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |

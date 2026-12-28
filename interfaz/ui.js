@@ -184,15 +184,11 @@ export class UI {
   replace(c, team) { return this.modal(`<h2>${deQuien(c, 1)}${c.nombre} quiere unirse</h2><p>Tu equipo está completo. ¿Quién le deja sitio?</p>${c.ivs ? `<p>${ivSum(c)}</p>` : ''}<div class="cards">${team.map((t, i) => `<button class="card" data-v="${i}" data-k="${i + 1}"><kbd>${i + 1}</kbd><img class="pp" src="${portrait(t.id)}" alt=""><b>${t.nombre}</b><span>Nv ${t.nivel}, ${t.vida}/${t.vidaMax}</span>${ivSum(t)}</button>`).join('')}</div><button class="lnk" data-v="-1" data-k="${team.length + 1}">Dejar ir a ${c.nombre} (${team.length + 1})</button>`); }
   // Con dos jugadores, quién se queda a una criatura que no ha capturado ninguno en concreto. Devuelve 0 o 1
   async quien(c) { const g = this.g; return +await this.modal(`<h2>¿Quién se queda a ${c.nombre}?</h2><div class="cards">${[0, 1].map(j => { const L = g.suyas(j); return `<button class="card" data-v="${j}" data-k="${j + 1}"><kbd>${j + 1}</kbd>${deQuien({ j }, 1)}<b>${L.map(t => t.nombre).join(', ')}</b><span>Lleva ${L.length} de ${g.cupo}</span></button>`; }).join('')}</div>`); }
-  // ---------- crecer: experiencia tras el combate, ataque que no cabe y resumen de especies. car: caramelos recién ganados, [[especie, cuántos]]
+  // ---------- crecer: experiencia tras el combate, y ataque que no cabe. car: caramelos recién ganados, [[especie, cuántos]]
   exp(L, car = [], alSubir) { return escenaExp(this, L, car, alSubir); }
   ficha(id, c) { const a = this.g.D.ataques[id], t = a.tipo === 'propio' ? this.g.D.criaturas[c.id].tipoGolpe : a.tipo; return `${icon(t, TC[t], 5)}<b>${a.nombre}</b><span>${TXT[id] || ''}</span><small>${a.potencia ? `Potencia ${a.potencia}, ` : ''}${[a.pp && `${a.pp} PP`, a.precision && `${a.precision}% de precisión`].filter(Boolean).join(', ')}</small>`; }
   // Devuelve la posición del ataque que olvida, o -1
   aprende(c, id) { return this.modal(aprender(this, c, id), 0, 'apm'); }
-  especies(L) {
-    if (!L.length) return ''; const D = this.g.D, q = n => `${n} ${n === 1 ? 'caramelo' : 'caramelos'}`;
-    return `<h3 class="eh">Caramelos y naturalezas</h3><div class="esp">${L.map(f => `<div><img src="${this.pt(f.id)}" alt=""><b>${D.criaturas[f.id].nombre}</b><em>${icon('caramelo', '#ff9ac0', 2)}+${f.n}</em><span>Tienes ${q(f.total)}</span>${f.nat.map(n => `<span class="s">Naturaleza ${D.naturalezas[n].nombre.toLowerCase()} desbloqueada</span>`).join('')}</div>`).join('')}</div>${L.some(f => this.g.prog.alcanza(f.id)) ? '<p>Gasta los caramelos en el Umbrario del Refugio.</p>' : ''}`;
-  }
   // Barras de IV (0 a 31) con la naturaleza marcada en la característica que sube y en la que baja
   genes(c) {
     const N = this.g.D.naturalezas?.[c.naturaleza]; if (!c.ivs) return '';
