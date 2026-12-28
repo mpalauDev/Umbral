@@ -210,23 +210,38 @@ void main(){
   if(mdl&&sil&&em<.3){ float r=dot(N,vec3(-.6,.7,-.4)); col=mix(A*vec3(.16,.10,.22),col,.12); if(r>.45)col+=rim*.25; }
   if(spr&&sil&&!per)col+=rim*A*.8;
   // y sin pasar del punto en que el resplandor se come el contorno y la cara
-  if(per)halo=.25; if(per&&em<.1){ float m=max(col.r,max(col.g,col.b)); col*=min(1.,.86/max(m,.001)); }
+  if(per){ halo=.08; col=mix(col,A*mix(.55,1.,uDim),.55); } if(per&&em<.1){ float m=max(col.r,max(col.g,col.b)); col*=min(1.,.86/max(m,.001)); }
   // bruma del abismo
   float f=clamp((-P.y-.6)/4.2,0.,1.); f=floor(f*7.+b*.9)/7.; col=mix(col,mix(uSky1,uSky2,.35),clamp(f,0.,1.));
  }
  // haces de luz volumétricos
- if(uRay>0.){ float r=0.; vec3 q=z>=.99999?wp(vU):P; if(z>=.99999)q=P; vec3 st=uV*.62; q+=st*.5; for(int i=0;i<12;i++){ if(q.y>0.&&q.y<7.)r+=sh(q)*(1.-q.y*.09); q+=st; if(q.y>7.)break; } r=max(0.,r/12.-.12); float dust=.75+.5*vn(sp*3.+vec2(uTime*.2,-uTime*.1)); r=floor(r*dust*8.+.5)/8.; col+=uSunC*r*uRay; }
+ if(uRay>0.){ float r=0.; vec3 q=z>=.99999?wp(vU):P; if(z>=.99999)q=P; vec3 st=uV*.62; q+=st*.5; for(int i=0;i<12;i++){ if(q.y>0.&&q.y<7.)r+=sh(q)*(1.-q.y*.09); q+=st; if(q.y>7.)break; } r=max(0.,r/12.-.12); float dust=.75+.5*vn(sp*3.+vec2(uTime*.2,-uTime*.1)); r=floor(r*dust*8.+.5)/8.; col+=uSunC*r*uRay*(halo<.1?.15:1.); }
  o=vec4(col,halo);
 }`;
 const BRIGHT = `precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t;void main(){vec3 c=texture(t,vU).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.82,1.25,l),1.);}`;
 const BLUR = `precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture(t,vU).rgb*.227;c+=(texture(t,vU+d*1.38).rgb+texture(t,vU-d*1.38).rgb)*.316;c+=(texture(t,vU+d*3.23).rgb+texture(t,vU-d*3.23).rgb)*.07;o=vec4(c,1.);}`;
 const FINAL = `
-precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t,b1,b2;uniform vec2 uR,uS,uOff;uniform float uZ,uTime,uAb,uSat,uWipe,uFl;uniform vec4 uShock;uniform vec3 uFlC,uVig;uniform vec2 uWc;
+precision highp float;in vec2 vU;out vec4 o;uniform sampler2D t,b1,b2,tIds;uniform vec2 uR,uS,uOff;uniform float uZ,uTime,uAb,uSat,uWipe,uFl;uniform vec4 uShock;uniform vec3 uFlC,uVig;uniform vec2 uWc;
 ${NOISE}
+// Los identificadores 251–254 corresponden a personas en el búfer de escena.
+bool personaEn(vec2 p){
+ return texelFetch(tIds,ivec2(clamp(p,vec2(0.),uR-1.)),0).a > 250.5/255.;
+}
 vec3 S(vec2 p){ return texelFetch(t,ivec2(clamp(p,vec2(0.),uR-1.)),0).rgb; }
 void main(){ vec2 p=(gl_FragCoord.xy-uS*.5)/uZ+uR*.5+uOff; vec2 ip=floor(p);
- if(uShock.z>0.){vec2 d=ip-uShock.xy;float l=length(d);float w=smoothstep(14.,0.,abs(l-uShock.z));ip+=floor(d/(l+.01)*w*uShock.w+.5);}
- vec3 c=S(ip); if(uAb>0.){float a=floor(min(uAb,2.)+.5);c.r=S(ip+vec2(a,0.)).r;c.b=S(ip-vec2(a,0.)).b;}
+ // Evita deformar la figura y arrastrar copias de su contorno al fondo.
+ if(uShock.z>0.){
+   vec2 d=ip-uShock.xy; float l=length(d);
+   float w=1.-smoothstep(0.,14.,abs(l-uShock.z));
+   vec2 destino=ip+floor(d/(l+.01)*w*uShock.w+.5);
+   if(w>0. && !personaEn(ip) && !personaEn(destino))ip=destino;
+ }
+ vec3 c=S(ip);
+ if(uAb>=.5 && !personaEn(ip)){
+   vec2 paso=vec2(floor(min(uAb,2.)+.5),0.);
+   if(!personaEn(ip+paso))c.r=S(ip+paso).r;
+   if(!personaEn(ip-paso))c.b=S(ip-paso).b;
+ }
  vec2 u=(ip+.5)/uR; c+=(texture(b1,u).rgb*.55+texture(b2,u).rgb*.6)*clamp(texelFetch(t,ivec2(clamp(ip,vec2(0.),uR-1.)),0).a,0.,1.); 
  vec2 v=(gl_FragCoord.xy/uS-.5); float vg=dot(v,v); float by=bayer(ip); c*=1.-floor(smoothstep(.12,.62,vg)*10.+by*.6)/10.*.6; 
  c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uSat); c=c/(1.+max(vec3(0.),c-.78)*.8); 
@@ -251,7 +266,7 @@ export class Gfx {
     const V = () => new THREE.Vector3(), M = () => new THREE.Matrix4();
     this.mL = sm(LIGHT, { t0: this.g.textures[0], t1: this.g.textures[1], tD: this.g.depthTexture, tS: this.s.depthTexture, uInv: M(), uSV: M(), uVP: M(), uR: new THREE.Vector2(), uSun: SUN, uSunC: V(), uAT: V(), uAB: V(), uFog: V(), uSky1: V(), uSky2: V(), uCam: V(), uV: VIEW, uOrg: ENV.uOrg, uL: Array.from({ length: MAXL }, () => new THREE.Vector4()), uLC: Array.from({ length: MAXL }, V), uN: 0, uTime: T, uDim: 1, uRay: .3 });
     this.mB = sm(BRIGHT, { t: null }); this.mG = sm(BLUR, { t: null, d: new THREE.Vector2() });
-    this.mF = sm(FINAL, { t: this.lit.texture, b1: this.a.texture, b2: this.c.texture, uR: new THREE.Vector2(), uS: new THREE.Vector2(), uOff: new THREE.Vector2(), uZ: 3, uTime: T, uAb: 0, uSat: 1, uWipe: 1, uWc: new THREE.Vector2(), uFl: 0, uFlC: V(), uVig: V(), uShock: new THREE.Vector4() });
+    this.mF = sm(FINAL, { tIds: this.g.textures[1], t: this.lit.texture, b1: this.a.texture, b2: this.c.texture, uR: new THREE.Vector2(), uS: new THREE.Vector2(), uOff: new THREE.Vector2(), uZ: 3, uTime: T, uAb: 0, uSat: 1, uWipe: 1, uWc: new THREE.Vector2(), uFl: 0, uFlC: V(), uVig: V(), uShock: new THREE.Vector4() });
     this.resize();
   }
   resize() {

@@ -1,4 +1,3 @@
-import { rival3D } from '../entrenadores/rivales-3d.js';
 // Actores: sprites de las criaturas con vida propia, y el jefe esculpido con la misma interfaz
 import * as THREE from '../vendor/three.module.min.js';
 import { U, sheet, sprite, RIGHT, BACK } from '../render/gfx.js';
@@ -90,10 +89,9 @@ export class Actor {
 }
 
 // Entrenadores rivales: hoja de reposo y hoja de acción (0 y 1 mandan a la criatura, 2 y 3 derrota)
-const personalizados = new Set();
 const brilloDe = (r, g, b) => r > 240 && g > 190 && b < 130 ? .5 : 0;
 export const loadTrainer = (id, dibujo) => cola['t_' + id] ||= (async () => {
-  if (dibujo) try { await deMod(id, dibujo); personalizados.add(id); return; } catch (e) { console.warn(e.message); } // el dibujo de un mod que no se puede leer deja paso al del juego
+  if (dibujo) try { return await deMod(id, dibujo); } catch (e) { console.warn(e.message); } // el dibujo de un mod que no se puede leer deja paso al del juego
   for (const [k, f] of [['t_' + id, id], ['t_' + id + '_a', id + '_accion']]) hoja(k, await imagen(k, `entrenadores/sprites/${f}.png`), brilloDe, 0, null, true);
 })();
 // Un entrenador dibujado por un mod: un GIF, una imagen quieta o una tira de cuatro fotogramas, de cualquier tamaño. Sin imagen de acción se queda como en reposo
@@ -103,39 +101,12 @@ async function deMod(id, { base, accion }) {
   imgs['t_' + id] = tira(f); hoja('t_' + id, imgs['t_' + id], brilloDe, m.pies); hoja('t_' + id + '_a', tira(a), brilloDe, a === f ? m.pies : mideGif(a).pies);
 }
 export class Trainer extends Actor {
-  constructor(game, id) { super(game, 't_' + id, {}); this.trainer = true; this.fps = 3.5; this.u.uId.value = pid = pid >= 254 ? 251 : pid + 1; this.alt = sprite(sheets['t_' + id + '_a'], pid); this.alt.visible = false; game.gfx.scene.add(this.alt);
-    if (!personalizados.has(id)) this.modelo = rival3D(id);
-    if (this.modelo) {
-      this.m.visible = false;
-      this.modelo.material.uniforms.uId.value = pid;
-      game.gfx.scene.add(this.modelo);
-      this.update(0);
-    }
-  }
-  actualizaModelo(dt) {
-    const m = this.modelo, u = m.material.uniforms;
-    m.visible = this.m.visible;
-    this.m.visible = this.alt.visible = false;
-    m.position.copy(this.m.position);
-    m.rotation.y = Math.PI / 4 + (this.flip ? .66 : -.66);
-    m.scale.set(this.sx, this.sy, this.sx);
-    u.uFlash.value = this.flash;
-    u.uFlashC.value.copy(this.u.uFlashC.value);
-    u.uDis.value = this.dis;
-    const manda = this.ps === 'manda';
-    const derrota = this.ps && !manda ? Math.min(1, this.pt * 3) : 0;
-    m.pose(dt, { accion: manda ? Math.sin(Math.PI * this.pt / .9) : 0 });
-    m.B.root.rotation.x = derrota * .42;
-    m.B.root.position.y = -derrota * .09;
-    m.B.root.rotation.z = this.rot;
-  }
-  pose(n) { this.ps = n; this.pt = 0; this.squash(n === 'manda' ? .9 : 1.15, n === 'manda' ? 1.12 : .85); }
-  update(dt) { super.update(dt); this.pt = (this.pt || 0) + dt; if (this.ps === 'manda' && this.pt > .9) this.ps = null; if (this.modelo) return this.actualizaModelo(dt); const on = !!this.ps; this.alt.visible = on && this.m.visible; if (!on) return; const v = this.alt.material.uniforms; this.alt.position.copy(this.m.position); for (const k of ['uFlip', 'uFlash', 'uRot']) v[k].value = this.u[k].value; v.uXf.value.copy(this.u.uXf.value); v.uFrame.value = (this.ps === 'manda' ? 0 : 2) + (Math.floor(this.pt * 4) % 2); this.m.visible = false; }
-  dispose() { if (this.off) return; super.dispose();
-    if (this.modelo) {
-      this.g.gfx.scene.remove(this.modelo);
-      this.modelo.skeleton.dispose();
-      this.modelo.material.dispose(); // La geometría se comparte entre instancias.
-    }
-    this.g.gfx.scene.remove(this.alt); this.alt.geometry.dispose(); this.alt.material.dispose(); }
+  constructor(game, id) { super(game, 't_' + id, {}); this.trainer = true; this.fps = 3.5; this.u.uId.value = pid = pid >= 254 ? 251 : pid + 1; this.alt = sprite(sheets['t_' + id + '_a'], pid); this.alt.visible = false; game.gfx.scene.add(this.alt); }
+  pose(n) { this.ps = n; this.pt = 0; this.squash(1, 1); }
+  update(dt) { super.update(dt); this.pt = (this.pt || 0) + dt; if (this.ps === 'manda' && this.pt > .9) this.ps = null; const on = !!this.ps; this.alt.visible = on && this.m.visible; if (!on) return;
+    const v = this.alt.material.uniforms;
+    v.uDis.value = this.dis;
+    v.uFlashC.value.copy(this.u.uFlashC.value);
+    v.uTint.value.copy(this.u.uTint.value); this.alt.position.copy(this.m.position); for (const k of ['uFlip', 'uFlash', 'uRot']) v[k].value = this.u[k].value; v.uXf.value.copy(this.u.uXf.value); v.uFrame.value = (this.ps === 'manda' ? 0 : 2) + (Math.floor(this.pt * 4) % 2); this.m.visible = false; }
+  dispose() { if (this.off) return; super.dispose(); this.g.gfx.scene.remove(this.alt); this.alt.geometry.dispose(); this.alt.material.dispose(); }
 }
