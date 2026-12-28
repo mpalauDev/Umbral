@@ -12,17 +12,17 @@ const TEXTOS = { trainers: { nombre: 1, oficio: 1, descripcion: 1, entrada: 1, d
 
 // ---------- leer
 // fuente: { nombre, rutas: [...], pesa(ruta), lee(ruta) -> Uint8Array, url(ruta) -> dirección para pintarlo }
-// Devuelve { fuente, id, nombre, version, manifest, json, sprites: { N: { gif, accion, meta } }, iconos, errores: [texto], avisos: [texto] }
+// Devuelve { fuente, id, nombre, version, manifest, json, sprites: { N: { gif, accion, meta } }, iconos, entrenadores: { id: { base, accion } }, errores: [texto], avisos: [texto] }
 export async function leeMod(fuente) {
-  const m = { fuente: fuente.nombre, id: null, nombre: fuente.nombre, version: '', manifest: null, json: {}, sprites: {}, iconos: {}, errores: [], avisos: [] }, mal = t => { m.errores.push(t); };
+  const m = { fuente: fuente.nombre, id: null, nombre: fuente.nombre, version: '', manifest: null, json: {}, sprites: {}, iconos: {}, entrenadores: {}, errores: [], avisos: [] }, mal = t => { m.errores.push(t); };
   let R = fuente.rutas.filter(r => !sobra(r)); for (const r of R) { const q = malaRuta(r); if (q) { mal(`La ruta "${r}" ${q}`); return m; } } if (R.length > TOPES.archivos) { mal(`Trae ${R.length} archivos y el máximo es ${TOPES.archivos}`); return m; }
   // Si todo está dentro de otra carpeta (pasa al descomprimir), se mira ahí
   let pre = ''; for (let i = 0; i < 3 && !R.some(r => r.toLowerCase() === pre.toLowerCase() + 'manifest.json'); i++) { const t = new Set(R.map(r => r.slice(pre.length).split('/')[0])); if (t.size !== 1 || !R.every(r => r.slice(pre.length).includes('/'))) break; pre += [...t][0] + '/'; }
   const mapa = new Map(), raros = []; for (const r of R) {
-    const c = r.slice(pre.length).toLowerCase(), s = c.match(/^sprites\/0*(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^iconos\/([a-z0-9_]+)\.(png|gif)$/), a = c.match(/^([a-z_]+)\.json$/);
+    const c = r.slice(pre.length).toLowerCase(), s = c.match(/^sprites\/0*(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^(?:iconos|entrenadores)\/([a-z0-9_]+)\.(png|gif)$/), a = c.match(/^([a-z_]+)\.json$/);
     if (s && !(s[2] && s[3] === 'json')) mapa.set(`sprites/${s[1]}${s[2] ?? ''}.${s[3]}`, r); else if (i) mapa.set(c, r); else if (a && ['manifest', 'game', 'settings', 'trainers', 'relics', ...ARCHIVOS].includes(a[1])) mapa.set(c, r); else if (!/\.(md|txt)$/.test(c)) raros.push(r.slice(pre.length));
   }
-  if (raros.length) m.avisos.push(`No se usa${raros.length > 1 ? 'n' : ''} ${raros.slice(0, 4).join(', ')}${raros.length > 4 ? ` y ${raros.length - 4} más` : ''}: un mod solo lleva sus JSON, sprites/N.gif e iconos/objeto.png`);
+  if (raros.length) m.avisos.push(`No se usa${raros.length > 1 ? 'n' : ''} ${raros.slice(0, 4).join(', ')}${raros.length > 4 ? ` y ${raros.length - 4} más` : ''}: un mod solo lleva sus JSON, sprites/N.gif, iconos/objeto.png y entrenadores/id.png`);
   const lee = async c => {
     const r = mapa.get(c); if (!r) return undefined; if (fuente.pesa(r) > TOPES.json) { mal(`${c} pesa más de ${TOPES.json / 1e6} MB`); return undefined; }
     try { const o = JSON.parse(new TextDecoder().decode(await fuente.lee(r)).replace(/^\uFEFF/, '')); if (!objeto(o)) throw new Error('tiene que empezar por { y acabar en }'); return o; } catch (e) { mal(`${c} no se puede leer: ${explica(e.message)}`); return undefined; }
@@ -35,7 +35,7 @@ export async function leeMod(fuente) {
   await Promise.all([...ARCHIVOS, 'game', 'settings', 'trainers', 'relics'].map(async a => { const o = await lee(a + '.json'); if (o) m.json[a] = o; }));
   for (const a of ARCHIVOS) for (const [k, v] of Object.entries(m.json[a] ?? {})) { if (['schema_version', 'note', 'empty'].includes(k)) continue; if (!tablasDe(a).includes(k)) m.avisos.push(`"${k}" no es una tabla de ${a}.json y no se usa`); else if (!Array.isArray(v) || !v.every(objeto)) mal(`"${k}", en ${a}.json, tiene que ser una lista de filas { … }`); }
   const S = n => m.sprites[n] ??= {}; await Promise.all([...mapa].map(async ([c, r]) => {
-    const s = c.match(/^sprites\/(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^iconos\/(.+)\.(png|gif)$/); if (i) { if (fuente.pesa(r) > 1e6) m.avisos.push(`${c} pesa más de 1 MB y no se usa`); else m.iconos[i[1]] = r; return; } if (!s) return;
+    const s = c.match(/^sprites\/(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^iconos\/(.+)\.(png|gif)$/), t = c.match(/^entrenadores\/(.+?)(_accion)?\.(png|gif)$/); if (t) { if (fuente.pesa(r) > 1e6) m.avisos.push(`${c} pesa más de 1 MB y no se usa`); else (m.entrenadores[t[1]] ??= {})[t[2] ? 'accion' : 'base'] = r; return; } if (i) { if (fuente.pesa(r) > 1e6) m.avisos.push(`${c} pesa más de 1 MB y no se usa`); else m.iconos[i[1]] = r; return; } if (!s) return;
     if (s[3] === 'json') { const o = await lee(c); if (o) S(s[1]).meta = delDibujo(o, t => m.avisos.push(`${c}: ${t}`)); } else if (fuente.pesa(r) > TOPES.gif) m.avisos.push(`${c} pesa más de ${TOPES.gif / 1e6} MB: se verá el marcador`); else S(s[1])[s[2] ? 'accion' : 'gif'] = r;
   }));
   m.url = r => fuente.url(r); return m;
@@ -79,9 +79,9 @@ export function ajusta(A, S, avisa = () => { }, ruta = '') {
 }
 const cuenta = a => `${a.tabla === 'manifest' || !a.tabla ? '' : a.tabla}${a.id ? ` (${a.id})` : ''}${a.tabla ? ': ' : ''}${a.texto}`;
 // Pone los mods sobre el paquete p, en orden: el último manda. El que no vale se queda fuera entero y se dice por qué.
-// reglas: { combate, genes, captura, progreso }. Devuelve { p, reglas, textos, iconos, mods: [{ id, nombre, fuente, vale, errores, avisos }], antiguos }
+// reglas: { combate, genes, captura, progreso }. Devuelve { p, reglas, textos, iconos, entrenadores, mods: [{ id, nombre, fuente, vale, errores, avisos }], antiguos }
 export function aplicaMods(p, mods, reglas) {
-  const out = [], vistos = new Set(), capas = [], textos = { trainers: Object.create(null), relics: Object.create(null) }, iconos = {}, antiguos = {}; let R = reglas;
+  const out = [], vistos = new Set(), capas = [], textos = { trainers: Object.create(null), relics: Object.create(null) }, iconos = {}, entrenadores = Object.create(null), antiguos = {}; let R = reglas;
   for (const m of mods) {
     const e = { id: m.id, nombre: m.nombre, version: m.version, fuente: m.fuente, errores: [...m.errores], avisos: [...m.avisos], vale: false }; out.push(e); if (e.errores.length) continue;
     if (vistos.has(m.id)) { e.errores.push(`Ya hay otro mod con el id "${m.id}"`); continue; }
@@ -93,6 +93,7 @@ export function aplicaMods(p, mods, reglas) {
       p = { ...p, tablas: T, juego }; R = nr; vistos.add(m.id); capas.push(m); e.vale = true; Object.assign(antiguos, m.manifest.former_ids ?? {});
       for (const [q, C] of Object.entries(TEXTOS)) for (const [id, o] of Object.entries(m.json[q] ?? {})) if (objeto(o)) for (const [k, v] of Object.entries(o)) if (C[k] && typeof v === 'string') (textos[q][id] ??= {})[k] = v.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); else avisa(`${q}.json: "${k}" de "${id}" no se usa`);
       for (const [id, r] of Object.entries(m.iconos)) iconos[id] = m.url(r);
+      for (const [id, q] of Object.entries(m.entrenadores ?? {})) { if (!q.base) { e.avisos.push(`entrenadores/${id}_accion.png no se usa sin entrenadores/${id}.png`); continue; } entrenadores[id] = { base: m.url(q.base), accion: q.accion ? m.url(q.accion) : null }; }
     } catch (x) { e.errores.push(`No se ha podido leer: ${x.message}`); }
   }
   // Los dibujos se ponen al final: van por número, y el número ya es el definitivo
@@ -103,7 +104,7 @@ export function aplicaMods(p, mods, reglas) {
     if (d.accion) for (const [role, frames] of [['attack', [0, 1]], ['hurt', [2, 3]]]) nuevas.push({ id: `mod.${n}.${role}`, role, path: d.accion, creature_id: id, frames });
   }
   if (nuevas.length || fuera.size) A = [...A.filter(a => !(a.role === 'placeholder' && fuera.has('#')) && !(a.creature_id && fuera.has(a.creature_id))), ...nuevas]; p = { ...p, tablas: { ...p.tablas, assets: A } };
-  return { p, reglas: R, textos, iconos, mods: out, antiguos };
+  return { p, reglas: R, textos, iconos, entrenadores, mods: out, antiguos };
 }
 // Partida guardada cuando un mod cambia los id: { antiguo: nuevo }. Vale repetirla: solo toca lo que siga con el nombre antiguo
 export function migra(meta, antiguos) {

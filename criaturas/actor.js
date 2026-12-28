@@ -87,7 +87,17 @@ export class Actor {
 }
 
 // Entrenadores rivales: hoja de reposo y hoja de acción (0 y 1 mandan a la criatura, 2 y 3 derrota)
-export const loadTrainer = id => cola['t_' + id] ||= (async () => { for (const [k, f] of [['t_' + id, id], ['t_' + id + '_a', id + '_accion']]) hoja(k, await imagen(k, `entrenadores/sprites/${f}.png`), (r, g, b) => r > 240 && g > 190 && b < 130 ? .5 : 0); })();
+const brilloDe = (r, g, b) => r > 240 && g > 190 && b < 130 ? .5 : 0;
+export const loadTrainer = (id, dibujo) => cola['t_' + id] ||= (async () => {
+  if (dibujo) try { return await deMod(id, dibujo); } catch (e) { console.warn(e.message); } // el dibujo de un mod que no se puede leer deja paso al del juego
+  for (const [k, f] of [['t_' + id, id], ['t_' + id + '_a', id + '_accion']]) hoja(k, await imagen(k, `entrenadores/sprites/${f}.png`), brilloDe);
+})();
+// Un entrenador dibujado por un mod: un GIF, una imagen quieta o una tira de cuatro fotogramas, de cualquier tamaño. Sin imagen de acción se queda como en reposo
+const cuatro = async src => { let f = await pide({ path: src }); if (f.tira && f.w >= f.h * 2.5) f = await pide({ path: src, meta: { columns: 4 } }); const n = f.cuadros.length; return { w: f.w, h: f.h, cuadros: [0, 1, 2, 3].map(i => f.cuadros[n > 4 ? Math.floor(i * n / 4) : i % n]) }; };
+async function deMod(id, { base, accion }) {
+  const f = await cuatro(base), a = accion ? await cuatro(accion).catch(() => f) : f, m = mideGif(f); SPR['t_' + id] = { ...m, escala: m.alto > 80 ? 64 / m.alto : 1 };
+  imgs['t_' + id] = tira(f); hoja('t_' + id, imgs['t_' + id], brilloDe, m.pies); hoja('t_' + id + '_a', tira(a), brilloDe, a === f ? m.pies : mideGif(a).pies);
+}
 export class Trainer extends Actor {
   constructor(game, id) { super(game, 't_' + id, {}); this.trainer = true; this.alt = sprite(sheets['t_' + id + '_a'], nid = nid >= 250 ? 201 : nid + 1); this.alt.visible = false; game.gfx.scene.add(this.alt); }
   pose(n) { this.ps = n; this.pt = 0; this.squash(n === 'manda' ? .9 : 1.15, n === 'manda' ? 1.12 : .85); }

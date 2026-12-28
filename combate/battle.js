@@ -29,7 +29,7 @@ export class Battle {
   async start() {
     const { G, gfx, fx, ui } = this, gw = gfx.W / this.zb * U; this.narrow = gw < 9.4; const c = this.center = this.findCenter(), lead = this.F[0], wild = !this.tr && !this.boss;
     for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1);
-    enterCombat({ boss: this.boss }); const hot = this.tr ? this.tr.act : lead.act;
+    enterCombat({ boss: this.boss || !!this.tr?.lider }); const hot = this.tr ? this.tr.act : lead.act;
     fx.star(hot.top, 1.3, 'luz', .3); gfx.shock = { t: 0, p: hot.mid, a: 7 }; gfx.ab = 2; gfx.shake = .25; gfx.flash = .35; gfx.flashC = [1, .95, .8]; G.slow(.25, .22);
     G.mode = 'battle'; ui.bars(true, this.boss); for (const u of this.all) { u.act.face(u.s); u.from = u.act.pos.clone(); }
     const H0 = G.hero.position.clone(), T0 = this.tr && this.tr.act.pos.clone(); G.heroSpd = 1; G.hero.rotation.y = Math.atan2(this.ph.x - H0.x, this.ph.z - H0.z); if (this.tr) this.tr.act.face(-1);

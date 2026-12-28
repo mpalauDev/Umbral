@@ -13,6 +13,7 @@ import { PisoVivo } from '../escenario/piso-vivo.js';
 import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
+import { salvajesDe } from './lideres.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -49,7 +50,7 @@ export const Mazmorra = {
   pesosSalvajes() { return pesosDe(this.censo, this.planta, idZona(this.planta, this.run.planta), this.D.captura, this.avance); },
   get avance() { return avanceDe(this.D.plantas, this.run.planta); },
   // Lo que zonas.js necesita saber de cada criatura
-  get censo() { return this._censo ??= Object.fromEntries(Object.entries(this.D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, cifras: cifrasDe(c) }])); },
+  get censo() { return this._censo ??= Object.fromEntries(Object.entries(this.D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, tipos: c.tipos, raiz: c.raiz, cifras: cifrasDe(c) }])); },
   // Tramo de estadísticas de la planta actual
   get tramo() { return tramoDe(this.censo, this.planta, this.D.captura, this.avance); },
 
@@ -59,12 +60,11 @@ export const Mazmorra = {
     if (this.gfx.wipe > 0) { this.gfx.wipeAt = h.clone().setY(1); await this.tween(.32, t => { this.gfx.wipe = 1 - t; }); }
     if (!continua) await this.cuentaMundo(); const cartel = this.ui.bajada(); await new Promise(r => setTimeout(r, 30)); // que el cartel se pinte antes de trabajar
     if (!continua) this.daLlaves((this.don('llave_por_planta')?.valor || 0) + (this.has('llavero_viejo') && R.planta ? 1 : 0)); this.guardaPartida();
-    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P.estilo, D.estilos[P.estilo]), criaturas: W, primeras: R.planta ? [] : R.sts.map(s => S[s].primera.filter(i => !R.sts.includes(i) && W.includes(i))), pesos, cuantos: k => Math.min(D.partidaDemo.enemigos.max, 2 + this.riesgo('rivales') + refuerzoEn(D.partidaDemo.enemigos.captura, k) + Math.floor(R.planta * D.partidaDemo.enemigos.porPlanta)), barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
+    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P, D.estilos[P.estilo]), criaturas: W, salvajes: salvajesDe(D.gimnasios, this.recorrido.i, rng(R.seed + R.planta * 7919 + 3)), primeras: R.planta ? [] : R.sts.map(s => S[s].primera.filter(i => !R.sts.includes(i) && W.includes(i))), pesos, cuantos: k => Math.min(D.partidaDemo.enemigos.max, 2 + this.riesgo('rivales') + refuerzoEn(D.partidaDemo.enemigos.captura, k) + Math.floor(R.planta * D.partidaDemo.enemigos.porPlanta)), barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: this.lider ? [] : (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
     // El equipo se espera; el resto de criaturas del piso llegan de una en una mientras exploras
-    R.jefe = piso.salas.find(s => s.tipo === 'jefe').criatura; R.jefes.push(R.jefe); await necesita(this.team.map(c => c.id));
-    (async () => { const L = [...piso.salas.filter(s => s.criaturas).sort((a, b) => a.prof - b.prof).flatMap(s => s.criaturas), R.jefe, ...this.datosJefe(R.jefe).escolta.criaturas, ...Object.values(D.entrenadores.lista).flatMap(t => t.criaturas.length > 12 ? [] : this.caben(t.criaturas).slice(0, 12))]; for (const id of L) { if (this.run !== R) return; await necesita([id]); await new Promise(r => setTimeout(r, 60)); } })();
-    const Tr = this.rnd.shuffle(Object.keys(D.entrenadores.lista).filter(t => t !== 'capitan')); let k = 0; for (const s of [...piso.salas].sort((a, b) => a.orden - b.orden)) if (s.tipo === 'entrenador') s.tr = Tr[k++ % Tr.length]; else if (s.tipo === 'capitan') s.tr = 'capitan';
-    this.ponVoces(piso); this.salir(); this.dropRoom(); this.clearActors(); R.hecho = {}; R.puntos = {}; this.lampMul = 1; this.gfx.dim = this.base = 1; this.gfx.sat = 1.08; this.destino = null; h.set(0, 0, 0); this.hero.rotation.y = -Math.PI * .75; this.heroSpd = 0;
+    const suyas = this.ponLider(piso); R.jefe = piso.salas.find(s => s.tipo === 'jefe').criatura ?? null; if (R.jefe) R.jefes.push(R.jefe); await necesita(this.team.map(c => c.id));
+    (async () => { const L = [...piso.salas.filter(s => s.criaturas).sort((a, b) => a.prof - b.prof).flatMap(s => s.criaturas), ...suyas, ...(R.jefe ? [R.jefe, ...this.datosJefe(R.jefe).escolta.criaturas] : []), ...Object.values(D.entrenadores.lista).flatMap(t => t.criaturas.length > 12 ? [] : this.caben(t.criaturas).slice(0, 12))]; for (const id of L) { if (this.run !== R) return; await necesita([id]); await new Promise(r => setTimeout(r, 60)); } })();
+    this.ponEntrenadores(piso); this.ponVoces(piso); this.salir(); this.dropRoom(); this.clearActors(); R.hecho = {}; R.puntos = {}; this.lampMul = 1; this.gfx.dim = this.base = 1; this.gfx.sat = 1.08; this.destino = null; h.set(0, 0, 0); this.hero.rotation.y = -Math.PI * .75; this.heroSpd = 0;
     this.pv = new PisoVivo({ piso, gfx: this.gfx, fx: this.fx, alMover: (dx, dz) => this.desplaza(dx, dz), alEntrar: (s, r, enlace, nueva) => this.alEntrar(s, r, enlace, nueva), alDescubrir: (s, tipo) => { snd(tipo === 'cerradura' ? 'cofre' : tipo === 'sello' ? 'curar' : tipo === 'zarzas' ? 'llamarada' : 'golpe'); snd('reliquia', { gain: .6 }); this.gfx.shake = .3; if (tipo && tipo !== 'cerradura') R.atajos++; this.ui.room('', tipo ? BARRERA[tipo].hecho : 'Has encontrado un pasadizo'); }, rompe: tipo => this.abreBarrera(tipo), alChocar: (d, tipo) => { snd('muro'); this.ui.float(d.pos.clone().setY(2), BARRERA[tipo].no, '#ffb0a0'); } });
     R.mapa = this.pv.mapa; R.mapa.conocidas = piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.don('revela') || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo))).map(s => s.id); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
     this.mini ||= new Minimapa(document.querySelector('#ui'), () => { if (this.menu.puede()) this.abrirMapa(); }); this.mini.cam = null; for (const e of Object.values(this.mini.ico)) e.remove(); this.mini.ico = {};
@@ -97,7 +97,7 @@ export const Mazmorra = {
     const R = this.run, h = this.hero.position, hostil = this.pv.hostil(s.id); this.room = r; r.spec.tr = s.tr; this.sinEtiquetas(); if (enlace !== null) this.ui.tip(''); this.despide(); this.clear = !!R.hecho[s.id]; R.i = R.mapa.visitadas.length - 1;
     const dark = nueva && (R.dark || !!this.riesgo('oscuras')) && s.tipo !== 'inicio'; if (dark) R.dark = false; this.base = dark ? .35 : 1; setDark(dark);
     this.allies.forEach((a, i) => { if (hostil && !this.clear || Math.hypot(a.pos.x - h.x, a.pos.z - h.z) > 5) { a.pos.copy(h).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); } });
-    if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); this.ui.room(dark ? `${NOMBRE[s.tipo]}, a oscuras` : NOMBRE[s.tipo], s.tipo === 'jefe' ? this.mundo?.salas?.jefe || this.datosJefe(s.criatura).nombre : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || s.nombre); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
+    if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || s.nombre); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
     if (nueva && s.voz !== undefined) this.monta_voz(s, r);
     if (nueva) this.escucha(r);
     this.puntos = R.puntos[s.id] || []; if (!this.clear) this[`rivales_${s.tipo}`]?.(s, r); this.ui.hud(); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
@@ -165,15 +165,16 @@ export const Mazmorra = {
     const R = this.run, P = this.D.partidaDemo, o = R.first ? P.primera : P.salvaje, ids = this.salvajes(s), lv = this.nivelSala(), masa = (P.enemigos?.vidaPorExtra ?? 1) ** Math.max(0, ids.length - 2) * this.dureza(), marca = this.marcaSala(s); this.foeT = ids.map((i, k) => this.mk(i, lv, { marca: k ? '' : marca, multVida: o.multVida * masa * (marca && !k ? this.D.marcas.vida : 1), multAtaque: o.multAtaque, ivs: this.M.tirarGenes(0, false).ivs, naturaleza: this.prog.naturalezaSalvaje(i, this.rnd) })); // un salvaje no trae mejoras, pero sí naturaleza
     // lejos de las puertas, para que puedas pasar de largo
     let p = V(0, 0, 0), m = -1; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h), d = Math.min(7, ...r.doors.filter(q => !q.tapa).map(q => Math.hypot(q.pos.x - x, q.pos.z - z))) - Math.hypot(x, z) * .12; if (d > m && r.free(x, z, 1.1)) { m = d; p = V(x, 0, z); } }
-    necesita(ids); r.mata ||= plantaMata(r, p, (x, z) => r.free(x, z, .12), () => this.rnd()); this.mata = r.mata; if (marca && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(this.marcaDe(marca).color.slice(1), 16)), 4.5, 1.3, 2); if (marca) this.ensenaAviso('marca', 'La hierba echa chispas: hay una criatura marcada. Es más dura, pero si la capturas conserva su ventaja.'); if (R.first) this.ui.tip('Algo se mueve entre la hierba alta. Písala para descubrir qué es, o sigue por otra puerta.');
+    necesita(ids); r.mata ||= plantaMata(r, p, (x, z) => r.free(x, z, .12), () => this.rnd()); this.mata = r.mata; if (marca && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(this.marcaDe(marca).color.slice(1), 16)), 4.5, 1.3, 2); const su = this.suerte(s); if (su.color && !r.luzMarca) r.luzMarca = this.luz(r, r.mata.p.clone().setY(1), hex(parseInt(su.color.slice(1), 16)), 4.5, 1.5, 2); if (marca) this.ensenaAviso('marca', 'La hierba echa chispas: hay una criatura marcada. Es más dura, pero si la capturas conserva su ventaja.'); if (R.first) this.ui.tip('Algo se mueve entre la hierba alta. Písala para descubrir qué es, o sigue por otra puerta.');
   },
-  // Pisar la hierba (o darle con el farol, que cuenta como emboscada) saca a los dos que se escondían y empieza el combate
-  asalta(golpe) {
-    const m = this.mata; if (!m || this.mode !== 'explore') return; this.mata = null; m.baja(); this.destino = null; this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(c.id), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.visto();
-    for (const q of m.focos) this.fx.burst(V(q.x, .5, q.z), 34, 'planta', 4, { up: 2.5, l: .8, x: { add: 0 } }); snd('encuentro', { gain: .7 }); return this.fight(golpe);
+  // Pisar la hierba (o darle con el farol, que cuenta como emboscada) hace girar la ruleta de lo que se esconde ahí; salen los dos primeros y empieza el combate
+  async asalta(golpe) {
+    const m = this.mata, R = this.run; if (!m || this.mode !== 'explore') return; this.mata = null; m.baja(); this.destino = null; this.visto(); this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); this.ui.tip('');
+    for (const q of m.focos) this.fx.burst(V(q.x, .5, q.z), 34, 'planta', 4, { up: 2.5, l: .8, x: { add: 0 } }); snd('encuentro', { gain: .7 }); await this.descubre(this.sala); if (this.run !== R) return;
+    this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(c.id), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.mode = 'explore'; return this.fight(golpe);
   },
   // Los salvajes de la sala. Los que ya llevas se cambian por otros la primera vez que se ven
-  salvajes(s) { if (!s.fijos) { s.fijos = true; const own = this.team.map(c => this.prog.base(c.id)), mia = i => own.includes(this.prog.base(i)), P = this.pesosSalvajes(), L = s.criaturas; L.forEach((i, k) => { if (!mia(i)) return; const W = Object.keys(P).filter(q => !mia(q) && !L.includes(q)); if (W.length) L[k] = sortea(W, P, this.rnd); }); } return s.criaturas; },
+  salvajes(s) { if (!s.fijos) { s.fijos = true; this.suerte(s); const own = this.team.map(c => this.prog.base(c.id)), mia = i => own.includes(this.prog.base(i)), P = this.pesosSalvajes(), L = s.criaturas; L.forEach((i, k) => { if (!mia(i)) return; const W = Object.keys(P).filter(q => !mia(q) && !L.includes(q)); if (W.length) L[k] = sortea(W, P, this.rnd); }); } return s.criaturas; },
   // Cuánta vida de más tienen todos los rivales
   dureza() { return 1 + this.riesgo('vida_rival') / 100; },
   // Cuántos rivales de más salen en la sala s: más cuanto más cerca del jefe y en cada planta (partidaDemo.enemigos en partida.json)
@@ -181,11 +182,13 @@ export const Mazmorra = {
   // Punto despejado al otro lado de la sala respecto a donde estás
   enfrente(r, d) { const h = this.hero.position, v = V(-h.x, 0, -h.z); if (v.length() < 1) v.copy(BACK); v.normalize(); for (const k of [d, d * .6, d * 1.3, 0]) for (const a of [0, .5, -.5, 1, -1]) { const q = v.clone().applyAxisAngle(V(0, 1, 0), a).multiplyScalar(k); if (r.free(q.x, q.z, .7)) return q; } return V(0, 0, 0); },
   rivales_entrenador(s, r) {
+    if (s.trs?.length > 1) return this.rivales_grupo(s, r);
     const L = this.D.entrenadores, cap = s.tr === 'capitan', o = cap ? L.capitan : L.porVictorias[Math.min(this.run.tw, L.porVictorias.length - 1)], cuantos = Math.min(6, o.equipo + this.refuerzo('entrenador', s)), masa = (this.D.partidaDemo.enemigos?.vidaPorExtra ?? 1) ** (cuantos - o.equipo) * this.dureza(), ids = this.rnd.shuffle(aTono(this.caben(L.lista[s.tr].criaturas), this.censo, this.tramo, cuantos)).slice(0, cuantos), lv = this.nivelSala(), forma = i => this.formaAqui(i, lv + (o.nivelExtra || 0));
     this.foeT = ids.map(i => this.mk(forma(i), lv + (o.nivelExtra || 0), { multVida: o.multVida * masa, multAtaque: o.multAtaque, entrenador: true, elite: cap, objeto: cap ? this.menu.sortear('entrenador', this.rnd, q => q.equipa) : null, ...this.M.tirarGenes(o.ivsPerfectos || 0, false) })); necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, s.tr); this.actors.add(f); f.pos.copy(this.enfrente(r, 2.4)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 });
   },
   rivales_capitan(s, r) { this.rivales_entrenador(s, r); },
   rivales_jefe(s, r) {
+    if (this.lider) return this.rivales_lider(s, r);
     const o = this.datosJefe(s.criatura), q = o.escolta, justo = modera(this.censo[o.id], this.censo, this.tramo, this.D.partidaDemo.jefes.tope), lv = this.nivelSala(), c = this.mk(o.id, lv + (o.nivelExtra || 0), { multVida: o.multVida * justo.vida * this.dureza() * (1 + this.riesgo('vida_jefe') / 100), multAtaque: o.multAtaque * justo.ataque, jefe: true }); c.nombre = o.nombre; const E = q.criaturas.map(i => this.mk(i, lv, { multVida: q.multVida * this.dureza(), multAtaque: q.multAtaque, entrenador: true })); this.foeT = [c, ...E];
     const f = this.foe = this.spawnAct(o.id), g = this.spawnAct(E[0].id), p = this.enfrente(r, 3.2); f.pos.copy(p); g.pos.copy(p).addScaledVector(RIGHT, p.dot(RIGHT) > 0 ? -2.4 : 2.4); r.move(g.pos, .5); this.foes = [f, g]; for (const a of this.foes) { this.aparece(a); a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); } this.visto(); snd('puerta', { gain: .6 }); this.music(null);
   },
@@ -196,12 +199,12 @@ export const Mazmorra = {
 
   // ---------- etiquetas y cosas que se usan con el farol
   etiquetas() {
-    const h = this.hero.position, ui = this.ui, D = this.D, fuera = !!this.pv.dentroDe, dedo = tactil(), ido = q => this.run.mapa.visitadas.includes(q.puerta.destino), libres = this.room.doors.filter(q => this.pv.abierta(q)), nada = libres.every(ido);
+    const h = this.hero.position, ui = this.ui, fuera = !!this.pv.dentroDe, dedo = tactil(), ido = q => this.run.mapa.visitadas.includes(q.puerta.destino), libres = this.room.doors.filter(q => this.pv.abierta(q)), nada = libres.every(ido);
     // con el dedo se ven siempre todas las puertas por las que se puede seguir (o volver, si ya no queda ninguna) y se tocan para ir
     this.room.doors.forEach((q, i) => {
       const id = q.puerta.destino, s = this.pv.sala[id].s, d = Math.hypot(h.x - q.pos.x, h.z - q.pos.z); if (fuera || !this.pv.abierta(q) || (dedo ? ido(q) && !nada : d > 5 || ido(q))) return ui.doorTag(i);
-      const foes = this.sees && s.tipo === 'captura' ? this.salvajes(s) : [], nm = s.tipo === 'jefe' ? this.datosJefe(s.criatura).nombre : this.sees && s.tr ? this.T[s.tr].nombre : PUERTA[s.tipo];
-      ui.doorTag(i, q.pos.clone().setY(2.7), `${icon(ICONO[s.tipo] || s.tipo, '#ffe9c8', 2)}<b>${nm}</b>${foes.map(k => `<img class="mini" src="${ui.pt(k)}" alt="${D.criaturas[k].nombre}">`).join('')}`, dedo && (() => { if (this.mode === 'explore') this.destino = { sala: id, enlace: q.puerta.enlace }; }));
+      const nm = s.tipo === 'jefe' ? this.guardian(s) : this.sees && s.trs?.length > 1 ? `${s.trs.length} entrenadores` : this.sees && s.tr ? this.T[s.tr].nombre : PUERTA[s.tipo], pista = this.sees && s.tipo === 'captura' && this.suerte(s).titulo; // qué hay en la hierba no se dice nunca; si es algo raro, sí
+      ui.doorTag(i, q.pos.clone().setY(2.7), `${icon(ICONO[s.tipo] || s.tipo, '#ffe9c8', 2)}<b>${nm}</b>${pista ? `<em class="reb">${pista}</em>` : ''}`, dedo && (() => { if (this.mode === 'explore') this.destino = { sala: id, enlace: q.puerta.enlace }; }));
     });
     // Barreras: dicen qué son, si ya puedes abrirlas y qué te cuesta
     const paso = this.pv.bloqueo(h), tb = paso && this.pv.barrera(paso), B = tb && BARRERA[tb], q = tb && this.puedeAbrir(tb); ui.doorTag(BLOQUEO, paso?.pos.clone().setY(2.4), paso && !fuera ? `${icon(B.icono, '#e8d8c0', 2)}<b>${B.nombre}</b><span>${q.ok ? `${dedo ? '' : '<kbd>Espacio</kbd> '}${B.abre}` : B.falta}</span>${q.ok && q.gasta ? `${icon(q.gasta, q.gasta === 'llave' ? '#ffd45a' : '#8af0dc', 2)}` : ''}` : '', dedo && paso && (() => { if (this.mode === 'explore') this.pv.golpear(this.hero.position, 3.2); }));

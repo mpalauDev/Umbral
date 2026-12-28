@@ -16,8 +16,8 @@ export const OPUESTO = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
 // El capitán nunca se alcanza antes del tercer combate: es una condición del equilibrio.
 // Cada enlace es 'a-b'. 'a=b' cierra un bucle. 'a<b' también lo cierra, pero es un atajo que solo se abre desde b. 'a#b' es una puerta con cerradura:
 // b tiene que ser una sala final a la que no haga falta entrar.
-// 'capturas' son las tres salas de bicho salvaje; las otras tres c son de entrenador malvado. La primera sala es
-// siempre de captura, la segunda siempre de entrenador, y toda ruta al jefe pasa por otra captura y dos entrenadores.
+// 'capturas' son las tres salas que pueden ser de bicho salvaje; las otras tres c son siempre de entrenador malvado. La primera sala es
+// siempre de captura y la segunda siempre de entrenador. De las otras dos capturas se quedan las que pida 'salvajes', y el resto pasan a ser de entrenador.
 // c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, a altar, v cámara sellada, q encuentro, h hoguera, j jefe, i inicio. 'grandes' marca las salas grandes.
 export const FLUJOS = [
   { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2 c4-a1 s#v1 c3-q1' },
@@ -180,8 +180,9 @@ export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k
 
 // cuantos(k): salvajes de una sala de captura a la altura k del piso. criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
+// salvajes: cuántas salas de captura tiene el piso, contando la primera; de 1 a 3.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9] } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], salvajes = 3 } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
   while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos); }
@@ -189,11 +190,13 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
   const [t1, t2 = t1] = R.baraja(temas);
+  // La primera de la lista es la primera sala, que nunca cambia. Se sortean aparte para que el resto del piso salga igual
+  const [primera, ...demas] = F.capturas.split(' '), capturas = [primera, ...azar(semilla ^ 0x2c1b3c6d).baraja(demas).slice(0, Math.max(0, salvajes - 1))];
   const salas = nodos.map(n => {
     const c = S[n], ci = (c.w - 1) >> 1, cj = (c.h - 1) >> 1, [x, z] = mundo(c.i + ci, c.j + cj), props = [];
     c.v.filas.forEach((l, j) => [...l].forEach((ch, i) => { if (ch !== '#' && ch !== '.') props.push({ t: ch, x: (i - ci) * T, z: (j - cj) * T }); }));
     c.ci = ci; c.cj = cj;
-    return { id: n, tipo: TIPO(n) !== 'combate' ? TIPO(n) : F.capturas.split(' ').includes(n) ? 'captura' : 'entrenador', nombre: c.v.nombre, x, z, ci, cj, w: c.w, h: c.h, filas: c.v.filas.map(l => l.replace(/[^.]/g, '#')), props, puertas: [], semilla: 100 + R.i(9000), grande: F.grandes.includes(n) };
+    return { id: n, tipo: TIPO(n) !== 'combate' ? TIPO(n) : capturas.includes(n) ? 'captura' : 'entrenador', nombre: c.v.nombre, x, z, ci, cj, w: c.w, h: c.h, filas: c.v.filas.map(l => l.replace(/[^.]/g, '#')), props, puertas: [], semilla: 100 + R.i(9000), grande: F.grandes.includes(n) };
   });
   const de = Object.fromEntries(salas.map(s => [s.id, s]));
   const enlaces = enl.map((e, k) => {

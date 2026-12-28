@@ -19,7 +19,7 @@
     "En las libretas hay ocho nombres tachados y un sello: la corona de la Ciudadela.",
     "Arriba, en Albor, se hace de día. Más abajo, alguien canta dentro de la piedra."
    ],
-   "plantas": ["Gimnasio de roca: la cantera", "Gimnasio de agua: el faro", "Gimnasio eléctrico: la central", "Gimnasio de planta: el claustro", "Gimnasio de veneno: la ciénaga", "Gimnasio psíquico: el velo", "Gimnasio de fuego: la fragua", "Gimnasio de tierra: el barbecho", "La Casa de Cristal"],
+   "plantas": ["La cantera", "El faro", "La central", "El claustro", "La ciénaga", "El velo", "La fragua", "El barbecho", "La Casa de Cristal"],
    "salas": {
     "inicio": "El sendero",
     "captura": "Hierba alta",

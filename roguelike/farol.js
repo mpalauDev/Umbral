@@ -13,7 +13,7 @@ export const BARRERA = {
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide un farol', no: 'El sello pide un farol y no te queda ninguno', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
 };
-const VERSION = 1, FUERA = ['mapa', 'puntos', 'hecho', 'car']; // lo que se rehace al volver a generar la planta
+const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car']; // lo que se rehace al volver a generar la planta
 
 export const Farol = {
   // ---------- mechas
@@ -35,7 +35,7 @@ export const Farol = {
   },
 
   // ---------- llaves, ceniza y faroles
-  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.riesgo('ceniza')) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
   daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
   daFaroles(n, p) { if (!n) return; this.run.faroles += n; if (p) this.ui.float(p.clone().setY(2.2), n === 1 ? '+1 farol' : `+${n} faroles`, '#8af0dc'); this.ui.hud(); },
   // Gasta n llaves si las hay. Con la mecha adecuada, a veces no se gastan
@@ -58,7 +58,7 @@ export const Farol = {
   ensenaAviso(clave, texto) { const A = this.meta.avisos ||= []; if (A.includes(clave)) return; A.push(clave); this.save(); this.ui.tip(texto); const t = this.ui._tip; this.wait(7).then(() => { if (this.ui._tip === t) this.ui.tip(''); }); },
 
   // ---------- guardar entre plantas: se anota al llegar a cada una y se retoma desde su entrada
-  guardaPartida() { const R = Object.fromEntries(Object.entries(this.run).filter(([k]) => !FUERA.includes(k))); this.meta.partida = JSON.parse(JSON.stringify({ v: VERSION, run: R, team: this.team.map(({ mods, ...c }) => c) })); this.save(); },
+  guardaPartida() { const R = Object.fromEntries(Object.entries(this.run).filter(([k]) => !FUERA.includes(k))); this.meta.partida = JSON.parse(JSON.stringify({ v: VERSION, id: this.planta.id, run: R, team: this.team.map(({ mods, ...c }) => c) })); this.save(); },
   // La partida a medias, si sigue valiendo con los mods de ahora
   get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && q.team?.length && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
   async continuar() {

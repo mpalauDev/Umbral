@@ -4,7 +4,7 @@ const cura = o => o.vida || o.vidaPct;
 // Motivo por el que no sirve en la criatura c, o '' si sirve
 export function noSirve(o, c, g) {
   if (o.donde === 'combate' && !g.battle) return 'Solo en combate'; if (o.donde === 'fuera' && g.battle) return 'No en combate';
-  if (o.equipa) return c.objeto === o.id ? 'Ya lo lleva' : g.battle ? 'No en combate' : '';
+  if (o.mapa) return g.run?.vista === g.run?.planta ? 'Ya la conoces' : ''; if (o.equipa) return c.objeto === o.id ? 'Ya lo lleva' : g.battle ? 'No en combate' : '';
   if (o.revive) return c.vida > 0 ? 'Sigue en pie' : ''; if (c.vida <= 0) return 'Debilitada';
   if (o.nivel || o.naturaleza) return ''; if (o.evoluciona) return g.prog.evoluciona(c.id, c.nivel, o.id, c) ? '' : 'No le hace nada';
   if (o.ensena) return g.prog.porMetodo(c, 'training_item', { item: o.id }).length ? '' : 'No puede aprenderlo';

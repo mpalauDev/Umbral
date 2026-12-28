@@ -18,7 +18,7 @@ export const Encuentros = {
   // ---------- marcas y lazos
   marcaDe(id) { return marcaDe(this.D.marcas, id); },
   // La marca que lleva la primera salvaje de una sala, siempre la misma para esa sala; '' si ninguna
-  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9); return r() < this.D.marcas.prob * (1 + this.riesgo('marcadas')) ? sorteaMarca(this.D.marcas, r) : ''; },
+  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas')) ? sorteaMarca(this.D.marcas, r) : ''; },
   premiaMarcadas(L) { const K = this.D.marcas; for (const c of L) if (this.marcaDe(c.marca)) { this.gana(K.ceniza, this.hero.position); this.premia(c.id, K.caramelos); } },
   lazos() { return lazosDe(this.D.lazos, this.team); },
   // Antes de cada combate: los lazos de ahora y la carga de las marcadas
@@ -42,17 +42,19 @@ export const Encuentros = {
     this.fx.ring(this.hero.position, 3, 'fantasma'); await this.recibe(a.da, null, 'Lo que trae el augurio');
   },
 
-  // ---------- hoguera: una cosa de tres
+  // ---------- hoguera: una cosa de tres, o dos con la habilidad hoguera_doble
+  // Apunta un uso del fuego de esta sala; se apaga con el último
+  gastaHoguera() { const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
   async hoguera(p) {
     const cura = Math.round((this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera) * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
-      const v = await this.ui.cartas('El fuego aún calienta', 'Solo da para una cosa', [
+      const v = await this.ui.cartas('El fuego aún calienta', this.don('hoguera_doble') && !this.sala.fuego ? 'Da para dos cosas' : 'Solo da para una cosa', [
         { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
         { v: 'ensena', icono: 'cambio', color: '#8af0dc', nombre: 'Contarse trucos', texto: sabe ? 'Una criatura aprende un movimiento de otra del equipo' : 'Nadie tiene nada que enseñar', no: !sabe }], 'Ahora no');
-      if (v === '-1') { this.mode = 'explore'; return; } if (v === 'cura') { this.quita(this.sala); return this.rest(p); }
+      if (v === '-1') { this.mode = 'explore'; return; } if (v === 'cura') { this.gastaHoguera(); return this.rest(p); }
       const c = await this.ui.elige(v === 'nivel' ? '¿Quién entrena?' : '¿Quién aprende?', this.team.filter(c => v === 'nivel' || this.prestados(c).length)); if (!c) continue;
-      if (v === 'nivel') { this.quita(this.sala); await this.creceCon({ nivel: 2 }, c); }
-      else { const L = this.prestados(c), a = await this.ui.movimiento(c, L); if (!a) continue; this.quita(this.sala); const cola = []; this.ensena(c, [a], cola); await this.preguntaYEvoluciona(cola, []); snd('mejora'); this.ui.hud(); }
+      if (v === 'nivel') { this.gastaHoguera(); await this.creceCon({ nivel: 2 }, c); }
+      else { const L = this.prestados(c), a = await this.ui.movimiento(c, L); if (!a) continue; this.gastaHoguera(); const cola = []; this.ensena(c, [a], cola); await this.preguntaYEvoluciona(cola, []); snd('mejora'); this.ui.hud(); }
       this.fx.flame(p.clone().setY(.4), .8, 30, 'fuego', 1.6); this.open(); return;
     }
   },
@@ -94,10 +96,12 @@ export const Encuentros = {
     if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; this.suelta(c); this.team[i] = n; const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
     if (da.nivel) { await this.creceCon({ nivel: da.nivel }, c); this.mode = 'choice'; }
     if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.faroles) this.daFaroles(da.faroles, p); if (da.objeto) this.item('tesoro', p);
-    if (da.mapa) { R.vista = R.planta; const m = R.mapa; m.conocidas = [...new Set([...m.conocidas, ...m.piso.salas.filter(q => q.tipo !== 'secreta' && !m.visitadas.includes(q.id)).map(q => q.id)])]; snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
+    if (da.mapa) { this.revelaPlanta(false); snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
     if (da.oscura) R.dark = true; if (da.huevo) { (R.huevos ||= []).push({ faltan: this.D.encuentros.huevo.combates, marca: sorteaMarca(this.D.marcas, this.rnd) }); snd('recoger'); this.ui.float(p.clone().setY(2.4), 'Llevas un huevo', '#fff0c8'); }
     for (let i = 0; i < (da.reliquia || 0); i++) await this.relic(titulo); for (let i = 0; i < (da.mecha || 0); i++) await this.eligeMecha(titulo); this.ui.hud();
   },
+  // Todas las salas de la planta pasan a verse en el mapa. secretas: también las que están tras un muro hueco
+  revelaPlanta(secretas = true) { const R = this.run, m = R.mapa; R.vista = R.planta; m.conocidas = [...new Set([...m.conocidas, ...m.piso.salas.filter(q => (secretas || q.tipo !== 'secreta') && !m.visitadas.includes(q.id)).map(q => q.id)])]; },
   marca(c, id) { const k = c.vida / c.vidaMax; c.marca = id; this.setLevel(c, c.nivel); c.vida = Math.max(1, Math.round(k * c.vidaMax)); },
   // Tras cada combate ganado, los huevos están un poco más cerca de abrirse
   async huevos() {
@@ -133,6 +137,6 @@ export const Encuentros = {
     await va(de, alto, .8, g.zE * 1.25); if (this.foe !== f) return;
     if (q) { this.base = .45; for (let i = 0; i < 3; i++) { snd('chispazo', { gain: .5 + i * .2 }); chispa(); this.fx.glow(a.clone().setY(1.6), 2.4 + i, 'vinculo', .4); g.shake = .12 + i * .08; await this.tween(.42, t => { q.v.scale.set(1 + Math.sin(t * 30) * .03, 1, 1 + Math.cos(t * 30) * .03); }); }
       snd('derrumbe'); snd('muro', { gain: .8 }); q.v.visible = false; g.flash = .8; g.flashC = [.6, 1, .9]; g.shake = .5; this.fx.burst(a.clone().setY(1.6), 90, 'vinculo', 6, { up: 2.5, l: 1 }); this.fx.burst(a.clone().setY(1), 60, 'hielo', 5, { up: 2 }); this.fx.ring(a, 4, 'vinculo', .6); f.vis = true; this.base = 1; r.group.remove(q.g); }
-    if (this.foe !== f) return; f.flash = 1; f.squash(.7, 1.4); this.ui.banner(this.foeT[0].nombre, m?.jefe && this.sitio().ultima ? m.jefe : 'Guarda la bajada', this.foeT[0].tipos[0], true); snd('potenciar'); g.shake = Math.max(g.shake, .25); await this.wait(1.7); await va(alto, h.clone().addScaledVector(BACK, 1.3), .6, g.zE); g.zoom = g.zE; if (this.mode === 'trans') this.mode = 'explore';
+    if (this.foe !== f) return; f.flash = 1; f.squash(.7, 1.4); this.ui.banner(this.guardian(s), this.lider ? this.T[this.lider.id].oficio : m?.jefe && this.sitio().ultima ? m.jefe : 'Guarda la bajada', this.lider?.tipo ?? this.foeT[0].tipos[0], true); snd('potenciar'); g.shake = Math.max(g.shake, .25); await this.wait(1.7); await va(alto, h.clone().addScaledVector(BACK, 1.3), .6, g.zE); g.zoom = g.zE; if (this.mode === 'trans') this.mode = 'explore';
   }
 };

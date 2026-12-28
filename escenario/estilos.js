@@ -9,4 +9,7 @@ export function registraEstilos(estilos) {
     MAPAS[clave(e, k)] = a.mapa;
   }
 }
-export const temasDe = (e, E) => ({ temas: E.salas.map(k => clave(e, k)), temaJefe: clave(e, E.jefe) });
+// Los de una planta: los suyos si los dice (temas y temaJefe, ya con su estilo), o los de su estilo
+export const temasDe = (planta, E) => ({ temas: planta.temas ?? E.salas.map(k => clave(planta.estilo, k)), temaJefe: planta.temaJefe ?? clave(planta.estilo, E.jefe) });
+// Los estilos que hay que cargar para una lista de plantas
+export const estilosDe = plantas => [...new Set(['ruinas', ...plantas.flatMap(p => [p.estilo, ...[...(p.temas ?? []), p.temaJefe].filter(Boolean).map(t => t.split('.')[0])])])];

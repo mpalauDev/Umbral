@@ -38,6 +38,6 @@ export async function leeMods() {
 }
 // dibujos: false si solo se quiere saber qué trae, sin sacar las imágenes de un .zip
 export async function leeUno(f, dibujos = true) {
-  try { const q = await f.abre(), m = await leeMod(q); if (dibujos) await q.prepara?.([...Object.values(m.sprites).flatMap(s => [s.gif, s.accion]), ...Object.values(m.iconos)].filter(Boolean)); return m; }
-  catch (e) { return { fuente: f.nombre, id: null, nombre: f.nombre, version: '', manifest: null, json: {}, sprites: {}, iconos: {}, errores: [e.message], avisos: [] }; }
+  try { const q = await f.abre(), m = await leeMod(q); if (dibujos) await q.prepara?.([...Object.values(m.sprites).flatMap(s => [s.gif, s.accion]), ...Object.values(m.iconos), ...Object.values(m.entrenadores).flatMap(t => [t.base, t.accion])].filter(Boolean)); return m; }
+  catch (e) { return { fuente: f.nombre, id: null, nombre: f.nombre, version: '', manifest: null, json: {}, sprites: {}, iconos: {}, entrenadores: {}, errores: [e.message], avisos: [] }; }
 }

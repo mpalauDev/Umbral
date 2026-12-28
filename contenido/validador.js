@@ -135,13 +135,22 @@ export function validaJuego(juego, tablas) {
   for (const o of juego.starting_items ?? []) if (!(tablas.items ?? []).some(q => q.id === o)) L.push({ nivel: 'error', tabla: 'game', id: 'starting_items', texto: `Nombra el objeto "${o}", que no existe` });
   for (const [k, r] of Object.entries(juego.zone_numbers ?? {})) if (r !== null && !(Array.isArray(r) && r.length === 2 && r[0] >= 0 && r[1] >= r[0])) L.push({ nivel: 'error', tabla: 'game', id: 'zone_numbers', texto: `"${k}" tiene que ser [primero, último] o null` });
   for (const [k, v] of Object.entries(juego.zone_bosses ?? {})) mira('zone_bosses.' + k, v);
+  if (juego.gyms !== undefined) {
+    const mal = (d, t) => L.push({ nivel: 'error', tabla: 'game', id: d, texto: t }), G = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!G(juego.gyms)) mal('gyms', 'Tiene que ser un grupo { "lider_1": { … } }'); else for (const [k, g] of Object.entries(juego.gyms)) {
+      const d = 'gyms.' + k; if (!/^lider_\d+$/.test(k) || !G(g)) { mal(d, 'Cada líder se llama "lider_1", "lider_2"… y lleva un grupo { … }'); continue; }
+      if (g.type !== undefined && !tablas.types.some(t => t.id === g.type)) mal(d, `El tipo "${g.type}" no existe`); if (g.size !== undefined && !(Number.isInteger(g.size) && g.size >= 1 && g.size <= 6)) mal(d, '"size" tiene que ser un número entero de 1 a 6');
+      if (g.team !== undefined && !(Array.isArray(g.team) && g.team.length >= 1 && g.team.length <= 6)) mal(d, '"team" tiene que ser una lista de 1 a 6 criaturas'); else mira(d, g.team);
+      if (g.medal !== undefined && typeof g.medal !== 'string') mal(d, '"medal" tiene que ser un texto'); if (g.color !== undefined && !/^#[0-9a-f]{6}$/i.test(g.color)) mal(d, '"color" tiene que ser como "#c8a878"');
+    }
+  }
   if (juego.worlds !== undefined) {
     const mal = (d, t) => L.push({ nivel: 'error', tabla: 'game', id: d, texto: t }), T = v => typeof v === 'string', G = v => v && typeof v === 'object' && !Array.isArray(v), lista = v => Array.isArray(v) && v.length > 0 && v.every(T);
     if (!G(juego.worlds)) mal('worlds', 'Tiene que ser un grupo { "mundo_1": { … } }'); else for (const [k, w] of Object.entries(juego.worlds)) {
       const d = 'worlds.' + k; if (!/^mundo_\d+$/.test(k) || !G(w)) { mal(d, 'Cada mundo se llama "mundo_1", "mundo_2"… y lleva un grupo { … }'); continue; }
       for (const q of ['name', 'tagline', 'boss_line']) if (w[q] !== undefined && !T(w[q])) mal(d, `"${q}" tiene que ser un texto`); if (w.color !== undefined && !/^#[0-9a-f]{6}$/i.test(w.color)) mal(d, '"color" tiene que ser como "#ffd46a"');
-      for (const q of ['story', 'ending', 'floors']) if (w[q] !== undefined && !lista(w[q])) mal(d, `"${q}" tiene que ser una lista de textos`); if (w.rooms !== undefined && !(G(w.rooms) && Object.values(w.rooms).every(T))) mal(d, '"rooms" tiene que ser un grupo de textos');
-      if (w.inscriptions !== undefined && !(Array.isArray(w.inscriptions) && w.inscriptions.every(v => G(v) && T(v.title) && T(v.text) && v.floor > 0))) mal(d, 'Cada una de "inscriptions" lleva "floor" (1 o 2), "title" y "text"');
+      for (const q of ['story', 'ending', ...(G(w.floors) && Object.values(w.floors).every(T) ? [] : ['floors'])]) if (w[q] !== undefined && !lista(w[q])) mal(d, `"${q}" tiene que ser una lista de textos`); if (w.rooms !== undefined && !(G(w.rooms) && Object.values(w.rooms).every(T))) mal(d, '"rooms" tiene que ser un grupo de textos');
+      if (w.inscriptions !== undefined && !(Array.isArray(w.inscriptions) && w.inscriptions.every(v => G(v) && T(v.title) && T(v.text) && (v.floor > 0 || T(v.floor) && /^[a-z0-9_]+$/.test(v.floor))))) mal(d, 'Cada una de "inscriptions" lleva "floor" (1, 2 o el id de una planta), "title" y "text"');
     }
   }
   return L;

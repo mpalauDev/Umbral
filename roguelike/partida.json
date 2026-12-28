@@ -34,7 +34,7 @@
     {"id": "b_cura", "nombre": "Trago largo", "texto": "Cura un 50% a todo tu equipo", "icono": "hoguera", "cura": 0.5}
    ]
   },
-  "bajada": {"nota": "Empezar en otro mundo desde el Refugio: nivel de más por cada planta que te saltas, y con qué bajas", "nivelPorPlanta": 7, "faroles": 2, "reliquias": 2, "mechas": 1},
+  "bajada": {"nota": "Empezar en otro mundo desde el Refugio: todo lo que cuenta por planta saltada, hasta tope plantas. nivelPorPlanta: nivel de más. reliquias y mechas: las que eliges al salir, redondeando hacia arriba. faroles: de más, en total", "tope": 5, "nivelPorPlanta": 7, "faroles": 2, "reliquias": 0.8, "mechas": 0.4},
   "hoguera": {
    "cura": 0.4,
    "usos": 1

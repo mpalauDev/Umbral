@@ -24,7 +24,7 @@ const DE = Object.fromEntries(Object.entries(STAT).map(([k, v]) => [v, k]));
 function losObjetos(filas) {
   const equipo = {}, objetos = filas.map(o => {
     if (o.held?.length) equipo[o.id] = { ganchos: porGancho(o.id, o.held) };
-    const d = { id: o.id, nombre: seguro(o.name), texto: seguro(o.description ?? ''), precio: o.price ?? 0, dibujo: o.icon, donde: { battle: 'combate', outside: 'fuera' }[o.where], todos: o.whole_team, vida: o.heal, vidaPct: o.heal_fraction, revive: o.revive, quita: o.cures, carga: o.charge, anima: o.cheers, nivel: o.levels, naturaleza: o.changes_nature, evoluciona: o.evolves, ensena: o.teaches, equipa: !!o.held?.length, pesos: Object.fromEntries(Object.entries(o.weights ?? {}).map(([k, p]) => [LUGARES[k] ?? k, p])) };
+    const d = { id: o.id, nombre: seguro(o.name), texto: seguro(o.description ?? ''), precio: o.price ?? 0, dibujo: o.icon, donde: { battle: 'combate', outside: 'fuera' }[o.where], todos: o.whole_team, vida: o.heal, vidaPct: o.heal_fraction, revive: o.revive, quita: o.cures, carga: o.charge, anima: o.cheers, nivel: o.levels, naturaleza: o.changes_nature, evoluciona: o.evolves, ensena: o.teaches, mapa: o.reveals_map, equipa: !!o.held?.length, pesos: Object.fromEntries(Object.entries(o.weights ?? {}).map(([k, p]) => [LUGARES[k] ?? k, p])) };
     for (const k of Object.keys(d)) if (d[k] === undefined || d[k] === false) delete d[k]; return d;
   });
   return { objetos, equipo };
@@ -71,6 +71,11 @@ export function repartoDe(juego, D) {
 }
 // Clases de sala tal como se escriben en game.json (worlds.<mundo>.rooms)
 export const SALA_DE = { start: 'inicio', capture: 'captura', shop: 'tienda', campfire: 'hoguera', altar: 'altar', treasure: 'tesoro', boss: 'jefe', event: 'encuentro' };
+// Nombres de las plantas de un mundo (worlds.<mundo>.floors): un grupo { id de planta: nombre } o una lista. Una lista corta nombra las primeras, y su último nombre es el de la última planta:
+// así un mod hecho cuando cada mundo tenía dos sigue nombrando la primera y la del jefe
+const delPiso = (F, i, n, ids) => !Array.isArray(F) ? F[ids[i]] : F.length >= n || F.length < 2 ? F[i] : i === n - 1 ? F.at(-1) : i < F.length - 1 ? F[i] : undefined;
+// Planta de una inscripción: su id, o 1 para la primera y 2 para la última
+const numeroDe = (f, n, ids) => typeof f === 'string' ? ids.indexOf(f) + 1 : f === 2 ? n : f;
 // Une el reparto a los ajustes de la partida (roguelike/partida.json y entrenadores/equipos.json), que no nombran criaturas
 export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   const D = { ...ajustes, ...partida, ...resto, ...piezas }; if (juego?.starting_items) D.deSalida = juego.starting_items; const R = D.reparto = repartoDe(juego, D), P = partida.partidaDemo;
@@ -80,7 +85,9 @@ export function monta(piezas, juego, { ajustes, partida, equipos, ...resto }) {
   if (juego?.zone_numbers && D.plantas) D.plantas = D.plantas.map((p, i) => { const k = p.id ?? `planta_${i + 1}`; return k in juego.zone_numbers ? { ...p, numeros: juego.zone_numbers[k] } : p; });
   // …quién es el jefe fijo de una planta (id de criatura, varios o null)…
   if (juego?.zone_bosses && D.plantas) D.plantas = D.plantas.map((p, i) => { const k = p.id ?? `planta_${i + 1}`; if (!(k in juego.zone_bosses)) return p; const { jefes, ...q } = p, L = [].concat(juego.zone_bosses[k] ?? []).map(id => D.criaturas[id]?.num).filter(n => n !== undefined); return L.length ? { ...q, jefes: L } : q; });
+  // …de qué tipo es cada líder de gimnasio, qué equipo lleva y cómo es su medalla…
+  if (juego?.gyms && D.gimnasios) { const K = D.gimnasios.lideres; D.gimnasios = { ...D.gimnasios, lideres: { ...K, lista: K.lista.map(l => { const g = juego.gyms[l.id]; if (!g) return l; const pon = { tipo: g.type, equipo: g.size, criaturas: g.team, medalla: { ...l.medalla, ...(g.type ? { icono: g.type } : {}), ...(g.medal ? { nombre: seguro(g.medal) } : {}), ...(g.color ? { color: g.color } : {}) } }; return { ...l, ...Object.fromEntries(Object.entries(pon).filter(([, v]) => v !== undefined)) }; }) } }; }
   // …y cómo se llama y qué cuenta cada mundo. Se cambia solo lo que se escribe
-  if (juego?.worlds && D.mundos) D.mundos = D.mundos.map(m => { const w = juego.worlds[m.id]; if (!w) return m; const L = q => q?.map(seguro), pon = { nombre: seguro(w.name), texto: seguro(w.tagline), color: w.color, historia: L(w.story), desenlace: L(w.ending), jefe: seguro(w.boss_line), plantas: w.floors && m.plantas.map((q, i) => seguro(w.floors[i]) ?? q), salas: w.rooms && { ...m.salas, ...Object.fromEntries(Object.entries(SALA_DE).filter(([k]) => w.rooms[k]).map(([k, v]) => [v, seguro(w.rooms[k])])) }, voces: w.inscriptions?.map(v => ({ planta: v.floor, titulo: seguro(v.title), texto: seguro(v.text) })) }; return { ...m, ...Object.fromEntries(Object.entries(pon).filter(([, v]) => v !== undefined)) }; });
+  if (juego?.worlds && D.mundos) D.mundos = D.mundos.map(m => { const w = juego.worlds[m.id], de = m => (D.plantas ?? []).filter(p => `mundo_${p.mundo}` === m.id).map(p => p.id); if (!w) return m; const L = q => q?.map(seguro), pon = { nombre: seguro(w.name), texto: seguro(w.tagline), color: w.color, historia: L(w.story), desenlace: L(w.ending), jefe: seguro(w.boss_line), plantas: w.floors && m.plantas.map((q, i) => seguro(delPiso(w.floors, i, m.plantas.length, de(m))) ?? q), salas: w.rooms && { ...m.salas, ...Object.fromEntries(Object.entries(SALA_DE).filter(([k]) => w.rooms[k]).map(([k, v]) => [v, seguro(w.rooms[k])])) }, voces: w.inscriptions?.map(v => ({ planta: numeroDe(v.floor, m.plantas.length, de(m)), titulo: seguro(v.title), texto: seguro(v.text) })) }; return { ...m, ...Object.fromEntries(Object.entries(pon).filter(([, v]) => v !== undefined)) }; });
   return D;
 }
