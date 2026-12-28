@@ -1,7 +1,4 @@
 {
  "max": 9,
- "nota": "Reglas comunes de los objetos. Los objetos, sus efectos y sus pesos están en paquetes/<catálogo>/items.json, y los que llevas de salida en game.json (starting_items). vasijas: probabilidad por sala de que una vasija traiga algo.",
- "probabilidadPorSala": {
-  "vasijas": 0.15
- }
+ "nota": "Reglas comunes de los objetos. Los objetos, sus efectos y sus pesos están en paquetes/<catálogo>/items.json, y los que llevas de salida en game.json (starting_items). Cuánto sueltan las vasijas, en partida.json (piso, vasijas)."
 }
