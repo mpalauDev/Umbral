@@ -184,7 +184,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos. Las evoluciones no salen salvajes.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes.
 
 ## items.json, natures.json y types.json
 ```json items.json

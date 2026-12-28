@@ -17,7 +17,7 @@ export function deFragua(L, antes, ahora) {
 }
 // Lo siguiente que se compra con caramelos en una familia: el movimiento o la habilidad más barato que falte, o null. n: los que acabas de ganar
 export function deCaramelos(prog, id, n) {
-  const q = prog.nodos(id).filter(k => !prog.tiene(id, k.k)).sort((a, b) => a.caramelos - b.caramelos)[0], t = prog.caramelos(id); return q ? { t: q.t, id: q.id, ...barra(t - n, t, q.caramelos) } : null;
+  const q = prog.nodos(id).filter(k => !prog.tiene(id, k.k) && !prog.cerrado?.(id, k.k)).sort((a, b) => a.caramelos - b.caramelos)[0], t = prog.caramelos(id); return q ? { t: q.t, id: q.id, ...barra(t - n, t, q.caramelos) } : null;
 }
 // ¿Mejora la marca? antes: { planta, wins } o nada
 export const mejora = (marca, antes) => !antes || marca.planta > antes.planta || marca.planta === antes.planta && marca.wins > antes.wins;

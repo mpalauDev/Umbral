@@ -4,6 +4,14 @@ La aventura empieza en un pueblo. El Profesor Quejigo te recibe en su laboratori
 
 La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas.
 
+UMBRAL · Linaje
+
+Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus partidas, con cualquiera de sus formas. Cada uno da caramelos y un don, una mejora que te pones en el Umbrario del Refugio: más vida, evolucionar antes, aguantar un golpe mortal... Empiezas con un hueco para dones y llegas a tres.
+
+Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conserva.
+
+Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
+
 
 UMBRAL · Cofres
 
