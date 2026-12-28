@@ -10,6 +10,7 @@ export const music = n => safe(() => A()?.music(n));
 export const enterCombat = o => safe(() => A()?.enterCombat(o));
 // Tras una captura la música calla: la fanfarria la pone la escena, que al acabar llama a vuelveMusica
 export const endCombat = w => safe(() => { if (w !== 'captura') return A()?.endCombat(w); setDanger(false); A()?.timerStop(); setDark(false); A()?.music(null, { fade: .35 }); });
+export const callaMusica = () => safe(() => A()?.music(null, { fade: .35 }));
 export const vuelveMusica = () => safe(() => A()?.music('exploracion', { fade: 1.6 }));
 export const setDark = v => safe(() => A()?.setDark(v));
 export const setDanger = v => safe(() => A()?.setDanger(v));
