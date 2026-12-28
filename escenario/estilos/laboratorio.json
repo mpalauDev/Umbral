@@ -24,7 +24,7 @@
    "motas": "planta",
    "calderos": false,
    "telas": false,
-   "adornos": ["tanques", "consolas", "cables"]
+   "adornos": ["tanques", "consolas", "incubadoras", "huerto", "tuberias", "cables", "macetas", "bidones", "helechos", "setas", "huellas", "charcos"]
   },
   "archivo": {
    "nombre": "El Archivo",
@@ -46,7 +46,7 @@
    "motas": "electrico",
    "calderos": false,
    "telas": false,
-   "adornos": ["archivadores", "consolas", "cables", "tanques"]
+   "adornos": ["archivadores", "estanterias", "consolas", "incubadoras", "tanques", "cables", "libros", "cajas", "bidones", "huellas"]
   },
   "camara": {
    "nombre": "La Cámara Nueve",
@@ -68,7 +68,7 @@
    "motas": "electrico",
    "calderos": false,
    "telas": false,
-   "adornos": ["tanques", "consolas", "cables", "tanques"]
+   "adornos": ["tanques", "tanques", "consolas", "bobina", "incubadoras", "cables", "bidones", "charcos", "engranajes"]
   }
  }
 }

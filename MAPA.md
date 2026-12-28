@@ -47,7 +47,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Escena de abrir un cofre: colores por clase, luces, rayos y ruleta / cartas que giran al elegir reliquia, mecha o mejora de cofre | `interfaz/cofre.js` (`escenaCofre`, `repartoCartas`) y `.css`; se reparte y se llama en `openChest` de `nucleo/game.js`; sonidos, `audio/premios.js` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
-| Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
+| Casas, muebles y objetos de decoración: dibujo / cuáles salen en cada ambiente | `escenario/muebles.js` (los demás y las figuras de los encuentros, en `adornos.js`): `PARED`, apoyados en un muro; `SUELO`, sueltos, con `n` (cuántos) y `choca` (si estorba) / `adornos` en su estilo. Cada sala saca unos cuantos al azar (`adorna` en `adornos.js`); `escenario/paso.js` impide que corten el camino | |
+| Vida fuera del mapa: criaturas que vuelan por el fondo, sombras enormes, islotes habitados. Cada cuánto y cuántos | Los ajustes del principio de `escenario/fauna.js` | |
 | Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
 | Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
 | Augurios entre plantas y sombras (dificultad tras terminar) | `roguelike/riesgos.json`. Un efecto nuevo se consulta con `riesgo(clave)` | |

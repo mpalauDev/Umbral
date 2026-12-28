@@ -33,7 +33,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["puntales", "vagoneta"]
+   "adornos": ["puntales", "vagoneta", "fosil", "mural", "piedras", "estalagmitas", "hitos", "cajas", "barriles", "huesos", "cristalitos", "huellas"]
   },
   "pozas": {
    "nombre": "Las Pozas del Faro",
@@ -64,7 +64,7 @@
    "motas": "agua",
    "calderos": false,
    "telas": false,
-   "adornos": ["barca", "conchas", "vallas"]
+   "adornos": ["barca", "redes", "faro", "fuente", "conchas", "vallas", "corales", "algas", "boya", "charcos", "piedras", "huellas"]
   },
   "central": {
    "nombre": "La Central",
@@ -95,7 +95,7 @@
    "motas": "electrico",
    "calderos": false,
    "telas": false,
-   "adornos": ["consolas", "cables"]
+   "adornos": ["consolas", "bobina", "tuberias", "cables", "bidones", "engranajes", "cajas", "huellas"]
   },
   "vergel": {
    "nombre": "El Claustro Verde",
@@ -126,7 +126,7 @@
    "motas": "planta",
    "calderos": false,
    "telas": false,
-   "adornos": ["flores", "tocones", "estatuas"]
+   "adornos": ["huerto", "fuente", "nidal", "estatuas", "santuario", "flores", "tocones", "macetas", "helechos", "setas", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
   },
   "cienaga": {
    "nombre": "La Ciénaga",
@@ -157,7 +157,7 @@
    "motas": "veneno",
    "calderos": false,
    "telas": false,
-   "adornos": ["tocones", "cristales"]
+   "adornos": ["seta_gigante", "tronco_hueco", "cristales", "tocones", "setas", "charcos", "algas", "tronco_caido", "huesos", "velas", "huellas", "madriguera"]
   },
   "velo": {
    "nombre": "El Velo",
@@ -188,7 +188,7 @@
    "motas": "psiquico",
    "calderos": false,
    "telas": true,
-   "adornos": ["candelabros", "flores"]
+   "adornos": ["candelabros", "santuario", "mural", "estandartes", "flores", "velas", "farolillos", "plumas", "cristalitos", "libros"]
   },
   "fragua": {
    "nombre": "La Fragua",
@@ -219,7 +219,7 @@
    "motas": "fuego",
    "calderos": true,
    "telas": false,
-   "adornos": ["candelabros"]
+   "adornos": ["horno", "candelabros", "tuberias", "estandartes", "engranajes", "fogata", "piedras", "bidones", "barriles", "huellas"]
   },
   "barbecho": {
    "nombre": "El Barbecho",
@@ -250,7 +250,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["vallas", "tocones", "cartel"]
+   "adornos": ["molino", "lenera", "cobijo", "huerto", "vallas", "tocones", "cartel", "calabazas", "sacos", "piedras", "hitos", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
   }
  }
 }
