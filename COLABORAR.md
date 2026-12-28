@@ -22,7 +22,7 @@ En GitHub Desktop: «File», «Clone repository» y elige `mpalauDev/Umbral`.
 
 Abrir `index.html` con doble clic no funciona.
 
-Al empezar verás criaturas llamadas «Bicho 1», «Bicho 2»… con una silueta. Es lo normal: el juego base es genérico y lo demás lo ponen los mods.
+Al empezar verás las criaturas con una silueta. Es lo normal: el juego base no trae dibujos y los ponen los mods.
 
 ## 3. Poner un mod
 Copia `mods-ejemplo/criaturas-de-umbral` dentro de `mods`, y vuelve a abrir el juego: verás las 38 criaturas originales con sus dibujos.

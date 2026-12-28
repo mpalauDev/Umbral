@@ -1,6 +1,6 @@
 # Mods de Umbral
 
-El juego trae 1000 criaturas genéricas («Bicho 1», «Bicho 2»…) sin dibujo propio. Un **mod** les pone nombre, datos y dibujo, y puede cambiar también movimientos, objetos, entrenadores y reglas. No hace falta programar ni tocar los archivos del juego.
+El juego trae 1000 criaturas sin dibujo propio: las 151 primeras con nombre, características y movimientos, y el resto genéricas («Bicho 152», «Bicho 153»…). Un **mod** les pone nombre, datos y dibujo, y puede cambiar también movimientos, objetos, entrenadores y reglas. No hace falta programar ni tocar los archivos del juego.
 
 - [Instalar un mod](#instalar-un-mod)
 - [Hacer tu primer mod](#hacer-tu-primer-mod)
@@ -112,11 +112,11 @@ Las criaturas de la base son `bicho_001` a `bicho_1000`. **Conserva esos `id`** 
   ]
 }
 ```
-- `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes.
+- `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes. El juego ordena las demás por su total de estadísticas y reparte las más flojas en las primeras plantas y las más fuertes en las últimas: no tienes que hacer nada. Con `creature_encounters` decides tú dónde sale una.
 - `basic_type_id`: el tipo de su Golpe. `floats`: flota.
 - `capture_rate`, `capture_rate_low`, `last_light_rate`: probabilidad de captura de 0 a 100 con casi toda la vida, con casi nada y tras vencerla. Vacío, la de su rareza.
 - `flees_at_round`: huye en esa ronda.
-- Escala de las características de la base: vida entre 70 y 115, ataques y defensas entre 14 y 30, velocidad entre 4 y 20. Si traes cifras de otro juego, redúcelas a esa escala.
+- Escala de las características de la base: vida entre 14 y 330 (lo normal, de 50 a 130), ataques y defensas entre 8 y 36, velocidad entre 3 y 27. Si traes cifras de otro juego, redúcelas a esa escala.
 - Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
 
 Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `acero` `fuego` `agua` `planta` `electrico` `psiquico` `hielo` `dragon` `siniestro` `hada`.
