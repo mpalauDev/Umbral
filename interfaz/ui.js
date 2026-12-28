@@ -131,9 +131,10 @@ export class UI {
       e.addEventListener('pointerdown', v => { if (v.target.closest('button')) return; sigue(); }); e.querySelector('button').onclick = fin; this.key = k => k === 'Escape' ? fin() : sigue(); sigue(); });
   }
   // Volumen, sacudidas y, en partida, salir
+  // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button><button class="lnk mal" data-v="deja">Abandonar la partida</button>' : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
       if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js

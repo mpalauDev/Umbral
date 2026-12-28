@@ -62,7 +62,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Empezar en otro mundo desde el Refugio | `bajada_*` en `roguelike/mejoras.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
-| Ajustes: sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
+| Ajustes: sacudidas, salir y abandonar. En el Refugio los abre el botón «Menú» | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js`; salir desde el Refugio, `alTitulo` en `refugio/hub.js` | |
 | Volumen: las barras y el panel del botón «Sonido» | `interfaz/volumen.js`; estilos en `interfaz/partida.css` | `audio/umbral-audio.js` |
 | Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |

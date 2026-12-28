@@ -1,3 +1,9 @@
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
+
 UMBRAL · Cofres
 
 Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que es y revienta en luz, rayos, estrellas y monedas. Una ruleta va parando en cada cosa que lleva dentro. El de madera acaba en oro, el de hierro en azul, el maldito en rojo y el dorado en todos los colores.
