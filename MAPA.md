@@ -14,6 +14,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Catálogo nuevo, o importar uno | Lee `contenido/LEEME.md`. Pantalla: `CATALOGOS.bat` (`catalogos/`) | motor |
 | Cuánta experiencia hace falta dentro de la run; caramelos que se ganan fuera; IV máximo | `criaturas/progreso.json` | |
 | Reglas de niveles, caramelos, IV, desbloqueos y naturalezas / subir de nivel y evolucionar en la partida | `criaturas/progreso.js` / `roguelike/crecer.js` | |
+| Linaje: desafíos por familia, dones que dan, tope de IV y huecos | `criaturas/linaje.json`. Reglas: `criaturas/progreso.js` (`avanza`, `rango`, `dones`); qué se cuenta en la partida y los avisos, `roguelike/linaje.js`; pantalla, `interfaz/linaje-ui.js`. Un don de combate lo lee el motor con `de(c, efecto)`; los demás, en `roguelike/crecer.js` | |
 | Bolas de captura: nombre, probabilidad, precio, dónde salen, colores / dibujo | Filas con `capture_power` en `paquetes/umbral/items.json` (un mod las cambia: `MODS.md`) / `iconos/<id>.png` del mod, o `bola_*` en `interfaz/menu-arte.js` | |
 | Reglas de las bolas: cuándo se puede capturar, sorteo, con cuántas se empieza | `roguelike/bolas.js`; números, `captura` en `combate/ajustes.json` | |
 | Una mejora que ayude a capturar (bolas de más, más probabilidad) | `punteria()` en `roguelike/farol.js`: es el único sitio donde se suman | |
@@ -114,7 +115,7 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 
 Reglas de los datos (el detalle, en `MODS.md`):
 - `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` está apuntado sin usarse. Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
-- Toda la familia comparte los caramelos y los desbloqueos de la primera forma. Las evoluciones no salen salvajes.
+- Toda la familia comparte caramelos, IV, desafíos y dones, guardados en la primera forma. Los movimientos y habilidades que se compran son los de todas sus formas: los que solo trae una evolución se abren al alcanzarla una vez. Las evoluciones no salen salvajes.
 - Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
 - `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.
 - `herramientas/portatil.py` junta el juego y los mods de `mods/` en un solo HTML que se abre con doble clic (Python 3 y esbuild). Con `--sin-mods`, solo el juego base. Si lleva mods, no se sube a ningún sitio.
