@@ -21,7 +21,7 @@ export function crearIA(D, m, rnd) {
   // Movimiento contra un rival concreto. Se elige antes de la ronda y se enseña al jugador como intención
   function intencion(c, rival, campo) {
     // Tiene en cuenta los tipos: nunca usa un ataque al que el rival es inmune y evita los poco eficaces.
-    const L = m.legales(c), x = { self: c, target: rival, campo }, ef = a => D.ataques[a].categoria === 'estado' || D.ataques[a].contraataca ? 1 : m.mult(m.tipoDe(c, D.ataques[a]), rival.tipos);
+    const x = { self: c, target: rival, campo }, L = m.legales(c).filter(a => !D.ataques[a].dano?.needs || cumple(D.ataques[a].dano.needs, x)), ef = a => D.ataques[a].categoria === 'estado' || D.ataques[a].contraataca ? 1 : m.mult(m.tipoDe(c, D.ataques[a]), rival.tipos);
     const si = (a, p) => rnd() < p * (ef(a) >= 1 ? 1 : ef(a));
     for (const a of [...new Set(L)].filter(a => orden.has(a)).sort((p, q) => orden.get(p) - orden.get(q))) if (si(a, D.ataques[a].ia.rules.find(r => cumple(r.when, x))?.p ?? 0)) return a;
     for (const a of L.filter(q => D.ataques[q].ia !== false && !D.ataques[q].ia?.rules && q !== m.basico).sort(() => rnd() - .5)) if (si(a, deducida(D.ataques[a], x))) return a;

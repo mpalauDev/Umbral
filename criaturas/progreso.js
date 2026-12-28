@@ -121,14 +121,18 @@ export class Progreso {
   ataques(id, nivel, mio) { return [this.D.basico, ...this.aprende(id, mio).filter(a => a.nivel <= nivel).map(a => a.ataque).slice(-this.K.partida.ataquesMax)]; }
   // Los que toca aprender justo a ese nivel. c: la criatura, por si la fila pide alguna condición más
   nuevos(id, nivel, c = null) { const F = this.ficha(id).aprendizaje; return this.aprende(id, true).filter(a => a.nivel === nivel && !F.some(f => f.move_id === a.ataque && f.acquisition_method === 'level_up' && !puedeAprender(f, { nivel, criatura: c }))).map(a => a.ataque); }
+  // Los que la forma nueva ya se habría aprendido a ese nivel y la anterior no aprende sola: al evolucionar se le ofrecen los últimos
+  alEvolucionar(de, a, nivel, n = 2) { const ya = new Set(this.aprende(de, true).map(q => q.ataque)); return this.ficha(a).aprende.filter(q => q.nivel <= nivel && !ya.has(q.ataque)).sort((p, q) => p.nivel - q.nivel).slice(-n).map(q => q.ataque); }
   // Los que puede aprender ahora por otro medio: 'training_item', 'tutor', 'evolution'... x: { item, tutor, event, padres }
   porMetodo(c, metodo, x = {}) { return this.ficha(c.id).aprendizaje.filter(f => f.acquisition_method === metodo && !c.ataques.includes(f.move_id) && puedeAprender(f, { nivel: c.nivel, criatura: c, ...x })).map(f => f.move_id); }
   // En qué evoluciona a ese nivel, o con ese objeto; null si no toca
   evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura }); }
-  // Forma que le toca a un rival de ese nivel
   // Todas las formas a las que puede pasar solo por nivel. Con más de una, elige el jugador
   ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' && nivel >= q.value)).map(r => r.a); }
-  forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel); if (!e) break; id = e; } return id; }
+  // Forma que le toca a un rival de ese nivel. Las que piden un objeto cambian desde partida.nivelObjeto
+  forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel) ?? (nivel >= (this.K.partida.nivelObjeto ?? Infinity) ? this.conObjeto(id)[0]?.a : null); if (!e) break; id = e; } return id; }
+  // Evoluciones que se consiguen con un objeto: [{ a, objeto }]
+  conObjeto(id) { return this.ficha(id).evoluciones.flatMap(r => { const o = r.condiciones.find(q => q.kind === 'item'); return o ? [{ a: r.a, objeto: o.value }] : []; }); }
   // Suma a c la experiencia de un combate y devuelve cuántos niveles sube. No toca sus estadísticas
   ganar(c, nivelRival, mult = 1) {
     const P = this.K.partida, mas = c.nivel - nivelRival, v = Math.round(P.expCombate * mult * (mas > 0 ? Math.max(0, 1 - mas / (P.margen.base + P.margen.parte * nivelRival)) : Math.min(P.razonMax, nivelRival / c.nivel))); let n = 0;

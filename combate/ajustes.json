@@ -14,6 +14,7 @@
   "cargaFija": 3,
   "varianza": 0.05,
   "multDano": 0.75,
+  "escalaPotencia": 1,
   "multPropio": 1.5,
   "criticoProb": 0.0417,
   "criticoMult": 1.5,
