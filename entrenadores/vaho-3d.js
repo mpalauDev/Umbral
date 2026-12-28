@@ -94,6 +94,11 @@ export function geometriaVaho() {
   ring(s,'handR',[-.50,1.245,.34],.051,.012,W,Math.PI/2);
   tube(s,'handR',[-.50,1.25,.34],[-.50,1.30,.34],.039,0x93654d,.046);
   s.orb('handR',[-.54,1.084,.438],[.026,.041,.018],0xf5c4ff,.8,false);
+  for(const q of [-1,1]){
+    ring(s,"head",[q*.105,1.48,.296],.069,.009,G);
+    for(let i=0;i<4;i++)s.leaf("cape",[q*.19,1.079-i*.112,-.099],[q*(.62-i*.047),.906-i*.216,-.39],.105,C,0,false,[0,0,1],L);
+    for(let j=0;j<3;j++)s.orb("chest",[q*.054,.753+j*.092,.211],.019,G,.12,false);
+  }
   geo=s.build(.029); return geo;
 }
 export function vaho3D() {

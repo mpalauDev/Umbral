@@ -3,13 +3,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt, rig } from '../render/sculpt.js';
 import { mat } from '../render/gfx.js';
-const B={root:[null,0,0,0],hips:['root',0,.66,0],chest:['hips',0,1.00,0],head:['chest',0,1.30,0],armL:['chest',.23,1.09,0],handL:['armL',.42,.77,.13],armR:['chest',-.23,1.09,0],handR:['armR',-.52,1.02,.29],legL:['hips',.17,.54,0],footL:['legL',.29,.21,.03],legR:['hips',-.17,.54,0],footR:['legR',-.29,.21,.03],cape:['chest',0,1.02,-.16],hat:['head',0,1.63,0],orb:['handR',-.63,1.32,.30]};
+import { B, tube, ring, gem, bar, star } from './piezas-3d.js';
 const N=0x251d41,C=0x382557,P=0x553599,L=0x9b56c6,G=0xb88b41,H=0xf5d17c,S=0xf0d4b8,K=0x271e36,IV=0xe6d4d7;
-function tube(s,b,a,z,r,c,r2=r,em=0,lados=8){const A=new THREE.Vector3(...a),Z=new THREE.Vector3(...z),d=Z.clone().sub(A);const g=new THREE.CylinderGeometry(r2,r,d.length(),lados);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(...A.add(Z).multiplyScalar(.5).toArray());s.geo(b,g,c,em);}
-function ring(s,b,p,r,t,c,rx=0,ry=0,rz=0,em=0,lados=18){const g=new THREE.TorusGeometry(r,t,5,lados);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(...p);s.geo(b,g,c,em);}
-function gem(s,b,p,r,c,em=0,scale=[1,1,1]){const g=new THREE.OctahedronGeometry(r);g.scale(...scale);g.translate(...p);s.geo(b,g,c,em);}
-function bar(s,b,p,d,c,rz=0){const g=new THREE.BoxGeometry(...d);g.rotateZ(rz);g.translate(...p);s.geo(b,g,c);}
-function star(s,b,p,r,col=G,em=.2,angle=0){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2+angle,rr=i%2?r*.42:r;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?sh.lineTo(x,y):sh.moveTo(x,y);}sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth:.014,bevelEnabled:false});g.translate(...p);s.geo(b,g,col,em);}
 // Pliegues angulares tridimensionales de la capa. Cada borde es una pieza, no un brillo pintado.
 function panel(s,b,pts,center,c,trim,edges=[]) {
  const g=new THREE.BufferGeometry(),v=[...center,...pts.flat()],idx=[];
