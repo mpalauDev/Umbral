@@ -93,6 +93,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Piezas que comparten las fichas: cabecera, pestañas, hexágono, fila y detalle de un movimiento, qué hace dicho con palabras (`efectos`) | `interfaz/ficha-ui.js`, `interfaz/ficha-ui.css` | |
 | Detalle de un movimiento al pasar el ratón en combate; elegir cuál olvida | `masDetalle` y `aprender` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
+| Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: elegir starter, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins de la farolera | `refugio/sala.js`; `refugio/skins.js` | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
