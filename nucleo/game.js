@@ -2,6 +2,7 @@
 import { apunta, resumen } from '../roguelike/records.js';
 import { nombra } from '../roguelike/nombres.js';
 import { Trucos } from '../roguelike/trucos.js';
+import { Vasijas } from '../roguelike/vasijas.js';
 import { preparaTrucos } from '../interfaz/trucos-ui.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
@@ -237,7 +238,6 @@ class Game {
   }
   item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; if (p) { this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); } return id; }
   swipe() { if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(.9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && !this.clear && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
-  smash(j) { j.on = false; j.m.visible = false; const p = V(j.x, .3, j.z); this.fx.burst(p, 26, 'fuego', 3, { l: .8, x: { r0: .55, r1: .9, add: 0 } }); this.fx.dust(p, 8); snd('jarra'); if (this.run && !this.room.rolled) { this.room.rolled = true; this.item('vasijas', p); } if (this.run && !this.room.llave) { this.room.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); } if (this.run && Math.random() < (this.has('saco_hondo') ? 1 : .55)) { const saco = this.has('saco_hondo'), h = this.hero.position; this.gana(saco ? 2 : 1, p); for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); } }
   lampPos() { const v = new THREE.Vector3(); this.hero.B.lamp.getWorldPosition(v); return v.setY(v.y - .25); }
 // La bola que se lanza, con los tres colores de su ficha: arriba, franja inclinada y abajo
   bolaMesh(id) {
@@ -297,4 +297,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrena
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Vasijas));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });
