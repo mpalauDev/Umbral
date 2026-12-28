@@ -175,13 +175,24 @@
   "sprite": "cuervo.png",
   "accion": "cuervo_accion.png"
  },
+ "profesor": {
+  "id": "profesor",
+  "nombre": "Profesor Quejigo",
+  "oficio": "Profesor de Pueblo Candil",
+  "descripcion": "Estudia a las criaturas del valle desde antes de que hubiera camino. Habla poco de lo que estudiaba antes.",
+  "entrada": "Pasa, pasa. Cuidado con los cables.",
+  "derrota": "Eso lo apunto.",
+  "elite": false,
+  "sprite": "profesor.png",
+  "accion": "profesor_accion.png"
+ },
  "lider_1": {
   "id": "lider_1",
   "nombre": "Berrocal",
   "oficio": "Maestra cantera",
-  "descripcion": "Lleva cuarenta años picando la misma pared. Dice que la pared empieza a ceder; la pared dice lo mismo de ella.",
-  "entrada": "Aquí se empieza por abajo, como los muros. A ver de qué estás hecho.",
-  "derrota": "Ni una grieta. Toma, te la has ganado a pulso.",
+  "descripcion": "La primera maestra del valle. Lleva cuarenta años picando la misma pared y bajándole los humos a todo el que sale de Pueblo Candil.",
+  "entrada": "Botas nuevas y cara de susto: tú vienes de Candil. Aquí se empieza por abajo, como los muros.",
+  "derrota": "Vaya con los de Candil. Ni una grieta. Toma, te la has ganado a pulso.",
   "elite": true,
   "sprite": "lider_1.png",
   "accion": "lider_1_accion.png"

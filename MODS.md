@@ -184,7 +184,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos. Las evoluciones no salen salvajes.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes.
 
 ## items.json, natures.json y types.json
 ```json items.json
@@ -252,6 +252,9 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
   - `floors`: los nombres de sus plantas, por su `id`. También vale una lista en orden; si es más corta, el último nombre es el de la última planta. `rooms`: `start`, `capture`, `shop`, `campfire`, `altar`, `treasure`, `event` y `boss`.
   - `inscriptions`: sustituye a todas las de ese mundo. `floor` es 1 (la primera planta), 2 (la última) o el `id` de una. Se leen en las estelas y quedan en el Diario.
   - `{jefe}` se cambia por el nombre del jefe vencido, así que no hace falta escribirlo.
+
+### El profesor del laboratorio
+Quien te recibe al empezar es la ficha `profesor`: un mod le cambia el nombre en `trainers.json` y el dibujo en `entrenadores/profesor.png`, como a cualquier entrenador. Lo que dice nombra solo a tu líder y tu medalla si los cambias.
 
 ### Líderes de gimnasio
 ```json game.json
