@@ -133,7 +133,7 @@ export const Mazmorra = {
   cofre(s, r, clase) {
     const K = this.D.piso.cofres[clase], p = V(-.6, 0, -.6), c = chest(r.group, clase), pide = K.llaves || K.vida; c.g.position.copy(p); r.colliders.push({ x: p.x, z: p.z, r: .8 }); const l = this.luz(r, V(-.2, 1.2, -.2), { maldito: [1.4, .3, .55], hierro: [.6, .9, 1.4] }[clase] || [1.3, 1, .4], 5, 1.2, 1);
     const cuesta = () => K.llaves ? this.mecha('paso') >= 4 ? 'se abre solo' : `${icon('llave', this.run.llaves < K.llaves ? '#ff8a7a' : '#ffd45a', 2)}${K.llaves}` : `cuesta un ${Math.round(K.vida * 100)}% de vida`, q = { p, y: 1.9, cerca: pide ? 1.95 : 1.75, solo: !pide, lejos: 6, go: () => {
-      if (K.llaves && !this.abreBarrera('cerradura')) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), 'Necesitas una llave', '#ffb0a0'); return; } if (K.vida && !this.has('diente_de_cofre')) this.pagaVida(K.vida); this.quita(s); return this.openChest(c, l, K);
+      if (K.llaves && !this.abreBarrera('cerradura')) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), 'Necesitas una llave', '#ffb0a0'); return; } if (K.vida && !this.has('diente_de_cofre')) this.pagaVida(K.vida); this.quita(s); return this.openChest(c, l, K, clase);
     } }; if (pide) q.html = () => `${icon(K.llaves ? 'cofre' : 'jefe', K.llaves ? '#9ae0ff' : '#ff5a8a', 2)}<b>${K.nombre}</b><span>${K.vida && this.has('diente_de_cofre') ? 'ya no te hace daño' : cuesta()}</span>`; this.run.puntos[s.id] = [q];
     if (pide) this.ensenaAviso('cofre_' + clase, K.llaves ? 'Un cofre de hierro pide una llave. Las sueltan los rivales de élite, algunas vasijas y la tienda.' : 'Un cofre maldito te quita vida al abrirlo, pero siempre guarda una mecha.');
   },

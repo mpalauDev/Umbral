@@ -8,21 +8,22 @@ import { Gfx, U, RIGHT, UP, BACK, BEND } from '../render/gfx.js';
 import { Fx, registraRampa } from '../render/fx.js';
 import { buildRoom } from '../escenario/world.js';
 import { hero } from '../render/models.js';
-import { premios, premioCofre } from '../roguelike/cofres.js';
+import { premios, premioCofre, quedanPremios } from '../roguelike/cofres.js';
 import { Actor, loadTrainer, necesita, registra } from '../criaturas/actor.js';
 import { Battle } from '../combate/battle.js';
 import { registraAnimaciones } from '../combate/animaciones.js';
-import { PROPIOS, registraTipos } from '../interfaz/icons.js';
+import { icon, PROPIOS, registraTipos } from '../interfaz/icons.js';
 import { POR_DEFECTO } from '../contenido/cargador.js';
 import { UI, textos, deQuien } from '../interfaz/ui.js';
 import { cargarDatos } from './datos.js';
 import { migra } from '../contenido/mods.js';
-import { registraArte } from '../interfaz/menu-arte.js';
+import { arte, dibujoDe, registraArte } from '../interfaz/menu-arte.js';
 import { panelMods, avisoMods } from '../interfaz/mods-ui.js';
 import { temasDe } from '../escenario/estilos.js';
 import { crearMotor } from '../motor/motor.js';
 import { clamp, lerp, damp, angDiff, hex, rng, easeOut, camino } from './util.js';
 import { escenaCaptura, escenaPremio } from '../interfaz/festejos.js';
+import { escenaCofre } from '../interfaz/cofre.js';
 import { escenaBotin, escenaMuerte } from '../interfaz/caida.js';
 import { alEmpezar, deCaramelos, deEntrenador, deFragua, mejora } from '../roguelike/metas.js';
 import { panelVolumen, nivelSonido } from '../interfaz/volumen.js';
@@ -187,10 +188,14 @@ class Game {
     const pool = () => { const L = this.rnd.shuffle(this.R.filter(r => !r.ef && !R.rel.includes(r.id) && !lock.includes(r.id) && (!r.soloSi || at.has(r.soloSi)))).slice(0, cuantas); return [...L, ...this.rnd.shuffle(B)].slice(0, 3); }; let L = pool(); snd('reliquia', { gain: .5 }); let v = await this.ui.relics(L, title, R.reroll); if (v === 'reroll') { R.reroll = false; L = pool(); v = await this.ui.relics(L, title); }
     const bo = B.find(q => q.id === v); if (bo) return this.daBotin(bo); const r = this.R.find(q => q.id === v); R.rel.push(v); if (r.ruta) R.mods[r.ruta] = r.valor; else R.mods[r.efecto] = true; if (v === 'farol_de_repuesto') this.daBolas(3, this.hero.position); if (v === 'llavero_viejo') this.daLlaves(1, this.hero.position); snd('reliquia'); this.fx.burst(this.hero.position.clone().setY(1.2), 40, 'luz', 3.5, { up: 1 }); this.fx.ring(this.hero.position, 2, 'luz'); this.ui.hud();
   }
-  // K: qué lleva dentro (piso.cofres en partida.json)
-  async openChest(c, l, K) {
-    this.mode = 'choice'; snd('cofre'); await this.tween(.4, t => { c.lid.rotation.x = -1.9 * easeOut(t); l.base = 1.2 + 2.5 * t; }); const p = c.g.position; this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); await this.wait(.3); this.daBolas(K.bolas, p); if (K.ceniza) this.gana(K.ceniza, p); if (K.objeto) this.item('tesoro', p); await this.wait(.35);
-    if (K.reliquia) await this.relic(`Dentro: ${K.nombre.toLowerCase()}`); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); await premioCofre(this); this.open();
+  // K: qué lleva dentro (piso.cofres en partida.json). La escena, en interfaz/cofre.js
+  async openChest(c, l, K, clase) {
+    this.mode = 'choice'; const p = c.g.position, ui = this.ui; ui.hasModal = true; snd('cofre'); await this.tween(.3, t => { c.lid.rotation.x = -.35 * Math.abs(Math.sin(t * 9.4)); l.base = 1.2 + 2.5 * t; });
+    // Se reparte antes de la escena, que solo lo enseña: aunque se salte, ya es tuyo
+    const bolas = this.daBolas(K.bolas) || {}, ceniza = K.ceniza ? this.gana(K.ceniza) : 0, ob = K.objeto && this.item('tesoro'), dib = o => arte(dibujoDe(o), 4), B = this.D.bolas.map(b => ui.dibBola(b.id, 4)), T = this.D.objetos.filter(o => o.pesos.tesoro > 0).map(dib);
+    const L = [...Object.entries(bolas).map(([id, n]) => ({ nombre: `${n} × ${this.bola(id).nombre}`, dib: ui.dibBola(id, 4), color: '#8af0dc' })), ceniza && { nombre: `+${ceniza} de ceniza`, dib: icon('ceniza', '#ffc94a', 5), color: '#ffc94a' }, ob && { nombre: this.menu.def(ob).nombre, dib: dib(this.menu.def(ob)), color: '#c9ec74' }, K.reliquia && { nombre: 'Reliquia', dib: icon('reliquia', '#ffd45a', 5), color: '#ffd45a', elige: true }, K.mecha && { nombre: 'Mecha', dib: icon('mecha', '#ff9a5a', 5), color: '#ff9a5a', elige: true }, quedanPremios(this).length && { nombre: 'Mejora', dib: icon('luz', '#ff9ad8', 5), color: '#ff9ad8', elige: true }].filter(Boolean);
+    Au.callaMusica(); const luz = await escenaCofre(this, { clase, nombre: K.nombre, premios: L, adornos: [...B, ...T, icon('ceniza', '#ffc94a', 5), icon('llave', '#ffd45a', 5), icon('reliquia', '#ffd45a', 5), icon('mecha', '#ff9a5a', 5), icon('luz', '#ff9ad8', 5)] }); c.lid.rotation.x = -1.9; ui.hasModal = false;
+    if (K.reliquia) await this.relic('Reliquia del cofre: elige una'); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); await premioCofre(this); luz.cierra(); Au.vuelveMusica(); this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); this.open();
   }
   async rest(p) { this.mode = 'choice'; for (let i = 0; i < 3; i++) { this.fx.ring(p, 2 + i, 'fuego', .5); this.fx.flame(p.clone().setY(.4), .8, 30, 'fuego', 1.6); await this.wait(.16); } this.cura(this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera); for (const c of this.team) this.M.descansa(c); this.gana(this.P.ganancia.porSalaSuperada); await this.wait(.4); this.open(); }
   // Rescoldo (mecha, una vez por planta) y Llama terca (talento, unas veces por partida; run.llamas cuenta las gastadas): el equipo se levanta en la puerta de la sala y los rivales vuelven a estar enteros. Devuelve si ha pasado
@@ -229,7 +234,7 @@ class Game {
     for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { this.ptr = null; }); c.addEventListener('contextmenu', e => e.preventDefault());
     $('#act').addEventListener('pointerdown', e => { e.preventDefault(); this.swipe(); }); $('#mu').onclick = () => panelVolumen(this); $('#fs').onclick = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.().catch(() => {}); }; this.pintaSonido();
   }
-  item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); }
+  item(src, p) { const id = this.menu.sortear(src); if (!id || !this.menu.dar(id)) return; if (p) { this.ui.float(p.clone().setY(1.6), `+1 ${this.menu.def(id).nombre}`, '#c9ec74'); snd('recoger'); } return id; }
   swipe() { if (this.mode !== 'explore' || this.swing < .8) return; this.swing = 0; const cosa = this.punto(); if (cosa && !cosa.solo && !this.pv.golpear(this.hero.position)) return cosa.go(); snd('fallo', { gain: .5, rate: 1.3 }); const h = this.hero, d = V(Math.sin(h.rotation.y), 0, Math.cos(h.rotation.y)), p = h.position.clone().addScaledVector(d, .9); setTimeout(() => { if (this.mode !== 'explore') return; const s = d.dot(RIGHT); this.fx.slash(p.clone().setY(.9), 1.1, 'luz', s > 0 ? .3 : Math.PI - .3, .25, s > 0 ? 1 : -1); let hit = false; for (const j of this.room.jars) if (j.on && Math.hypot(j.x - p.x, j.z - p.z) < 1.15) { this.smash(j); hit = true; } if (hit) { this.stop(.04); this.gfx.shake = .1; } if (!hit && (this.pv?.bloqueo(h.position) ? this.pv.golpear(h.position, 3.2) : this.pv?.golpear(p))) this.stop(.06); if (this.mata && !this.clear && !this.battle && Math.hypot(this.mata.p.x - p.x, this.mata.p.z - p.z) < this.mata.r + .5) return this.asalta(true); if (this.foe && !this.clear && this.foe.pos.distanceTo(p) < (this.foe.big ? 3 : 1.6)) { if (this.tr) return this.fight(false); this.foe.hit(1); this.fx.star(this.foe.mid, 1.4, 'luz'); this.fight(true); } }, 90); }
   smash(j) { j.on = false; j.m.visible = false; const p = V(j.x, .3, j.z); this.fx.burst(p, 26, 'fuego', 3, { l: .8, x: { r0: .55, r1: .9, add: 0 } }); this.fx.dust(p, 8); snd('jarra'); if (this.run && !this.room.rolled) { this.room.rolled = true; this.item('vasijas', p); } if (this.run && !this.room.llave) { this.room.llave = true; if (Math.random() < this.D.piso.llaves.vasijas) this.daLlaves(1, p); } if (this.run && Math.random() < (this.has('saco_hondo') ? 1 : .55)) { const saco = this.has('saco_hondo'), h = this.hero.position; this.gana(saco ? 2 : 1, p); for (let i = 0; i < 6; i++) this.fx.p(p.x, p.y, p.z, { to: h.clone().setY(1), vy: 1 + Math.random(), l: .35 + Math.random() * .2, s: 3, s2: 2, ramp: 'luz' }); snd('recoger', { gain: .6 }); } }
   lampPos() { const v = new THREE.Vector3(); this.hero.B.lamp.getWorldPosition(v); return v.setY(v.y - .25); }
