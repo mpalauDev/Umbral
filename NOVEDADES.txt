@@ -1,3 +1,12 @@
+UMBRAL · El árbol, vivo
+
+El árbol de habilidades es ahora un árbol de verdad, a pantalla completa, con la fragua ardiendo en el tronco. Empieza dormido y crece contigo: cada habilidad que aprendes enciende su rama, le saca hojas y la llena de luz.
+
+Al aprender, la ceniza sale volando de tu bolsa, la luz sube desde la fragua y la habilidad revienta en chispas. Si compras varias seguidas, el sonido va subiendo. Llegar a una cima es otra historia.
+
+Un toque elige una habilidad y otro la compra. Con ratón, basta con pasar por encima para ver qué hace. Lo que mejora se lee de un vistazo, con el número de ahora y el siguiente.
+
+
 UMBRAL · Objetos para equipar, con rareza
 
 Hay 16 objetos nuevos para que los lleven tus criaturas: suelas que aguantan las trampas, un banderín que echa a quien te pega, una cuerda para retirarte al recibir un golpe, frutas que curan un estado y más.

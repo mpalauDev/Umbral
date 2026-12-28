@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { nivelDe, textoDe, valeTalento, enRama, estado, compra, sumaMods, valorArbol, reinicia, alDia, pasivas, pasivasDe } from '../roguelike/talentos.js';
+import { ANCHO, sitios } from '../refugio/arbol.js';
 import { GANCHOS, REACCIONA, ACCIONES } from '../motor/habilidades.js';
 import { revisaCondicion } from '../motor/condiciones.js';
 import { crearMotor } from '../motor/motor.js';
@@ -80,4 +81,8 @@ test('iniciales: game.json mal escrito se avisa y las repetidas no salen dos vec
 });
 test('primera sala con una sola criatura: tres distintas para elegir, ninguna de su familia', () => {
   for (const id of todas(D)) for (let s = 1; s < 15; s++) { const g = partida(D, { pareja: [id], semilla: s }), L = encuentro(g, { prof: 1, criaturas: [1, 2] }, { cuantos: 3 }), F = L.map(c => g.prog.base(c.id)); assert.equal(new Set(F).size, 3); assert.ok(!F.includes(g.prog.base(id))); assert.ok(L.every(c => c.nivel === 1 && c.vida > 0)); }
+});
+
+test('árbol dibujado: todas caben, ninguna se monta sobre otra y cada una queda por encima de las que la abren', () => {
+  for (const suelta of [false, true]) { const P = sitios(K, suelta); for (const t of K.lista) { const [x, y] = P[t.id]; assert.ok(x > 40 && x < ANCHO - 40 && y > 70 && y < 520, t.id); for (const id of t.tras ?? []) assert.ok(P[id][1] > y + 8, `${t.id} tras ${id}`); for (const q of K.lista) if (q.id < t.id) assert.ok(Math.hypot(P[q.id][0] - x, P[q.id][1] - y) > 44, `${t.id} y ${q.id}`); } }
 });

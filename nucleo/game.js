@@ -303,7 +303,7 @@ class Game {
     this.room?.tick?.(dt); this.mueveSitios(dt); this.brillaMarca(dt); if (this.room?.mata) { const m = this.room.mata, q = m.focos[Math.random() * 2 | 0]; m.tick(dt, this.time); if (!m.quieta && q.k > .5 && Math.random() < dt * 5) this.fx.burst(V(q.x, .8, q.z), 2, 'planta', 1.2, { up: 1, l: .6, x: { add: 0 } }); } this.fx.update(dt); if (this.ptr && this.mode !== 'explore') { /* se conserva el dedo para retomar la marcha */ } g.ab = Math.max(0, g.ab - raw * 9); g.flash = Math.max(0, g.flash - raw * 2.6); this.pasaRarezas(raw); this.pasaVecinos(dt);
   }
   ambient(dt, r) { const T = this.gfx.target, rx = () => (Math.random() - .5); if (Math.random() < dt * 7) this.fx.p(T.x + rx() * 14, .4 + Math.random() * 3, T.z + rx() * 14, { vy: .12, l: 3.5, s: 1, s2: 1, ramp: r.th.motas || 'luz', sw: 1.4, fade: 1, r0: .2, r1: .5 }); if (r.petals && Math.random() < dt * 5) { const p = r.petals.p, c = r.th.leaf[Math.random() * 3 | 0]; const q = this.fx.p(p.x + rx() * 3.2, p.y + rx(), p.z + rx() * 3.2, { vy: -.5, vx: .35, vz: .15, l: 6, s: 3, s2: 2, sw: 2.4, add: 0, dr: .4, g: -.12, floor: 0 }); q.R = [c, c, c, c, c, c]; } }
-  loop(n) { requestAnimationFrame(this.loop); const dt = (n - this.last) / 1000; this.last = n; if (document.hidden) return; this.step(dt); this.gfx.render(Math.min(dt, .05)); }
+  loop(n) { requestAnimationFrame(this.loop); const dt = (n - this.last) / 1000; this.last = n; if (document.hidden) return; this.step(dt); if (!this.gfx.tapado) this.gfx.render(Math.min(dt, .05)); }
 }
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Mazmorra));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Crecer));
