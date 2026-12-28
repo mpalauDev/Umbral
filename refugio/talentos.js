@@ -46,7 +46,7 @@ export function verTalentos(g, alComprar) {
     const mide = () => {
       const w = document.documentElement.clientWidth, h = innerHeight; una = w < 1100 || h < 560; const baja = una && h < 560; e.classList.toggle('una', una); e.classList.toggle('baja', baja);
       if (una) { vista = baja ? [0, 46, w - 300, h - 46] : [0, 112, w, h - 112 - 206]; u = Math.max(.86, Math.min(1.25, vista[2] / 418, vista[3] / 470)); } else { vista = [0, 0, w, h]; u = Math.min(1.9, w / ANCHO, h / ALTO); }
-      const k = u >= 1.3 ? 3 : 2; e.style.setProperty('--k', k); A.mide(w, h, u, una); for (const t of K.lista) { const [X, Y] = A.sitio(t.id); N[t.id].style.left = `${X}px`; N[t.id].style.top = `${Y}px`; } R.forEach((r, j) => { const c = e.querySelector(`.rot[data-j="${j}"]`); c.style.left = `${centroRama(K, j) * u}px`; c.style.top = `${40 * u}px`; }); encuadra(true); pinta();
+      const k = u >= 1.3 ? 3 : 2; e.style.setProperty('--k', k); A.mide(w, h, u, una); for (const t of K.lista) { const [X, Y] = A.sitio(t.id); N[t.id].style.left = `${X}px`; N[t.id].style.top = `${Y}px`; } R.forEach((r, j) => { const c = e.querySelector(`.rot[data-j="${j}"]`); c.style.left = `${centroRama(K, j) * u}px`; c.style.top = `${37 * u}px`; }); encuadra(true); pinta();
     };
     let antes = performance.now(); const sigue = ya => { if (!vivo) return; const k = 1 - Math.exp(-9 * Math.min(.05, (ya - antes) / 1000)); antes = ya; if (!arrastre && (Math.abs(va[0] - cam[0]) > .5 || Math.abs(va[1] - cam[1]) > .5)) { cam = [cam[0] + (va[0] - cam[0]) * k, cam[1] + (va[1] - cam[1]) * k]; mueve(); A.redibuja(); } requestAnimationFrame(sigue); };
 
