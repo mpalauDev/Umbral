@@ -49,7 +49,7 @@ export const Capturas = {
   // El cartel de un sitio: su nombre, qué tipos salen o qué te falta para usarlo. El de pesca es además donde se pulsa
   puntoSitio(m) {
     const c = m.clase, cerrado = this.sitioCerrado(c), pesca = c.forma === 'pesca', don = cerrado && this.D.dones.find(d => d.efecto === c.don), sale = c.tipos ? c.tipos.map(t => icon(t, TC[t], 1)).join('') + `<span>${c.tipos.length > 2 ? '' : c.tipos.map(t => TN[t]).join(' ')}</span>` : `<span>${c.pista}</span>`;
-    const html = `${icon(c.icono, c.tinte, 2)}<b>${c.nombre}</b>${cerrado ? `<span>Necesitas ${don.nombre}</span>` : sale}`;
+    const html = `${icon(c.icono, c.tinte, 2)}<b>${c.nombre}</b>${cerrado ? `<span>Te falta «${don.nombre}»</span>` : sale}`;
     return { sitio: true, p: m.p, y: pesca ? 1.5 : 2, cerca: pesca && !cerrado ? c.radio + 1.1 : 0, lejos: tactil() ? 20 : c.radio + 3.4, html: () => html, go: () => { if (!m.quieta) this.entraSitio(m, false, pesca); } };
   },
   // El sitio que tienes más cerca de los que se pisan pasa a ser la mata de la sala, con lo que esconde
