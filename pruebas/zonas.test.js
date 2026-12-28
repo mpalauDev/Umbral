@@ -53,7 +53,7 @@ test('habilidades: cada una que piden las zonas se aprende de alguien, y las pla
   for (const id of ['zancada', 'vista_de_cueva', 'cosecha']) assert.ok(D.some(d => d.id === id), `${id}: la conserva quien ya la tenía`);
 });
 test('partida: dos archivos que añaden métodos al juego no usan el mismo nombre', async () => {
-  const { readFileSync } = await import('node:fs'), de = {}, M = ['roguelike/mazmorra.js', 'roguelike/heroe.js', 'roguelike/zona.js', 'roguelike/guardian.js', 'roguelike/guarida.js', 'interfaz/rarezas.js'];
+  const { readFileSync } = await import('node:fs'), de = {}, M = ['roguelike/mazmorra.js', 'roguelike/heroe.js', 'roguelike/zona.js', 'roguelike/guardian.js', 'roguelike/guarida.js', 'interfaz/rarezas.js', 'roguelike/vasijas.js', 'roguelike/guia.js', 'roguelike/linaje.js'];
   for (const f of M) for (const [, n] of readFileSync(new URL('../' + f, import.meta.url), 'utf8').matchAll(/^  (?:async )?([a-zA-Z_]+)\(/gm)) if (!['constructor'].includes(n)) (de[n] ||= new Set()).add(f);
   assert.deepEqual(Object.entries(de).filter(([, s]) => s.size > 1).map(([n, s]) => n + ': ' + [...s]), []);
 });
