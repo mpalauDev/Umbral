@@ -71,7 +71,19 @@
     "sitio": "El laboratorio",
     "recibe": [
      "¡{nombre}! Pasa, pasa. Cuidado con los cables. Soy yo, {profesor}. En Candil nos conocemos todos.",
-     "Así que te llevas a {criatura}. Buena elección. A mí me mordió.",
+     "¿Ves las cápsulas de la mesa? Dentro hay alguien esperando. Tu abuela eligió en esta misma mesa. Yo también, y me mordió.",
+     "Hoy te toca a ti. Tómate tu tiempo, pero elige a alguien."
+    ],
+    "elige": [
+     "¡{nombre}! Las cápsulas están en la mesa. ¿A quién te llevas hoy?",
+     "¿Otra vez de viaje? Pues ya sabes dónde están las cápsulas. Elige.",
+     "Pasa, {nombre}. Han dormido toda la noche. ¿Quién sale hoy contigo?"
+    ],
+    "lejos": [
+     "¿{nombre}? Soy {profesor}, por la bola de tu vara. Bajas directo, así que te mando la cápsula por el montacargas. ¿A quién quieres?"
+    ],
+    "despide": [
+     "¡{criatura}! Buena elección. Y no ha mordido a nadie, que ya es más de lo que puedo decir yo.",
      "Esto va así: en el valle hay ocho gimnasios, y cada maestro da una medalla. Con las ocho se abre el Umbral.",
      "Pero no corras. Hoy tu objetivo es uno solo: la {medalla}. Te espera {lider}, al final de este camino, con un equipo de tipo {tipo}.",
      "Antes pasa por la hierba alta y consigue compañía. Nadie ha ganado su primera medalla con una sola criatura.",

@@ -1,10 +1,8 @@
-// Decorado de El Refugio: muros, puerta, espejo, fragua, bolas colgadas, pedestales y muebles.
+// Decorado de El Refugio: muros, puerta, espejo, fragua, bolas colgadas y muebles.
 import * as THREE from '../vendor/three.module.min.js';
 import { surfaceNets, Sculpt } from '../render/sculpt.js';
 import { mat, ENV, RIGHT, BACK } from '../render/gfx.js';
-import { todas } from '../roguelike/iniciales.js';
 import { rng, noise, clamp, lerp, hex, smooth, TAU } from '../nucleo/util.js';
-import { TC } from '../interfaz/icons.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), H = 7.4;
 const TH = { name: 'El Refugio', f: [0x4a4a34, 0x6c6a40, 0x5e4658, 0x745668, 0x2a1830, 0xb88a80], m1: 0x5c6a34, m2: 0x5fe0d0, wall: [0x7c5a70, 0x8e687c, 0x644860], leaf: [0xd87a3a, 0xf0a848, 0xa84a38], sunC: [.6, .56, .78], aT: [.36, .3, .44], aB: [.2, .12, .24], s1: [.05, .03, .11], s2: [.24, .13, .3], ray: .13, torch: [1.3, .76, .34], ramp: 'fuego' };
@@ -86,12 +84,6 @@ export function buildHub(game) {
     for (let i = 0; i < W; i++) for (let j = 0; j < D; j++) { const a = Math.min(i, W - 1 - i), b = Math.min(j, D - 1 - j), e = Math.min(a, b), dx = Math.abs(i - (W - 1) / 2), dz = Math.abs(j - (D - 1) / 2), r = dx * .72 + dz; if (a === 0 && j % 2) continue; let k = a === 0 ? 4 : e === 1 || b === 0 ? 3 : e === 2 ? 2 : e === 3 ? ((i + j) % 4 < 2 ? 4 : 0) : e === 4 ? 2 : r < 3 ? 4 : r < 5 ? 2 : r < 7 ? 5 : r < 8.6 ? 4 : r < 13 && r > 11.6 ? 2 : (i % 7 === 3 && j % 6 === 2) ? 2 : 1; if (k === 1 && (i * 7 + j * 13) % 11 === 0) k = 0;
       const u = (i - W / 2) * q, v = (j - D / 2) * q, s = Math.SQRT1_2, o = P.length / 3, h = hex(c[k]); for (const [m, n2] of [[0, 0], [q, 0], [q, q], [0, q]]) { const U2 = u + m, V2 = v + n2; P.push(ox + (U2 + V2) * s, .03, oz + (V2 - U2) * s); C.push(...h, 0); } X.push(o, o + 2, o + 1, o, o + 3, o + 2); }
     const g = new THREE.BufferGeometry(), N = new Float32Array(P.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('acol', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(X); G.add(new THREE.Mesh(g, mat({}, 3))); }
-
-  // pedestales en arco, uno por starter: delante, los de siempre; detrás, una fila por cada mundo que abre los suyos
-  const filas = [game.D.reparto.iniciales, ...Object.values(game.D.reparto.luego)], ids = todas(game.D).filter(i => game.D.criaturas[i]);
-  room.peds = ids.map((id, i) => { const f = filas.findIndex(L => L.includes(id)), k = filas[f].indexOf(id) - (filas[f].length - 1) / 2, p = RIGHT.clone().multiplyScalar(k * 2.7).addScaledVector(BACK, f * 2.75 + .1 + .75 * (1 - Math.min(1, Math.abs(k)))), tc = parseInt(TC[game.D.criaturas[id].tipos[0]].slice(1), 16);
-    stone.push(col(at(cyl(.98, 1.08, .18, 12), p.x, .09, p.z), th.wall[2]), col(at(cyl(.84, .92, .2, 12), p.x, .28, p.z), 0x7c5c70), col(at(cyl(.92, .86, .12, 12), p.x, .44, p.z), 0x927082));
-    const ring = new THREE.Mesh(col(at(new THREE.RingGeometry(.66, .78, 16), p.x, .515, p.z, 0, -Math.PI / 2), tc, .9), mat({}, 1)); G.add(ring); coll(p.x, p.z, .92); return { id, p, ring, tc }; });
 
   // muebles: perchero de capas, estantería, cajas, barriles, banco
   { const x = -H + 1.5, z = 3.9; for (const q of [-1, 1]) wood.push(col(at(cyl(.05, .06, 1.9, 6), x, .95, z + q * .95), 0x6a4030), col(at(bx(.8, .08, .1), x, .05, z + q * .95), 0x6a4030)); wood.push(col(at(cyl(.04, .04, 2.1, 6), x, 1.86, z, 0, Math.PI / 2), 0x8a5838));

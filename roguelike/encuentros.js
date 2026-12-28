@@ -121,7 +121,7 @@ export const Encuentros = {
   lugar(i = this.run.planta) { return this.D.mundos?.[this.D.plantas[i].mundo - 1]?.plantas?.[this.sitio(i).n] || this.D.plantas[i].nombre; },
   // La primera vez que se pisa un mundo se cuenta su historia
   async cuentaMundo() { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m || V[m.id] || this.sitio().n) return; const L = pisado(this.D, this.meta, m.id) ? [] : this.D.reparto.luego[m.id] || []; V[m.id] = { }; this.save(); if (m.historia?.length) await this.ui.prologo(m.historia, m.color); if (L.length) await this.estrenaIniciales(L, m); },
-  // Llegar a un mundo por primera vez abre sus iniciales en el Refugio
+  // Llegar a un mundo por primera vez abre sus iniciales en el laboratorio
   async estrenaIniciales(L, m) { await necesita(L); snd('mejora'); await this.ui.iniciales(L, m); },
   // Al vencer al último jefe de un mundo, su desenlace. Se recuerda quién era
   async cuentaFinal(jefe) { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.desenlace?.length || !this.sitio().ultima) return; const nuevo = !V[m.id]?.fin; V[m.id] = { fin: jefe }; this.save(); if (nuevo) await this.ui.prologo(m.desenlace.map(t => t.replaceAll('{jefe}', jefe)), m.color); },
