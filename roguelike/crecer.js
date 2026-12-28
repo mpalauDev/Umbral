@@ -28,8 +28,8 @@ export const Crecer = {
   },
   // Objetos que suben de nivel o hacen evolucionar
   async creceCon(o, c) {
-    this.mode = 'choice'; const de = c.nivel, exp0 = (c.exp || 0) / this.prog.K.partida.expNivel, cola = [], nuevos = []; for (let i = 0; i < (o.nivel || 0); i++) this.subeUno(c, cola, nuevos);
-    if (o.nivel) { this.ui.exp([{ c, de, exp0, exp: exp0, sube: o.nivel, nuevos }], this.avisoCaramelos()); snd('mejora', { gain: .6 }); await this.wait(.7); }
+    this.mode = 'choice'; const de = c.nivel, exp0 = (c.exp || 0) / this.prog.K.partida.expNivel, cola = [], nuevos = [], antes = { ...c }; for (let i = 0; i < (o.nivel || 0); i++) this.subeUno(c, cola, nuevos);
+    if (o.nivel) { await this.ui.exp([{ c, de, exp0, exp: exp0, sube: o.nivel, nuevos, antes }], this.avisoCaramelos(), f => this.brillaNivel(f)); }
     if (o.evoluciona) { const e = this.prog.evoluciona(c.id, c.nivel, o.id, c); if (e) await this.evoluciona(c, e); }
     if (o.ensena) this.ensena(c, this.prog.porMetodo(c, 'training_item', { item: o.id }), cola); await this.preguntaYEvoluciona(cola, [c]); this.ui.hud(); this.mode = 'explore';
   },
@@ -38,12 +38,16 @@ export const Crecer = {
   async crece(equipo, jugaron, nivelRival, mult) {
     const K = this.prog.K.partida, filas = [], cola = [];
     for (const c of equipo) {
-      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (1 + (this.run.bonus?.exp || 0)) * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [] }; filas.push(f);
+      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (1 + (this.run.bonus?.exp || 0)) * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [], antes: { ...c } }; filas.push(f);
       for (let i = 0; i < n; i++) { this.subeUno(c, cola, f.nuevos); }
     }
-    this.ui.exp(filas, this.avisoCaramelos()); if (filas.some(f => f.sube)) snd('mejora', { gain: .6 }); for (const [i, a] of this.allies.entries()) if (a && filas.some(f => f.sube && f.c === this.team[i])) { this.fx.burst(a.mid, 24, 'planta', 2.4, { g: -1 }); this.fx.ring(a.pos, 1.5, 'planta'); }
-    await this.wait(.9);
+    await this.ui.exp(filas, this.avisoCaramelos(), f => this.brillaNivel(f));
     await this.preguntaYEvoluciona(cola, equipo);
+  },
+  // En la sala, la criatura que sube de nivel salta dentro de una columna de luz
+  brillaNivel(f) {
+    const a = this.allies[this.team.indexOf(f.c)]; if (!a || a.off) return; a.flash = 1; a.squash(.7, 1.45); a.celebra = 1.6; this.ui.float(a.top, `¡Nivel ${f.c.nivel}!`, '#ffe08a');
+    this.fx.pillar(a.pos, .5, 'luz', 60); this.fx.rise(a.pos, .8, 'electrico', 30); this.fx.burst(a.mid, 34, 'luz', 4, { up: 2, l: .9 }); this.fx.star(a.mid, 2.2, 'luz', .35); this.fx.ring(a.pos, 2.4, 'luz', .5); this.fx.light(a.mid, [1.4, 1.1, .5], 6, 2.4, .8);
   },
   async evoluciona(c, e) {
     await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');

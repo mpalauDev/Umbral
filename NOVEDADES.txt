@@ -1,4 +1,19 @@
+UMBRAL · Umbrario y fichas nuevas
+
+El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar y tipo) y vista en cuadrícula. La ficha de cada especie va por páginas: datos, estadísticas, movimientos y rasgos. Los caramelos se gastan en la página de lo que mejoran.
+
+El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movimientos y los que aprenderá, y bolsillos para los objetos. En el móvil, lista y ficha son dos pantallas.
+
+En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
+
+El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
+
+Teclas en las fichas: del 1 al 4 cambian de página, y Re Pág y Av Pág pasan a la anterior y a la siguiente.
+
+
 UMBRAL · Iniciales y talentos
+
+Ganar y capturar se celebran a lo grande. Al vencer a un entrenador saltan monedas que vuelan a tu bolsa y ves cuánta ceniza tienes para la tienda. La experiencia llena las barras a la vista, cada subida de nivel estalla con lo que ha mejorado, y cada captura tiene su propia escena. Un toque o una tecla lo acelera.
 
 Empiezas la partida con una sola criatura inicial, a elegir entre las tres de siempre. Al llegar al segundo mundo se abren otras tres en el Refugio. En partidas de dos, cada jugador elige la suya.
 
