@@ -14,7 +14,7 @@ export async function cargarDatos() {
   // Los mods van sobre el juego de siempre; un catálogo completo elegido aparte se juega tal cual. Pase lo que pase con ellos, el juego arranca
   if (p.id === POR_DEFECTO) try {
     const r = aplicaMods(p, (await leeMods()).mods, reglas); p = r.p; reglas = r.reglas; mods = r.mods; antiguos = r.antiguos; iconos = r.iconos;
-    for (const [id, t] of Object.entries(r.textos.trainers)) if (fichas[id]) Object.assign(fichas[id], t); for (const q of [...mejoras.reliquias.lista, ...mejoras.permanentes.lista]) Object.assign(q, r.textos.relics[q.id]);
+    for (const [id, t] of Object.entries(r.textos.trainers)) if (fichas[id]) Object.assign(fichas[id], t); for (const q of [...mejoras.reliquias.lista, ...talentos.lista]) Object.assign(q, r.textos.relics[q.id]);
     for (const [id, t] of Object.entries(r.entrenadores)) if (fichas[id]) fichas[id].dibujo = t;
   } catch (e) { console.error(e); mods = [{ nombre: 'Mods', vale: false, errores: [`No se han podido leer: ${e.message}`], avisos: [] }]; }
   const estilos = Object.fromEntries(await Promise.all(estilosDe(plantas.lista).map(async e => [e, await J(`escenario/estilos/${e}.json`)]))); registraEstilos(estilos);

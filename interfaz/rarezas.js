@@ -26,7 +26,7 @@ export const Rarezas = {
 
   tecla(k) {
     const id = this.rz.oye(k); if (!id || this.battle) return; const p = this.hero.position;
-    if (id === 'clave') { const on = this.meta.arcoiris = this.meta.arcoiris ? 0 : 1; this.save(); if (!on) this.luzFarol(); snd('potenciar'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'vinculo'); if (!this.halla(id)) this.diceHeroe(on ? 'El farol vuelve a perder la cabeza' : 'El farol sienta la cabeza'); }
+    if (id === 'clave') { const on = this.meta.arcoiris = this.meta.arcoiris ? 0 : 1; this.save(); if (!on) this.luzFarol(); snd('potenciar'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'vinculo'); if (!this.halla(id)) this.diceHeroe(on ? 'La bola vuelve a perder la cabeza' : 'La bola sienta la cabeza'); }
     if (id === 'palabra') { this.rz.apaga = 1.6; this.diceHeroe(this.meta.rarezas?.palabra ? 'Sigue sin pasar nada.' : 'No pasa nada.'); this.halla(id); }
   },
   // Un toque sobre una de las criaturas que te siguen
@@ -37,7 +37,7 @@ export const Rarezas = {
   // Una vasija rota durante la partida
   rompeRareza(p) {
     if (!this.run) return; const m = this.meta; m.vasijas = (m.vasijas || 0) + 1;
-    if (m.vasijas === VASIJAS) { this.diceHeroe('El gremio de alfareros ha puesto precio a mi farol', 4); this.halla('vasijas'); }
+    if (m.vasijas === VASIJAS) { this.diceHeroe('El gremio de alfareros ha puesto precio a mi vara', 4); this.halla('vasijas'); }
     else if (Math.random() < AZAR.ocupada) { const q = p.clone().setY(1.2); this.dice(() => q, una(FRASES.ocupada)); this.gana(3, p); this.halla('ocupada'); }
   },
   // Algunas salas secretas, además de lo suyo, tienen una fiesta dentro. Siempre la misma sala en la misma partida
@@ -118,8 +118,8 @@ export function preparaRarezas(g) {
   addEventListener('keydown', e => { if (g.mode === 'title') g.despiertaTitulo(); if (e.repeat || e.target.closest?.('input, textarea')) return; g.tecla(e.key.length === 1 ? e.key.toLowerCase() : e.key); }, true);
   for (const n of ['pointerdown', 'pointermove']) addEventListener(n, () => { if (g.mode === 'title') g.despiertaTitulo(); }, true);
   document.querySelector('#c').addEventListener('pointerdown', e => g.acaricia(e.clientX, e.clientY));
-  console.log('%cUMBRAL%c\nVaya, alguien ha entrado por la puerta de atrás.\nYa que estás, enciende la luz: farol()', 'font-size:28px;color:#ffb84a', 'font-size:14px');
-  globalThis.farol = () => { g.halla('consola'); return 'Gracias. Aquí detrás no se veía nada.'; };
+  console.log('%cUMBRAL%c\nVaya, alguien ha entrado por la puerta de atrás.\nYa que estás, enciende la luz: luz()', 'font-size:28px;color:#ffb84a', 'font-size:14px');
+  globalThis.luz = () => { g.halla('consola'); return 'Gracias. Aquí detrás no se veía nada.'; };
 }
 // Lista de lo encontrado, para la estela de los récords. Lo que falta sale con su pista
 export function listaRarezas(meta) {

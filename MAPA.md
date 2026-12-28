@@ -63,7 +63,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Cuántas criaturas de más lleva un entrenador según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Habilidades del personaje, una por medalla o jefe: romper rocas, cruzar el agua, gancho, pescar, trepar | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
-| Mechas del farol (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
+| Mechas (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
 | Cofres, secretos, llaves, botín de los entrenadores, precios | `piso`, en `roguelike/partida.json`. Qué pasa al usarlos: `cofre`, `ara` y `monta_*` en `roguelike/mazmorra.js` | |
 | Misiones secundarias: gente que las da, qué dice, qué pide y qué desbloquea / añadir una | `roguelike/misiones.json` (la `nota` explica los campos). Una misión nueva solo necesita su fila, si usa sucesos y premios que ya existen | |
 | Cómo se cuentan y cuándo se ofrecen / las escenas (secuestro, ataque, dar de comer, persecución, duelo) y dónde salen / sus piezas (jaula, olla, charca) | `roguelike/misiones.js` (pruebas en `pruebas/misiones.test.js`) / `ESCENAS` y `ponVecinos` en `roguelike/vecinos.js` / `escenario/utileria.js` | |
@@ -72,7 +72,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Dibujo de los vecinos | `herramientas/vecinos.py`, que escribe `entrenadores/sprites/vecino_*.png` | |
 | Vasijas, cajas y barriles que se rompen: cuántos hay por sala y qué sueltan / dónde se ponen / dibujo | `piso.vasijas` en `roguelike/partida.json` / `llenaVasijas` y `sitios` en `roguelike/vasijas.js` (una sala que no los quiera pone `room.sinVasijas = true`) / `escenario/rompibles.js` | |
 | Guardar la partida y continuar | `guardaPartida`, `aMedias` y `continuar` en `roguelike/farol.js`. Se guarda al llegar a cada planta, con el `id` de la planta. Si cambia la lista de plantas, `reubica` en `roguelike/lideres.js` recoloca lo guardado | |
-| Empezar en otro mundo desde el Refugio | `bajada_*` en `roguelike/mejoras.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
+| Empezar en otro mundo desde el Refugio | los talentos con `mundo` en `roguelike/talentos.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
 | Ajustes: sacudidas, salir y abandonar. En el Refugio los abre el botón «Menú» | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js`; salir desde el Refugio, `alTitulo` en `refugio/hub.js` | |
@@ -91,8 +91,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
 | Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
-| Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
-| Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
+| Reliquias; ceniza que da cada cosa; reliquias que abre el talento Vitrina | `roguelike/mejoras.json` | |
+| Árbol de habilidades de la Fragua (talentos): cuáles, dónde se dibujan, qué abre cada una, cuánto dan y cuánto cuestan | `roguelike/talentos.json` (su `nota` explica cada campo). Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js` y `refugio/hub.css`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)`. Las que actúan en combate son `pasivas`, con los mismos ganchos que las habilidades: `motor/habilidades.js` | |
 | Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
 | Lo que se elige al empezar, dentro de la primera sala | `eligeSalida` en `roguelike/mazmorra.js`; cuánto toca, `salida` en `newRun` de `nucleo/game.js` | |
 | Conseguir a la segunda criatura en la primera sala | `segunda` en `roguelike/mazmorra.js` (cuándo), `interfaz/ui.js` (pantalla) y `fight` en `nucleo/game.js` (siempre acaba contigo) | |
@@ -119,7 +119,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: elegir starter, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
-| Decorado de la presala; skins de la farolera | `refugio/sala.js`; `refugio/skins.js` | |
+| Decorado de la presala; skins del personaje | `refugio/sala.js`; `refugio/skins.js` | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |
 | Movimiento, controles, arranque, partida nueva | `nucleo/game.js` | |

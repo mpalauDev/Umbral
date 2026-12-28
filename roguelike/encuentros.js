@@ -19,7 +19,7 @@ export const Encuentros = {
   // ---------- marcas y lazos
   marcaDe(id) { return marcaDe(this.D.marcas, id); },
   // La marca que lleva la primera salvaje de una sala, siempre la misma para esa sala; '' si ninguna
-  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas') + this.favor('marcadas') / 100) ? sorteaMarca(this.D.marcas, r) : ''; },
+  marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9), segura = s.tipo === 'captura' && this.suerte(s).marcada; return segura || r() < this.D.marcas.prob * (1 + this.riesgo('marcadas') + (this.talento('marcadas') + this.favor('marcadas')) / 100) ? sorteaMarca(this.D.marcas, r) : ''; },
   premiaMarcadas(L) { const K = this.D.marcas; for (const c of L) if (this.marcaDe(c.marca)) { this.gana(K.ceniza, this.hero.position); this.premia(c.id, K.caramelos); } },
   lazos() { return lazosDe(this.D.lazos, this.team); },
   // Antes de cada combate: los lazos de ahora y los PP que recuperan las marcadas
@@ -46,8 +46,10 @@ export const Encuentros = {
   // ---------- hoguera: una cosa de tres, o dos con la habilidad hoguera_doble
   // Apunta un uso del fuego de esta sala; se apaga con el último
   gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
+  // Parte de la vida que cura descansar, antes de los riesgos
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + this.talento('hoguera') / 100); },
   async hoguera(p) {
-    const cura = Math.round((this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera) * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
+    const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
       const v = await this.ui.cartas('El fuego aún calienta', this.don('hoguera_doble') && !this.sala.fuego ? 'Da para dos cosas' : 'Solo da para una cosa', [
         { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo y recupera sus PP`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },

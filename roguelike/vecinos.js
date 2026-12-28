@@ -77,7 +77,7 @@ export const Vecinos = {
   },
   // Avisos para el final de la partida: los encargos que solo valían para ella
   sinAcabar() { return Object.keys(this.run.misiones || {}).map(id => misionDe(this.D.misiones, id)).filter(Boolean).map(m => `«${m.nombre}» se queda sin acabar. ${this.T[m.vecino].nombre} volverá a pedírtelo otro día.`); },
-  // Quien te hizo el encargo te llama por el farol y, si era el último paso, te da lo prometido
+  // Quien te hizo el encargo te habla y, si era el último paso, te da lo prometido
   async cuentaMisiones() {
     const R = this.run; while (R?.cumplidas?.length) {
       const [id, i] = R.cumplidas.shift(), m = misionDe(this.D.misiones, id); if (!m) continue; const p = m.pasos[i], fin = i === m.pasos.length - 1; snd(fin ? 'mejora' : 'reliquia'); this.heroCast = 1; this.fx.ring(this.hero.position, 2.4, 'luz'); await dialogo(this, m.vecino, p.cumple); this.heroCast = 0;
