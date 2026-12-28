@@ -94,7 +94,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
 | Reliquias; ceniza que da cada cosa; reliquias que abre el talento Vitrina | `roguelike/mejoras.json` | |
 | Árbol de habilidades de la Fragua (talentos): cuáles, dónde se dibujan, qué abre cada una, cuánto dan y cuánto cuestan | `roguelike/talentos.json` (su `nota` explica cada campo). Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js` y `refugio/hub.css`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)`. Las que actúan en combate son `pasivas`, con los mismos ganchos que las habilidades: `motor/habilidades.js` | |
-| Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
+| Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; se eligen en el laboratorio al empezar cada partida: `roguelike/eleccion.js`, con las cartas de `inicial` en `interfaz/ui.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
 | Lo que se elige al empezar, dentro de la primera sala | `eligeSalida` en `roguelike/mazmorra.js`; cuánto toca, `salida` en `newRun` de `nucleo/game.js` | |
 | Conseguir a la segunda criatura en la primera sala | `segunda` en `roguelike/mazmorra.js` (cuándo), `interfaz/ui.js` (pantalla) y `fight` en `nucleo/game.js` (siempre acaba contigo) | |
 | Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
@@ -119,7 +119,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Detalle de un movimiento al pasar el ratón en combate; elegir cuál olvida | `masDetalle` y `aprender` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js`. El personaje y el aspecto se guardan en la run. | |
-| Presala: elegir starter, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
+| Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins del personaje | `refugio/sala.js`; `refugio/skins.js` | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |

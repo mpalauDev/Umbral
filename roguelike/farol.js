@@ -75,7 +75,7 @@ export const Farol = {
   // ---------- guardar entre plantas: se anota al llegar a cada una y se retoma desde su entrada
   guardaPartida() { const R = Object.fromEntries(Object.entries(this.run).filter(([k]) => !FUERA.includes(k))); this.meta.partida = JSON.parse(JSON.stringify({ v: VERSION, id: this.planta.id, run: R, team: this.team.map(({ mods, ...c }) => c) })); this.save(); },
   // La partida a medias, si sigue valiendo con los mods de ahora
-  get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && q.team?.length && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
+  get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && (q.team?.length || q.run.elige) && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
   async continuar() {
     const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...alDia(this.D.bolas, q.run), car: {} }; this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); wear(this, this.run.skin || this.meta.skinAnterior || 'farolera'); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
   },

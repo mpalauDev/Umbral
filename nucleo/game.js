@@ -49,6 +49,7 @@ import { deSalida } from '../roguelike/bolas.js';
 import { Discos } from '../roguelike/discos.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
+import { Eleccion } from '../roguelike/eleccion.js';
 import { Guia } from '../roguelike/guia.js';
 import { estado, alDia as arbolAlDia } from '../roguelike/talentos.js';
 import { reubica } from '../roguelike/lideres.js';
@@ -109,7 +110,7 @@ class Game {
     }
     if ((this.meta.prologo || 0) < 2) { this.meta.prologo = 2; this.save(); await this.historia(); } await this.adentro(); this.toHub();
   }
-  historia() { return this.ui.prologo(['Pueblo Candil tiene doce casas, una panadería y un laboratorio. Nunca pasa nada.', 'Pero al cumplir la edad, eliges una criatura, coges tus bolas y sales a por las ocho medallas del valle.', 'Tu abuela volvió con las ocho. Tu vecino volvió a la hora de comer.', 'Hoy te toca a ti. Elige con quién te vas: el profesor te espera en su laboratorio.']); }
+  historia() { return this.ui.prologo(['Pueblo Candil tiene doce casas, una panadería y un laboratorio. Nunca pasa nada.', 'Pero al cumplir la edad, eliges una criatura, coges tus bolas y sales a por las ocho medallas del valle.', 'Tu abuela volvió con las ocho. Tu vecino volvió a la hora de comer.', 'Hoy te toca a ti. El profesor te espera en su laboratorio con tres cápsulas encima de la mesa.']); }
   // Empezar a jugar: la farolera alza el farol, la cámara se acerca y la luz lo llena todo
   async adentro() {
     const g = this.gfx, h = this.hero.position, t0 = g.target.clone(), z0 = g.zoom, a = h.clone().setY(1.1); this.mode = 'trans'; snd('potenciar', { gain: .7 }); this.heroCast = 1; if (this.ally) { this.ally.squash(.7, 1.4); this.ally.face(-1); }
@@ -125,18 +126,18 @@ class Game {
     if (ok !== 'si') { this.mode = 'explore'; return; } if (v === 'deja') return this.over(false); await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.vacia(); this.salir(); this.title();
   }
   vacia() { const e = $('#cora'); e.innerHTML = ''; e._k = ''; this.pintaCorazones(); $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
-  async toHub() { this.run = null; const sts = await enterHub(this); if (!sts) { this.vacia(); return this.title(); } this.newRun(sts, this.salida || 0); }
+  async toHub() { this.run = null; if (!await enterHub(this)) { this.vacia(); return this.title(); } this.newRun(this.salida || 0); }
   pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
   toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
 
   // ---------- partida
   mk(id, nivel, { marca, ...ex } = {}) { const c = this.M.crear(id, nivel, { ataques: this.prog.ataques(id, nivel), habilidad: this.prog.habilidadDeSerie(id), ...ex }); nombra(this.D, c); return ponMarca(this.D.marcas, c, marca); }
-  // planta: en cuál empieza. Más abajo de la primera, el equipo baja con el nivel, las reliquias y las mechas de quien ha llegado andando (piso.bajada en partida.json)
-  async newRun(sts = this.D.reparto.porDefecto, planta = 0) {
-    this.cierraAMedias(); const nombres = (this.meta.nombres || []).slice(0, this.meta.dos && sts.length > 1 ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
-    const K = this.D.captura, T = e => this.talento(e); this.run = null; const ayuda = this.punteria(); actualizaEntrenadores(this.meta); const entrenador = this.meta.entrenador; wear(this, this.meta.skin || entrenador); this.run = { entrenador, skin: this.meta.skin || entrenador, i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + T('llaves_salida') + pasiva(entrenador, 'llaves'), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: T('ceniza_salida'), ent: {}, first: true, dos: !!this.meta.dos && sts.length > 1, salida: { mejoras: 1 + T('mejora_salida') + Math.ceil(salto * B.mejoras), reliquias: T('reliquia_salida') + Math.ceil(salto * B.reliquias), mechas: T('mecha_salida') + Math.ceil(salto * B.mechas) }, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], nombres, cuenta: this.cuenta(), reroll: !!T('reroll') }; this.rnd = rng(this.run.seed);
-    this.run.sts = sts; this.ponMejoras(); this.menu.empezar(); this.favoresSalida();
-    this.team = sts.map((id, j) => { const c = this.mio(ventaja ? this.cabe(id) ? this.formaAqui(id, 1 + ventaja) : this.prog.forma(id, 1 + ventaja) : id, 1 + ventaja + T('nivel_salida')); if (this.run.dos) c.j = j; return c; }); this.active = 0; this.luzFarol(); this.abreMejoras();
+  // Se baja sin criatura: la inicial la da el profesor al llegar (roguelike/eleccion.js). planta: en cuál empieza. Más abajo de la primera, el equipo baja con el nivel, las reliquias y las mechas de quien ha llegado andando (piso.bajada en partida.json)
+  async newRun(planta = 0) {
+    this.cierraAMedias(); const nombres = (this.meta.nombres || []).slice(0, this.meta.dos ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
+    const K = this.D.captura, T = e => this.talento(e); this.run = null; const ayuda = this.punteria(); actualizaEntrenadores(this.meta); const entrenador = this.meta.entrenador; wear(this, this.meta.skin || entrenador); this.run = { entrenador, skin: this.meta.skin || entrenador, i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + T('llaves_salida') + pasiva(entrenador, 'llaves'), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: T('ceniza_salida'), ent: {}, first: true, dos: !!this.meta.dos, sts: [], elige: true, salida: { mejoras: 1 + T('mejora_salida') + Math.ceil(salto * B.mejoras), reliquias: T('reliquia_salida') + Math.ceil(salto * B.reliquias), mechas: T('mecha_salida') + Math.ceil(salto * B.mechas) }, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], nombres, cuenta: this.cuenta(), reroll: !!T('reroll') }; this.rnd = rng(this.run.seed);
+    this.ponMejoras(); this.menu.empezar(); this.favoresSalida();
+    this.team = []; this.active = 0; this.luzFarol(); this.abreMejoras();
     await this.bajar();
   }
   dropRoom() { const g = this.gfx, r = this.room; if (r) { g.scene.remove(r.group); g.lights = g.lights.filter(l => !r.lights.includes(l)); r.dispose(); } for (const q of this.ghosts) g.scene.remove(q.s); this.ghosts = []; this.room = null; }
@@ -312,6 +313,7 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuent
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Discos));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
+Object.assign(Game.prototype, Eleccion);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
 for (const M of [Capturas, Vasijas, Vecinos, Heroe, Zona, Guardian, Guarida, Rarezas]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });
