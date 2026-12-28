@@ -1,3 +1,14 @@
+UMBRAL · Misiones secundarias
+
+Por el camino te encuentras a gente en apuros o a lo suyo: encerrada en una jaula, atacada por un rival de élite, dando de comer a sus criaturas, persiguiendo a una que se escapa, cavando un túnel o echándose la siesta. Son 19 personajes. Si les ayudas, te hacen un encargo.
+
+Hay 19 misiones y cada una da un desbloqueo permanente: un túnel de la entrada a la tienda, un silbato para volar a una sala sin pisar, una ganzúa, un huevo al empezar, rebajas en las tiendas, alguien que baja a rescatarte y más.
+
+La del abuelo Sedal es la larga: cuatro pasos y un duelo con la Abuela del Río. El premio es la caña de pescar.
+
+El Diario de misiones está en el menú (tecla N) y en el Refugio, junto al Umbrario. Dice qué te han pedido, cuánto llevas y qué has desbloqueado. Unas misiones valen solo para la partida en la que las aceptas; las demás siguen en las próximas.
+
+
 UMBRAL · Zonas, corazones y guaridas
 
 Cada planta tiene ahora tres zonas grandes que se recorren: fuego que da vueltas, pinchos, losas que se caen, plataformas, bloques que se empujan, pebeteros que se prenden en orden y sitios altos. Las rejas se abren al resolver la zona, no peleando.
