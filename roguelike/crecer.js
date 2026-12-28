@@ -50,15 +50,18 @@ export const Crecer = {
     const a = this.allies[this.team.indexOf(f.c)]; if (!a || a.off) return; a.flash = 1; a.squash(.7, 1.45); a.celebra = 1.6; this.ui.float(a.top, `¡Nivel ${f.c.nivel}!`, '#ffe08a');
     this.fx.pillar(a.pos, .5, 'luz', 60); this.fx.rise(a.pos, .8, 'electrico', 30); this.fx.burst(a.mid, 34, 'luz', 4, { up: 2, l: .9 }); this.fx.star(a.mid, 2.2, 'luz', .35); this.fx.ring(a.pos, 2.4, 'luz', .5); this.fx.light(a.mid, [1.4, 1.1, .5], 6, 2.4, .8);
   },
+  // Apunta una forma como conseguida: sale en el Umbrario y abre lo que trae. Dice si es la primera vez
+  alcanza(id) { if (this.meta.seen.includes(id)) return false; this.meta.seen.push(id); return true; },
   async evoluciona(c, e) {
     await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
     if (a && !a.off) await this.tween(1.1, k => { a.flash = Math.max(a.flash, .35 + .65 * Math.abs(Math.sin(k * k * 22))); a.y = k * .5; a.sy = 1 + Math.sin(k * 40) * .06 * k; const p = a.pos, g = k * 16; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.5 * (1 - k) + .3; this.fx.p(p.x + Math.cos(q) * r, .1 + k * 1.8, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: t }); } });
     const N = this.prog.estrena(c.id, e, c.nivel, c.habilidad), L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
     if (N.habilidad) c.habilidad = N.habilidad; // y lo que hayas comprado de esa forma
-    c.id = e; this.suceso('evoluciona'); if (!this.D.criaturas[e].evoluciones.length) this.cuentaLinaje(c, 'evolucion'); this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
+    c.id = e; const estrena = this.alcanza(e); // alcanzarla una vez la desbloquea para siempre
+    this.suceso('evoluciona'); if (!this.D.criaturas[e].evoluciones.length) this.cuentaLinaje(c, 'evolucion'); this.setLevel(c, c.nivel); this.save();
     const cola = []; this.ensena(c, [...this.prog.porMetodo(c, 'evolution'), ...N.ataques], cola);
     this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
-    snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(this.D.criaturas[e].nombre, `${antes} evoluciona en`, t, true); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
+    snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(this.D.criaturas[e].nombre, `${antes} evoluciona en`, t, true, estrena ? '¡Evolución desbloqueada en el Umbrario!' : ''); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
   },
   // Fin de la partida: lo ganado por cada especie. Aquí se desbloquean las naturalezas de lo capturado que aún no tuvieras
   cobraEspecies() {

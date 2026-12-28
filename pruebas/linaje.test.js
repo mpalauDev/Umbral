@@ -7,9 +7,9 @@ import { Linaje, cuentaGolpes, deLinaje } from '../roguelike/linaje.js';
 import { Crecer } from '../roguelike/crecer.js';
 import { abre, montar, J } from './util.js';
 const K = J('criaturas/linaje.json'), U = await abre('umbral');
-// El juego base no trae evoluciones: aquí se juntan tres criaturas en una familia, cada una con un movimiento propio que comprar
+// Aquí se juntan tres criaturas en una familia, cada una con un movimiento propio que comprar
 function familia() {
-  const D = { ...montar(U), progreso: J('criaturas/progreso.json'), linaje: K }, [a, b, c, sola] = Object.keys(D.criaturas), libres = Object.keys(D.ataques).filter(m => m !== D.basico && ![a, b, c].some(i => D.criaturas[i].aprende.some(q => q.ataque === m)));
+  const D = { ...montar(U), progreso: J('criaturas/progreso.json'), linaje: K }, [a, b, c] = Object.keys(D.criaturas), sola = Object.keys(D.criaturas).find(i => D.criaturas[i].raiz === i && !D.criaturas[i].evoluciones.length && D.criaturas[i].rareza !== 'jefe'), libres = Object.keys(D.ataques).filter(m => m !== D.basico && ![a, b, c].some(i => D.criaturas[i].aprende.some(q => q.ataque === m)));
   [a, b, c].forEach((id, i, L) => { D.criaturas[id] = { ...D.criaturas[id], raiz: a, previa: L[i - 1], evoluciones: L[i + 1] ? [{ a: L[i + 1], condiciones: [{ kind: 'level', value: 5 * (i + 1) }] }] : [], desbloquea: { ataques: [{ ataque: libres[i], nivel: 4, caramelos: 3 }], habilidades: [] } }; });
   return { D, a, b, c, sola, m: libres };
 }

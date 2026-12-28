@@ -27,7 +27,7 @@ export class UI {
   call(x, n, ty) { const e = E('div', 'call ' + (x.s > 0 ? 'l' : 'r'), `${icon(ty, TC[ty], 2)}<b>${n}</b>`); e.style.setProperty('--c', TC[ty]); this.root.append(e); setTimeout(() => e.remove(), 700); }
   // Rótulo de quién ataca y con qué. Se queda hasta que se le llama a la función que devuelve
   rotulo(x, n, ty) { $('.quien')?.remove(); const e = E('div', 'quien ' + (x.s > 0 ? 'l' : 'r'), `<img src="${this.pt(x.c.id)}" alt=""><div><small>${x.c.nombre} usa</small><b>${icon(ty, TC[ty], 2.5)}${n}</b></div>`); e.style.setProperty('--c', TC[ty]); this.root.append(e); return () => { e.classList.add('fuera'); setTimeout(() => e.remove(), 180); }; }
-  banner(n, sub, ty, long) { $('.ban')?.remove(); const e = E('div', 'ban' + (long ? ' lg' : ''), `<div><small>${sub}</small><b>${n}</b></div>`); e.style.setProperty('--c', TC[ty] || '#ffe08a'); this.root.append(e); setTimeout(() => e.remove(), long ? 2600 : 1250); }
+  banner(n, sub, ty, long, pie = '') { $('.ban')?.remove(); const e = E('div', 'ban' + (long ? ' lg' : ''), `<div><small>${sub}</small><b>${n}</b>${pie ? `<small class="pie">${pie}</small>` : ''}</div>`); e.style.setProperty('--c', TC[ty] || '#ffe08a'); this.root.append(e); setTimeout(() => e.remove(), long ? 2600 : 1250); }
   bars(on, jefe) { document.body.classList.toggle('fight', on); document.body.classList.toggle('conjefe', !!(on && jefe)); } dark(on) { document.body.classList.toggle('dark', on); }
   battle(b) { this.b = b; this.alto = 0; for (const k in this.pl) this.pl[k].hidden = true; if (b) this.refresh(b); else this.closeCommands(); }
   // Barra y cifra de una placa. Quien está cayendo (u.cae) la enseña en rojo: 1, caída normal; 2, de un solo golpe

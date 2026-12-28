@@ -9,7 +9,15 @@ import { evolucionQueToca } from '../motor/evolucion.js';
 export { STATS };
 
 export class Progreso {
-  constructor(D, meta) { this.D = D; this.meta = meta; this.K = D.progreso; meta.especies ||= {}; for (const id of Object.keys(meta.especies)) if (D.criaturas[id]) { this.devuelve(id); if (D.linaje) this.revisa(id); } }
+  constructor(D, meta) { this.D = D; this.meta = meta; this.K = D.progreso; meta.especies ||= {}; this.junta(); for (const id of Object.keys(meta.especies)) if (D.criaturas[id]) { this.devuelve(id); if (D.linaje) this.revisa(id); } }
+  // Una criatura guardada cuando aún no tenía familia: sus caramelos, también los gastados, y sus naturalezas pasan a la primera forma, que queda conseguida
+  junta() {
+    for (const id of Object.keys(this.meta.especies)) {
+      const b = this.base(id); if (b === id) continue; const e = this.meta.especies[id]; if ('xp' in e) this.convierte(e); delete this.meta.especies[id];
+      const d = this.datos(b); d.c += (e.c || 0) + (e.gasto || 0); d.nat = [...new Set([...d.nat, ...(e.nat || [])])]; if (this.meta.veces?.[id]) { this.meta.veces[b] = (this.meta.veces[b] || 0) + this.meta.veces[id]; delete this.meta.veces[id]; }
+      if (this.meta.seen?.includes(id) && !this.meta.seen.includes(b)) this.meta.seen.push(b);
+    }
+  }
   // Algo que se compró y la familia ya no vende (se aprende solo, o un mod lo ha cambiado): se quita de lo comprado y vuelven sus caramelos. Si la familia no vende nada, falta el mod y se deja como está
   devuelve(id) {
     const d = this.datos(id), N = this.nodos(id), sin = d.nodos.filter(k => !N.some(n => n.k === k)); if (!sin.length || !N.length && !sin.every(k => k.startsWith('at_') && this.ficha(this.base(id)).aprende.some(a => 'at_' + a.ataque === k))) return;
