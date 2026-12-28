@@ -7,12 +7,12 @@ import { snd } from '../audio/audio.js';
 
 export const Crecer = {
   // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
-  mio(id, nivel, ex = {}) { const P = this.prog; return this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(), ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); },
-  // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre, mechas y talentos permanentes
-  crecida(rep = 0) { const B = this.run.bonus; return { multVida: (1 + rep + (B?.salud || 0)) * (1 + this.talento('vida') / 100), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + (this.mecha('ataque') + this.talento('ataque')) / 100) }; },
+  mio(id, nivel, ex = {}) { const P = this.prog, L = P.dones(id), c = this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(0, L), ...P.genes(id), ataques: P.ataques(id, nivel, true), ...ex }); if (L) c.linaje = L; return c; },
+  // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre, mechas, talentos permanentes y dones de su linaje (L)
+  crecida(rep = 0, L = null) { const B = this.run.bonus; return { multVida: (1 + rep + (B?.salud || 0)) * (1 + (this.talento('vida') + (L?.vida || 0)) / 100), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + (this.mecha('ataque') + this.talento('ataque') + (L?.ataque || 0)) / 100) }; },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
-    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, ...this.crecida(c.rep), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
+    const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, ...this.crecida(c.rep, c.linaje), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
     for (const p of ['evoluciona', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax); nombra(this.D, c);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
@@ -21,29 +21,29 @@ export const Crecer = {
   avisoCaramelos() { const L = Object.entries(this.run.car); this.run.car = {}; if (L.length) this.save(); return L; },
 
   // Sube a c un nivel: características y ataques nuevos. Los que no caben van a cola para preguntar cuál olvida
-  subeUno(c, cola, nuevos = []) { this.setLevel(c, c.nivel + 1); this.premia(c.id, this.prog.K.caramelos.nivel); this.ensena(c, this.prog.nuevos(c.id, c.nivel, c), cola, nuevos); },
+  subeUno(c, cola, nuevos = []) { this.setLevel(c, c.nivel + 1); this.premia(c.id, this.prog.K.caramelos.nivel); this.cuentaLinaje(c, 'niveles'); this.cuentaLinaje(c, 'nivel', c.nivel); this.ensena(c, this.prog.nuevos(c.id, c.nivel, c), cola, nuevos); },
   ensena(c, L, cola, nuevos = []) { for (const a of L) if (!c.ataques.includes(a)) { if (c.ataques.length - 1 < this.prog.K.partida.ataquesMax) { c.ataques.push(a); nuevos.push(a); } else cola.push([c, a]); } },
   async preguntaYEvoluciona(cola, equipo) {
     for (const [c, a] of cola) { const v = +await this.ui.aprende(c, a); if (v > 0) c.ataques[v] = a; }
-    for (const c of equipo) { const e = this.prog.evoluciona(c.id, c.nivel, null, c); if (!e) continue; const L = this.prog.ramas(c.id, c.nivel); await necesita(L); await this.evoluciona(c, L.length > 1 && L.includes(e) ? await this.ui.rama(c, L) : e); }
+    for (const c of equipo) { const n = c.nivel + (c.linaje?.precoz || 0), e = this.prog.evoluciona(c.id, n, null, c); if (!e) continue; const L = this.prog.ramas(c.id, n); await necesita(L); await this.evoluciona(c, L.length > 1 && L.includes(e) ? await this.ui.rama(c, L) : e); }
   },
   // Objetos que suben de nivel o hacen evolucionar
   async creceCon(o, c) {
     this.mode = 'choice'; const de = c.nivel, exp0 = (c.exp || 0) / this.prog.K.partida.expNivel, cola = [], nuevos = [], antes = { ...c }; for (let i = 0; i < (o.nivel || 0); i++) this.subeUno(c, cola, nuevos);
     if (o.nivel) { await this.ui.exp([{ c, de, exp0, exp: exp0, sube: o.nivel, nuevos, antes }], this.avisoCaramelos(), f => this.brillaNivel(f)); }
     if (o.evoluciona) { const e = this.prog.evoluciona(c.id, c.nivel, o.id, c); if (e) await this.evoluciona(c, e); }
-    if (o.ensena) this.ensena(c, this.prog.porMetodo(c, 'training_item', { item: o.id }), cola); await this.preguntaYEvoluciona(cola, [c]); this.ui.hud(); this.mode = 'explore';
+    if (o.ensena) this.ensena(c, this.prog.porMetodo(c, 'training_item', { item: o.id }), cola); await this.preguntaYEvoluciona(cola, [c]); await this.avisaLinaje(); this.ui.hud(); this.mode = 'explore';
   },
 
   // Tras un combate: reparte experiencia, sube niveles, aprende y evoluciona
   async crece(equipo, jugaron, nivelRival, mult) {
-    const K = this.prog.K.partida, filas = [], cola = [];
+    const K = this.prog.K.partida, filas = [], cola = []; for (const c of equipo) if (c.linaje?.cura && c.vida > 0) c.vida = Math.min(c.vidaMax, Math.round(c.vida + c.vidaMax * c.linaje.cura / 100));
     for (const c of equipo) {
-      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (1 + (this.run.bonus?.exp || 0)) * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [], antes: { ...c } }; filas.push(f);
+      const de = c.nivel, exp0 = (c.exp || 0) / K.expNivel, n = this.prog.ganar(c, nivelRival, mult * (1 + (this.run.bonus?.exp || 0) + (c.linaje?.experiencia || 0) / 100) * (jugaron.has(c) ? 1 : K.reserva)), f = { c, de, exp0, exp: c.exp / K.expNivel, sube: n, nuevos: [], antes: { ...c } }; filas.push(f);
       for (let i = 0; i < n; i++) { this.subeUno(c, cola, f.nuevos); }
     }
     await this.ui.exp(filas, this.avisoCaramelos(), f => this.brillaNivel(f));
-    await this.preguntaYEvoluciona(cola, equipo);
+    await this.preguntaYEvoluciona(cola, equipo); await this.avisaLinaje();
   },
   // En la sala, la criatura que sube de nivel salta dentro de una columna de luz
   brillaNivel(f) {
@@ -54,8 +54,9 @@ export const Crecer = {
     await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
     if (a && !a.off) await this.tween(1.1, k => { a.flash = Math.max(a.flash, .35 + .65 * Math.abs(Math.sin(k * k * 22))); a.y = k * .5; a.sy = 1 + Math.sin(k * 40) * .06 * k; const p = a.pos, g = k * 16; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.5 * (1 - k) + .3; this.fx.p(p.x + Math.cos(q) * r, .1 + k * 1.8, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: t }); } });
     const L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
-    c.id = e; this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
-    const cola = []; this.ensena(c, this.prog.porMetodo(c, 'evolution'), cola);
+    const N = this.prog.estrena(c.id, e, c.nivel); if (N.habilidad) c.habilidad = N.habilidad; // y lo que hayas comprado de esa forma
+    c.id = e; if (!this.D.criaturas[e].evoluciones.length) this.cuentaLinaje(c, 'evolucion'); this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
+    const cola = []; this.ensena(c, [...this.prog.porMetodo(c, 'evolution'), ...N.ataques], cola);
     this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
     snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(this.D.criaturas[e].nombre, `${antes} evoluciona en`, t, true); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
   },
