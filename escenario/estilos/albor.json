@@ -48,6 +48,28 @@
    "telas": false,
    "adornos": ["tocones", "flores", "cartel"]
   },
+  "laboratorio": {
+   "nombre": "El Laboratorio",
+   "hierba": ["#b0a284", "#c4b696"],
+   "losa": ["#a07c58", "#b08a62"],
+   "junta": "#6a4a38",
+   "canto": "#fff0d0",
+   "musgo": "#b0a284",
+   "brillo": "#8af0dc",
+   "muro": ["#b0a290", "#c0b29e", "#8c7c70"],
+   "hojas": ["#5aa040", "#88c858", "#38743a"],
+   "tronco": "#7a5438",
+   "mapa": ["#7a8a98", "#b0c0c8", "#f0f8f0"],
+   "luz": {"sol": [0.54, 0.51, 0.43], "arriba": [0.27, 0.3, 0.35], "abajo": [0.18, 0.2, 0.24], "antorcha": [1.25, 0.88, 0.5], "rayos": 0.14},
+   "abismo": [[0.09, 0.17, 0.27], [0.36, 0.52, 0.56]],
+   "vegetacion": 0.02,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["consolas", "libreria", "pizarra"]
+  },
   "costa": {
    "nombre": "La Playa",
    "hierba": ["#6aa060", "#90c078"],
