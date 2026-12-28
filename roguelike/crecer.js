@@ -13,7 +13,7 @@ export const Crecer = {
     for (const p of ['nombre', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
-  premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; n = Math.round(n * (1 + this.riesgo('caramelos'))); this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
+  premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; n = Math.round(n * (1 + this.riesgo('caramelos')) * (1 + this.entrena('caramelos') / 100) + (this.entrena('caramelos') ? this.rnd() - .5 : 0)); if (n < 1) n = 1; this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
   premiaCombate(derrotadas) { for (const c of derrotadas) this.premia(c.id, this.prog.K.caramelos.derrota); },
   avisoCaramelos() { const L = Object.entries(this.run.car); this.run.car = {}; if (L.length) this.save(); return L; },
 

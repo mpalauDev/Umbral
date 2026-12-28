@@ -62,7 +62,7 @@ export const Farol = {
   // La partida a medias, si sigue valiendo con los mods de ahora
   get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && q.team?.length && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
   async continuar() {
-    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ...q.run, car: {} }; this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
+    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...q.run, car: {} }; this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
   },
   // Empezar una partida nueva con otra a medias: la ceniza que llevaba no se pierde
   cierraAMedias() { const q = this.meta.partida; if (!q) return; this.meta.ceniza += q.run?.ceniza || 0; delete this.meta.partida; this.save(); }

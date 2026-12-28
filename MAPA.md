@@ -18,9 +18,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Habilidades | `paquetes/umbral/abilities.json`; un gancho nuevo, en `motor/habilidades.js` | |
 | Dibujo de un bicho / silueta de los que no tienen | `sprites/<número>.gif` del mod / `criaturas/sprites/0.gif` | código |
 | Cómo se mueve o brilla un bicho en pantalla | `criaturas/actor.js` | combate |
-| Potencia, coste, efecto o texto de un ataque; estados alterados | `paquetes/umbral/moves.json`; una clase de efecto nueva, en `motor/efectos.js` | `battle.js` |
+| Potencia, PP, efecto o texto de un ataque; estados alterados | `paquetes/umbral/moves.json`; una clase de efecto nueva, en `motor/efectos.js` | `battle.js` |
 | Tabla de 18 tipos, su color y su icono | `paquetes/umbral/types.json` | |
-| Carga, quemadura, IVs, naturalezas, % de captura, timer | `combate/ajustes.json` | |
+| Cuánto pega todo (`multDano`), ventaja por tipo propio, críticos, pausa y zoom antes de cada ataque, quemadura, IVs, naturalezas, timer | `combate/ajustes.json` | |
 | Reglas del combate y daño / IA rival | `motor/motor.js` / `motor/ia.js` (sin gráficos y sin nombres propios) | `battle.js` |
 | Leer, validar o activar catálogos | `contenido/cargador.js`, `contenido/validador.js`; tablas y columnas, en `contenido/esquema.js` | |
 | Desarrollo del combate en pantalla, cámara, captura | `combate/battle.js` | |
@@ -55,7 +55,13 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
-| Placas, órdenes de combate, avisos | `interfaz/ui.js`, `interfaz/style.css` | |
+| Placas, órdenes de combate, avisos | `interfaz/ui.js` (`refresh`, `openCommands`, `verEquipo`), `interfaz/combate.css` | |
+| Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
+| Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
+| PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
+| Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
+| Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
+| Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
 | Menú: mochila, mapa, equipo, mejoras, Umbrario | `interfaz/menu.js`, `interfaz/menu.css`; árbol de progreso en `interfaz/progreso-ui.js`; dibujos en `interfaz/menu-arte.js` | |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |

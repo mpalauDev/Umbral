@@ -12,7 +12,7 @@
     {"id": "hoja_amarga", "name": "Hoja amarga", "description": "Cura el veneno", "price": 4, "icon": "caldo", "cures": ["veneno", "veneno_grave"], "where": "battle", "weights": {"pots": 15}},
     {"id": "pano_frio", "name": "Paño frío", "description": "Cura la quemadura", "price": 4, "icon": "vendas_de_musgo", "cures": ["quema"], "where": "battle", "weights": {"pots": 15}},
     {"id": "infusion", "name": "Infusión clara", "description": "Cura cualquier estado", "price": 8, "icon": "caldo", "cures": ["quema", "veneno", "veneno_grave", "debil", "freno", "paralisis", "sueno", "congelado", "confusion", "parasito"], "where": "battle", "weights": {"trainer": 10, "shop": 10}},
-    {"id": "chispa", "name": "Chispa embotellada", "description": "Da 2 de carga", "price": 8, "icon": "mecha_corta", "charge": 2, "where": "battle", "weights": {"trainer": 10, "pots": 10}},
+    {"id": "chispa", "name": "Chispa embotellada", "description": "Recupera 10 PP de cada movimiento", "price": 8, "icon": "mecha_corta", "charge": 10, "weights": {"trainer": 10, "pots": 10}},
     {"id": "ascua_brio", "name": "Ascua de brío", "description": "Aumenta el daño durante 2 rondas", "price": 8, "icon": "ascua_viva", "cheers": true, "where": "battle", "weights": {"trainer": 10}},
     {"id": "fruto", "name": "Fruto de brasa", "description": "Sube un nivel", "price": 25, "icon": "ascua_viva", "levels": 1, "where": "outside", "weights": {"treasure": 10, "shop": 10}},
     {"id": "piedra_genio", "name": "Piedra de genio", "description": "Cambia la naturaleza de una criatura por otra al azar", "price": 12, "changes_nature": true, "where": "outside", "weights": {"treasure": 5, "shop": 10}},

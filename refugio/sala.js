@@ -104,6 +104,12 @@ export function buildHub(game) {
     P(block(.8, .14, .8, .04), 0, .07, 0, 0x5a3040); P(cyl(.11, .17, 1, 7), 0, .6, 0, 0x7c4a34); P(cyl(.2, .2, .08, 7), 0, 1.06, 0, 0xd89a38); P(block(1.25, .1, .9, .03), 0, 1.24, .02, 0x8a5438, 0, wood, .5); P(block(1.12, .09, .74, .03), 0, 1.31, .05, 0x6a3c9c, 0, wood, .5);
     for (const q of [-1, 1]) { P(block(.5, .07, .64, .02), q * .265, 1.38, .08, 0xf4e4c0, .12, wood, .5); for (let k = 0; k < 4; k++) P(bx(.34, .02, .035), q * .265, 1.5 - k * .062, -.03 + k * .115, k ? 0xa8784e : 0x9a5cf0, k ? 0 : 1, k ? wood : glow, .5); }
     P(bx(.07, .02, .5), 0, 1.36, .28, 0xc0394e, 0, wood, .9); room.lights.push({ p: V(x + .3, 2, z + .3), c: [.85, .55, 1.25], r: 3.6, i: 1, base: 1, fl: 5, slow: 1 }); room.atril = V(x, 0, z); coll(x, z, .55); }
+  // estela de los récords: una losa con diez renglones y una copa encima
+  { const x = 5.7, z = -1.7, r = Math.PI / 4, P = (g, a, y, d, c, e = 0, l = stone) => l.push(col(at(g, x + (a + d) * Math.SQRT1_2, y, z + (d - a) * Math.SQRT1_2, r), c, e));
+    P(block(1.9, .26, .9, .05), 0, .13, 0, th.wall[2]); P(block(1.55, 1.75, .34, .06), 0, 1.1, 0, 0x7c6a88); P(block(1.75, .2, .5, .04), 0, 2.02, 0, th.wall[1]);
+    for (let k = 0; k < 10; k++) P(bx(k < 3 ? .9 : .72, .05, .03), .1, 1.78 - k * .145, .19, k < 3 ? 0xffd45a : 0xc8b0d8, k < 3 ? .9 : .15, k < 3 ? glow : wood), P(bx(.07, .06, .03), -.55, 1.78 - k * .145, .19, 0xd89a38, 0, wood);
+    P(cyl(.17, .2, .08, 8), 0, 2.16, 0, 0xb87a28, 0, wood); P(cyl(.05, .07, .16, 6), 0, 2.27, 0, 0xd89a38, 0, wood); P(cyl(.24, .12, .3, 8), 0, 2.48, 0, 0xffd45a, .25, wood);
+    room.lights.push({ p: V(x + .5, 2.2, z + .5), c: [1.2, .95, .5], r: 3.2, i: .9, base: .9, fl: 4, slow: 1 }); room.estela = V(x + .5, 0, z + .5); coll(x, z, .7); }
   // farol de pie en el lado libre y velas
   const lantern = (x, z, a) => { const c = 0x3a2c40, dx = Math.cos(a), dz = Math.sin(a), lx = x + dx * .52, lz = z + dz * .52; wood.push(col(at(cyl(.05, .08, 2.5, 6), x, 1.25, z), c), col(at(block(.4, .16, .4, .04), x, .08, z), c), col(at(bx(.62, .06, .06), x + dx * .28, 2.42, z + dz * .28, -a), c), col(at(new THREE.ConeGeometry(.22, .16, 4), lx, 2.26, lz, .78), c), col(at(bx(.28, .05, .28), lx, 1.85, lz), c)); glow.push(col(at(bx(.2, .3, .2), lx, 2.02, lz), 0xffd45a, 1)); room.lights.push({ p: V(lx, 1.9, lz), c: [1.15, .78, .36], r: 5.5, i: 1.5, base: 1.5, fl: x }); coll(x, z, .3); };
   lantern(6.0, .3, 2.4); lantern(-1.5, 6.0, -2.2);

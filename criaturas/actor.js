@@ -7,9 +7,9 @@ import { leerGif, mideGif, tira } from './gif.js';
 import { crearRecursos } from '../motor/recursos.js';
 // Lo que brilla solo en un dibujo: lista "glow" de su recurso. Vale la primera regla que cumple el píxel (r, g, b, x, y)
 const deReglas = L => (r, g, b, x, y) => { const p = { r, g, b, x, y }; for (const q of L) if (Object.entries(q.above || {}).every(([k, v]) => p[k] > v) && Object.entries(q.below || {}).every(([k, v]) => p[k] < v)) return q.v; return 0; }, GLOW = {};
-const BASE = { celda: 64, pies: 61, alto: 55, ancho: 52, cara: [32, 30] };   // para lo que no es un bicho (entrenadores)
+const BASE = { fija: 1, celda: 64, pies: 61, alto: 55, ancho: 52, cara: [32, 30] };   // para lo que no es un bicho (entrenadores)
 // Los dibujos salen de assets.json (motor/recursos.js decide cuál toca). Medidas, luz y brillo van en "meta" y son opcionales: si faltan, salen del propio dibujo
-export const AURA = {}, SPR = {}, medidas = id => SPR[id]?.pies ? SPR[id] : { ...BASE, ...SPR[id] };
+export const AURA = {}, SPR = {}, medidas = id => SPR[id]?.celda ? SPR[id] : { ...SPR[id], ...BASE };
 let R = null, base = ''; const rutaDe = a => /^(data|blob):/.test(a.path) ? a.path : a.path.startsWith('/') ? a.path.slice(1) : base + a.path;
 export const rutaSprite = id => { const s = SPR[id]; return s.tira ? fullPortrait(id) : s.foto ? rutaDe(s.foto) : PUNTO; };
 const PUNTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -42,8 +42,8 @@ const cuadro = (s, t) => { let m = t * 1000 % s.total; for (const [n, d] of s.or
 // Carga perezosa: cada criatura se pide una sola vez. Reposo primero y después lo demás: ataque, daño, victoria y espalda, si los tiene
 export const loadCreature = id => cola[id] ||= (async () => {
   const s = SPR[id], g = GLOW[id] || (() => 0); let [a, f] = await primero(s.L); if (!f) { [a, f] = await primero(R.silueta ? [R.silueta] : []); s.falta = true; } if (!f) f = vacio(); s.foto = a ?? null; s.tira = !!f.tira && f.cuadros.length > 1 || !a;
-  // Las medidas de la ficha solo valen si son de este dibujo; si se cambió el GIF por otro de distinto tamaño, manda el dibujo
-  const suyas = s.celda === undefined || s.celda === f.h; for (const [k, v] of Object.entries(mideGif(f))) s[k] = suyas ? s[k] ?? v : v; imgs[id] = tira(f); hoja(id, imgs[id], g, s.pies, f); if (s.falta) return;
+  // El cuerpo se mide siempre en el propio dibujo: así pisa el suelo y se ve entero tenga el tamaño que tenga, que es como llegan los de los mods. De la ficha solo se aprovecha dónde está la cara, y si habla de este dibujo
+  const m = mideGif(f); if (!s.cara || Math.abs((s.pies ?? m.pies) - m.pies) > 2 || s.cara[0] > f.w || s.cara[1] > f.h) s.cara = m.cara; Object.assign(s, { celdaX: m.celdaX, celda: m.celda, pies: m.pies, alto: m.alto, ancho: m.ancho, quieto: m.quieto }); imgs[id] = tira(f); hoja(id, imgs[id], g, s.pies, f); if (s.falta) return;
   const hechas = new Map(), H = s.hojas = {};
   for (const p of ['attack', 'hurt', 'victory', 'back']) { const [q, d] = await primero(R.candidatos(id, p, s.op)); if (!d) continue; const k = `${id}|${rutaDe(q)}`; if (!hechas.has(k)) { await new Promise(r => setTimeout(r, 0)); hoja(k, tira(d), g, d.h === f.h ? s.pies : mideGif(d).pies, d); hechas.set(k, 1); } H[p] = { s: sheets[k], f: q.frames?.map(i => d.orden[Math.min(i, d.orden.length - 1)][0]) }; }
 })();
@@ -57,12 +57,12 @@ let vacia; const blanco = () => vacia ||= (() => { const c = document.createElem
 let nid = 200;
 export class Actor {
   constructor(game, id, def) {
-    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fly = def.vuela ? .28 : 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
+    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
     this.m = sprite(sheets[id] || blanco(), nid = nid >= 250 ? 201 : nid + 1); if (!sheets[id]) loadCreature(id).then(() => this.viste()); // si aún no ha llegado su hoja, aparece en cuanto llegue
     this.u = this.m.material.uniforms; game.gfx.scene.add(this.m); this.sh = game.fx.quad(7, { p: this.pos, s: this.rs, flat: 1, d: 1e9, ramp: 'polvo', order: -1 });
     this.light = { p: new THREE.Vector3(), c: AURA[id] || [1, .8, .5], r: this.big ? 7 : 3.8, i: 0, pri: 2 }; game.gfx.lights.push(this.light);
   }
-  medir() { const M = this.md = medidas(this.id), e = this.esc = M.escala || 1; this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.celda === 64 ? 1.95 : M.alto * U * 1.155) * e; }
+  medir() { const M = this.md = medidas(this.id), e = this.esc = M.escala || 1; this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.fija ? 1.95 : M.alto * U * 1.155) * e; this.fly = this.def.vuela ? M.quieto === false ? .06 : .16 : 0; }
   get mid() { return this.pos.clone().setY(this.y + this.fly + this.h * (this.big ? .44 : .487)); }
   get top() { return this.pos.clone().setY(this.y + this.fly + this.h); }
   viste() { if (this.off) return; this.medir(); const s = sheets[this.id], n = sprite(s, 0); this.m.geometry.dispose(); this.m.geometry = n.geometry; n.material.dispose(); this.hojaDe(s); }
@@ -74,7 +74,7 @@ export class Actor {
   update(dt) {
     this.t += dt; const u = this.u; this.flash = Math.max(0, this.flash - dt * 7); this.hitp = Math.max(0, this.hitp - dt * 4); this.wob *= Math.exp(-dt * 9);
     this.sx = damp(this.sx, this.tx, 16, dt); this.sy = damp(this.sy, this.ty, 16, dt); u.uFlash.value = this.flash; u.uDis.value = this.dis; this.m.visible = this.vis && this.dis < 1;
-    const bob = this.fly ? Math.round(Math.sin(this.t * 2.2) * 2.5) * U : 0, w = Math.sin(this.t * 60) * this.wob;
+    const bob = this.fly > .1 ? Math.round(Math.sin(this.t * 2.2) * 1.6) * U : 0, w = Math.sin(this.t * 60) * this.wob;
     this.m.position.copy(this.pos); this.m.position.y = this.y + this.fly + bob; this.m.position.addScaledVector(RIGHT, w);
     // Animación que toca: daño, ataque, victoria o reposo. Las que la criatura no tiene se ven como el reposo
     this.hurt = Math.max(0, this.hurt - dt); this.celebra = Math.max(0, this.celebra - dt); const H = !this.trainer && SPR[this.id]?.hojas, S = sheets[this.id], al = S && H ? this.hurt > 0 && H.hurt || (this.wind > 0 || this.cast > 0) && H.attack || this.celebra > 0 && H.victory || this.flip && H.back : null, dorso = !!al && al === H.back; if (S && !this.trainer) this.hojaDe(al ? al.s : S);

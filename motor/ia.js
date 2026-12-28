@@ -25,6 +25,8 @@ export function crearIA(D, m, rnd) {
     const si = (a, p) => rnd() < p * (ef(a) >= 1 ? 1 : ef(a));
     for (const a of [...new Set(L)].filter(a => orden.has(a)).sort((p, q) => orden.get(p) - orden.get(q))) if (si(a, D.ataques[a].ia.rules.find(r => cumple(r.when, x))?.p ?? 0)) return a;
     for (const a of L.filter(q => D.ataques[q].ia !== false && !D.ataques[q].ia?.rules && q !== m.basico).sort(() => rnd() - .5)) if (si(a, deducida(D.ataques[a], x))) return a;
+    // El básico solo sale cuando no queda ningún otro: si no, el que más daño haga
+    if (m.PP) { const q = L.filter(a => a !== m.basico && ef(a) > 0 && D.ataques[a].ia !== false), g = q.filter(a => D.ataques[a].danos.length && D.ataques[a].categoria !== 'estado'); if (g.length) return g.map(a => [a, m.dano(c, rival, a, campo, { azar: false })]).sort((p, r) => r[1] - p[1])[0][0]; if (q.length) return q[Math.floor(rnd() * q.length)]; }
     return m.basico;
   }
   // En 2 contra 2: elige ataque y hueco objetivo. Prefiere rematar y donde más daño hace, pero no siempre.

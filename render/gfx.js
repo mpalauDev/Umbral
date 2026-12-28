@@ -156,10 +156,10 @@ export function sheet(img, frames, glow) {
     for (let q = 0; q < 4; q++) col[k + q] = d[o + q];
   }
   const tx = a => { const t = new THREE.DataTexture(a, w, h, THREE.RGBAFormat); t.needsUpdate = true; return t; };
-  return { tC: tx(col), tN: tx(out), frames, fw, h, foot: 0 };
+  return { tC: tx(col), tN: tx(out), frames, fw, h, foot: 3 }; // foot: filas vacías por debajo de los pies
 }
 export function sprite(sh, id) {
-  const g = new THREE.PlaneGeometry(sh.fw * U, sh.h * U, 1, 1); g.translate(0, (sh.h / 2 - (sh.foot || 3)) * U, 0);
+  const g = new THREE.PlaneGeometry(sh.fw * U, sh.h * U, 1, 1); g.translate(0, (sh.h / 2 - sh.foot) * U, 0);
   const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: SVERT, fragmentShader: SFRAG, side: THREE.DoubleSide, blending: THREE.NoBlending,
     uniforms: { tC: { value: sh.tC }, tN: { value: sh.tN }, uSh: SHBILL, uSunD: SUN, uTime: T, uId: { value: id }, uFlash: { value: 0 }, uFlashC: { value: new THREE.Vector3(1, 1, 1) }, uDis: { value: 0 }, uFrame: { value: 0 }, uFrames: { value: sh.frames }, uFlip: { value: 0 }, uLit: { value: 1 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uXf: { value: new THREE.Vector4(1, 1, 0, 0) }, uRot: { value: 0 }, uRect: { value: new THREE.Vector4() } } });
   const s = new THREE.Mesh(g, m); s.frustumCulled = false; s.isSpr = true; return s;

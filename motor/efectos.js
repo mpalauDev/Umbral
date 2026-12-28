@@ -34,9 +34,9 @@ export const EFECTOS = {
   dodge: { params: [], ia: 0, usa: () => .3, aplica(x, e, c) { c.esquiva = true; } },
   counter: { params: ['power'], pide: ['power'], aplica(x, e, c) { c.contra = x.id; } },
 
-  // Carga
-  gain_charge: { params: ['amount'], pide: ['amount'], ia: 3, usa: (x, e, c) => c.carga < 3 ? .35 : 0, aplica(x, e, c) { c.carga = Math.min(x.m.C.cargaMax, c.carga + e.amount); x.ev.efectos.push({ c, tipo: 'carga', valor: e.amount }); } },
-  steal_charge: { params: ['amount'], aplica(x, e, c) { const n = Math.min(c.carga, e.amount ?? 1); if (n > 0) { c.carga -= n; x.atq.carga = Math.min(x.m.C.cargaMax, x.atq.carga + n); } } },
+  // PP: devolver usos a los movimientos, o quitárselos al último que ha usado el rival (se llaman "charge" porque así los escriben los paquetes)
+  gain_charge: { params: ['amount'], pide: ['amount'], ia: 3, usa: (x, e, c) => x.m.PP ? 0 : c.carga < 3 ? .35 : 0, aplica(x, e, c) { if (x.m.PP) { const n = x.m.daPP(c, e.amount); if (n) x.ev.efectos.push({ c, tipo: 'pp', valor: n }); return; } c.carga = Math.min(x.m.C.cargaMax, c.carga + e.amount); x.ev.efectos.push({ c, tipo: 'carga', valor: e.amount }); } },
+  steal_charge: { params: ['amount'], aplica(x, e, c) { if (x.m.PP) { const n = x.m.quitaPP(c, e.amount ?? 1); if (n) x.ev.efectos.push({ c, tipo: 'pp', valor: -n }); return; } const n = Math.min(c.carga, e.amount ?? 1); if (n > 0) { c.carga -= n; x.atq.carga = Math.min(x.m.C.cargaMax, x.atq.carga + n); } } },
 
   // Campo de batalla: afecta a los dos bandos
   set_field: { params: ['field', 'duration'], pide: ['field'], global: true, ia: 1, usa: (x, e) => x.campo[e.field] ? 0 : .5, aplica(x, e) { x.m.estados.ponCampo(x.campo, e.field, x.atq, e.duration, x.m.hab.suma(x.atq, 'field_rounds', 'add', { field: e.field })); (x.ev.campo ??= []).push(e.field); } },

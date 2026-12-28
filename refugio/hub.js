@@ -7,6 +7,7 @@ import { Actor, fullPortrait } from '../criaturas/actor.js';
 import { DESC, TXT, deQuien, enBorde } from '../interfaz/ui.js';
 import { icon, TC, TN } from '../interfaz/icons.js';
 import { snd } from '../audio/audio.js';
+import { verRecords } from './records.js';
 import { SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
@@ -46,6 +47,7 @@ export async function enterHub(g) {
     { k: 'mir', p: V(-H + 1.75, 0, MZ), r: 1.7, y: 3.75, at: V(-H + .5, 0, MZ), name: 'Espejo', verb: 'Cambiar de skin', ic: 'cambio', c: '#8af0dc', go: () => mirror() },
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Mejoras permanentes', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
+    { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
   ];
   for (const s of ST) { s.el = E('button', 'htag'); s.el.style.setProperty('--c', s.c); s.el.onclick = () => { if (g.mode === 'explore') near === s ? s.go() : (g.destino = null, walk = s, route = path(h.position, s.p)); }; root.append(s.el); s.w = s.p; }

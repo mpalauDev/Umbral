@@ -111,5 +111,6 @@ export function migra(meta, antiguos) {
   const lista = (L, f) => { if (!Array.isArray(L)) return L; const S = [...new Set(L.map(f))]; if (J(S) !== J(L)) n++; return S; }, seen = i => typeof i !== 'string' ? i : i.startsWith('m_') ? 'm_' + de(i.slice(2)) : de(i);
   meta.seen = lista(meta.seen, seen); meta.starters = lista(meta.starters, de); meta.buy = lista(meta.buy, i => typeof i === 'string' && i.endsWith('_inicial') ? de(i.slice(0, -8)) + '_inicial' : i);
   for (const t of ['especies', 'veces', 'variantes']) for (const k of K) if (meta[t] && Object.hasOwn(meta[t], k)) { const v = meta[t][k], a = antiguos[k]; delete meta[t][k]; n++; if (!Object.hasOwn(meta[t], a)) meta[t][a] = v; else if (t === 'especies') meta[t][a].c = (meta[t][a].c || 0) + (v.c || 0) + (v.gasto || 0); else if (t === 'veces') meta[t][a] += v; }
+  for (const r of Array.isArray(meta.records) ? meta.records : []) for (const c of r.equipo || []) if (de(c.id) !== c.id) { c.id = de(c.id); n++; }
   return n > 0;
 }

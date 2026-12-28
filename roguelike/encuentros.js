@@ -21,10 +21,10 @@ export const Encuentros = {
   marcaSala(s) { if (this.run.first) return ''; const r = rng(s.semilla + 9); return r() < this.D.marcas.prob * (1 + this.riesgo('marcadas')) ? sorteaMarca(this.D.marcas, r) : ''; },
   premiaMarcadas(L) { const K = this.D.marcas; for (const c of L) if (this.marcaDe(c.marca)) { this.gana(K.ceniza, this.hero.position); this.premia(c.id, K.caramelos); } },
   lazos() { return lazosDe(this.D.lazos, this.team); },
-  // Antes de cada combate: los lazos de ahora y la carga de las marcadas
+  // Antes de cada combate: los lazos de ahora y los PP que recuperan las marcadas
   preparaEquipo(rivales) {
     const M = this.run.mods; for (const k in M) if (k.startsWith('lazo.')) delete M[k]; Object.assign(M, modsDe(this.lazos()));
-    for (const c of [...this.team, ...rivales]) { const m = this.marcaDe(c.marca); if (m?.carga) c.carga = Math.min(this.D.combate.cargaMax, c.carga + m.carga); }
+    for (const c of [...this.team, ...rivales]) { const m = this.marcaDe(c.marca); if (m?.pp) this.M.daPP(c, m.pp); }
   },
   // Chispas del color de su marca alrededor de una criatura marcada
   brillaMarca(dt) {
@@ -47,7 +47,7 @@ export const Encuentros = {
     const cura = Math.round((this.has('pan_de_ceniza') ? 1 : this.D.partidaDemo.curaHoguera) * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
       const v = await this.ui.cartas('El fuego aún calienta', 'Solo da para una cosa', [
-        { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
+        { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo y recupera sus PP`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
         { v: 'ensena', icono: 'cambio', color: '#8af0dc', nombre: 'Contarse trucos', texto: sabe ? 'Una criatura aprende un movimiento de otra del equipo' : 'Nadie tiene nada que enseñar', no: !sabe }], 'Ahora no');
       if (v === '-1') { this.mode = 'explore'; return; } if (v === 'cura') { this.quita(this.sala); return this.rest(p); }
       const c = await this.ui.elige(v === 'nivel' ? '¿Quién entrena?' : '¿Quién aprende?', this.team.filter(c => v === 'nivel' || this.prestados(c).length)); if (!c) continue;

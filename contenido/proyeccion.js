@@ -8,6 +8,8 @@ const CATEGORIA = { physical: 'fisico', special: 'especial', status: 'estado' },
 const seguro = t => t === undefined || t === null ? t : String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const agrupa = (filas, k) => { const m = new Map(); for (const r of filas) { const v = typeof k === 'function' ? k(r) : r[k]; if (m.has(v)) m.get(v).push(r); else m.set(v, [r]); } return m; };
 
+// PP de un movimiento que no los dice: cuanto más pega, menos veces se puede usar
+export const ppDeSerie = m => m.category === 'status' ? 20 : [[12, 30], [16, 20], [20, 15], [28, 10]].find(([p]) => (m.power ?? 14) <= p)?.[1] ?? 5;
 function ataque(m, efectos, estados) {
   const E = efectos.map(e => { const p = e.phase ?? 'use'; return { ...e.params, effect: e.effect, phase: p, target: e.target ?? (p === 'hit' ? 'target' : ['self', 'all_allies'].includes(m.target) ? m.target : 'self'), chance: e.chance, conditions: e.conditions }; });
   const de = n => E.find(e => e.effect === n), danos = E.filter(e => e.effect === 'damage'), dano = danos[0], c = m.charge_cost ?? 0, num = v => v && typeof v === 'object' ? v.value : v, pone = E.filter(e => e.effect === 'apply_status').map(e => e.status), fase = f => E.filter(e => e.phase === f && e.effect !== 'damage');
@@ -34,7 +36,7 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
   const tipos = Object.fromEntries(T.types.map(t => [t.id, { nombre: seguro(t.name), color: t.color, icono: t.icon, contra: {} }]));
   for (const r of T.type_effectiveness) if (r.multiplier !== 1) tipos[r.attacking_type_id].contra[r.defending_type_id] = r.multiplier;
   const estadosAlterados = Object.fromEntries(T.status_conditions.map(s => [s.id, { ...s, name: seguro(s.name), display: { ...s.display, applied: seguro(s.display?.applied) } }]));
-  const ef = agrupa(T.move_effects, 'move_id'), ataques = Object.fromEntries(T.moves.map(m => [m.id, ataque(m, (ef.get(m.id) ?? []).sort((a, b) => a.order - b.order), estadosAlterados)]));
+  const ef = agrupa(T.move_effects, 'move_id'), ataques = Object.fromEntries(T.moves.map(m => [m.id, ataque(m.id === manifest.basic_move ? { ...m, pp: null } : { ...m, pp: m.pp ?? ppDeSerie(m) }, (ef.get(m.id) ?? []).sort((a, b) => a.order - b.order), estadosAlterados)]));
   const habilidades = Object.fromEntries(T.abilities.map(a => [a.id, { nombre: seguro(a.name), texto: seguro(a.description), ganchos: porGancho(a.id, a.effects) }]));
   const { objetos, equipo } = losObjetos(T.items ?? []);
 

@@ -35,6 +35,8 @@ function lzw(partes, min, n) {
 // Medidas del cuerpo, sacadas del propio dibujo: nadie tiene que escribirlas en la ficha
 export function mideGif(g) {
   let x0 = g.w, x1 = 0, y0 = g.h, y1 = 0; for (const q of g.cuadros) for (let i = 3; i < q.length; i += 4) if (q[i]) { const n = i >> 2, x = n % g.w, y = n / g.w | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
-  return { celdaX: g.w, celda: g.h, pies: y1, alto: y1 - y0, ancho: x1 - x0, cara: [Math.round((x0 + x1) / 2), Math.round(y0 + (y1 - y0) * .38)] };
+  // Si los pies suben y bajan solos en la animación, ya trae su propio vuelo
+  const suelo = g.cuadros.map(q => { for (let i = q.length - 1; i > 0; i -= 4) if (q[i]) return (i >> 2) / g.w | 0; return y1; }), quieto = Math.max(...suelo) - Math.min(...suelo) < 3;
+  return { quieto, celdaX: g.w, celda: g.h, pies: y1, alto: y1 - y0, ancho: x1 - x0, cara: [Math.round((x0 + x1) / 2), Math.round(y0 + (y1 - y0) * .38)] };
 }
 export function tira(g) { const n = g.cuadros.length, c = document.createElement('canvas'); c.width = g.w * n; c.height = g.h; const x = c.getContext('2d'); g.cuadros.forEach((q, i) => x.putImageData(new ImageData(q, g.w, g.h), i * g.w, 0)); return c; }

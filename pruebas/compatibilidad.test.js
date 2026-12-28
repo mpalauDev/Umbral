@@ -7,6 +7,8 @@ import { prepara } from './legado/progreso.js';
 import { abreLegado, montar, legado, azar } from './util.js';
 
 const p = await abreLegado(), N = montar(p);
+N.combate = { ...N.combate, multDano: 1, multPropio: 1, criticoProb: 0, usaPP: false, cargaInicial: 1, cargaMax: 5, cargaPorRonda: 1, cargaAlRecibirGolpe: 1 }; // el motor de antes no tenía ventaja por tipo propio ni críticos, y gastaba carga en vez de PP
+for (const a of Object.values(N.ataques)) a.pp = null;
 const A = { ...legado('ajustes.json'), tipos: legado('tipos.json'), ataques: legado('ataques.json'), habilidades: legado('habilidades.json') };
 A.criaturas = Object.fromEntries(legado('bestiario.json').filter(b => b.estado === 'lista').map(({ id, clave, ...c }) => [clave, { ...c, num: id }])); prepara(A.criaturas);
 const relevantes = ['id', 'nivel', 'tipos', 'tipoGolpe', 'habilidad', 'vidaMax', 'vida', 'atk', 'def', 'ate', 'dfe', 'vel', 'carga', 'esquiva', 'muro', 'muroRondas', 'apoyos', 'racha', 'tormenta', 'ultimo', 'bloqueo', 'bloqueoRondas', 'aguantado'];

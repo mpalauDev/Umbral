@@ -38,7 +38,7 @@ export class Battle {
     const ring = (c1, c2) => fx.quad(2, { p: V(0, -9, 0), s: 1.25, flat: 1, d: 1e9, c: c1, c2, hold: 1, k1: .9, order: 2 }); this.rA = ring([.4, 1, .9], [.8, 1, 1]); this.rT = ring([1, .45, .2], [1, .85, .4]);
     await this.tw(.42, t => { const e = easeOut(t); for (const u of this.all) { u.act.pos.lerpVectors(u.from, u.home, e); u.act.y = Math.sin(t * Math.PI) * (u.act.big ? 0 : 1); if (u.s > 0 && Math.random() < .4) u.act.ghost(0xffb838, .6); } G.hero.position.lerpVectors(H0, this.ph, e); if (this.tr) this.tr.act.pos.lerpVectors(T0, this.pt, e); this.circle.o.k1 = .93 * easeBack(t); });
     G.heroSpd = 0; G.hero.rotation.y = Math.atan2(RIGHT.x, RIGHT.z); for (const u of this.all) { u.act.squash(1.25, .72); fx.dust(u.home, 10); } snd('golpe', { gain: .4, rate: 1.4 });
-    if (this.o.ambush) { const u = this.A[0]; u.c.carga = Math.min(5, u.c.carga + 1); ui.float(u.act.top, '¡Emboscada! +1 carga', '#ffe08a'); }
+    if (this.o.ambush) { const u = this.A[0]; this.M.estados.pon(u.c, 'animo'); ui.float(u.act.top, '¡Emboscada! Pega más fuerte', '#ffe08a'); }
     if (this.res.length && !this.boss) ui.float(this.center.clone().setY(2.6), `Son ${this.F.length + this.res.length} en total`, '#ffb35c');
     ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
   }
@@ -61,7 +61,7 @@ export class Battle {
       for (const o of ch) if (o.k === 'farol') { const t = this.L[1][o.obj] || this.F[0]; if (!t) continue; if (await this.lantern(E.probCaptura(t.c, this.field), t)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } }
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
-        const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = x.c.carga, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
+        const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
         const ev = E.actuar(b, q); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
@@ -111,16 +111,26 @@ export class Battle {
     if (ev.fallo) { fx.burst(p, 18, 'sombra', 2.5, { g: 1, l: .5 }); d.act.ghost(0x7a52c8, .8); this.tw(.22, t => { d.act.rot = Math.sin(t * Math.PI) * -.2 * side; d.act.shear = Math.sin(t * Math.PI) * .35 * side; }).then(() => { d.act.rot = d.act.shear = 0; }); ui.dmg(d.act.top, 'Falla', '#b896f0'); snd('fallo', { rate: 1.2 }); return; }
     if (ev.absorbido) { const w = this.walls.get(d); fx.burst(p.clone().addScaledVector(RIGHT, -side * .8), 16, 'piedra', 3.5, { s: 4 }); ui.dmg(d.act.top.addScaledVector(RIGHT, -side * .6), `Muro ${ev.absorbido}`, '#c4c8dc'); if (w) w.shake = 1; snd('muro'); if (!d.c.muro) this.dropWall(d); }
     if (ev.inmune) { fx.burst(p, 10, 'polvo', 1.6, { g: 1 }); ui.dmg(d.act.top, 'No afecta', '#a8a0c0'); snd('fallo', { rate: .8 }); return; }
-    if (!ev.dano) return; const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = this.M.mult(type, d.c.tipos);
+    if (!ev.dano) return; if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
+    const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = this.M.mult(type, d.c.tipos);
     d.act.hit(big); fx.star(p, .9 + big * .55, rp); fx.burst(p, 14 + big * 22 | 0, rp, 3 + big * 2.5); fx.ring(d.act.pos, 1.1 + big, rp, .4); fx.light(p, hex(RAMP[rp][2]), 7, 2.6, .28); gfx.kick.x += side * .12 * big; gfx.shake = Math.max(gfx.shake, .1 + .2 * big); if (big > .7) { gfx.ab = 1.6; gfx.shock = { t: 0, p, a: 3 + big * 3 }; } G.stop(.045 + .05 * big);
-    ui.dmg(d.act.top, ev.dano, eff > 1.05 ? '#ffe08a' : eff < .95 ? '#a8a0c0' : '#ffffff', big); if (eff > 1.05) ui.float(d.act.top.addScaledVector(UP, .35), eff >= 3.9 ? '¡Devastador! ×4' : '¡Muy eficaz!', TC[type]); else if (eff < .95) ui.float(d.act.top.addScaledVector(UP, .35), eff < .3 ? 'Casi no afecta' : 'Poco eficaz', '#a8a0c0'); snd(eff > 1.05 ? 'critico' : 'golpe', { rate: .9 + Math.random() * .25 }); const home = d.home; this.tw(.26, t => { d.act.pos.copy(home).addScaledVector(RIGHT, side * .34 * big * Math.sin(Math.min(1, t * 1.2) * Math.PI)); }).then(() => d.act.pos.copy(home));
+    if (ev.critico) { ui.float(d.act.top.addScaledVector(UP, .7), '¡Golpe crítico!', '#ff5a4a'); fx.star(p, 2.2, 'luz', .35); gfx.flash = Math.max(gfx.flash, .22); gfx.flashC = [1, .9, .7]; snd('critico', { rate: .75 }); } ui.dmg(d.act.top, ev.dano, ev.critico ? '#ff8a5a' : eff > 1.05 ? '#ffe08a' : eff < .95 ? '#a8a0c0' : '#ffffff', big); if (eff > 1.05) ui.float(d.act.top.addScaledVector(UP, .35), eff >= 3.9 ? '¡Devastador! ×4' : '¡Muy eficaz!', TC[type]); else if (eff < .95) ui.float(d.act.top.addScaledVector(UP, .35), eff < .3 ? 'Casi no afecta' : 'Poco eficaz', '#a8a0c0'); snd(eff > 1.05 ? 'critico' : 'golpe', { rate: .9 + Math.random() * .25 }); const home = d.home; this.tw(.26, t => { d.act.pos.copy(home).addScaledVector(RIGHT, side * .34 * big * Math.sin(Math.min(1, t * 1.2) * Math.PI)); }).then(() => d.act.pos.copy(home));
+  }
+  // Antes de cada ataque todo se frena un momento: la cámara se acerca a quien ataca y un rótulo dice qué va a hacer. Al soltarla, el golpe va a toda velocidad.
+  // Lo que dura sale de "pausaAtaque" y "zoomAtaque" en combate/ajustes.json
+  async presenta(x, id) {
+    const { fx, ui } = this, C = this.G.D.combate, act = x.act, ty = this.type(x, id), rp = RAMP[ty] ? ty : rampOf(ty), fuera = ui.rotulo(x, this.G.D.ataques[id].nombre, ty);
+    this.cam = act.mid.lerp(this.camHome(), act.big ? .3 : .22); this.zk = C.zoomAtaque; document.body.classList.add('pausa'); act.squash(.9, 1.14); act.wind = .01; fx.ring(act.pos, 1.5, rp, .5); fx.light(act.mid, hex(RAMP[rp][2]), 5, 1.6, C.pausaAtaque); snd('ui_mover', { rate: .7 });
+    await this.tw(C.pausaAtaque, t => { if (Math.random() < .5) { const p = act.pos, a = Math.random() * 6.3; fx.p(p.x + Math.cos(a) * act.w * .5, .05, p.z + Math.sin(a) * act.w * .5, { vy: 1.4 + Math.random(), l: .4, s: 3, s2: 1, ramp: rp }); } });
+    act.wind = 0; fuera(); document.body.classList.remove('pausa');
   }
   async anim(x, ev, pre, dark) {
     const at = g => this.L[g.lado]?.[g.hueco], G = (ev.golpes || []).filter(g => at(g)), y = G.length ? at(G[0]) : this.L[1 - x.l].find(Boolean) || x, many = G.length > 1;
     if (ev.pierde) { this.ui.float(x.act.top, ev.efectos?.some(e => e.tipo === 'retroceso') ? `${this.M.estados.def(ev.pierde).name}: se golpea a sí misma` : `${this.M.estados.def(ev.pierde).name}: pierde el turno`, this.M.estados.def(ev.pierde).display.color); x.act.squash(1.15, .85); if (ev.efectos?.length) await this.efectos(x, ev, [], at, 'normal'); return this.wait(.35); }
-    if (ev.copiado) { this.ui.call(x, this.G.D.ataques[ev.ataque].nombre, this.type(x, ev.ataque)); snd(sfx(ev.ataque)); this.fx.ring(x.act.pos, 1.6, 'sombra'); await this.wait(.16); }
+    await this.presenta(x, ev.ataque);
+    if (ev.copiado) { snd(sfx(ev.ataque)); this.fx.ring(x.act.pos, 1.6, 'sombra'); await this.wait(.16); }
     const { fx, gfx, ui } = this, id = ev.copiado || ev.ataque, D = this.G.D.ataques[id], ty = this.type(x, id), rp = RAMP[ty] ? ty : rampOf(ty), s = x.s, act = x.act, home = x.home, avg = f => G.length ? G.reduce((v, g) => v.add(f(at(g))), V(0, 0, 0)).multiplyScalar(1 / G.length) : f(y).clone(), tgt = avg(u => u.home), R = RIGHT, hit = (pw = 1) => { for (const g of G) this.impact(at(g), g, ty, many ? pw * .85 : pw); };
-    ui.call(x, D.nombre, ty); const mid = () => avg(u => u.act.mid), from = () => act.mid.addScaledVector(R, s * (act.big ? 1.1 : Math.max(.7, act.w * .4))).addScaledVector(UP, act.big ? 1.4 : -.05), ghost = c => act.ghost(RAMP[rp][2], .7);
+    if (ev.copiado) ui.call(x, D.nombre, ty); const mid = () => avg(u => u.act.mid), from = () => act.mid.addScaledVector(R, s * (act.big ? 1.1 : Math.max(.7, act.w * .4))).addScaledVector(UP, act.big ? 1.4 : -.05), ghost = c => act.ghost(RAMP[rp][2], .7);
     const near = tgt.clone().addScaledVector(R, -s * Math.max(1.25, (act.w + y.act.w) * .42)); this.cam = this.camHome().addScaledVector(R, s * .35); this.zk = 1;
     const back = async () => { const p = act.pos.clone(); await this.tw(.17, t => { act.pos.lerpVectors(p, home, easeOut(t)); act.y = Math.sin(t * Math.PI) * .55; act.shear = 0; act.rot = 0; }); act.y = 0; act.pos.copy(home); act.squash(1.14, .88); fx.dust(home, 4); };
     const dash = async (col) => { act.squash(1.22, .8); act.shear = -.22 * s; act.wind = 1; await this.tw(.1, t => { act.pos.copy(home).addScaledVector(R, -s * .35 * easeOut(t)); }); fx.dust(home, 8, 2.2); const p = act.pos.clone(); act.shear = .3 * s; act.squash(1.3, .85); let n = 0; await this.tw(.085, t => { act.pos.lerpVectors(p, near, t); act.y = Math.sin(t * Math.PI) * .25; if (++n % 2) ghost(); }); act.wind = 0; };
@@ -157,7 +167,7 @@ export class Battle {
   campo(L, x) { for (const k of L || []) { const d = this.M.estados.def(k); if (d.display.fx !== 'dark') this.ui.float(this.center.clone().setY(3), d.display.applied || d.name, d.display.color || '#ffe08a'); else if (!this.dark) this.setDark(true, x); } }
   // Lo que hacen la habilidad y el objeto de quien acaba de salir al campo
   async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad]; if (h && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); }
-  // Lo que deja un ataque además del daño: curas, ánimo, carga, provocación, retroceso, freno y debilidad
+  // Lo que deja un ataque además del daño: curas, ánimo, PP, provocación, retroceso, freno y debilidad
   async efectos(x, ev, G, at, rp) {
     const { fx, ui } = this;
     for (const g of G) { const u = at(g); for (const e of g.estados || []) if (this.M.estados.def(e).display.fx) this.marca(u, e); }
@@ -169,7 +179,7 @@ export class Battle {
       else if (e.tipo === 'limpia') { fx.rise(p, a.w * .5, 'planta', 20); ui.float(a.top, e.estado ? `Se le pasa: ${this.M.estados.def(e.estado).name.toLowerCase()}` : 'Se recupera', '#9cf07c'); }
       else if (e.tipo === 'objeto') { const o = this.G.menu.def(e.objeto); if (o) ui.float(a.top, `${arte(dibujoDe(o), 1.5)} ${o.nombre}`, '#ffe08a'); }
       else if (e.tipo === 'forma') this.cambiaForma(u);
-      else if (e.tipo === 'carga') { fx.rise(p, a.w * .4, 'electrico', 14); ui.float(a.top, `+${e.valor} de carga`, '#ffe08a'); }
+      else if (e.tipo === 'pp') { fx[e.valor > 0 ? 'rise' : 'fall'](p, a.w * .4, e.valor > 0 ? 'electrico' : 'sombra', 14, a.h); ui.float(a.top, `${e.valor > 0 ? '+' : '−'}${Math.abs(e.valor)} PP`, e.valor > 0 ? '#ffe08a' : '#b896f0'); }
       else if (e.tipo === 'retroceso') { a.hit(.4); fx.burst(a.mid, 12, 'polvo', 2); ui.dmg(a.top, e.valor, '#ff9a6a', .3); }
       ui.refresh(this); await this.wait(.08);
     }
@@ -221,7 +231,7 @@ export class Battle {
   async swap(u, c, forced) {
     const { G, fx, ui } = this, old = u.act; if (old && !forced) { fx.burst(old.mid, 24, 'vinculo', 2.5, { g: 0 }); snd('cambio'); old.u.uFlashC?.value.set(.6, 1, .95); await this.tw(.14, t => { old.flash = 1; old.dis = t; old.ty = 1.4; }); }
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
-    this.M.entrar(c); if (G.has('relevo')) c.carga = Math.min(5, c.carga + 1); await this.arrive(c, u, 'vinculo'); await this.llega(this.L[u.l][u.i]);
+    this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); await this.llega(this.L[u.l][u.i]);
   }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(c.id); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }
   // El entrenador rival saca a la siguiente

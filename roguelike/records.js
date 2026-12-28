@@ -1,0 +1,9 @@
+// Tabla de récords: las diez mejores partidas, con el equipo que llevaban. Sin DOM ni gráficos. Vive en meta.records y se guarda con la partida.
+export const CUANTAS = 10;
+// Qué partida es mejor: la que acaba el juego, luego la que llega más abajo, la que gana más combates y, a igualdad, la más rápida
+export const compara = (a, b) => (b.fin ? 1 : 0) - (a.fin ? 1 : 0) || b.planta - a.planta || b.wins - a.wins || a.seg - b.seg;
+export const resumen = (run, equipo, fin, fecha = Date.now()) => ({ fin: !!fin, planta: run.planta + 1, wins: run.wins, seg: Math.round(run.seg || 0), capturas: run.caught || 0, sombra: run.sombra || 0, dos: !!run.dos, fecha, equipo: equipo.map(c => ({ id: c.id, nivel: c.nivel })) });
+// Añade una partida y devuelve el puesto en el que queda (1 es el mejor), o 0 si no entra en la tabla
+export function apunta(meta, r) {
+  if (!r.wins) return 0; const L = [...Array.isArray(meta.records) ? meta.records : [], r].sort(compara).slice(0, CUANTAS); meta.records = L; return L.indexOf(r) + 1;
+}

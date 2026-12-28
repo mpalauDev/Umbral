@@ -153,7 +153,8 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 }
 ```
 - `category`: `physical`, `special`, `status`. `target`: `opponent`, `all_opponents`, `random_opponent`, `self`, `all_allies`.
-- `power`: en la base va de 9 a 38. `charge_cost`: carga que gasta, de 0 a 5. `accuracy` vacío: no falla. `pp` vacío: sin límite. `priority`: mayor va antes.
+- `power`: en la base va de 9 a 38. `pp`: cuántas veces se puede usar antes de descansar; vacío, sale de su potencia. `accuracy` vacío: no falla. `priority`: mayor va antes.
+- PP: `gain_charge` con `amount` devuelve ese número de PP a cada movimiento; `steal_charge` se los quita al último que haya usado el rival. `charge_cost` y `"source": "charge"` son del sistema anterior: el juego lee `charge_cost` y no lo usa, y `"charge"` vale siempre 3.
 - Un movimiento que pega necesita su efecto `damage`. Los efectos, las fases y las condiciones están explicados en [contenido/LEEME.md](contenido/LEEME.md#movimientos-efectos-que-se-combinan).
 - Estados: `quema` `veneno` `veneno_grave` `paralisis` `sueno` `congelado` `confusion` `aturdido` `parasito` `provoca` `animo` `debil` `freno`. Climas, con `set_field`: `aguacero` `canicula` `polvareda` `granizo` `oscuras`.
 
@@ -243,7 +244,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 `trainers.json` cambia `nombre`, `oficio`, `descripcion`, `entrada` y `derrota` (los `id`, en `entrenadores/fichas.json`). `relics.json`, `nombre` y `texto` (en `roguelike/mejoras.json`).
 
 ## sprites/N.json
-`pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). Las medidas salen solas del GIF: esto es para corregirlas.
+`pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.
 
 ## Para un agente de IA
 1. Trabaja solo dentro de `mods/<tu mod>/`. No cambies `paquetes/`, `criaturas/` ni el código para meter contenido.
