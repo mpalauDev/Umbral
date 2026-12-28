@@ -8,6 +8,7 @@ import { snd } from '../audio/audio.js';
 import { barras, conecta } from './volumen.js';
 import { escenaExp } from './festejos.js';
 import { liderDe } from '../roguelike/lideres.js';
+import { LARGO, limpia } from '../roguelike/nombres.js';
 const $ = s => document.querySelector(s), E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const tag = t => `<span class="ty" style="--c:${TC[t]}">${icon(t, TC[t])}${TN[t]}</span>`;
 // De quién es una criatura en una partida de dos jugadores; sin dueño, nada
@@ -165,6 +166,14 @@ export class UI {
   // Con go se puede tocar, y si lo que señala cae fuera de la pantalla se queda en el borde con una flecha
   doorTag(i, v, html, go) { let e = (this.dt ||= [])[i]; if (!e) { e = this.dt[i] = E('div', 'door'); this.root.append(e); } e.hidden = !html; if (html) { if (e._h !== html) { e.innerHTML = html; e._h = html; } const p = this.g.gfx.project(v), w = e.offsetWidth / 2 + 10; e.onclick = go || null; e.classList.toggle('ir', !!go); let [x, y] = enBorde(e, p, w, 96, go); if (go) for (let j = 0; j < i; j++) { const o = this.dt[j]; if (o && !o.hidden && o._p && Math.abs(o._p[0] - x) < o._p[2] + w && Math.abs(o._p[1] - y) < 50) y = o._p[1] + 50; } e._p = [x, y, w]; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; } }
   modal(html, n, cls = '') { return new Promise(res => { const e = E('div', 'modal ' + cls, `<div class="in">${html}</div>`); document.body.append(e); this.hasModal = true; const fin = v => { this.key = null; this.hasModal = false; snd('ui_confirmar'); e.classList.add('out'); setTimeout(() => e.remove(), 180); res(v); }; e.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => fin(b.dataset.v); b.onpointerenter = () => snd('ui_mover'); }); this.key = k => { const b = e.querySelector(`[data-k="${k}"]`) || (k === 'Enter' && e.querySelector('[data-enter]')); if (b && !b.disabled) fin(b.dataset.v); }; }); }
+  // Pedir un nombre. No se puede cerrar sin poner uno: el botón lleva lo escrito, ya limpio, y no se activa hasta que vale
+  nombra({ titulo, texto, valor, dibujo = '', boton }) {
+    const p = this.modal(`<h2>${titulo}</h2>${dibujo ? `<div class="nace">${dibujo}</div>` : ''}<p>${texto}</p><input class="nom" type="text" aria-label="Nombre" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><small class="nl">Hasta ${LARGO} letras</small><button class="go" data-v="" data-enter>${boton}</button>`, 0, 'pon'), e = [...document.querySelectorAll('.modal.pon')].pop(), i = e.querySelector('input'), b = e.querySelector('.go');
+    let nueva = false; const mira = () => { if ([...i.value].length > LARGO) i.value = [...i.value].slice(0, LARGO).join(''); b.dataset.v = limpia(i.value); b.disabled = !b.dataset.v; }; i.value = limpia(valor); mira(); i.oninput = v => { if (!v.isComposing) mira(); }; i.addEventListener('compositionend', mira);
+    // El juego se queda los espacios, las cifras y las flechas. La tecla que ya venía pulsada al abrirse, la de caminar, no escribe
+    i.addEventListener('keydown', v => { v.stopPropagation(); if (!v.repeat) nueva = true; else if (!nueva) v.preventDefault(); if (v.key === 'Enter' && !v.isComposing && !v.repeat) { v.preventDefault(); mira(); if (!b.disabled) b.click(); } });
+    this.g.keys = {}; i.focus({ preventScroll: true }); i.select(); return p;
+  }
   // La primera sala: a cuál de las que se esconden en la hierba quieres. Devuelve su puesto en L
   async segunda(L) { return +await this.modal(`<h2>¿Quién será tu segunda criatura?</h2><p>Elige a una. Pelea sola contra la tuya: captúrala o véncela, y se irá contigo.</p><div class="cards el">${L.map((c, i) => `<button class="card" style="--c:${TC[c.tipos[0]]}" data-v="${i}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${this.dibujo(c.id)}<b>${this.sello(c)}${c.nombre}</b><span>${c.tipos.map(tag).join(' ')}</span><span>Nv ${c.nivel}</span></button>`).join('')}</div>`); }
   // Iniciales que se abren al llegar a un mundo
@@ -175,15 +184,11 @@ export class UI {
   replace(c, team) { return this.modal(`<h2>${deQuien(c, 1)}${c.nombre} quiere unirse</h2><p>Tu equipo está completo. ¿Quién le deja sitio?</p>${c.ivs ? `<p>${ivSum(c)}</p>` : ''}<div class="cards">${team.map((t, i) => `<button class="card" data-v="${i}" data-k="${i + 1}"><kbd>${i + 1}</kbd><img class="pp" src="${portrait(t.id)}" alt=""><b>${t.nombre}</b><span>Nv ${t.nivel}, ${t.vida}/${t.vidaMax}</span>${ivSum(t)}</button>`).join('')}</div><button class="lnk" data-v="-1" data-k="${team.length + 1}">Dejar ir a ${c.nombre} (${team.length + 1})</button>`); }
   // Con dos jugadores, quién se queda a una criatura que no ha capturado ninguno en concreto. Devuelve 0 o 1
   async quien(c) { const g = this.g; return +await this.modal(`<h2>¿Quién se queda a ${c.nombre}?</h2><div class="cards">${[0, 1].map(j => { const L = g.suyas(j); return `<button class="card" data-v="${j}" data-k="${j + 1}"><kbd>${j + 1}</kbd>${deQuien({ j }, 1)}<b>${L.map(t => t.nombre).join(', ')}</b><span>Lleva ${L.length} de ${g.cupo}</span></button>`; }).join('')}</div>`); }
-  // ---------- crecer: experiencia tras el combate, ataque que no cabe y resumen de especies. car: caramelos recién ganados, [[especie, cuántos]]
+  // ---------- crecer: experiencia tras el combate, y ataque que no cabe. car: caramelos recién ganados, [[especie, cuántos]]
   exp(L, car = [], alSubir) { return escenaExp(this, L, car, alSubir); }
   ficha(id, c) { const a = this.g.D.ataques[id], t = a.tipo === 'propio' ? this.g.D.criaturas[c.id].tipoGolpe : a.tipo; return `${icon(t, TC[t], 5)}<b>${a.nombre}</b><span>${TXT[id] || ''}</span><small>${a.potencia ? `Potencia ${a.potencia}, ` : ''}${[a.pp && `${a.pp} PP`, a.precision && `${a.precision}% de precisión`].filter(Boolean).join(', ')}</small>`; }
   // Devuelve la posición del ataque que olvida, o -1
   aprende(c, id) { return this.modal(aprender(this, c, id), 0, 'apm'); }
-  especies(L) {
-    if (!L.length) return ''; const D = this.g.D, q = n => `${n} ${n === 1 ? 'caramelo' : 'caramelos'}`;
-    return `<h3 class="eh">Caramelos y naturalezas</h3><div class="esp">${L.map(f => `<div><img src="${this.pt(f.id)}" alt=""><b>${D.criaturas[f.id].nombre}</b><em>${icon('caramelo', '#ff9ac0', 2)}+${f.n}</em><span>Tienes ${q(f.total)}</span>${f.nat.map(n => `<span class="s">Naturaleza ${D.naturalezas[n].nombre.toLowerCase()} desbloqueada</span>`).join('')}</div>`).join('')}</div>${L.some(f => this.g.prog.alcanza(f.id)) ? '<p>Gasta los caramelos en el Umbrario del Refugio.</p>' : ''}`;
-  }
   // Barras de IV (0 a 31) con la naturaleza marcada en la característica que sube y en la que baja
   genes(c) {
     const N = this.g.D.naturalezas?.[c.naturaleza]; if (!c.ivs) return '';

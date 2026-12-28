@@ -1,5 +1,6 @@
 // Cómo crecen tus bichos durante la partida: experiencia, niveles, ataques nuevos y evolución.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas y los números están en criaturas/progreso.js y .json.
+import { nombra } from './nombres.js';
 import { TC } from '../interfaz/icons.js';
 import { necesita, AURA } from '../criaturas/actor.js';
 import { snd } from '../audio/audio.js';
@@ -12,7 +13,7 @@ export const Crecer = {
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
   setLevel(c, n) {
     const k = c.vida / c.vidaMax, q = this.mk(c.id, n, { mods: this.run.mods, ...this.crecida(c.rep), ivs: c.ivs, naturaleza: c.naturaleza, habilidad: c.habilidad, ataques: c.ataques, marca: c.marca });
-    for (const p of ['nombre', 'evoluciona', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax);
+    for (const p of ['evoluciona', 'tipos', 'tipoGolpe', 'vidaMax', 'atk', 'def', 'defBase', 'ate', 'dfe', 'vel', 'base', 'multVida', 'multAtaque']) c[p] = q[p]; c.nivel = n; c.vida = Math.round(k * c.vidaMax); nombra(this.D, c);
   },
   // Caramelos de la especie de id: se guardan al momento. run.esp lleva la cuenta de la partida y run.car, la de lo ganado desde el último aviso
   premia(id, n) { const b = this.prog.base(id); if (this.prog.ficha(b).rareza === 'jefe') return; n = Math.round(n * (1 + this.riesgo('caramelos')) * (1 + this.entrena('caramelos') / 100) + (this.entrena('caramelos') ? this.rnd() - .5 : 0)); if (n < 1) n = 1; this.prog.sumar(b, n); for (const L of [this.run.esp, this.run.car]) L[b] = (L[b] || 0) + n; },
@@ -56,7 +57,7 @@ export const Crecer = {
     c.id = e; this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
     const cola = []; this.ensena(c, this.prog.porMetodo(c, 'evolution'), cola);
     this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
-    snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(c.nombre, `${antes} evoluciona en`, t, true); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
+    snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(this.D.criaturas[e].nombre, `${antes} evoluciona en`, t, true); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) q.ataques[v] = a; }
   },
   // Fin de la partida: lo ganado por cada especie. Aquí se desbloquean las naturalezas de lo capturado que aún no tuvieras
   cobraEspecies() {

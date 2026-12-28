@@ -5,16 +5,18 @@ import { fullPortrait } from '../criaturas/actor.js';
 import { vuelveMusica } from '../audio/audio.js';
 import * as S from '../audio/premios.js';
 
-const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches, azar = (a, b) => a + Math.random() * (b - a), pon = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
-const espera = ms => new Promise(r => setTimeout(r, ms));
+export const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches, pon = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
+const azar = (a, b) => a + Math.random() * (b - a);
+export const espera = ms => new Promise(r => setTimeout(r, ms));
 // Un toque o una tecla llama a f. Devuelve cómo dejar de escuchar. Los primeros milisegundos no cuentan: suelen ser del toque anterior
-function alTocar(ui, f, desde = 300) {
+export function alTocar(ui, f, desde = 300) {
   const t0 = performance.now(), va = () => { if (performance.now() - t0 > desde) f(); }; ui.key = va; addEventListener('pointerdown', va);
   return () => { if (ui.key === va) ui.key = null; removeEventListener('pointerdown', va); };
 }
 
 // ---------- capa de píxeles por encima de la interfaz: monedas y confeti
-const PX = 3, FALTA = ['.....', '#6b3a12', '#ffc94a', '#fff3b0', '#d98a24'];
+export const PX = 3;
+const FALTA = ['.....', '#6b3a12', '#ffc94a', '#fff3b0', '#d98a24'];
 const CARAS = ['..1111111..|.122222221.|12333222241|12322122241|12322112241|12221112241|12221112241|12222122241|12222222441|.122244441.|..1111111..', '..11111..|.1222221.|123322241|123212241|122112241|122112241|122212241|122222441|.1224441.|..11111..', '..111..|.12221.|1232241|1232241|1222241|1222241|1222241|.12441.|..111..', '.11.|1231|1231|1231|1221|1221|1241|1241|.11.'].map(f => f.split('|'));
 let lienzo, cx, vivas = [], corre = false, sellos, tanda = 0; // al cambiar la tanda, el confeti que quede se deshace
 function pinta() {
@@ -29,6 +31,8 @@ function anima() {
   };
   requestAnimationFrame(paso);
 }
+// Una partícula suelta: f(dt, contexto) la mueve y la dibuja, en píxeles de PX, y devuelve si sigue viva
+export function particula(f) { pinta(); vivas.push(dt => f(dt, cx)); anima(); }
 // Confeti desde un punto de la pantalla. Con lluvia, cae desde arriba a todo lo ancho
 export function confeti(x, y, n, colores, { fuerza = 1, lluvia = false } = {}) {
   if (quieto()) return; pinta(); for (let i = 0; i < n; i++) {
@@ -37,7 +41,7 @@ export function confeti(x, y, n, colores, { fuerza = 1, lluvia = false } = {}) {
   } anima();
 }
 // n monedas saltan de [x, y], botan y vuelan a donde diga hacia(). llega(i): ha entrado la i-ésima. Devuelve { fin, prisa }
-function monedas([x, y], hacia, n, llega) {
+export function monedas([x, y], hacia, n, llega) {
   pinta(); let k = 0, veloz = 1, ok; const fin = new Promise(r => { ok = r; });
   for (let i = 0; i < n; i++) {
     const suelo = y / PX + azar(14, 34), sale = .5 + i * Math.min(.06, 1.1 / n) + azar(0, .05), vuelo = azar(.36, .48), giro = azar(9, 16), q = { x: x / PX, y: y / PX, vx: azar(-75, 75), vy: azar(-190, -90) }; let t = 0, de = null;
@@ -49,7 +53,7 @@ function monedas([x, y], hacia, n, llega) {
   } anima(); return { fin, prisa: () => { veloz = 3; } };
 }
 // Clases que se vuelven a disparar aunque ya estén puestas
-const late = (e, c = 'late') => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
+export const late = (e, c = 'late') => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
 // ---------- ganar un combate. filas: [de qué, cuánta]; antes: la que tenías; punto: de dónde saltan; gala: entrenador o jefe
 export async function escenaPremio(g, { filas, antes, gana, nombre, gala, punto }) {

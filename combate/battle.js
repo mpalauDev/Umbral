@@ -10,6 +10,7 @@ import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
 import { noSePuede } from '../roguelike/bolas.js';
+import { nombra } from '../roguelike/nombres.js';
 
 import { KIND, VAR, FIN, CAE, FORMA, sfx, rockG, blockG } from './animaciones.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -198,7 +199,7 @@ export class Battle {
     else { ui.float(a.mid, t, c); if (d.fx === 'caida') fx.fall(p, 1, 'sangre', 12, a.h); else if (d.fx === 'anillo') fx.ring(p, 1.5, 'hielo', .5); }
   }
   // Cambia el dibujo por el de su forma nueva, en el mismo sitio
-  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); u.c.nombre = this.G.D.criaturas[u.c.id].nombre; this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
+  cambiaForma(u) { const v = u.act, a = this.G.spawnAct(u.c.id); a.pos.copy(v.pos); a.flip = v.flip; a.flash = 1; a.squash(.6, 1.5); u.act = a; v.dispose(); nombra(this.G.D, u.c); this.fx.ring(u.home, 2, 'luz', .5); this.fx.burst(a.mid, 30, 'luz', 3); }
   // Remate propio de algunos ataques, encima del golpe de su forma
   async adorno(id, p, rp, s, x, T) {
     const { fx, gfx } = this, o = T[0]?.act; if (!o) return; const q = o.pos;
