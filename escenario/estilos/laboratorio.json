@@ -46,7 +46,7 @@
    "motas": "electrico",
    "calderos": false,
    "telas": false,
-   "adornos": ["archivadores", "estanterias", "consolas", "incubadoras", "tanques", "cables", "libros", "cajas", "bidones", "huellas"]
+   "adornos": ["archivadores", "estanterias", "consolas", "incubadoras", "tanques", "cables", "libros", "bidones", "huellas"]
   },
   "camara": {
    "nombre": "La Cámara Nueve",

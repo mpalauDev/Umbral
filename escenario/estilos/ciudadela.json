@@ -33,7 +33,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": true,
-   "adornos": ["estatuas", "candelabros", "fuente", "estandartes", "mural", "velas", "piedras", "farolillos", "cajas", "huesos", "gallardete", "huellas", "plumas"]
+   "adornos": ["estatuas", "candelabros", "fuente", "estandartes", "mural", "velas", "piedras", "farolillos", "huesos", "gallardete", "huellas", "plumas"]
   },
   "biblioteca": {
    "nombre": "Los Archivos",
@@ -64,7 +64,7 @@
    "motas": "fuego",
    "calderos": false,
    "telas": true,
-   "adornos": ["estanterias", "estanterias", "estatuas", "candelabros", "mural", "libros", "velas", "farolillos", "cajas", "huellas", "plumas", "macetas"]
+   "adornos": ["estanterias", "estanterias", "estatuas", "candelabros", "mural", "libros", "velas", "farolillos", "huellas", "plumas", "macetas"]
   },
   "fundicion": {
    "nombre": "La Fundición",
@@ -95,7 +95,7 @@
    "motas": "fuego",
    "calderos": true,
    "telas": false,
-   "adornos": ["horno", "horno", "tuberias", "estatuas", "candelabros", "engranajes", "barriles", "cajas", "bidones", "piedras", "sacos", "fogata", "huellas"]
+   "adornos": ["horno", "horno", "tuberias", "estatuas", "candelabros", "engranajes", "bidones", "piedras", "sacos", "fogata", "huellas"]
   },
   "trono": {
    "nombre": "El Trono Apagado",

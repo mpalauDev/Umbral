@@ -6,9 +6,11 @@ import { mat } from '../render/gfx.js';
 import { rng, noise, clamp, lerp, hex, smooth, TAU } from '../nucleo/util.js';
 import { THEMES, col, merge, block, at, jarG } from './world.js';
 import { adorna } from './adornos.js';
+import { montaZona } from './zona.js';
+import { VACIO, AGUA } from '../roguelike/terreno.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI2 = Math.PI / 2;
-export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, boveda: 0xffc040, encuentro: 0xe0a0ff };
+export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, zona: 0x6ad0ff, guardian: 0xff5a8a, guarida: 0xc8743c, boveda: 0xffc040, encuentro: 0xe0a0ff };
 export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
@@ -18,12 +20,12 @@ export function entorno(th) {
   return e;
 }
 
-// --- Contorno de la sala a partir de sus losetas
-function contorno(s) {
-  const lleno = (i, j) => s.filas[j]?.[i] === '#', tramos = [];
+// --- Contorno de la sala a partir de sus losetas. En una zona, los fosos y el agua de dentro no llevan muro ni borde roto (dentro: true). nada: el agua también se pisa
+function contorno(s, nada = false) {
+  const lleno = (i, j) => s.filas[j]?.[i] === '#' || nada === 'todo' && !!s.mapa?.[j]?.[i] && s.mapa[j][i] !== '.' || nada && !!s.mapa?.[j]?.[i] && AGUA.includes(s.mapa[j][i]), hueco = (i, j) => !!s.mapa?.[j]?.[i] && (VACIO + AGUA).includes(s.mapa[j][i]), tramos = [];
   for (const lado in NORMAL) {
     const [dx, dz] = NORMAL[lado], n = dx ? s.w : s.h, m = dx ? s.h : s.w;
-    for (let a = 0; a < n; a++) { let ini = -1; for (let b = 0; b <= m; b++) { const [i, j] = dx ? [a, b] : [b, a], borde = b < m && lleno(i, j) && !lleno(i + dx, j + dz); if (borde && ini < 0) ini = b; if (!borde && ini >= 0) { const cu = dx ? s.ci : s.cj, cv = dx ? s.cj : s.ci; tramos.push({ lado, eje: dx ? 'x' : 'z', atras: dx + dz < 0, c: (a - cu) * 2 + (dx + dz), a: (ini - cv) * 2 - 1, b: (b - 1 - cv) * 2 + 1 }); ini = -1; } } }
+    for (let a = 0; a < n; a++) { let ini = -1, era = 0; for (let b = 0; b <= m; b++) { const [i, j] = dx ? [a, b] : [b, a], borde = b < m && lleno(i, j) && !lleno(i + dx, j + dz) ? hueco(i + dx, j + dz) ? 2 : 1 : 0; if (ini >= 0 && borde !== era) { const cu = dx ? s.ci : s.cj, cv = dx ? s.cj : s.ci; tramos.push({ lado, eje: dx ? 'x' : 'z', atras: dx + dz < 0 && era === 1, dentro: era === 2, c: (a - cu) * 2 + (dx + dz), a: (ini - cv) * 2 - 1, b: (b - 1 - cv) * 2 + 1 }); ini = -1; } if (borde && ini < 0) ini = b; era = borde; } }
   }
   const dist = (t, x, z) => { const u = t.eje === 'x' ? z : x, v = (t.eje === 'x' ? x : z) - t.c; return Math.hypot(v, Math.max(t.a - u, 0, u - t.b)); };
   const dentro = (x, z) => lleno(Math.round(x / 2) + s.ci, Math.round(z / 2) + s.cj);
@@ -65,12 +67,14 @@ export function construirSala(s, { dark = false } = {}) {
   const aPuerta = (x, z) => { let d = 9; for (const p of s.puertas) if (!p.secreta) d = Math.min(d, Math.hypot(x - p.x, z - p.z)); return d; };
   // borde del suelo: recto junto a los muros del fondo, roto sobre el abismo por delante
   const edge = room.edge = (x, z) => {
-    let df = 1e9, db = 1e9; for (const t of C.tramos) { const d = C.dist(t, x, z); if (t.atras) db = Math.min(db, d); else df = Math.min(df, d); }
-    const d = Math.min(df, db) * (C.dentro(x, z) ? -1 : 1), roto = smooth(-.6, 1.6, db - df) * smooth(1.9, 3.2, aPuerta(x, z));
+    let df = 1e9, db = 1e9, di = 1e9; for (const t of C.tramos) { const d = C.dist(t, x, z); if (t.dentro) di = Math.min(di, d); else if (t.atras) db = Math.min(db, d); else df = Math.min(df, d); }
+    const d = Math.min(df, db, di) * (C.dentro(x, z) ? -1 : 1), roto = (s.mapa ? smooth(.5, 1.8, di) * .5 : 1) * smooth(-.6, 1.6, db - df) * smooth(1.9, 3.2, aPuerta(x, z));
     return d + roto * ((noise((x + sx) * .55, (z + sx) * .55) - .3) * 1.35 + (noise(x * 1.9, z * 1.9 + sx) - .5) * .35);
   };
   // zona pisable: el borde, menos el grosor de los muros
   room.suelo = (x, z) => { let db = 1e9; for (const t of C.tramos) if (t.atras) db = Math.min(db, C.dist(t, x, z)); return Math.max(edge(x, z), .83 - db); };
+  // En una zona, el borde de fuera sin contar fosos ni agua: dentro manda el terreno (roguelike/heroe.js)
+  if (s.mapa) { const N = contorno(s, 'todo'); room.fuera = (x, z) => { let df = 1e9, db = 1e9; for (const t of N.tramos) { const q = N.dist(t, x, z); if (t.atras) db = Math.min(db, q); else df = Math.min(df, q); } const roto = smooth(-.6, 1.6, db - df) * smooth(1.9, 3.2, aPuerta(x, z)); return Math.max(Math.min(df, db) * (N.dentro(x, z) ? -1 : 1) + roto * ((noise((x + sx) * .55, (z + sx) * .55) - .3) * 1.35 + (noise(x * 1.9, z * 1.9 + sx) - .5) * .35), .83 - db); }; }
   const over = (x, z) => clamp((noise((x + sx) * .28, z * .28 + 5) - .5) * 2.4 + (th.over - .5) * 1.2 + smooth(-2.5, .2, edge(x, z)) * .4 - (1 - smooth(1.5, 4.5, Math.hypot(x, z))) * .7);
   G.add(roca(edge, [lim.x0 - 1.2, lim.z0 - 1.2], [lim.x1 + 1.2, lim.z1 + 1.2], sx, sx, over, e));
 
@@ -118,7 +122,7 @@ export function construirSala(s, { dark = false } = {}) {
   if (bajos.length) G.add(ladrillos(bajos, e, th.over, false)); if (altos.length) muros.add(ladrillos(altos, e, th.over, true));
 
   // --- bordes de delante: bordillo roto, y puertas bajas con dos pilares y farolillos
-  for (const t of C.tramos.filter(t => !t.atras)) {
+  for (const t of C.tramos.filter(t => !t.atras && !t.dentro)) {
     const X = t.eje === 'x', ry = X ? PI2 : 0, W = (u, y, off = 0) => X ? [t.c - off, y, u] : [u, y, t.c - off];
     for (let u = t.a + .6; u < t.b - .4; u += 1.05) { const [x, , z] = W(u, 0, .8); if (aPuerta(x, z) < 2.6 || R() < .42 || edge(x, z) > -.5) continue; const h = R.r(.26, .5); stone.push(col(at(block(R.r(.8, 1), h, .5, .06), x, h / 2 - .03, z, ry + R.r(-.09, .09), 0, R.r(-.05, .05)), R.pick(th.wall))); }
     for (const p of s.puertas.filter(p => p.lado === t.lado && Math.abs((X ? p.x : p.z) - t.c) < .1)) {
@@ -161,7 +165,7 @@ export function construirSala(s, { dark = false } = {}) {
   // hierba en las juntas
   const tuf = [], area = (lim.x1 - lim.x0) * (lim.z1 - lim.z0); for (let i = 0; i < area * 16; i++) { const x = R.r(lim.x0, lim.x1), z = R.r(lim.z0, lim.z1), k = R(); if (!C.dentro(x, z)) continue; const o = over(x, z); if (o < .35 || k > o * 1.1 - .15 || edge(x, z) > -.25 || inPool(x, z, -.05)) continue; tuf.push([x, z, R.r(.55, 1.15) * (.6 + o * .55), R() * TAU, R() < .03 ? 1 : 0]); }
   if (tuf.length) { const p = [], n = [], ix = []; for (let b = 0; b < 4; b++) { const a = b * 1.7, r = .05 + b * .012, bx = Math.cos(a) * r, bz = Math.sin(a) * r, w = .028, h = .22 + (b % 3) * .07, o = p.length / 3, lx = Math.cos(a) * .1, lz = Math.sin(a) * .1; p.push(bx - w * .7, 0, bz + w * .7, bx + w * .7, 0, bz - w * .7, bx + lx, h, bz + lz); n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); ix.push(o, o + 1, o + 2); } const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); gg.setIndex(ix); col(gg, 0xffffff); const gm = new THREE.InstancedMesh(gg, e.mat({ GRASS: 1 }, 1), tuf.length), gc = new Float32Array(tuf.length * 4), a = hex(th.f[0]), b = hex(th.f[1]); tuf.forEach(([x, z, q, r, fl], i) => { M.compose(V(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r, 0)), V(q, q, q)); gm.setMatrixAt(i, M); const k = R.r(.4, 1.25), h = fl ? hex(th.m2) : [0, 1, 2].map(j => lerp(a[j], b[j], k)); gc.set([...h, fl ? .5 : 0], i * 4); }); gg.setAttribute('icol', new THREE.InstancedBufferAttribute(gc, 4)); G.add(gm); }
-  const mGlow = []; adorna({ R: rng(s.semilla + 5), th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props: s.props, jefe });
+  const mGlow = []; if (!s.mapa) adorna({ R: rng(s.semilla + 5), th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props: s.props, jefe });
   const junta = (L, defs, id, muro) => { if (!L.length) return; const m = e.mat(defs, id, muro); if (defs.STONE) m.uniforms.uMoss.value = .84 - th.over * .28; (muro ? muros : G).add(new THREE.Mesh(merge(L), m)); };
   junta(stone, { STONE: 1 }, 0); junta(mStone, { STONE: 1 }, 0, true); junta(wood, {}, 0); junta(mWood, {}, 0, true); junta(glow, {}, 1); junta(mGlow, {}, 1, true);
   for (const p of P('j')) for (let i = 0, n = 1 + R.i(3); i < n; i++) { const x = p.x + (n > 1 ? Math.cos(i * 2.1 + p.x) * .42 : 0), z = p.z + (n > 1 ? Math.sin(i * 2.1 + p.x) * .42 : 0), q = R.r(.8, 1.2), j = new THREE.Mesh(jarG(), e.mat({}, 0)); j.scale.setScalar(q); j.position.set(x, 0, z); j.rotation.y = R() * 6; G.add(j); room.jars.push({ m: j, x, z, r: .28 * q, on: true }); }
@@ -170,6 +174,7 @@ export function construirSala(s, { dark = false } = {}) {
 
   room.choca = (p, r) => { for (const c of [...room.colliders, ...room.jars.filter(j => j.on)]) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } } };
   room.free = (x, z, m = .5) => room.suelo(x, z) < -m - .2 && !room.colliders.some(c => Math.hypot(c.x - x, c.z - z) < c.r + m);
+  if (s.mapa) montaZona(room, s, { R: rng(s.semilla + 9), over });
   // sitio donde aparece quien entra por el enlace dado, ya pasada la puerta
   room.entrada = enlace => { const d = room.doors.find(d => d.puerta.enlace === enlace); if (!d) return V(0, 0, 0); const [nx, nz] = NORMAL[d.puerta.lado]; return V(d.puerta.x - nx * 2.6, 0, d.puerta.z - nz * 2.6); };
   room.dispose = () => liberar(G);

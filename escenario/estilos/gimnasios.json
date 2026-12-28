@@ -33,7 +33,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["puntales", "vagoneta", "fosil", "mural", "piedras", "estalagmitas", "hitos", "cajas", "barriles", "huesos", "cristalitos", "huellas"]
+   "adornos": ["puntales", "vagoneta", "fosil", "mural", "piedras", "estalagmitas", "hitos", "huesos", "cristalitos", "huellas"]
   },
   "pozas": {
    "nombre": "Las Pozas del Faro",
@@ -95,7 +95,7 @@
    "motas": "electrico",
    "calderos": false,
    "telas": false,
-   "adornos": ["consolas", "bobina", "tuberias", "cables", "bidones", "engranajes", "cajas", "huellas"]
+   "adornos": ["consolas", "bobina", "tuberias", "cables", "bidones", "engranajes", "huellas"]
   },
   "vergel": {
    "nombre": "El Claustro Verde",
@@ -219,7 +219,7 @@
    "motas": "fuego",
    "calderos": true,
    "telas": false,
-   "adornos": ["horno", "candelabros", "tuberias", "estandartes", "engranajes", "fogata", "piedras", "bidones", "barriles", "huellas"]
+   "adornos": ["horno", "candelabros", "tuberias", "estandartes", "engranajes", "fogata", "piedras", "bidones", "huellas"]
   },
   "barbecho": {
    "nombre": "El Barbecho",

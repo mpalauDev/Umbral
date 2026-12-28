@@ -68,7 +68,7 @@
       "motas": "fuego",
       "calderos": true,
       "telas": false,
-      "adornos": ["horno", "horno", "mural", "lenera", "tuberias", "piedras", "fogata", "barriles", "sacos", "cajas", "huesos", "velas", "huellas", "engranajes"]
+      "adornos": ["horno", "horno", "mural", "lenera", "tuberias", "piedras", "fogata", "sacos", "huesos", "velas", "huellas", "engranajes"]
     },
     "umbral": {
       "nombre": "El Umbral",

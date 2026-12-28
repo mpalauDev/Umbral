@@ -33,7 +33,7 @@
    "motas": "vinculo",
    "calderos": false,
    "telas": false,
-   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "mural", "cristalitos", "estalagmitas", "piedras", "cajas", "huesos", "huellas", "madriguera", "charcos"]
+   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "mural", "cristalitos", "estalagmitas", "piedras", "huesos", "huellas", "madriguera", "charcos"]
   },
   "hongos": {
    "nombre": "El Bosque de Hongos",
@@ -95,7 +95,7 @@
    "motas": "vinculo",
    "calderos": false,
    "telas": false,
-   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "fuente", "charcos", "algas", "corales", "estalagmitas", "cristalitos", "piedras", "barriles", "huellas"]
+   "adornos": ["cristales", "vagoneta", "puntales", "fosil", "fuente", "charcos", "algas", "corales", "estalagmitas", "cristalitos", "piedras", "huellas"]
   },
   "nido": {
    "nombre": "El Corazón de la Veta",

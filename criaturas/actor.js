@@ -59,14 +59,14 @@ let vacia; const blanco = () => vacia ||= (() => { const c = document.createElem
 let nid = 200;
 export class Actor {
   constructor(game, id, def) {
-    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
+    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.alza = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
     this.m = sprite(sheets[id] || blanco(), nid = nid >= 250 ? 201 : nid + 1); if (!sheets[id]) loadCreature(id).then(() => this.viste()); // si aún no ha llegado su hoja, aparece en cuanto llegue
     this.u = this.m.material.uniforms; game.gfx.scene.add(this.m); this.sh = game.fx.quad(7, { p: this.pos, s: this.rs, flat: 1, d: 1e9, ramp: 'polvo', order: -1 });
     this.light = { p: new THREE.Vector3(), c: AURA[id] || [1, .8, .5], r: this.big ? 7 : 3.8, i: 0, pri: 2 }; game.gfx.lights.push(this.light);
   }
   medir() { const M = this.md = medidas(this.id), e = this.esc = M.escala || 1; this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.fija ? 1.95 : M.alto * U * 1.155) * e; this.fly = this.def.vuela ? M.quieto === false ? .06 : .16 : 0; }
-  get mid() { return this.pos.clone().setY(this.y + this.fly + this.h * (this.big ? .44 : .487)); }
-  get top() { return this.pos.clone().setY(this.y + this.fly + this.h); }
+  get mid() { return this.pos.clone().setY(this.alza + this.y + this.fly + this.h * (this.big ? .44 : .487)); }
+  get top() { return this.pos.clone().setY(this.alza + this.y + this.fly + this.h); }
   viste() { if (this.off) return; this.medir(); const s = sheets[this.id], n = sprite(s, 0); this.m.geometry.dispose(); this.m.geometry = n.geometry; n.material.dispose(); this.hojaDe(s); }
   hojaDe(s) { if (this.hj === s) return; if (this.hj && (this.hj.fw !== s.fw || this.hj.h !== s.h || this.hj.foot !== s.foot)) { this.m.geometry.dispose(); this.m.geometry = sprite(s, 0).geometry; } this.u.tC.value = s.tC; this.u.tN.value = s.tN; this.u.uFrames.value = s.frames; this.hj = s; }
   face(d) { this.flip = d > 0 ? 1 : 0; }              // +1 mira a la derecha de la pantalla
@@ -77,11 +77,11 @@ export class Actor {
     this.t += dt; const u = this.u; this.flash = Math.max(0, this.flash - dt * 7); this.hitp = Math.max(0, this.hitp - dt * 4); this.wob *= Math.exp(-dt * 9);
     this.sx = damp(this.sx, this.tx, 16, dt); this.sy = damp(this.sy, this.ty, 16, dt); u.uFlash.value = this.flash; u.uDis.value = this.dis; this.m.visible = this.vis && this.dis < 1;
     const bob = this.fly > .1 ? Math.round(Math.sin(this.t * 2.2) * 1.6) * U : 0, w = Math.sin(this.t * 60) * this.wob;
-    this.m.position.copy(this.pos); this.m.position.y = this.y + this.fly + bob; this.m.position.addScaledVector(RIGHT, w);
+    this.m.position.copy(this.pos); this.m.position.y = this.alza + this.y + this.fly + bob; // alza: la altura del suelo que pisa this.m.position.addScaledVector(RIGHT, w);
     // Animación que toca: daño, ataque, victoria o reposo. Las que la criatura no tiene se ven como el reposo
     this.hurt = Math.max(0, this.hurt - dt); this.celebra = Math.max(0, this.celebra - dt); const H = !this.trainer && SPR[this.id]?.hojas, S = sheets[this.id], al = S && H ? this.hurt > 0 && H.hurt || (this.wind > 0 || this.cast > 0) && H.attack || this.celebra > 0 && H.victory || this.flip && H.back : null, dorso = !!al && al === H.back; if (S && !this.trainer) this.hojaDe(al ? al.s : S);
     { u.uFrame.value = al ? al.f ? al.f[Math.floor(this.t * 9) % al.f.length] : cuadro(al.s, this.t) : S?.orden ? cuadro(S, this.t) : Math.floor(this.t * this.fps) % 4; u.uFlip.value = dorso ? 0 : this.flip; u.uXf.value.set(this.sx * this.esc, this.sy * this.esc, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
-    const s = this.sh; s.m.position.set(this.pos.x, .035, this.pos.z); const k = this.rs * clamp(1 - this.y * .16, .35, 1) * (this.fly ? .8 : 1); s.m.scale.set(k, k, k); s.o.a = this.vis ? 1 - this.dis : 0;
+    const s = this.sh; s.m.position.set(this.pos.x, this.alza + .035, this.pos.z); const k = this.rs * clamp(1 - this.y * .16, .35, 1) * (this.fly ? .8 : 1); s.m.scale.set(k, k, k); s.o.a = this.vis ? 1 - this.dis : 0;
     this.light.p.copy(this.mid); if (!this.big) this.light.p.addScaledVector(BACK, -.4).addScaledVector(RIGHT, (this.flip ? -1 : 1) * (this.md.light_side || 0)); this.light.i = this.vis ? (this.big ? 1.3 : this.md.light_power ?? .55) * (1 - this.dis) * this.lit * (.92 + .08 * Math.sin(this.t * 11)) : 0;
     if (this.md.embers && this.vis && this.dis < .1 && Math.random() < dt * 9) { const p = this.m.position.clone().addScaledVector(RIGHT, (this.flip ? -1 : 1) * .6); this.g.fx.p(p.x, p.y + 1.1 + Math.random() * .5, p.z, { vy: .8, vx: (Math.random() - .5) * .5, l: .7, s: 2, s2: 1, ramp: this.md.embers, sw: 3 }); }
   }

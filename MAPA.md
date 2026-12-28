@@ -41,14 +41,18 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Elegir entre varias evoluciones | `ramas` en `criaturas/progreso.js`; pantalla, `rama` en `interfaz/ui.js` | |
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
-| Cuántas salas salvajes hay por planta y con qué suerte sale algo raro | `salvajes` en `roguelike/gimnasios.json` | |
+| Con qué suerte sale algo raro en la hierba | `salvajes` en `roguelike/gimnasios.json` | |
 | Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |
 | Final de la partida: animación de muerte y recuento de lo ganado / qué barras salen | `interfaz/caida.js` (`escenaMuerte`, `escenaBotin`) y `.css`; se llaman desde `over` en `nucleo/game.js`; la caída del personaje, `cae` en `render/models.js`; sonidos, `audio/premios.js` / `roguelike/metas.js` | |
 | Escena de abrir un cofre: colores por clase, luces, rayos y ruleta / cartas que giran al elegir reliquia, mecha o mejora de cofre | `interfaz/cofre.js` (`escenaCofre`, `repartoCartas`) y `.css`; se reparte y se llama en `openChest` de `nucleo/game.js`; sonidos, `audio/premios.js` | |
+| Cartas de elegir una entre varias: inclinación con el ratón, reflejos, marco en píxeles, qué pasa al elegir | `interfaz/cartas.js` (`GRADOS`, cuánto se inclinan; `ilumina`, los reflejos) y `.css`. Se ponen solas en toda ventana de `ui.modal` con botones `.card` dentro de `.cards`; el color sale de `--c` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
 | Casas, muebles y objetos de decoración: dibujo / cuáles salen en cada ambiente | `escenario/muebles.js` (los demás y las figuras de los encuentros, en `adornos.js`): `PARED`, apoyados en un muro; `SUELO`, sueltos, con `n` (cuántos) y `choca` (si estorba) / `adornos` en su estilo. Cada sala saca unos cuantos al azar (`adorna` en `adornos.js`); `escenario/paso.js` impide que corten el camino | |
 | Vida fuera del mapa: criaturas que vuelan por el fondo, sombras enormes, islotes habitados. Cada cuánto y cuántos | Los ajustes del principio de `escenario/fauna.js` | |
+| Profesor que te recibe en la primera sala: qué dice, cuándo y cómo se llama su sala / nombre y dibujo / reglas | `guia` en `roguelike/mundos.json` / `profesor` en `entrenadores/fichas.json` y `entrenadores/sprites/profesor*.png` / `roguelike/guia.js`; la caja de diálogo, `interfaz/dialogo.js` | |
+| Ambiente de la primera sala de una planta; que sus dos ambientes salgan en orden | `temaInicio` y `enOrden` en `roguelike/plantas.json` | código |
+| Objetivo de la planta (la medalla que te falta), arriba a la izquierda | `objetivo` en `roguelike/guia.js`; se pinta en `hud` de `interfaz/ui.js` | |
 | Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
 | Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
 | Augurios entre plantas y sombras (dificultad tras terminar) | `roguelike/riesgos.json`. Un efecto nuevo se consulta con `riesgo(clave)` | |
@@ -56,22 +60,31 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
 | Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
-| Habilidades del personaje, una por medalla o jefe: romper rocas, velocidad, ver el mapa | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
+| Habilidades del personaje, una por medalla o jefe: romper rocas, cruzar el agua, gancho, pescar, trepar | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
 | Mechas del farol (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
 | Cofres, secretos, llaves, botín de los entrenadores, precios | `piso`, en `roguelike/partida.json`. Qué pasa al usarlos: `cofre`, `ara` y `monta_*` en `roguelike/mazmorra.js` | |
+| Vasijas, cajas y barriles que se rompen: cuántos hay por sala y qué sueltan / dónde se ponen / dibujo | `piso.vasijas` en `roguelike/partida.json` / `llenaVasijas` y `sitios` en `roguelike/vasijas.js` (una sala que no los quiera pone `room.sinVasijas = true`) / `escenario/rompibles.js` | |
 | Guardar la partida y continuar | `guardaPartida`, `aMedias` y `continuar` en `roguelike/farol.js`. Se guarda al llegar a cada planta, con el `id` de la planta. Si cambia la lista de plantas, `reubica` en `roguelike/lideres.js` recoloca lo guardado | |
 | Empezar en otro mundo desde el Refugio | `bajada_*` en `roguelike/mejoras.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
-| Ajustes: sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
+| Ajustes: sacudidas, salir y abandonar. En el Refugio los abre el botón «Menú» | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js`; salir desde el Refugio, `alTitulo` en `refugio/hub.js` | |
 | Volumen: las barras y el panel del botón «Sonido» | `interfaz/volumen.js`; estilos en `interfaz/partida.css` | `audio/umbral-audio.js` |
 | Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
+| Zonas (las salas grandes con trampas, alturas y puzles): los mapas, letra a letra | `roguelike/zonas-mapas.js`; la leyenda está al principio. Después, `node --test pruebas/zonas.test.js`, que comprueba que se pueden resolver | código |
+| Reglas del terreno de una zona: alturas, qué se alcanza con cada habilidad | `roguelike/terreno.js` | escenario |
+| Cómo se dibuja y se mueve cada pieza de una zona: plataformas, fuego, pinchos, bloques, agua | `escenario/zona.js` | `salas.js` |
+| Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos y guardias: qué ven y oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
+| Corazones del personaje, esquiva, caídas, ir despacio | `roguelike/heroe.js`; números, `piso.heroe` en `partida.json` | |
+| Guardián que pelea el personaje solo | `roguelike/guardian.js`; números, `piso.guardian` en `partida.json` | |
+| Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
+| Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
 | Reliquias y mejoras permanentes de un solo nivel (los faroles de la Fragua) | `roguelike/mejoras.json` | |
 | Talentos: las mejoras permanentes con niveles, por ramas. Cuáles, cuánto dan, cuánto cuestan | `roguelike/talentos.json`. Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)` | |
 | Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
@@ -81,12 +94,14 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
 | Placas, órdenes de combate, avisos | `interfaz/ui.js` (`refresh`, `openCommands`, `verEquipo`), `interfaz/combate.css` | |
+| Cómo baja la barra de vida al recibir un golpe, y cómo se vacía en rojo al caer | `vida` y `barra` en `interfaz/ui.js`; `.plate.cae` y `.seco` en `interfaz/combate.css`; cuánto se espera antes de que desaparezca, `baja` y `ko` en `combate/battle.js` | motor |
 | Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
 | Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
 | PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
 | Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
+| Rarezas (los secretos escondidos): cuáles hay, pistas y textos / cuándo saltan y qué enseñan. **Destripan el juego: no se lo cuentes a quien quiera descubrirlos** | `roguelike/rarezas.js` / `interfaz/rarezas.js` y `.css` (`pasaRarezas`, al final de cada `step` de `nucleo/game.js`); la lista de encontradas sale en `refugio/records.js` | |
 | Nombre del personaje y de lo que capturas: qué letras valen y cuántas / cuándo se piden / pantalla | `roguelike/nombres.js` / `pideNombres` (la llama `leave` en `refugio/hub.js`) y `bautiza` en `nucleo/game.js` / `nombra` en `interfaz/ui.js` | |
 | Modo trucos: cuáles hay y qué hacen / panel y botón «···», siempre visible mientras se desarrolla | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
@@ -114,7 +129,7 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 - Antes de subir nada, comprueba que no va contenido ajeno.
 
 Reglas de los datos (el detalle, en `MODS.md`):
-- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` está apuntado sin usarse. Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
+- `learnsets.json`: `level_up` se aprende dentro de la partida; `species_unlock` se compra fuera con caramelos (`points`); `learnable` solo se aprende con su disco (`roguelike/discos.js`). Cada criatura aprende sola cuatro movimientos, dos a nivel 1.
 - Toda la familia comparte caramelos, IV, desafíos y dones, guardados en la primera forma. Los movimientos y habilidades que se compran son los de todas sus formas: los que solo trae una evolución se abren al alcanzarla una vez. Las evoluciones no salen salvajes.
 - Si cambias un archivo de `paquetes/` desde un programa, escríbelo con `escribeArchivo` de `contenido/esquema.js`. Después, `npm test`.
 - `herramientas/revisa-mod.mjs` revisa un mod sin abrir el juego. `herramientas/paquete-a-mod.mjs` convierte un catálogo entero en mod.

@@ -1,3 +1,58 @@
+UMBRAL · Zonas, corazones y guaridas
+
+Cada planta tiene ahora tres zonas grandes que se recorren: fuego que da vueltas, pinchos, losas que se caen, plataformas, bloques que se empujan, pebeteros que se prenden en orden y sitios altos. Las rejas se abren al resolver la zona, no peleando.
+
+Tu personaje tiene cinco corazones para toda la partida. Una trampa o una caída te quita uno y te devuelve al último sitio seguro. Se recuperan en la hoguera, en la tienda y al bajar de planta. Si te quedas sin ninguno, se acaba.
+
+Teclas nuevas: E esquiva y salta huecos, Mayús va despacio. En el móvil hay un botón de esquiva, y se va despacio con el dedo cerca del personaje.
+
+Hay rivales dormidos y guardias que hacen la ronda. Puedes pasar sin que te vean, o atacarles por sorpresa y empezar con ventaja. Si los evitas, no ganas nada.
+
+Los gimnasios enseñan habilidades para llegar a más sitios: cruzar el agua, gancho y trepar. En el segundo mundo, remontar cascadas y bucear. Lo que ya habías aprendido no se pierde.
+
+En algunas plantas duerme un guardián: lo peleas tú, sin criaturas. Esquiva, y dale cuando se canse. Y hay guaridas de bandidos, tras una llave o un paso cerrado, con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.
+
+
+
+
+UMBRAL · Rivales nítidos
+
+Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
+
+UMBRAL · Golpes que tumban
+
+Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
+UMBRAL · Vasijas
+
+Todas las salas tienen vasijas, cajas y barriles que se rompen de un golpe. Además de ceniza, algunos guardan una poción, una bola u otro objeto, que salta de entre los trozos y vuela hasta ti.
+
+
+UMBRAL · Discos
+
+Las tiendas venden discos de movimiento. Son caros, de 60 a 130 de ceniza, y se quedan contigo para siempre: enseñas su movimiento a tus criaturas las veces que quieras, en todas tus partidas.
+
+Cada tienda saca dos de los que te faltan, y el primero siempre le sirve a alguien de tu equipo mientras quede alguno así. Los aprenden las criaturas de su tipo y las que ya lo tengan en su familia; los normales, cualquiera. Los más fuertes piden nivel.
+
+Se enseñan desde la mochila, en «Discos». El álbum entero, con los que faltan, está en el Umbrario.
+
+
+UMBRAL · Cartas
+
+Cuando eliges entre varias opciones, ahora son cartas de verdad: se inclinan hacia donde pasas el ratón, el dibujo se despega del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen. Vale para reliquias, mechas, mejoras, augurios, criaturas y evoluciones.
+
+
+UMBRAL · Pueblo Candil
+
+La aventura empieza en un pueblo. El Profesor Quejigo te recibe en su laboratorio, te cuenta que hay ocho medallas y te manda a por la primera, la de Berrocal. Puedes volver a hablar con él: te dice algo distinto según las medallas que lleves. Al ganar la primera te llama por el farol.
+
+La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas.
+
+UMBRAL · Rarezas
+
+El Umbral esconde cosas. No vamos a decir cuáles ni dónde. Cuando encuentres la primera, los Récords del Refugio empezarán a llevar la cuenta y a darte pistas de las que faltan.
+
+
 UMBRAL · Linaje
 
 Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus partidas, con cualquiera de sus formas. Cada uno da caramelos y un don, una mejora que te pones en el Umbrario del Refugio: más vida, evolucionar antes, aguantar un golpe mortal... Empiezas con un hueco para dones y llegas a tres.
@@ -5,6 +60,15 @@ Cada familia tiene ahora su linaje: nueve desafíos que suman entre todas tus pa
 Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conserva.
 
 Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
+
+
+
+
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
 
 
 UMBRAL · Cofres

@@ -10,6 +10,6 @@ export function registraEstilos(estilos) {
   }
 }
 // Los de una planta: los suyos si los dice (temas y temaJefe, ya con su estilo), o los de su estilo
-export const temasDe = (planta, E) => ({ temas: planta.temas ?? E.salas.map(k => clave(planta.estilo, k)), temaJefe: planta.temaJefe ?? clave(planta.estilo, E.jefe) });
+export const temasDe = (planta, E) => ({ temas: planta.temas ?? E.salas.map(k => clave(planta.estilo, k)), temaJefe: planta.temaJefe ?? clave(planta.estilo, E.jefe), ...(planta.temaInicio && { temaInicio: planta.temaInicio }), ...(planta.enOrden && { enOrden: true }) });
 // Los estilos que hay que cargar para una lista de plantas
-export const estilosDe = plantas => [...new Set(['ruinas', ...plantas.flatMap(p => [p.estilo, ...[...(p.temas ?? []), p.temaJefe].filter(Boolean).map(t => t.split('.')[0])])])];
+export const estilosDe = plantas => [...new Set(['ruinas', ...plantas.flatMap(p => [p.estilo, ...[...(p.temas ?? []), p.temaJefe, p.temaInicio].filter(Boolean).map(t => t.split('.')[0])])])];

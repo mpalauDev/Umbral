@@ -14,8 +14,8 @@ const K = J('roguelike/talentos.json'), E = J('roguelike/entrenador.json'), p = 
 test('talentos: datos completos y cada rama se puede comprar entera', () => {
   assert.equal(new Set(K.lista.map(t => t.id)).size, K.lista.length); assert.equal(new Set(K.lista.map(t => t.efecto)).size, K.lista.length);
   for (const t of K.lista) { assert.equal(t.valores.length, t.costes.length, t.id); assert.ok(K.ramas.some(r => r.id === t.rama), t.id); assert.ok(t.icono, t.id); for (let n = 1; n <= t.valores.length; n++) { assert.ok(!/undefined|\{v\}/.test(textoDe(t, n)), t.id); if (n > 1) assert.ok(t.costes[n - 1] > t.costes[n - 2] && t.valores[n - 1] > t.valores[n - 2], t.id); } }
-  // Los efectos que no lee nadie más que esta lista son estos cuatro; el resto tiene que existir en entrenador.json
-  for (const t of K.lista) assert.ok(['ataque', 'vida', 'ceniza', 'llama'].includes(t.efecto) || E.lista.some(m => m.efecto === t.efecto), t.efecto);
+  // Los efectos que no lee nadie más que esta lista son estos seis; el resto tiene que existir en entrenador.json
+  for (const t of K.lista) assert.ok(['ataque', 'vida', 'ceniza', 'llama', 'corazones', 'sigilo'].includes(t.efecto) || E.lista.some(m => m.efecto === t.efecto), t.efecto);
   const meta = { ceniza: 1e6 }; let n = 0; while (K.lista.some(t => compra(K, meta, t.id))) n++; assert.ok(n > 0); for (const t of K.lista) assert.equal(estado(K, meta.talentos, t).coste, null, t.id);
   assert.equal(1e6 - meta.ceniza, K.lista.flatMap(t => t.costes).reduce((a, b) => a + b, 0));
 });

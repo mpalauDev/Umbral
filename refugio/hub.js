@@ -22,7 +22,7 @@ const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className
 const css = c => '#' + c.toString(16).padStart(6, '0');
 const coarse = () => matchMedia('(pointer:coarse)').matches;
 
-/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. */
+/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. Si se sale al título, null. */
 export async function enterHub(g) {
   const m = g.meta, own = id => abierta(g.D, m, id);
   m.skins ||= []; const nuevos = actualizaEntrenadores(m); if (!m.skin || !skinOwned(m, m.skin)) m.skin = m.entrenador; m.starters = elegidas(g.D, m, m.dos ? 2 : 1); if (m.starters.length < 2) m.dos = false; g.save();
@@ -153,6 +153,7 @@ export async function enterHub(g) {
   let cam = null, walkTo = null, hang = -1, idle = [...TRAINER_SKINS, ...SKINS].map(s => s.id), it = 0;
   const kill = () => { pal?.dispose(); pal = null; };
   room.off = () => { removeEventListener('keydown', onKey, true); delete g.swipe; act.textContent = actT; root.remove(); card.remove(); document.body.classList.remove('hub'); rf.visible = false; h.material.uniforms.uFlash.value = 0; g.heroCast = 0; for (const q of room.peds) if (q.a) { q.a.dispose(); q.a = null; } room.off = null; kill(); };
+  room.alTitulo = () => { show(null); room.off(); done(null); };
   room.tick = dt => {
     if (!room.off) return; const T = g.time;
     for (const q of room.peds) { const a = q.a, d = h.position.clone().sub(a.pos); if (g.mode === 'explore' && Math.abs(d.dot(RIGHT)) > .5) a.face(d.dot(RIGHT)); if (g.mode !== 'trans') { q.hop = damp(q.hop || 0, near?.q === q ? 1 : 0, 9, dt); a.y = .5 + Math.abs(Math.sin(T * 6.5)) * .16 * q.hop; } const ok = own(q.id); a.tint = ok ? [1, 1, 1] : [.22, .18, .32]; a.lit = ok ? .7 : 0; a.update(dt); const u = q.ring.material.uniforms.uFlash; u.value = damp(u.value, near?.q === q ? .35 + .2 * Math.sin(T * 6) : 0, 8, dt); }
@@ -167,7 +168,7 @@ export async function enterHub(g) {
     if (g.mode === 'panel' && cam) { const G2 = g.gfx, wide = innerWidth > 760, off = wide ? 170 * G2.dpr / G2.zoom / 32 : 0, dn = wide ? 0 : innerHeight * .24 * G2.dpr / G2.zoom / 32; const to = cam.p.clone().setY(cam.y).addScaledVector(RIGHT, off).addScaledVector(V(0, 1, 0), -dn * 1.15); G2.target.lerp(to, 1 - Math.exp(-7 * dt)); G2.zoom = lerp(G2.zoom, G2.zB, 1 - Math.exp(-7 * dt)); if (Math.abs(G2.zoom - G2.zB) < .012) G2.zoom = G2.zB; h.rotation.y = damp(h.rotation.y, h.rotation.y + angDiff(h.rotation.y, cam.ry), 9, dt); if (walkTo) { const d = walkTo.b.clone().sub(h.position).setY(0), l = d.length(); g.heroSpd = l > .1 ? .8 : 0; if (l > .02) h.position.addScaledVector(d.normalize(), Math.min(l, dt * 4)); } if (g.ally) { g.ally.y = damp(g.ally.y, 0, 10, dt); const d = g.ally.pos.clone().sub(h.position).setY(0); if (walkTo) { const w = walkTo.b.clone().addScaledVector(RIGHT, 1.6).addScaledVector(BACK, -.9); g.ally.pos.lerp(w, 1 - Math.exp(-5 * dt)); g.ally.face(d.dot(RIGHT) > 0 ? -1 : 1); } } }
     if (g.mode === 'explore' && innerWidth >= innerHeight) g.gfx.target.lerp(V(-1.1, 0, -1.1), 1 - Math.exp(-3.2 * dt)); // en vertical no cabe la sala entera: la cámara sigue a la farolera
     // reflejo
-    const rx = h.position.x - MX; rf.visible = rx < 3.2 && Math.abs(h.position.z - MZ) < 2.6; if (rf.visible) { h.updateMatrixWorld(true); rf.matrix.copy(FL); rf.matrixWorldNeedsUpdate = true; rf.geometry = h.geometry; }
+    const rx = h.position.x - MX; rf.visible = rx < 3.2 && Math.abs(h.position.z - MZ) < 2.6; if (rf.visible) { h.updateMatrixWorld(true); rf.matrix.copy(FL); g.espejoRaro(rf.matrix, Math.abs(h.position.z - MZ + rx) < .7); rf.matrixWorldNeedsUpdate = true; rf.geometry = h.geometry; }
     // cercanía y etiquetas
     near = null; if (g.mode === 'explore') { let b = 1e9; for (const s of ST) { const d = Math.hypot(h.position.x - s.p.x, h.position.z - s.p.z); if (d < s.r && d / s.r < b) { b = d / s.r; near = s; } } }
     show(near?.k === 'ped' ? near.q : null); act.textContent = near?.k === 'door' ? (coarse() ? 'Bajar' : actT) : near && near.k !== 'ped' ? 'Usar' : actT;

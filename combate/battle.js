@@ -32,7 +32,7 @@ export class Battle {
 
   async start() {
     const { G, gfx, fx, ui } = this, gw = gfx.W / this.zb * U; this.narrow = gw < 9.4; const c = this.center = this.findCenter(), lead = this.F[0], wild = !this.tr && !this.boss;
-    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1);
+    for (const u of this.all) u.home = this.spot(u.l, u.i); this.ph = c.clone().addScaledVector(RIGHT, -Math.min(this.boss ? 6.9 : 5.5, gw * .5 - .45)).addScaledVector(BACK, this.narrow ? 3 : .1); this.pt = c.clone().addScaledVector(RIGHT, Math.min(5.4, gw * .5 - .5)).addScaledVector(BACK, this.narrow ? 3 : .1); if (G.room.zona) { for (const p of [this.ph, this.pt]) this.arrima(p); for (const a of G.actors) a.alza = 0; }
     enterCombat({ boss: this.boss || !!this.tr?.lider }); const hot = this.tr ? this.tr.act : lead.act;
     fx.star(hot.top, 1.3, 'luz', .3); gfx.shock = { t: 0, p: hot.mid, a: 7 }; gfx.ab = 2; gfx.shake = .25; gfx.flash = .35; gfx.flashC = [1, .95, .8]; G.slow(.25, .22);
     G.mode = 'battle'; ui.bars(true, this.boss); for (const u of this.all) { u.act.face(u.s); u.from = u.act.pos.clone(); }
@@ -47,9 +47,13 @@ export class Battle {
     ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
   }
   camHome() { return this.center.clone().addScaledVector(UP, this.boss ? (this.narrow ? 1 : 2.35) : this.narrow ? -.1 : .45); }
+  // En una zona, quien da órdenes no puede quedar encima de un foso: se le busca el sitio libre más cercano
+  arrima(p) { const r = this.G.room; if (r.free(p.x, p.z, .3)) return; for (let l = .5; l < 6; l += .5) for (let k = 0; k < 12; k++) { const x = p.x + Math.cos(k * .5236) * l, z = p.z + Math.sin(k * .5236) * l; if (r.free(x, z, .3) && this.all.every(u => Math.hypot(u.home.x - x, u.home.z - z) > 1.1)) return p.set(x, 0, z); } }
   // Centro de la sala donde caben las cuatro criaturas con menos estorbos
   findCenter() {
     const r = this.G.room, m = this.G.hero.position.clone().add(this.F[0].act.pos).multiplyScalar(.5); let best = V(.4, 0, .4), bs = 1e9;
+    // En una zona se pelea donde esté el rival, no en el centro
+    if (r.zona) { const f = this.F[0].act.pos; for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const c = V(f.x + x, 0, f.z + z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .45)) bad++; } const d = bad * 9 + Math.hypot(x, z); if (d < bs) { bs = d; best = c; } } return best; }
     for (let x = -4; x <= 4.5; x += .5) for (let z = -4; z <= 4.5; z += .5) { const c = V(x, 0, z); let bad = 0; for (const l of [0, 1]) for (const i of [0, 1]) { const p = this.spot(l, i, c); if (!r.free(p.x, p.z, .55)) bad++; } const d = bad * 9 + Math.hypot(x - m.x, z - m.z) + Math.hypot(x - .4, z - .4) * .4; if (d < bs) { bs = d; best = c; } }
     return best;
   }
@@ -88,7 +92,7 @@ export class Battle {
     if (e.tipo === 'aplazado') return this.bolt(u, e);
     if (e.tipo === 'estado') {
       const d = this.M.estados.def(e.estado).display, llama = d.tick === 'llama', gotas = d.tick === 'gotas'; if (llama) fx.flame(u.act.pos, 1, 16); else fx.burst(u.act.mid, 16, gotas ? 'veneno' : 'polvo', 1.6, { g: 2 });
-      u.act.flash = llama ? .6 : .4; ui.dmg(u.act.top, e.dano, d.color); snd('quemadura', llama ? { gain: .7 } : { gain: .4, rate: .7 }); await this.wait(.07);
+      u.act.flash = llama ? .6 : .4; ui.dmg(u.act.top, e.dano, d.color); this.baja(u); snd('quemadura', llama ? { gain: .7 } : { gain: .4, rate: .7 }); await this.wait(.07);
     }
     if (e.tipo === 'pasiva') return this.efectos(u, { efectos: [{ ...e, tipo: e.que }] }, [], g => this.L[g.lado]?.[g.hueco], 'luz');
     if (e.tipo === 'regenera') { fx.rise(u.act.pos, u.act.w * .5, 'planta', 14); ui.dmg(u.act.top, `+${e.dano}`, '#9cf07c'); await this.wait(.07); }
@@ -117,7 +121,7 @@ export class Battle {
     if (ev.fallo) { fx.burst(p, 18, 'sombra', 2.5, { g: 1, l: .5 }); d.act.ghost(0x7a52c8, .8); this.tw(.22, t => { d.act.rot = Math.sin(t * Math.PI) * -.2 * side; d.act.shear = Math.sin(t * Math.PI) * .35 * side; }).then(() => { d.act.rot = d.act.shear = 0; }); ui.dmg(d.act.top, 'Falla', '#b896f0'); snd('fallo', { rate: 1.2 }); return; }
     if (ev.absorbido) { const w = this.walls.get(d); fx.burst(p.clone().addScaledVector(RIGHT, -side * .8), 16, 'piedra', 3.5, { s: 4 }); ui.dmg(d.act.top.addScaledVector(RIGHT, -side * .6), `Muro ${ev.absorbido}`, '#c4c8dc'); if (w) w.shake = 1; snd('muro'); if (!d.c.muro) this.dropWall(d); }
     if (ev.inmune) { fx.burst(p, 10, 'polvo', 1.6, { g: 1 }); ui.dmg(d.act.top, 'No afecta', '#a8a0c0'); snd('fallo', { rate: .8 }); return; }
-    if (!ev.dano) return; if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
+    if (!ev.dano) return; this.baja(d); if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
     const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = this.M.mult(type, d.c.tipos);
     d.act.hit(big); fx.star(p, .9 + big * .55, rp); fx.burst(p, 14 + big * 22 | 0, rp, 3 + big * 2.5); fx.ring(d.act.pos, 1.1 + big, rp, .4); fx.light(p, hex(RAMP[rp][2]), 7, 2.6, .28); gfx.kick.x += side * .12 * big; gfx.shake = Math.max(gfx.shake, .1 + .2 * big); if (big > .7) { gfx.ab = 1.6; gfx.shock = { t: 0, p, a: 3 + big * 3 }; } G.stop(.045 + .05 * big);
     if (ev.critico) { ui.float(d.act.top.addScaledVector(UP, .7), '¡Golpe crítico!', '#ff5a4a'); fx.star(p, 2.2, 'luz', .35); gfx.flash = Math.max(gfx.flash, .22); gfx.flashC = [1, .9, .7]; snd('critico', { rate: .75 }); } ui.dmg(d.act.top, ev.dano, ev.critico ? '#ff8a5a' : eff > 1.05 ? '#ffe08a' : eff < .95 ? '#a8a0c0' : '#ffffff', big); if (eff > 1.05) ui.float(d.act.top.addScaledVector(UP, .35), eff >= 3.9 ? '¡Devastador! ×4' : '¡Muy eficaz!', TC[type]); else if (eff < .95) ui.float(d.act.top.addScaledVector(UP, .35), eff < .3 ? 'Casi no afecta' : 'Poco eficaz', '#a8a0c0'); snd(eff > 1.05 ? 'critico' : 'golpe', { rate: .9 + Math.random() * .25 }); const home = d.home; this.tw(.26, t => { d.act.pos.copy(home).addScaledVector(RIGHT, side * .34 * big * Math.sin(Math.min(1, t * 1.2) * Math.PI)); }).then(() => d.act.pos.copy(home));
@@ -278,7 +282,11 @@ export class Battle {
     snd('captura_mal'); fx.burst(G0, 36, 'luz', 5, { up: 1.5 }); fx.burst(G0, 24, RP, 4); fx.star(G0.clone().setY(.6), 1.8, 'luz'); gfx.shake = .28; gfx.kick.x += .1; done();
     f.hide = false; ui.refresh(this); act.vis = true; act.tx = 1; act.y = 0; u.uFlashC.value.set(1, 1, 1); act.squash(.6, 1.5); await this.tw(.16, t => { act.dis = 1 - t; act.flash = 1 - t; }); act.dis = 0; ui.float(act.top, n === 2 ? '¡Por muy poco!' : n ? '¡Casi!' : '¡Se ha soltado!', '#ffb0a0'); await this.wait(.25); return false;
   }
-  async ko(s) { const { fx, gfx, G } = this, a = s.act; snd('ko'); G.slow(.25, .22); this.cam = this.camHome().addScaledVector(RIGHT, -s.s * .8); this.zk = 1; a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
+  // Baja la barra de vida al recibir el daño. Si cae, apunta cuándo: ko() espera a que se vea vaciarse
+  baja(u) { const antes = u.cae; this.ui.vida(u); if (u.cae && !antes) u.caeEn = this.G.time; }
+  async ko(s) {
+    const { fx, gfx, G } = this, a = s.act; this.baja(s); this.cam = this.camHome().addScaledVector(RIGHT, -s.s * .8); this.zk = 1; const falta = (s.cae === 2 ? .55 : s.cae ? .42 : 0) - (G.time - s.caeEn); if (falta > 0) await this.wait(falta);
+    snd('ko'); G.slow(.25, .22); if (s.cae === 2) gfx.shake = Math.max(gfx.shake, .4); a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
   async flee(u) { const { fx, ui } = this, a = u.act; ui.float(a.top, '¡Huye con la luz!', '#b896f0'); snd('huida'); const p = a.pos.clone(); await this.tw(.5, t => { a.y = t * t * 6; a.pos.copy(p).addScaledVector(RIGHT, t * t * 5); if (Math.random() < .5) a.ghost(0x7a52c8); }); a.vis = false; }
   async end(why) {
     const { G, ui } = this; ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;

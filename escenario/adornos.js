@@ -43,6 +43,17 @@ export const PARED = {
     }
     for (let i = 0; i < 5; i++) M.push(caja(.3, .03, .38, R.r(-1.2, 1.2), .03, R.r(1.2, 2), 0xf0ead8, 0, R() * 3)); return { M, G: [], ancho: 1.35, fondo: 1 };
   },
+  libreria(R) {
+    const c = 0x7a5438, M = [caja(2, 2.5, .12, 0, 1.25, .1, 0x5a3c2c), caja(.12, 2.6, .62, -1, 1.3, .32, c), caja(.12, 2.6, .62, 1, 1.3, .32, c)], G = [], L = [0xc8503c, 0x4c7a9c, 0x5a8a4c, 0xe0b050, 0x8a5a9c, 0xe8dcc0];
+    for (let k = 0; k < 5; k++) M.push(caja(2, .1, .6, 0, .1 + k * .62, .32, c)); for (let k = 0; k < 4; k++) for (let x = -.84; x < .84;) { const w = R.r(.1, .19), h = R.r(.32, .46); if (R() < .86) M.push(caja(w, h, .34, x + w / 2, .15 + k * .62 + h / 2, .36, R.pick(L), 0, 0, 0, R() < .15 ? .16 : 0)); x += w + .025; }
+    G.push(bola(.15, .6, 2.78, .34, 0x8af0dc, .55)); M.push(tubo(.1, .14, .08, .6, 2.62, .34, 0xb08a50)); return { M, G, luz: [2.6, [.5, .95, .85], 2.6, .6], ancho: 1.15, fondo: .8 };
+  },
+  // El mapa del valle: un camino con ocho chinchetas
+  pizarra() {
+    const M = [caja(2.5, 1.6, .1, 0, 1.75, .16, 0x7a5438), caja(2.3, 1.4, .06, 0, 1.75, .22, 0x2f5c50), caja(2.3, .08, .22, 0, .96, .28, 0x8a6448)], G = [], P = [[-.95, -.45], [-.6, -.1], [-.75, .35], [-.2, .45], [.05, .02], [.4, -.35], [.8, -.12], [.72, .4]];
+    P.forEach(([x, y], i) => { const q = P[i + 1]; if (q) { const a = q[0] - x, b = q[1] - y; for (let k = 1; k < 5; k++) M.push(caja(.07, .05, .04, x + a * k / 5, 1.75 + y + b * k / 5, .26, 0xe8f0e0, 0, 0, 0, Math.atan2(b, a))); } G.push(bola(i ? .075 : .12, x, 1.75 + y, .29, i ? 0xffd45a : 0xff6a5a, i ? .5 : .9)); });
+    return { M, G, luz: [1.8, [1, .85, .55], 3, .6], ancho: 1.4, fondo: .6 };
+  },
   cristales(R, th) {
     const M = [], G = [], c = [th.m2, th.leaf[1], th.wall[1]]; for (let i = 0; i < 9; i++) { const h = R.r(.6, 2.2) * (1 - Math.abs(i - 4) * .1), x = (i - 4) * .27 + R.r(-.1, .1); (R() < .6 ? G : M).push(col(at(new THREE.CylinderGeometry(.03, R.r(.13, .24), h, 5), x, h * .46, R.r(.4, 1.1), R() * 3, R.r(0, .25), -(i - 4) * .11 + R.r(-.1, .1)), R.pick(c), .38)); }
     return { M, G, luz: [1, hex(th.m2), 4, .9], ancho: 1.3, fondo: 1.2 };
@@ -110,6 +121,8 @@ const FIGURAS = {
   estatua: () => ({ M: [caja(1.7, .4, 1.5, 0, .2, 0, 0x6e6478), tubo(.72, .9, 1.7, 0, 1.2, 0, 0x90849a, 0, 9), bola(.78, 0, 2.2, 0, 0xa094aa), caja(1.1, .5, .5, 0, 1.75, .55, 0x1a0c18), caja(.2, .24, .16, -.32, 2.42, .66, 0x1a0c18), caja(.2, .24, .16, .32, 2.42, .66, 0x1a0c18), ...[-.4, -.13, .13, .4].map(x => cono(.1, .22, x, 1.94, .78, 0xe8dcc8, 0, 4, Math.PI)), ...[-.27, 0, .27].map(x => cono(.1, .22, x, 1.58, .78, 0xe8dcc8, 0, 4))], V: [bola(.07, -.32, 2.42, .74, 0xff7a4a, 1), bola(.07, .32, 2.42, .74, 0xff7a4a, 1)], y: 0 }),
   campana: () => ({ M: [tubo(.7, .85, .16, 0, .08, 0, 0x6e6478, 0, 10)], V: [tubo(.26, .62, .9, 0, 0, 0, 0xc89a48, .12, 12), bola(.28, 0, .45, 0, 0xd8aa58, .12), tubo(.66, .66, .1, 0, -.45, 0, 0xe8c070, .15, 12), bola(.14, 0, -.55, 0, 0x6a4a30), caja(.05, .8, .06, .3, -.05, .5, 0x2a1810, 0, 0, 0, .3)], y: 1.9, gira: 1 }),
   tanque: () => ({ M: [tubo(1.5, 1.7, .4, 0, .2, 0, 0x3c4858, 0, 14), tubo(1.35, 1.35, .16, 0, .46, 0, 0xb08a50, 0, 14), ...Array.from({ length: 5 }, (_, i) => { const a = i / 5 * TAU; return tubo(.08, .08, .5, Math.cos(a) * 1.5, .5, Math.sin(a) * 1.5, 0xb08a50, 0, 6); })], V: [tubo(1.2, 1.2, 3, 0, 1.9, 0, 0x6ff0d0, .4, 14), tubo(1.35, 1.35, .2, 0, 3.4, 0, 0xb08a50, 0, 14), bola(.55, .55, 2.1, .85, 0x1c4048), bola(.4, .3, 2.75, .95, 0x1c4048), ...Array.from({ length: 9 }, (_, i) => bola(.09, .1 + (i % 3) * .3, 1.4 + Math.floor(i / 3) * .3, 1.18, [0xffd45a, 0xff7a9a, 0x8ad0ff, 0xc9ec74, 0xffffff][i % 5], 1))], y: 0 }),
+  // La mesa del laboratorio: tres cápsulas, un cuaderno y un frasco
+  mesa: () => ({ M: [caja(2.3, .14, 1, 0, .86, 0, 0xa87c54), caja(2.14, .2, .86, 0, .72, 0, 0x8a6448), ...[[-1, -.36], [1, -.36], [-1, .36], [1, .36]].map(([x, z]) => caja(.13, .7, .13, x, .35, z, 0x6a4a34)), ...[-.75, -.25, .25].map(x => tubo(.2, .24, .1, x, .98, .05, 0x4a5668)), caja(.4, .06, .5, .75, .96, .08, 0xc8503c, 0, .2), caja(.36, .03, .46, .75, 1, .08, 0xf4ecd8, 0, .2)], V: [[-.75, 0xff8a4a], [-.25, 0x5ab8ff], [.25, 0x7ad85a]].flatMap(([x, c]) => [bola(.17, x, 1.2, .05, c, .45), tubo(.178, .178, .04, x, 1.2, .05, 0xfff8e8, .3, 12)]), y: 0 }),
   puerta: () => ({ M: [caja(.36, 2.9, .5, -.95, 1.45, 0, 0x6e5a80), caja(.36, 2.9, .5, .95, 1.45, 0, 0x6e5a80), caja(2.5, .4, .56, 0, 3, 0, 0x7e6a90), caja(1.56, 2.7, .2, 0, 1.4, 0, 0x5a2c44), bola(.09, .55, 1.2, .16, 0xffd45a, .3), bola(.22, -.38, 2.1, .08, 0xfff4e0), bola(.22, .38, 2.1, .08, 0xfff4e0), caja(.42, .07, .08, 0, 1.62, .13, 0x2a1020)], V: [bola(.1, -.38, 2.1, .26, 0x4a8aff, .8), bola(.1, .38, 2.1, .26, 0xff8a3c, .8)], y: 0 })
 };
 export const hayFigura = id => Object.hasOwn(FIGURAS, id);

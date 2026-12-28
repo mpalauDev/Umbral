@@ -23,8 +23,6 @@ export function gruposDe(K, ids, i, rnd) {
   // La primera sala de entrenador de la partida es siempre de uno: ahí se aprende
   if (i === 0 && ids.length > 1) { S[ids[0]] = 1; } const libres = solas.filter(id => i || id !== ids[0]); let faltan = G.minimo - ids.filter(id => S[id] > 1).length; while (faltan-- > 0 && libres.length) S[libres.splice(Math.floor(rnd() * libres.length), 1)[0]] = cuantos(); return S;
 }
-// Cuántas salas de hierba alta tiene la planta i de la partida
-export const salvajesDe = (K, i, rnd) => i === 0 || rnd() < K.salvajes.dos ? 2 : 1;
 // La suerte de una sala de hierba: una fila de salvajes.suerte
 export const suerteDe = (K, rnd) => { const L = K.salvajes.suerte; return L[sortea(L.map((_, i) => i), L.map(s => s.peso), rnd)]; };
 
@@ -35,3 +33,6 @@ export function reubica(meta, plantas) {
   if (q?.id) { const i = de(q.id); if (i < 0) { meta.ceniza = (meta.ceniza || 0) + (q.run?.ceniza || 0); delete meta.partida; n++; } else if (i !== q.run.planta) { q.run.planta = i; delete q.run.vista; delete q.run.rescate; n++; } }
   return n > 0;
 }
+// Frases del guía (guia, en mundos.json). rellena: cambia {hueco} por su valor. charla: lo que dice si le hablas, según tus medallas; cada fila vale desde "desde", y "fin" cuando has terminado su mundo
+export const rellena = (t, H) => t.replace(/\{(\w+)\}/g, (q, k) => H[k] ?? q);
+export const charla = (G, medallas, fin = false) => fin && G.fin?.length ? G.fin : G.charla.filter(q => medallas >= q.desde).at(-1).frases;

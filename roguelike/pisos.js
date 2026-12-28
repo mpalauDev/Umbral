@@ -7,30 +7,32 @@
 //  4. Primero se colocan los bucles, que son lo difícil, y luego las ramas.
 //  5. Los bucles se cierran con un pasillo que busca camino.
 import { PLANTILLAS } from './plantillas.js';
+import { ZONAS } from './zonas-mapas.js';
+import { VACIO, AGUA } from './terreno.js';
 import { sortea } from './zonas.js';
+
+const CAJON = { ...PLANTILLAS, zona: ZONAS, guardian: PLANTILLAS.capitan, guarida: PLANTILLAS.capitan };
 
 export const LOSETA = 2;                       // unidades de mundo por loseta
 const LADOS = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 export const OPUESTO = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
 
-// El capitán nunca se alcanza antes del tercer combate: es una condición del equilibrio.
 // Cada enlace es 'a-b'. 'a=b' cierra un bucle. 'a<b' también lo cierra, pero es un atajo que solo se abre desde b. 'a#b' es una puerta con cerradura:
 // b tiene que ser una sala final a la que no haga falta entrar.
-// 'capturas' son las tres salas que pueden ser de bicho salvaje; las otras tres c son siempre de entrenador malvado. La primera sala es
-// siempre de captura y la segunda siempre de entrenador. De las otras dos capturas se quedan las que pida 'salvajes', y el resto pasan a ser de entrenador.
-// c1..c6 capturas y entrenadores, e entrenador capitán, t1 y t2 tesoros, s tienda, a altar, v cámara sellada, q encuentro, h hoguera, j jefe, i inicio. 'grandes' marca las salas grandes.
+// 'a%b' es la entrada de la guarida de los bandidos: la cierra una barrera distinta cada vez, que pide una llave o una habilidad.
+// c1 es la sala de captura del principio. z1 a z3 son las zonas: salas grandes con recorrido, trampas y enemigos que se pueden evitar (zonas-mapas.js).
+// El capitán va siempre detrás de la segunda zona: es una condición del equilibrio.
+// e entrenador capitán, g guardián y k guarida (solo en algunas plantas), t1 y t2 tesoros, s tienda, a altar, v cámara sellada, q encuentro, h hoguera, j jefe, i inicio.
 export const FLUJOS = [
-  { nombre: 'El gran bucle', capturas: 'c1 c4 c5', grandes: ['c1'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1<t1 c2-s c1-c3 c3-c4 c4-c6 c6-h h-j c3-c5 c5-t2 c4-a1 s#v1 c3-q1' },
-  { nombre: 'Dos caminos', capturas: 'c1 c3 c6', grandes: ['c1', 'c6'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c6 c1-s s-c4 c4=c6 c2-e e-t1 c6-c5 c5-h h-j c5-t2 c3-a1 s#v1 c5-q1' },
-  { nombre: 'El mercado', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-s s-c2 c2-c3 c3-t1 s<t1 s-c4 c4-c5 c5-c6 c6-h h-j c4-e e-t2 c5-a1 c2#v1 c3-q1' },
-  { nombre: 'La encrucijada', capturas: 'c1 c4 c6', grandes: ['c1', 'c4'], enlaces: 'i-c1 c1-c2 c2-e e-t1 c1-s c1-c3 c3-c4 c4-c6 c6-t2 c3<t2 c4-c5 c5-h h-j c2-a1 s#v1 c4-q1' },
-  { nombre: 'Doble bucle', capturas: 'c1 c4 c5', grandes: ['c3'], enlaces: 'i-c1 c1-c2 c2-c3 c1-s s=c3 c3-c4 c4-c5 c5-t1 c3<t1 c5-c6 c6-h h-j c2-e e-t2 c4-a1 s#v1 c2-q1' },
-  { nombre: 'La espiral', capturas: 'c1 c3 c5', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-s c3-c4 c4-e e-t1 c2<t1 c4-c5 c5-c6 c6-h h-j c5-a1 s-t2 s#v1 c3-q1' },
-  { nombre: 'Las tres ramas', capturas: 'c1 c3 c6', grandes: ['c4'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c2-s s=c4 c4-c5 c4-e e-t1 c5-c6 c6-h h-j c5-t2 c3-a1 s#v1 c6-q1' },
-  { nombre: 'El anillo', capturas: 'c1 c3 c5', grandes: ['c1', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c3-c4 c4-c5 c1<c5 c5-c6 c6-h h-j c3-e e-t1 c4-s c2-a1 c6-t2 s#v1 c3-q1' },
-  { nombre: 'El patio partido', capturas: 'c1 c3 c4', grandes: ['c2', 'c5'], enlaces: 'i-c1 c1-c2 c2-c3 c2-c4 c3-c5 c4=c5 c5-c6 c6-h h-j c5-e e-t1 c3-s c4-t2 c1-a1 s#v1 c4-q1' }
+  { nombre: 'El gran bucle', enlaces: 'i-c1 c1-z1 z1-s z1-z2 z2-e e-t1 z1<t1 z2-z3 z3-h h-j z3-t2 z2-a1 s#v1 c1-q1 s-g1 z2%k1' },
+  { nombre: 'Dos caminos', enlaces: 'i-c1 c1-z1 c1-s s=z1 z1-z2 z2-e e-t1 z2-z3 z3-h h-j z3-t2 z2-a1 s#v1 z1-q1 z3-g1 s%k1' },
+  { nombre: 'El mercado', enlaces: 'i-c1 c1-s s-z1 z1-t1 s<t1 s-z2 z2-z3 z3-h h-j z2-e e-t2 z3-a1 c1#v1 z1-q1 e-g1 z2%k1' },
+  { nombre: 'La encrucijada', enlaces: 'i-c1 c1-z1 z1-z2 z1-s z2-e e-t1 z2-t2 c1<s z2-z3 z3-h h-j z3-a1 s#v1 c1-q1 t2-g1 z3%k1' },
+  { nombre: 'La espiral', enlaces: 'i-c1 c1-z1 z1-s z1-z2 z2-e e-t1 s<t1 z2-z3 z3-h h-j z3-a1 s-t2 s#v1 z2-q1 a1-g1 z3%k1' },
+  { nombre: 'Las tres ramas', enlaces: 'i-c1 c1-z1 z1-z2 c1-s s-t2 z2-e e-t1 z2-z3 z3-h h-j z1<t2 z3-a1 s#v1 z3-q1 z2-g1 z1%k1' },
+  { nombre: 'El camino largo', enlaces: 'i-c1 c1-z1 z1-q1 q1-z2 z2-s z2-e e-t1 s-z3 z3-h h-j z3-a1 z1-t2 s#v1 t2-g1 z2%k1' }
 ];
-const TIPO = n => ({ i: 'inicio', c: 'combate', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta', q: 'encuentro' })[n[0]];
+const TIPO = n => ({ i: 'inicio', c: 'combate', z: 'zona', k: 'guarida', g: 'guardian', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta', q: 'encuentro' })[n[0]];
 
 function azar(semilla) {
   let s = semilla >>> 0;
@@ -42,26 +44,26 @@ function azar(semilla) {
 
 // --- Plantillas: espejos y puertas posibles
 function variante(p, giro) {
-  let f = p.filas.map(l => [...l]);
+  let f = p.filas.map(l => [...l]), alt = p.alturas?.length ? f.map((l, j) => l.map((_, i) => p.alturas[j]?.[i] ?? '0')) : null;
   if (giro & 1) f = f.map(l => l.slice().reverse());
-  if (giro & 2) f = f[0].map((_, i) => f.map(l => l[i]));
+  if (giro & 2) { const vuelta = m => m[0].map((_, i) => m.map(l => l[i])); f = vuelta(f); if (alt) alt = vuelta(alt); }
   // Lo alto va al fondo para no tapar al jugador: una columna alta en la mitad delantera pasa a ser rota.
   const h = f.length, w = f[0].length;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((f[j][i] === 'O' || f[j][i] === 'a') && i > w / 2 - 1 && j > h / 2 - 1) f[j][i] = 'o';
-  const suelo = (i, j) => j >= 0 && j < h && i >= 0 && i < w && f[j][i] !== '.', limpio = (i, j) => suelo(i, j) && f[j][i] === '#';
+  if (!p.alturas) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((f[j][i] === 'O' || f[j][i] === 'a') && i > w / 2 - 1 && j > h / 2 - 1) f[j][i] = 'o';
+  const suelo = (i, j) => j >= 0 && j < h && i >= 0 && i < w && f[j][i] !== '.', limpio = (i, j) => suelo(i, j) && f[j][i] === '#', firme = (i, j) => suelo(i, j) && !(p.alturas && (VACIO + AGUA).includes(f[j][i])) && !+(alt?.[j][i] ?? 0);
   const puertas = [];
   for (const lado in LADOS) {
     const [dx, dz] = LADOS[lado], [ux, uz] = dx ? [0, 1] : [1, 0];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       let ok = true;
-      for (let k = -1; k <= 1 && ok; k++) { const a = i + ux * k, b = j + uz * k; ok = suelo(a, b) && !suelo(a + dx, b + dz); }
+      for (let k = -1; k <= 1 && ok; k++) { const a = i + ux * k, b = j + uz * k; ok = firme(a, b) && !suelo(a + dx, b + dz); }
       if (!ok || !limpio(i, j) || !limpio(i - dx, j - dz)) continue;
       // la salida debe quedar en el borde de la caja de la sala; si no, el pasillo la rozaría
       if ((dx < 0 && i) || (dx > 0 && i < w - 1) || (dz < 0 && j) || (dz > 0 && j < h - 1)) continue;
       puertas.push({ lado, i, j });
     }
   }
-  return { nombre: p.nombre, filas: f.map(l => l.join('')), w, h, puertas };
+  return { nombre: p.nombre, filas: f.map(l => l.join('')), alturas: p.alturas && (alt ?? []).map(l => l.join('')), w, h, puertas };
 }
 
 // --- Colocación sobre la rejilla de losetas
@@ -123,12 +125,13 @@ function caminar(plano, a, b, max = 18) {
   return null;
 }
 
-function intentar(R, flujo, barreras, secretos) {
-  const E = flujo.enlaces.split(' ').map(t => { const m = t.match(/^(\w+)([-=<#])(\w+)$/); return { a: m[1], b: m[3], cierre: '=<'.includes(m[2]), atajo: m[2] === '<' ? m[3] : null, ...(m[2] === '#' ? { barrera: 'cerradura' } : {}) }; });
+// guardian: si esta planta lleva esa sala. guarida: qué cierra la de los bandidos, o '' si no hay
+function intentar(R, flujo, barreras, secretos, guardian, guarida) {
+  const E = flujo.enlaces.split(' ').filter(t => (guardian || !t.includes('g1')) && (guarida || !t.includes('k1'))).map(t => { const m = t.match(/^(\w+)([-=<#%])(\w+)$/); return { a: m[1], b: m[3], cierre: '=<'.includes(m[2]), atajo: m[2] === '<' ? m[3] : null, ...(m[2] === '#' ? { barrera: 'cerradura' } : m[2] === '%' ? { barrera: guarida } : {}) }; });
   const nodos = [...new Set(E.flatMap(e => [e.a, e.b]))], grado = n => E.filter(e => e.a === n || e.b === n).length;
   // 3. plantilla para cada nodo, sin repetir
-  const mazo = {}, saca = k => { if (!mazo[k]?.length) mazo[k] = R.baraja(PLANTILLAS[k]); return mazo[k].pop(); };
-  const V = {}; for (const n of nodos) { const p = saca(flujo.grandes.includes(n) ? 'plaza' : TIPO(n)); V[n] = [0, 1, 2, 3].map(g => variante(p, g)).filter(v => new Set(v.puertas.map(q => q.lado)).size >= Math.min(2, grado(n))); if (!V[n].length) return null; }
+  const mazo = {}, saca = k => { if (!mazo[k]?.length) mazo[k] = R.baraja(CAJON[k]); return mazo[k].pop(); };
+  const V = {}; for (const n of nodos) { const p = saca(TIPO(n)); V[n] = (p.alturas ? [0, 2] : [0, 1, 2, 3]).map(g => variante(p, g)).filter(v => new Set(v.puertas.map(q => q.lado)).size >= Math.min(2, grado(n))); if (!V[n].length) return null; }
   // 4. orden: el bucle más largo primero, luego los otros bucles y al final las ramas
   const arbol = E.filter(e => !e.cierre), camino = (a, b) => { const pa = { [a]: null }, q = [a]; while (q.length) { const n = q.shift(); if (n === b) break; for (const e of arbol) for (const [x, y] of [[e.a, e.b], [e.b, e.a]]) if (x === n && !(y in pa)) { pa[y] = n; q.push(y); } } const L = []; for (let n = b; n; n = pa[n]) L.unshift(n); return L; };
   const bucles = E.filter(e => e.cierre).map(e => ({ e, L: camino(e.a, e.b) })).sort((x, y) => y.L.length - x.L.length);
@@ -158,7 +161,7 @@ function intentar(R, flujo, barreras, secretos) {
   // Solo detrás de un muro del fondo, que es donde se puede ver la grieta.
   secretos.forEach((prob, k) => {
     if (R() >= prob) return; const x = k ? `x${k + 1}` : 'x', con = n => !enl.some(e => e.secreto && e.a === n);
-    const fin = nodos.filter(n => grado(n) === 1 && con(n) && !'ijvx'.includes(n[0])), otras = nodos.filter(n => !fin.includes(n) && con(n) && !'ijvx'.includes(n[0]));
+    const fin = nodos.filter(n => grado(n) === 1 && con(n) && !'ijvxgk'.includes(n[0])), otras = nodos.filter(n => !fin.includes(n) && con(n) && !'ijvxgk'.includes(n[0]));
     for (const n of R() < .8 ? [...R.baraja(fin), ...R.baraja(otras)] : R.baraja([...fin, ...otras])) {
       const C = R.baraja(PLANTILLAS.secreta).flatMap(p => candidatos(R, plano, S[n], variante(p, 0), { cortos: true, lados: ['x-', 'z-'] })); if (!C.length) continue;
       const { n: c, p, q, L } = R.uno(C); S[n].usadas.push(p); c.usadas.push(q); poner(x, c); plano.paso(L); enl.push({ a: n, b: x, de: n, a2: x, p, q, L, secreto: true }); nodos.push(x); break;
@@ -166,7 +169,7 @@ function intentar(R, flujo, barreras, secretos) {
   });
   // Atajos cerrados: cada uno une dos salas que por el camino normal quedan lejos y lleva una barrera (rocas, zarzas, sello...). Son un extra: si no caben, el piso vale igual
   const dist = { i: 0 }, cola = ['i']; while (cola.length) { const n = cola.shift(); for (const e of E) if (!e.atajo && !e.barrera) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && dist[b] === undefined) { dist[b] = dist[n] + 1; cola.push(b); } }
-  const P = nodos.filter(n => !'ijhxv'.includes(n[0])), pares = P.flatMap(a => P.filter(b => dist[b] - dist[a] >= 2 && !E.some(e => e.a === a && e.b === b || e.a === b && e.b === a)).map(b => [a, b])).sort((x, y) => (dist[y[1]] - dist[y[0]]) - (dist[x[1]] - dist[x[0]]));
+  const P = nodos.filter(n => !'ijhxvgk'.includes(n[0])), pares = P.flatMap(a => P.filter(b => dist[b] - dist[a] >= 2 && !E.some(e => e.a === a && e.b === b || e.a === b && e.b === a)).map(b => [a, b])).sort((x, y) => (dist[y[1]] - dist[y[0]]) - (dist[x[1]] - dist[x[0]]));
   let puestas = 0; const con = new Set();
   for (const [a, b] of pares) {
     if (puestas >= barreras.length) break; if (con.has(a) || con.has(b)) continue;
@@ -180,23 +183,21 @@ export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k
 
 // cuantos(k): salvajes de una sala de captura a la altura k del piso. criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
-// salvajes: cuántas salas de captura tiene el piso, contando la primera; de 1 a 3.
+// guardian: si hay sala de guardián. guarida: la barrera que cierra la guarida de los bandidos ('cerradura', 'rocas'...), o '' si no hay.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], salvajes = 3 } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], cuantos = () => 2, barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
-  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos); }
+  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos, guardian, guarida); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
-  const [t1, t2 = t1] = R.baraja(temas);
-  // La primera de la lista es la primera sala, que nunca cambia. Se sortean aparte para que el resto del piso salga igual
-  const [primera, ...demas] = F.capturas.split(' '), capturas = [primera, ...azar(semilla ^ 0x2c1b3c6d).baraja(demas).slice(0, Math.max(0, salvajes - 1))];
+  const azarosos = R.baraja(temas), [t1, t2 = t1] = enOrden ? temas : azarosos; // se baraja siempre, para que el resto del piso salga igual
   const salas = nodos.map(n => {
     const c = S[n], ci = (c.w - 1) >> 1, cj = (c.h - 1) >> 1, [x, z] = mundo(c.i + ci, c.j + cj), props = [];
-    c.v.filas.forEach((l, j) => [...l].forEach((ch, i) => { if (ch !== '#' && ch !== '.') props.push({ t: ch, x: (i - ci) * T, z: (j - cj) * T }); }));
+    c.v.filas.forEach((l, j) => [...l].forEach((ch, i) => { if (c.v.alturas ? 'Ooafjrs'.includes(ch) : ch !== '#' && ch !== '.') props.push({ t: ch, x: (i - ci) * T, z: (j - cj) * T }); }));
     c.ci = ci; c.cj = cj;
-    return { id: n, tipo: TIPO(n) !== 'combate' ? TIPO(n) : capturas.includes(n) ? 'captura' : 'entrenador', nombre: c.v.nombre, x, z, ci, cj, w: c.w, h: c.h, filas: c.v.filas.map(l => l.replace(/[^.]/g, '#')), props, puertas: [], semilla: 100 + R.i(9000), grande: F.grandes.includes(n) };
+    return { id: n, tipo: TIPO(n) === 'combate' ? 'captura' : TIPO(n), nombre: c.v.nombre, x, z, ci, cj, w: c.w, h: c.h, ...(c.v.alturas ? { mapa: c.v.filas, alturas: c.v.alturas } : {}), filas: c.v.filas.map(l => [...l].map(q => q === '.' || c.v.alturas && (VACIO + AGUA).includes(q) ? '.' : '#').join('')), props, puertas: [], semilla: 100 + R.i(9000), grande: TIPO(n) === 'zona' };
   });
   const de = Object.fromEntries(salas.map(s => [s.id, s]));
   const enlaces = enl.map((e, k) => {
@@ -208,15 +209,16 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
   });
   // distancia a la entrada, sin contar secretos ni atajos cerrados
   const q = ['i']; de.i.prof = 0; let orden = 0; while (q.length) { const n = q.shift(); de[n].orden = orden++; for (const e of enlaces) if (!e.secreto && !e.atajo && !e.barrera) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; q.push(b); } }
-  for (const e of enlaces) if ((e.secreto || e.barrera === 'cerradura') && de[e.b].prof === undefined) { de[e.b].prof = de[e.a].prof + 1; de[e.b].orden = orden++; }
+  for (const e of enlaces) if ((e.secreto || e.barrera) && de[e.b].prof === undefined) { de[e.b].prof = de[e.a].prof + 1; de[e.b].orden = orden++; }
   const lejos = de.j.prof;
   for (const s of salas) s.tema = s.tipo === 'jefe' ? temaJefe : s.prof > lejos / 2 ? t2 : t1;
   for (const e of enlaces) e.tema = de[e.a].tipo === 'jefe' ? de[e.b].tema : de[e.a].tema;
+  if (temaInicio) de.i.tema = temaInicio;
   // bichos salvajes: tantos por sala como diga cuantos(k), con k de 0 (entrada) a 1 (jefe), y distintos. En la primera, uno de cada lista de 'primeras'; en las demás, por peso.
   if (criaturas.length) {
     // cada hueco es un sorteo aparte: la probabilidad es la del peso, sin repetir dentro de la misma sala
     const saca = (L, no) => { const M = L.filter(c => !no.includes(c)); return M.length ? sortea(M, pesos, R) : null; };
-    for (const s of salas.filter(s => s.tipo === 'captura').sort((a, b) => a.orden - b.orden)) {
+    for (const s of salas.filter(s => s.tipo === 'captura' || s.mapa?.some(l => l.includes('h'))).sort((a, b) => a.orden - b.orden)) {
       s.criaturas = []; for (const L of s.prof === 1 ? primeras : []) { const c = saca(L, s.criaturas); if (c) s.criaturas.push(c); }
       const n = s.prof === 1 ? 2 : cuantos(s.prof / lejos); while (s.criaturas.length < n) s.criaturas.push(saca(criaturas, s.criaturas) ?? criaturas[0]);
     }
