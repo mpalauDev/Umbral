@@ -26,3 +26,12 @@
 @media(max-width:760px){.modal.tal .in{padding:12px}.rms{grid-template-columns:1fr;gap:14px}.tal .nt{display:none}.tal header{gap:10px;margin-bottom:10px}.tal h2{font-size:26px}.tal .tb button{padding:4px 10px}.tal footer{position:sticky;bottom:-12px;grid-template-columns:minmax(0,1fr) auto;margin:12px -12px -12px}.tal footer>div{grid-column:1/-1}.tal footer .go{font-size:20px;white-space:normal}}
 @media(max-height:620px){.tal .nt{display:none}.tal header{margin-bottom:8px}.tn{min-height:52px;padding:5px 10px}.tal footer{min-height:0;padding:8px 12px;margin-top:9px;position:sticky;bottom:-18px}}
 @media(prefers-reduced-motion:reduce){.tn.nuevo{animation:none}}
+
+/* Selección de entrenador: accesible directamente desde el Refugio. */
+.htrainer{position:absolute;right:14px;top:64px;display:flex;align-items:center;gap:12px;padding:8px 14px;min-height:54px;pointer-events:auto;background:#1e1229ee;box-shadow:inset 0 -3px 0 #65dfc5;text-align:left;color:#f5eafa;z-index:2}
+.htrainer:hover{background:#3a2850}
+.htrainer span{display:grid;gap:2px}.htrainer b{font-size:23px;font-weight:400;line-height:1}.htrainer small{font-size:18px;color:#a6e2d3}
+.hpersonajes .ls button{min-height:52px}.hpersonajes .ls .on{box-shadow:inset 5px 0 0 #65dfc5}.hpersonajes .tx{color:#f2e7fb;min-height:70px}
+.hsecondary{min-height:36px;margin-top:8px;padding:4px 8px;background:#30213f;color:#cbb6df;font-size:19px}.hsecondary:hover{background:#4b3560}
+@media(max-width:760px){.htrainer{right:12px;top:62px;padding:6px 9px;min-height:44px;gap:5px}.htrainer b{font-size:20px}.htrainer small{font-size:16px}.hpersonajes .ls button{min-height:42px}.hpersonajes .tx{min-height:0}.hpersonajes{height:56vh}.hsecondary{min-height:32px;margin-top:4px}}
+@media(max-height:560px) and (min-width:761px){.hpersonajes .ls button{min-height:36px;padding:3px 9px}.hpersonajes .tx{min-height:0}.hsecondary{min-height:28px;margin-top:4px}}
