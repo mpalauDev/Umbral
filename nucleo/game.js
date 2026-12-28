@@ -119,7 +119,7 @@ class Game {
   mk(id, nivel, { marca, ...ex } = {}) { const c = this.M.crear(id, nivel, { ataques: this.prog.ataques(id, nivel), habilidad: this.prog.habilidadDeSerie(id), ...ex }); nombra(this.D, c); return ponMarca(this.D.marcas, c, marca); }
   // planta: en cuál empieza. Más abajo de la primera, el equipo baja con el nivel, las reliquias y las mechas de quien ha llegado andando (piso.bajada en partida.json)
   async newRun(sts = this.D.reparto.porDefecto, planta = 0) {
-    this.cierraAMedias(); const nombres = await this.pideNombres(!!this.meta.dos && sts.length > 1 ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
+    this.cierraAMedias(); const nombres = (this.meta.nombres || []).slice(0, this.meta.dos && sts.length > 1 ? 2 : 1), B = this.D.piso.bajada, salto = Math.min(planta, B.tope), ventaja = salto * B.nivelPorPlanta;
     const b = this.meta.buy, K = this.D.captura; this.run = null; const ayuda = this.punteria(); actualizaEntrenadores(this.meta); const entrenador = this.meta.entrenador; wear(this, this.meta.skin || entrenador); this.run = { entrenador, skin: this.meta.skin || entrenador, i: 0, wins: 0, vencidos: 0, bolas: deSalida(this.D.bolas, K, ayuda.salida + (planta ? B.bolas : 0)), llaves: this.D.piso.llaves.salida + (b.includes('llave_inicial') ? 1 : 0) + pasiva(entrenador, 'llaves'), pod: {}, ventaja, desde: planta, atajos: 0, secretos: 0, seg: 0, rel: [], mods: {}, ceniza: 0, ent: {}, first: true, dos: !!this.meta.dos && sts.length > 1, salida: { mejoras: 1 + Math.ceil(salto * B.mejoras), reliquias: (b.includes('reliquia_inicial') ? 1 : 0) + Math.ceil(salto * B.reliquias), mechas: (b.includes('mecha_inicial') ? 1 : 0) + Math.ceil(salto * B.mechas) }, seed: (Math.random() * 1e9) | 0, caught: 0, planta, jefes: [], esp: {}, car: {}, nat: {}, tw: 0, sombra: Math.min(this.meta.sombra || 0, this.meta.sombras || 0), augurio: '', lances: [], huevos: [], nombres, cuenta: this.cuenta(), reroll: b.includes('volver_a_elegir') }; this.rnd = rng(this.run.seed);
     this.run.sts = sts; this.ponMejoras(); this.menu.empezar();
     this.team = sts.map((id, j) => { const c = this.mio(ventaja ? this.cabe(id) ? this.formaAqui(id, 1 + ventaja) : this.prog.forma(id, 1 + ventaja) : id, 1 + ventaja); if (this.run.dos) c.j = j; return c; }); this.active = 0; this.luzFarol(); this.abreMejoras();
@@ -152,9 +152,10 @@ class Game {
   // Planta en la que estás (roguelike/plantas.json)
   get planta() { return this.D.plantas[this.run?.planta || 0]; }
   level() { return 1 + (this.run.ventaja || 0) + this.run.wins * this.D.partidaDemo.nivelPorCombate; }
-  // Cada partida empieza poniendo nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir
+  // Antes de bajar se pone nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir. Devuelve false si se echa atrás
   async pideNombres(n) {
-    const L = []; for (let j = 0; j < n; j++) L.push(await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton: 'Bajar' })); this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return L;
+    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton: 'Bajar', volver: 'Aún no, volver al Refugio' }); if (!t) return false; L.push(t); }
+    this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return true;
   }
   // Toda criatura capturada que se queda en el equipo recibe un nombre
   async bautiza(c) { const q = this.D.criaturas[c.id]; c.mote = await this.ui.nombra({ titulo: `${deQuien(c, 1)}Ponle nombre`, texto: `Es ${q.nombre} y ya va contigo. ¿Cómo se llamará?`, dibujo: this.ui.dibujo(c.id), boton: 'Ponerle este nombre' }); nombra(this.D, c); }
