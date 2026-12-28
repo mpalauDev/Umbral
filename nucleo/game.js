@@ -36,6 +36,7 @@ import { Crecer } from '../roguelike/crecer.js';
 import { Farol } from '../roguelike/farol.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
+import { Discos } from '../roguelike/discos.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
 import { estado } from '../roguelike/talentos.js';
@@ -295,6 +296,7 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Crecer)
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Farol));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Entrenador));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Encuentros));
+Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Discos));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });
