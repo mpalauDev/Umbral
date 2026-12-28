@@ -1,3 +1,7 @@
+UMBRAL · Rivales nítidos
+
+Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
+
 UMBRAL · Cartas
 
 Cuando eliges entre varias opciones, ahora son cartas de verdad: se inclinan hacia donde pasas el ratón, el dibujo se despega del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen. Vale para reliquias, mechas, mejoras, augurios, criaturas y evoluciones.
