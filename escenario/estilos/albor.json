@@ -24,7 +24,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["casas", "vallas", "flores", "cartel"]
+   "adornos": ["casas", "casas", "casas", "puesto", "cobijo", "huerto", "lenera", "fuente", "molino", "vallas", "flores", "cartel", "sacos", "cesta", "calabazas", "macetas", "farolillos", "juguete", "gallardete", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
   },
   "bosque": {
    "nombre": "El Bosque",
@@ -46,7 +46,7 @@
    "motas": "planta",
    "calderos": false,
    "telas": false,
-   "adornos": ["tocones", "flores", "cartel"]
+   "adornos": ["tronco_hueco", "nidal", "cobijo", "lenera", "santuario", "tocones", "flores", "cartel", "setas", "helechos", "tronco_caido", "piedras", "hitos", "fogata", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
   },
   "laboratorio": {
    "nombre": "El Laboratorio",
@@ -68,7 +68,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["consolas", "libreria", "pizarra"]
+   "adornos": ["consolas", "libreria", "pizarra", "incubadoras", "libros", "macetas", "cables", "huellas", "plumas"]
   },
   "costa": {
    "nombre": "La Playa",
@@ -90,7 +90,7 @@
    "motas": "agua",
    "calderos": false,
    "telas": false,
-   "adornos": ["barca", "conchas", "vallas"]
+   "adornos": ["barca", "redes", "faro", "puesto", "cobijo", "conchas", "vallas", "corales", "algas", "boya", "piedras", "huellas", "nido", "plumas", "charcos", "juguete"]
   },
   "mirador": {
    "nombre": "El Mirador",
@@ -112,7 +112,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["vallas", "flores", "cartel"]
+   "adornos": ["santuario", "molino", "estandartes", "nidal", "cobijo", "vallas", "flores", "cartel", "hitos", "gallardete", "farolillos", "piedras", "helechos", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
   }
  }
 }

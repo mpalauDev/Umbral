@@ -4,13 +4,13 @@
   "nota": "planta: el id de plantas.json donde espera. tipo: el de su equipo, que se saca de las criaturas de la planta. criaturas (opcional): su equipo exacto; el último es el as y sale el último. equipo: cuántas lleva. medalla: la que entrega. don: la habilidad de dones.json que desbloquea la primera vez. Nombre y frases, en entrenadores/fichas.json.",
   "lista": [
    {"id": "lider_1", "planta": "planta_1", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Berrocal", "icono": "roca", "color": "#c8a878"}, "don": "rompemuros"},
-   {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 3, "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "zancada"},
-   {"id": "lider_3", "planta": "gimnasio_3", "tipo": "electrico", "equipo": 3, "medalla": {"nombre": "Medalla Filamento", "icono": "electrico", "color": "#ffd93a"}, "don": "vista_de_cueva"},
+   {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 3, "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "tabla"},
+   {"id": "lider_3", "planta": "gimnasio_3", "tipo": "electrico", "equipo": 3, "medalla": {"nombre": "Medalla Filamento", "icono": "electrico", "color": "#ffd93a"}, "don": "gancho"},
    {"id": "lider_4", "planta": "gimnasio_4", "tipo": "planta", "equipo": 4, "medalla": {"nombre": "Medalla Hinojo", "icono": "planta", "color": "#7ad85a"}, "don": "quemazarzas"},
    {"id": "lider_5", "planta": "gimnasio_5", "tipo": "veneno", "equipo": 4, "medalla": {"nombre": "Medalla Ponzoña", "icono": "veneno", "color": "#c070e0"}, "don": "manojo"},
    {"id": "lider_6", "planta": "gimnasio_6", "tipo": "psiquico", "equipo": 4, "medalla": {"nombre": "Medalla Duermevela", "icono": "psiquico", "color": "#ff7ab0"}, "don": "voz_de_luz"},
    {"id": "lider_7", "planta": "gimnasio_7", "tipo": "fuego", "equipo": 5, "medalla": {"nombre": "Medalla Yesca", "icono": "fuego", "color": "#ff8a3c"}, "don": "buen_fuego"},
-   {"id": "lider_8", "planta": "gimnasio_8", "tipo": "tierra", "equipo": 5, "medalla": {"nombre": "Medalla Barbecho", "icono": "tierra", "color": "#e0b060"}, "don": "cosecha"}
+   {"id": "lider_8", "planta": "gimnasio_8", "tipo": "tierra", "equipo": 5, "medalla": {"nombre": "Medalla Barbecho", "icono": "tierra", "color": "#e0b060"}, "don": "trepar"}
   ],
   "normal": {"multVida": 0.75, "multAtaque": 0.9, "nivelExtra": 0, "ivsPerfectos": 1},
   "as": {"multVida": 1.5, "multAtaque": 1.05, "nivelExtra": 1, "ivsPerfectos": 3}
@@ -25,8 +25,7 @@
   "equipo": 2, "multVida": 0.6, "multAtaque": 0.8
  },
  "salvajes": {
-  "nota": "Salas de hierba alta por planta: siempre dos en la primera; en las demás, una o dos (dos: probabilidad de que sean dos). suerte: se sortea en cada sala por peso. raras: solo entran criaturas raras en el primer hueco. marcada: además lleva marca segura.",
-  "dos": 0.6,
+  "nota": "Hierba alta: hay una sala al empezar cada planta y matas dentro de algunas zonas. suerte: se sortea en cada sala por peso. raras: solo entran criaturas raras en el primer hueco. marcada: además lleva marca segura.",
   "suerte": [
    {"id": "normal", "peso": 70},
    {"id": "rara", "peso": 23, "raras": true, "titulo": "¡Rastro raro!", "color": "#58b4f8"},

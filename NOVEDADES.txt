@@ -1,12 +1,40 @@
 UMBRAL · Árbol de habilidades
 
-La Fragua es ahora un árbol de habilidades con 69 para aprender, en tres ramas que se bifurcan y se vuelven a cruzar: Brasa para pegar, Coraza para aguantar y Senda para llegar más lejos. Empiezas por arriba y eliges por dónde sigues.
+La Fragua es ahora un árbol de habilidades con 71 para aprender, en tres ramas que se bifurcan y se vuelven a cruzar: Brasa para pegar, Coraza para aguantar y Senda para llegar más lejos. Empiezas por arriba y eliges por dónde sigues.
 
 Hay habilidades que cambian el combate: quemar al golpear, crecer con cada rival derrotado, robar vida, devolver el daño, aguantar un golpe mortal, actuar antes o bajar el ataque del rival al salir. Otras cambian la partida: más bolas, llaves y ceniza al empezar, tiendas más baratas, el mapa a la vista, rastros raros más frecuentes o un inicial con más nivel.
 
 Cada rama acaba en tres cimas y solo puedes llevar una. Reiniciar el árbol devuelve toda la ceniza, así que puedes probar otra combinación cuando quieras.
 
 Se acabaron los faroles. Las mejoras que tenían están dentro del árbol, y las que ya habías comprado siguen siendo tuyas. Tu personaje lleva ahora una bola en la vara.
+
+
+UMBRAL · Zonas, corazones y guaridas
+
+Cada planta tiene ahora tres zonas grandes que se recorren: fuego que da vueltas, pinchos, losas que se caen, plataformas, bloques que se empujan, pebeteros que se prenden en orden y sitios altos. Las rejas se abren al resolver la zona, no peleando.
+
+Tu personaje tiene cinco corazones para toda la partida. Una trampa o una caída te quita uno y te devuelve al último sitio seguro. Se recuperan en la hoguera, en la tienda y al bajar de planta. Si te quedas sin ninguno, se acaba.
+
+Teclas nuevas: E esquiva y salta huecos, Mayús va despacio. En el móvil hay un botón de esquiva, y se va despacio con el dedo cerca del personaje.
+
+Hay rivales dormidos y guardias que hacen la ronda. Puedes pasar sin que te vean, o atacarles por sorpresa y empezar con ventaja. Si los evitas, no ganas nada.
+
+Los gimnasios enseñan habilidades para llegar a más sitios: cruzar el agua, gancho y trepar. En el segundo mundo, remontar cascadas y bucear. Lo que ya habías aprendido no se pierde.
+
+En algunas plantas duerme un guardián: lo peleas tú, sin criaturas. Esquiva, y dale cuando se canse. Y hay guaridas de bandidos, tras una llave o un paso cerrado, con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.
+
+
+UMBRAL · Rivales nítidos
+
+Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
+
+UMBRAL · Golpes que tumban
+
+Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
+UMBRAL · Vasijas
+
+Todas las salas tienen vasijas, cajas y barriles que se rompen de un golpe. Además de ceniza, algunos guardan una poción, una bola u otro objeto, que salta de entre los trozos y vuela hasta ti.
 
 
 UMBRAL · Discos
@@ -43,6 +71,11 @@ Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada po
 Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
 
 
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
 
 
 UMBRAL · Cofres

@@ -22,7 +22,7 @@ const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className
 const css = c => '#' + c.toString(16).padStart(6, '0');
 const coarse = () => matchMedia('(pointer:coarse)').matches;
 
-/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. */
+/** Monta la presala y espera a que se cruce la puerta. Devuelve los ids elegidos: uno, o uno por jugador si sois dos. Si se sale al título, null. */
 export async function enterHub(g) {
   const m = g.meta, own = id => abierta(g.D, m, id);
   m.skins ||= []; const nuevos = actualizaEntrenadores(m); if (!m.skin || !skinOwned(m, m.skin)) m.skin = m.entrenador; m.starters = elegidas(g.D, m, m.dos ? 2 : 1); if (m.starters.length < 2) m.dos = false; g.save();
@@ -141,6 +141,7 @@ export async function enterHub(g) {
   let cam = null, walkTo = null, idle = [...TRAINER_SKINS, ...SKINS].map(s => s.id), it = 0;
   const kill = () => { pal?.dispose(); pal = null; };
   room.off = () => { removeEventListener('keydown', onKey, true); delete g.swipe; act.textContent = actT; root.remove(); card.remove(); document.body.classList.remove('hub'); rf.visible = false; h.material.uniforms.uFlash.value = 0; g.heroCast = 0; for (const q of room.peds) if (q.a) { q.a.dispose(); q.a = null; } room.off = null; kill(); };
+  room.alTitulo = () => { show(null); room.off(); done(null); };
   room.tick = dt => {
     if (!room.off) return; const T = g.time;
     for (const q of room.peds) { const a = q.a, d = h.position.clone().sub(a.pos); if (g.mode === 'explore' && Math.abs(d.dot(RIGHT)) > .5) a.face(d.dot(RIGHT)); if (g.mode !== 'trans') { q.hop = damp(q.hop || 0, near?.q === q ? 1 : 0, 9, dt); a.y = .5 + Math.abs(Math.sin(T * 6.5)) * .16 * q.hop; } const ok = own(q.id); a.tint = ok ? [1, 1, 1] : [.22, .18, .32]; a.lit = ok ? .7 : 0; a.update(dt); const u = q.ring.material.uniforms.uFlash; u.value = damp(u.value, near?.q === q ? .35 + .2 * Math.sin(T * 6) : 0, 8, dt); }
