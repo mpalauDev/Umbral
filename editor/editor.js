@@ -5,7 +5,7 @@ import { aFichas, deFichas } from '../contenido/bestiario.js';
 import { Catalogos, revisa as revisaPaquete, POR_DEFECTO } from '../contenido/cargador.js';
 import { proyecta } from '../contenido/proyeccion.js';
 import { capturaDe } from '../motor/captura.js';
-import { idZona, pesoComun, pesosDe } from '../roguelike/zonas.js';
+import { idZona, avanceDe, pesosComunes, pesosDe, cifrasDe } from '../roguelike/zonas.js';
 import { guarda, cambiados, descarga, conMods, guardaMod, paraDescargar } from './guardar.js';
 import { diferencia } from '../contenido/cambios.js';
 import { borraZip } from '../contenido/mods-origen.js';
@@ -22,7 +22,7 @@ export async function montaEditor(raiz, { paquete = POR_DEFECTO, especie = null,
   const C = new Catalogos({ reglas: ajustes }), ref = (await C.detecta()).find(p => p.id === paquete), P = ref && await C.abre(ref); if (!P?.manifest) throw new Error(`No se puede abrir el catálogo "${paquete}"`);
   // En el juego base no se escribe nunca: lo que se edita va a un mod (ver conMods en guardar.js)
   if (P.id === POR_DEFECTO) await conMods(P, { ...ajustes, progreso }); const X = P.mod, SITIO = !X ? '' : X.donde === 'navegador' ? 'tu mod «Mis fichas», en este navegador' : `mods/${X.nombre}`;
-  const CARPETA = `paquetes/${P.id}/`, basico = P.manifest.basic_move, ZONAS = plantas.lista.map((p, i) => ({ planta: p, id: idZona(p, i), nombre: p.nombre })); registraTipos(proyecta(P).tipos);
+  const CARPETA = `paquetes/${P.id}/`, basico = P.manifest.basic_move, ZONAS = plantas.lista.map((p, i) => ({ planta: p, id: idZona(p, i), nombre: p.nombre, avance: avanceDe(plantas.lista, i) })); registraTipos(proyecta(P).tipos);
   let B, M, ataques, dibujo, sucio = false, guardado = false, fotos = {};
   const D = { habilidades: Object.fromEntries(P.tablas.abilities.map(a => [a.id, { nombre: a.name }])), objetos: (P.tablas.items ?? []).filter(o => o.evolves).map(o => ({ id: o.id, nombre: o.name })) };
   function carga() {
@@ -76,17 +76,17 @@ export async function montaEditor(raiz, { paquete = POR_DEFECTO, especie = null,
     captura(b) {
       if (b.rareza === 'jefe') return '<p>Los jefes no salen salvajes ni se capturan.</p>'; const comun = capturaDe({ rareza: b.rareza }, ajustes.captura);
       return `<h3>Probabilidad de captura</h3><p>En porcentaje. Lo que dejes vacío usa el valor de su rareza. Con la vida entera no se puede capturar.</p><div class="f-rej"><label>Con casi toda la vida${nv('captura.base', b.captura.base, comun.base, 0, 100)}</label><label>Con casi nada de vida<span id="f-baja">${nv('captura.baja', b.captura.baja, '', 0, 100)}</span></label><label>Farol tras vencerla${nv('captura.ultima', b.captura.ultima, comun.ultima, 0, 100)}</label></div><p id="f-cap"></p>
-      <h3>Dónde sale</h3><p>El peso compara unos bichos con otros: con peso 6 sale el doble que con peso 3, y con 0 no sale. Si lo dejas vacío, usa el de su rareza. Solo se cruza así en las salas de captura.</p>
+      <h3>Dónde sale</h3><p>El peso compara unos bichos con otros: con peso 6 sale el doble que con peso 3, y con 0 no sale. Si lo dejas vacío, usa el de su rareza en las zonas que le tocan por su total de estadísticas, y 0 en las demás. Solo se cruza así en las salas de captura.</p>
       ${filas(['Zona', 'Peso', 'Probabilidad'], ZONAS.map(z => [esc(z.nombre), peso(b, z), `<b data-p="${b.id}:${z.id}"></b>`]))}`;
     }
   };
   // ---------- zonas
-  const Q = () => { const ev = new Set(B.map(b => b.evolucion?.a)); return Object.fromEntries(B.filter(b => b.estado === 'lista').map(b => [b.id, { rareza: b.rareza, num: b.id, zonas: b.zonas, evolucionada: ev.has(b.id) }])); };
-  const peso = (b, z) => `<input type="number" min="0" max="9999" step="any" data-z="${b.id}:${z.id}" value="${b.zonas[z.id] ?? ''}" placeholder="${pesoComun({ rareza: b.rareza, num: b.id, evolucionada: !!previa(b) }, z.planta, ajustes.captura)}" aria-label="Peso de ${esc(b.nombre)} en ${esc(z.nombre)}">`;
+  const Q = () => { const ev = new Set(B.map(b => b.evolucion?.a)); return Object.fromEntries(B.filter(b => b.estado === 'lista').map(b => [b.id, { rareza: b.rareza, num: b.id, zonas: b.zonas, evolucionada: ev.has(b.id), cifras: cifrasDe(b) }])); };
+  const comunes = z => pesosComunes(Q(), z.planta, ajustes.captura, z.avance), peso = (b, z, C = comunes(z)) => `<input type="number" min="0" max="9999" step="any" data-z="${b.id}:${z.id}" value="${b.zonas[z.id] ?? ''}" placeholder="${C[b.id] ?? 0}" aria-label="Peso de ${esc(b.nombre)} en ${esc(z.nombre)}">`;
   // Rellena todo lo que se calcula sin volver a pintar, para no perder el foco al escribir
   function calcula() {
-    const q = Q(), T = {}; for (const e of raiz.querySelectorAll('[data-p]')) { const [id, z] = e.dataset.p.split(':'), W = T[z] ??= (() => { const Z = ZONAS.find(x => x.id === z), L = pesosDe(q, Z.planta, z, ajustes.captura); return { L, t: Object.values(L).reduce((a, v) => a + v, 0) }; })(), v = W.L[id] ? 100 * W.L[id] / W.t : 0; e.textContent = q[id] ? pct(v) : 'No sale en el juego'; e.classList.toggle('f-no', !v); }
-    if (S.seccion === 'zonas') { const Z = ZONAS.find(x => x.id === S.zona), vacia = !Object.entries(q).some(([, x]) => x.rareza !== 'jefe' && (x.zonas[Z.id] ?? pesoComun(x, Z.planta, ajustes.captura)) > 0); $('#f-avisos').innerHTML = vacia ? '<li>No sale nadie en esta zona, así que el juego usará los pesos comunes.</li>' : ''; return; }
+    const q = Q(), T = {}; for (const e of raiz.querySelectorAll('[data-p]')) { const [id, z] = e.dataset.p.split(':'), W = T[z] ??= (() => { const Z = ZONAS.find(x => x.id === z), L = pesosDe(q, Z.planta, z, ajustes.captura, Z.avance); return { L, t: Object.values(L).reduce((a, v) => a + v, 0) }; })(), v = W.L[id] ? 100 * W.L[id] / W.t : 0; e.textContent = q[id] ? pct(v) : 'No sale en el juego'; e.classList.toggle('f-no', !v); }
+    if (S.seccion === 'zonas') { const Z = ZONAS.find(x => x.id === S.zona), C = comunes(Z), vacia = !Object.entries(q).some(([i, x]) => x.rareza !== 'jefe' && (x.zonas[Z.id] ?? C[i] ?? 0) > 0); $('#f-avisos').innerHTML = vacia ? '<li>No sale nadie en esta zona, así que el juego usará los pesos comunes.</li>' : ''; return; }
     if (S.seccion !== 'bichos') return; const b = una();
     if ($('#f-cap')) { const lim = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '')), c = capturaDe({ rareza: b.rareza, captura: lim(b.captura) }, ajustes.captura), en = v => Math.min(c.tope, Math.round(c.base + (100 - v) * c.porPunto)); $('#f-baja input').placeholder = capturaDe({ rareza: b.rareza, captura: lim({ base: b.captura.base }) }, ajustes.captura).baja; $('#f-cap').textContent = c.baja > 0 ? `Con el 75 % de la vida, ${en(75)} %. Con la mitad, ${en(50)} %. Con el 25 %, ${en(25)} %. Algunos estados suman ${ajustes.captura.bonusEstado}.` : 'Durante el combate no se puede capturar.'; }
     $('#f-avisos').innerHTML = revisa(b, D).map(t => `<li>${esc(t)}</li>`).join('');
@@ -104,8 +104,8 @@ export async function montaEditor(raiz, { paquete = POR_DEFECTO, especie = null,
         <div class="f-rej"><label>Tipo${s('type_id', TIPOS, m.type_id, 'El del bicho')}</label>${dano ? `<label>Categoría${s('category', [['physical', 'Físico'], ['special', 'Especial']], m.category)}</label><label>Potencia${nv('power', m.power, 'Variable', 0, 999)}</label>` : ''}<label>Precisión${nv('accuracy', m.accuracy, 'No falla', 1, 100)}</label>${m.id === basico || fijo ? '' : `<label>Coste de carga${n('charge_cost', m.charge_cost ?? 0, 0, ajustes.combate.cargaMax)}</label>`}<label>Usos por combate${nv('pp', m.pp, 'Sin límite', 1, 99)}</label><label>Prioridad${n('priority', m.priority ?? 0, -9, 9)}</label></div>
         ${fijo ? '<p>Gasta toda la carga acumulada.</p>' : ''}<h3>Quién lo aprende</h3>${L.length ? `<div class="f-lin">${L.map(b => `<button data-ir="${b.id}">${esc(b.nombre) || num(b.id)}</button>`).join('')}</div>` : `<p>${m.id === basico ? 'Es el movimiento básico: lo saben todas.' : 'Nadie todavía.'}</p>`}`; } },
     zonas: { lista: () => ZONAS.map(z => `<button data-id="${esc(z.id)}" class="f-mv ${z.id === S.zona ? 'on' : ''}"><span>${esc(z.nombre)}</span></button>`),
-      pagina() { const Z = ZONAS.find(z => z.id === S.zona), q = Q(), W = pesosDe(q, Z.planta, Z.id, ajustes.captura), L = B.filter(b => q[b.id] && b.rareza !== 'jefe').sort((a, b) => (W[b.id] ?? 0) - (W[a.id] ?? 0) || a.id - b.id);
-        return `<h2>${esc(Z.nombre)}</h2><p>Qué bichos salen en las salas de captura de esta zona. Con peso 6 sale el doble que con peso 3, y con 0 no sale. Los que ya llevas en el equipo se cambian por otros, y en la primera sala de la partida solo salen los que encajan con tus iniciales.</p><ul class="f-av" id="f-avisos"></ul>${filas(['', 'Bicho', 'Peso', 'Probabilidad'], L.map(b => [`<img loading="lazy" alt="" src="${foto(b)}">`, `<button class="f-en" data-ir="${b.id}">${esc(b.nombre)}</button>`, peso(b, Z), `<b data-p="${b.id}:${Z.id}"></b>`]))}`; } }
+      pagina() { const Z = ZONAS.find(z => z.id === S.zona), q = Q(), W = pesosDe(q, Z.planta, Z.id, ajustes.captura, Z.avance), C = comunes(Z), L = B.filter(b => q[b.id] && b.rareza !== 'jefe').sort((a, b) => (W[b.id] ?? 0) - (W[a.id] ?? 0) || a.id - b.id);
+        return `<h2>${esc(Z.nombre)}</h2><p>Qué bichos salen en las salas de captura de esta zona. Con peso 6 sale el doble que con peso 3, y con 0 no sale. Si lo dejas vacío, solo salen los que tienen un total de estadísticas propio de esta zona: los más flojos al principio y los más fuertes al final. Los que ya llevas en el equipo se cambian por otros, y en la primera sala de la partida solo salen los que encajan con tus iniciales.</p><ul class="f-av" id="f-avisos"></ul>${filas(['', 'Bicho', 'Peso', 'Probabilidad'], L.map(b => [`<img loading="lazy" alt="" src="${foto(b)}">`, `<button class="f-en" data-ir="${b.id}">${esc(b.nombre)}</button>`, peso(b, Z, C), `<b data-p="${b.id}:${Z.id}"></b>`]))}`; } }
   };
   const casa = (...T) => { const q = S.q.trim().toLowerCase(); return !q || T.some(t => String(t).toLowerCase().includes(q)); };
   const lista = () => { $('#f-lista').innerHTML = PAGINAS[S.seccion].lista().join('') || '<p>No hay ninguno.</p>'; };

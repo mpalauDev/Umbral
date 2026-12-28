@@ -5,7 +5,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Si Marc pide cambiar... | Toca | No hace falta abrir |
 |---|---|---|
 | Cualquier cosa de una especie concreta: nombre, tipos, características, movimientos, habilidades, evolución, dibujo | Un mod, en `mods/`. Se edita dentro del juego con «Editar fichas». Formato: `MODS.md` | código |
-| Las 1000 criaturas genéricas | `herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
+| Las criaturas del juego base | Las 151 primeras (nombre, cifras, tipos, qué aprenden), en `herramientas/base-151.json`; las genéricas, en `herramientas/generar-base.mjs`. Después, `node herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
+| Qué salvajes salen antes y cuáles después | Se calcula solo con el total de estadísticas de los que haya, base o mod, y con la posición de la planta en su mundo: `roguelike/zonas.js` (`PRIMERA` y `ULTIMA`). Una planta lo fija a mano con `"fuerza": [desde, hasta]` en `plantas.json`. También se aplica al equipo de los entrenadores. Cuánto se modera un jefe: `jefes.tope` en `partida.json` | |
 | Leer, juntar o validar mods / escribirlos desde el editor | `contenido/mods.js`, `mods-origen.js`, `zip.js` / `contenido/mods-escribe.js`, `editor/guardar.js` | |
 | Pantalla «Mods» y avisos del título | `interfaz/mods-ui.js` | |
 | Cuánto cuesta capturar cada especie, dónde sale y con qué peso | La ficha (`creatures.json`). Reglas: `motor/captura.js`, `roguelike/zonas.js`, `criaturas/progreso.js` | |
@@ -34,7 +35,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Augurios entre plantas y sombras (dificultad tras terminar) | `roguelike/riesgos.json`. Un efecto nuevo se consulta con `riesgo(clave)` | |
 | Hoguera: descansar, entrenar, aprender | `hoguera` en `roguelike/encuentros.js` | |
 | Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
-| Noveno, el jefe del laboratorio (número 150) | Ficha: al final de `herramientas/generar-base.mjs`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
+| Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántos enemigos hay por sala según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Habilidades del personaje al vencer jefes: romper rocas, velocidad, ver el mapa | `roguelike/dones.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
@@ -69,7 +70,7 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 
 ## Base, mods y quién lleva qué
 **El juego base solo lleva contenido genérico o propio.** Ningún archivo del repositorio contiene nombres, textos o imágenes de otras marcas.
-- `paquetes/umbral/`: 1000 criaturas `bicho_001`… generadas por `herramientas/generar-base.mjs`, con movimientos, habilidades, objetos y naturalezas propios. No se editan a mano. Los `id` no se cambian: las partidas guardadas dependen de ellos.
+- `paquetes/umbral/`: 1000 criaturas `bicho_001`… escritas por `herramientas/generar-base.mjs` (las 151 primeras, desde `herramientas/base-151.json`), con movimientos, habilidades, objetos y naturalezas propios. No se editan a mano. Los `id` no se cambian: las partidas guardadas dependen de ellos.
 - `mods/`: los de cada uno. Git la ignora. **Al actualizar la carpeta de alguien, `mods/` no se toca nunca.** Marc lleva sus criaturas en su mod; Claude lleva la lógica. Si un cambio pide otro formato, se convierte su mod tal como está allí, con copia antes, y se le dice.
 - `mods-ejemplo/`: las 38 criaturas originales de Umbral y una plantilla vacía.
 - Antes de subir nada, comprueba que no va contenido ajeno.

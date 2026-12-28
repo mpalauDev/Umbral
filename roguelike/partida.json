@@ -91,12 +91,13 @@
   "notaPrimera": "Primera sala de captura: un salvaje de la lista de cada inicial (first_encounters en game.json del catálogo), distintos y que no tengas. Después, dos al azar que no tengas.",
   "jefes": {
    "multAtaque": 1.1,
+   "tope": 1.3,
    "nivelExtra": 0,
    "escoltaMult": {
     "multVida": 0.65,
     "multAtaque": 0.85
    },
-   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres. Quiénes son, en bosses de game.json."
+   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres. Quiénes son, en bosses de game.json. tope: la vida y el mejor ataque de un jefe, antes de multVida y multAtaque, no pasan de tantas veces la media de los salvajes de su planta."
   }
  }
 }

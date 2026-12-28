@@ -8,7 +8,7 @@ import { diferencia, aplica, guardaCambios, leeCambios } from '../contenido/camb
 import { capturaDe } from '../motor/captura.js';
 import { crearMotor } from '../motor/motor.js';
 import { Progreso } from '../criaturas/progreso.js';
-import { pesosDe, sortea, idZona } from '../roguelike/zonas.js';
+import { pesosDe, pesosComunes, tramoDe, aTono, avanceDe, modera, cifrasDe, sortea, idZona } from '../roguelike/zonas.js';
 import { generarPiso } from '../roguelike/pisos.js';
 import { abre, abreLegado, montar, leeDisco, ajustes, azar, J } from './util.js';
 const U = await abre('umbral'), K = ajustes.captura, memoria = (o = {}) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = v; }, removeItem: k => { delete o[k]; } });
@@ -37,9 +37,18 @@ test('una partida guardada con experiencia y puntos pasa a caramelos', () => {
   const G = new Progreso(D, { especies: { [id]: { xp: 103, nodos: ['iv_vida_1', 'iv_vida_2', 'na_osada', 'at_' + E.mov], naturaleza: 'osada' } } }); assert.equal(G.caramelos(id), 20); assert.equal(G.iv(id, 'vida'), 20); assert.equal(G.naturaleza(id), 'osada'); assert.ok(G.tiene(id, 'at_' + E.mov)); G.reiniciar(id); assert.equal(G.caramelos(id), 20);
 });
 test('zonas: el peso manda y un 0 no sale', () => {
-  const Q = Object.fromEntries(Object.entries(D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa }])), Z = J('roguelike/plantas.json').lista, W = i => pesosDe(Q, Z[i], idZona(Z[i], i), K); assert.equal(W(0)[id], 12); assert.equal(W(1)[id], undefined); assert.equal(W(2)[id], K.pesoSalvaje.comun);
+  const Q = Object.fromEntries(Object.entries(D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, cifras: cifrasDe(c) }])), Z = J('roguelike/plantas.json').lista, W = i => pesosDe(Q, Z[i], idZona(Z[i], i), K, avanceDe(Z, i)); assert.equal(W(0)[id], 12); assert.equal(W(1)[id], undefined); assert.equal(W(2)[id], pesosComunes(Q, Z[2], K, avanceDe(Z, 2))[id]); assert.ok(Object.values(W(Z.length - 1)).includes(K.pesoSalvaje.comun));
   const r = azar(5); let n = 0; for (let i = 0; i < 20000; i++) if (sortea(['a', 'b'], { a: 3, b: 1 }, r) === 'a') n++; assert.ok(Math.abs(n / 20000 - .75) < .015);
   let v = 0; for (let s = 1; s <= 40; s++) for (const q of generarPiso({ semilla: s, criaturas: ['a', 'b', 'c'], pesos: { a: 50, b: 1, c: 1 } }).salas.filter(q => q.criaturas)) { assert.equal(new Set(q.criaturas).size, 2); if (q.criaturas.includes('a')) v++; else v -= 100; } assert.ok(v > 0);
+});
+test('zonas: los salvajes van de menos a más estadísticas, con la escala que sea y con pocos bichos', () => {
+  const Z = J('roguelike/plantas.json').lista, censo = f => Object.fromEntries(Object.entries(montar(U).criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: {}, cifras: f(cifrasDe(c)) }])), Q = censo(c => c), tramos = (Q, n) => Array.from({ length: n }, (_, i) => tramoDe(Q, { numeros: [1, 151] }, K, avanceDe(Array.from({ length: n }, () => ({ mundo: 1 })), i))), T = tramos(Q, 6), media = t => t.ids.reduce((s, i) => s + t.total(Q[i]), 0) / t.ids.length;
+  for (const n of [2, 6, 9]) for (const [i, t] of tramos(Q, n).entries()) { const T = tramos(Q, n); assert.ok(t.ids.length >= 12); for (const id of t.ids) assert.ok(Q[id].num <= 151 && Q[id].rareza !== 'jefe', id); if (i) { assert.ok(media(t) > media(T[i - 1])); assert.ok(t.min >= T[i - 1].min && t.max >= T[i - 1].max); } }
+  const W = [...Array.from({ length: 9 }, () => ({ mundo: 1 })), { mundo: 2 }, { mundo: 2 }]; assert.deepEqual([0, 4, 8, 10].map(i => avanceDe(W, i)), [0, .5, 1, 1]); assert.equal(avanceDe([{ mundo: 1 }], 0), 0);
+  const M = censo(c => c.map((v, i) => v * [9, 2, 5, 1, 3, 7][i])); assert.deepEqual(tramos(M, 6).map(t => t.ids), T.map(t => t.ids), 'un mod con otra escala da el mismo orden');
+  const pocos = Object.fromEntries(Object.entries(Q).slice(0, 9)), P = tramoDe(pocos, Z[0], K, 0); assert.ok(P.ids.length > 1 && P.ids.length <= 9); assert.deepEqual(tramoDe({}, Z[0], K, 0).ids, []);
+  const L = [...T[5].ids.slice(-3), ...T[0].ids.slice(0, 2)]; assert.deepEqual(new Set(aTono(L, Q, T[0], 2)), new Set(T[0].ids.slice(0, 2))); assert.equal(aTono(L, Q, T[0], 4).length, 4);
+  const j = Object.values(Q).find(q => q.num === 150), m = modera(j, Q, T[0], 1.3); assert.ok(m.vida < 1 && m.ataque < 1); assert.deepEqual(modera(Q[T[0].ids[0]], Q, T[5], 1.3), { vida: 1, ataque: 1 }); assert.deepEqual(modera(j, Q, T[0], undefined), { vida: 1, ataque: 1 });
 });
 test('cambios en el navegador: solo las filas distintas, y se ponen encima al cargar', async () => {
   const C = diferencia(U.tablas, E.T); assert.ok(Object.values(C).reduce((s, d) => s + Object.keys(d).length, 0) < 12); const orden = T => JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(T).map(([t, F]) => [t, [...F].sort((a, b) => a.id < b.id ? -1 : 1)])))); assert.deepEqual(aFichas(orden(aplica(U.tablas, C))), aFichas(orden(E.T))); assert.deepEqual(diferencia(U.tablas, deFichas(U.tablas, aFichas(U.tablas))), {});
