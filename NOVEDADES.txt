@@ -4,6 +4,11 @@ Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que 
 
 Las reliquias, las mechas y las mejoras de cofre giran antes de enseñarse, también las que te dan al vencer a un rival o a un líder. Un toque o una tecla lo acelera.
 
+UMBRAL · Nombres
+
+Al empezar cada partida le pones nombre a tu personaje. Si jugáis dos, cada uno pone el suyo. También le pones nombre a cada criatura que capturas y se queda en tu equipo: lo lleva en combate, en su ficha y cuando evoluciona. Los récords del Refugio guardan los dos.
+
+
 UMBRAL · Final de la partida
 
 Morir tiene su escena: el golpe, la caída, el farol que se apaga y tu equipo por el suelo. Al aceptarlo sale todo lo que te llevas: monedas que suben a tu cuenta, las cifras de la partida, y barras que se llenan con tus mejoras de entrenador, lo que ya puedes pagar en la Fragua y los caramelos de cada especie. Un toque o una tecla lo acelera.

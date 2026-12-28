@@ -9,6 +9,7 @@ import { barras, conecta } from './volumen.js';
 import { escenaExp } from './festejos.js';
 import { repartoCartas } from './cofre.js';
 import { liderDe } from '../roguelike/lideres.js';
+import { LARGO, limpia } from '../roguelike/nombres.js';
 const $ = s => document.querySelector(s), E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const tag = t => `<span class="ty" style="--c:${TC[t]}">${icon(t, TC[t])}${TN[t]}</span>`;
 // De quién es una criatura en una partida de dos jugadores; sin dueño, nada
@@ -166,6 +167,14 @@ export class UI {
   // Con go se puede tocar, y si lo que señala cae fuera de la pantalla se queda en el borde con una flecha
   doorTag(i, v, html, go) { let e = (this.dt ||= [])[i]; if (!e) { e = this.dt[i] = E('div', 'door'); this.root.append(e); } e.hidden = !html; if (html) { if (e._h !== html) { e.innerHTML = html; e._h = html; } const p = this.g.gfx.project(v), w = e.offsetWidth / 2 + 10; e.onclick = go || null; e.classList.toggle('ir', !!go); let [x, y] = enBorde(e, p, w, 96, go); if (go) for (let j = 0; j < i; j++) { const o = this.dt[j]; if (o && !o.hidden && o._p && Math.abs(o._p[0] - x) < o._p[2] + w && Math.abs(o._p[1] - y) < 50) y = o._p[1] + 50; } e._p = [x, y, w]; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; } }
   modal(html, n, cls = '') { return new Promise(res => { const e = E('div', 'modal ' + cls, `<div class="in">${html}</div>`); document.body.append(e); this.hasModal = true; const fin = v => { this.key = null; this.hasModal = false; snd('ui_confirmar'); e.classList.add('out'); setTimeout(() => e.remove(), 180); res(v); }; e.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => fin(b.dataset.v); b.onpointerenter = () => snd('ui_mover'); }); this.key = k => { const b = e.querySelector(`[data-k="${k}"]`) || (k === 'Enter' && e.querySelector('[data-enter]')); if (b && !b.disabled) fin(b.dataset.v); }; }); }
+  // Pedir un nombre. No se puede cerrar sin poner uno: el botón lleva lo escrito, ya limpio, y no se activa hasta que vale
+  nombra({ titulo, texto, valor, dibujo = '', boton }) {
+    const p = this.modal(`<h2>${titulo}</h2>${dibujo ? `<div class="nace">${dibujo}</div>` : ''}<p>${texto}</p><input class="nom" type="text" aria-label="Nombre" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><small class="nl">Hasta ${LARGO} letras</small><button class="go" data-v="" data-enter>${boton}</button>`, 0, 'pon'), e = [...document.querySelectorAll('.modal.pon')].pop(), i = e.querySelector('input'), b = e.querySelector('.go');
+    let nueva = false; const mira = () => { if ([...i.value].length > LARGO) i.value = [...i.value].slice(0, LARGO).join(''); b.dataset.v = limpia(i.value); b.disabled = !b.dataset.v; }; i.value = limpia(valor); mira(); i.oninput = v => { if (!v.isComposing) mira(); }; i.addEventListener('compositionend', mira);
+    // El juego se queda los espacios, las cifras y las flechas. La tecla que ya venía pulsada al abrirse, la de caminar, no escribe
+    i.addEventListener('keydown', v => { v.stopPropagation(); if (!v.repeat) nueva = true; else if (!nueva) v.preventDefault(); if (v.key === 'Enter' && !v.isComposing && !v.repeat) { v.preventDefault(); mira(); if (!b.disabled) b.click(); } });
+    this.g.keys = {}; i.focus({ preventScroll: true }); i.select(); return p;
+  }
   // La primera sala: a cuál de las que se esconden en la hierba quieres. Devuelve su puesto en L
   async segunda(L) { return +await this.modal(`<h2>¿Quién será tu segunda criatura?</h2><p>Elige a una. Pelea sola contra la tuya: captúrala o véncela, y se irá contigo.</p><div class="cards el">${L.map((c, i) => `<button class="card" style="--c:${TC[c.tipos[0]]}" data-v="${i}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${this.dibujo(c.id)}<b>${this.sello(c)}${c.nombre}</b><span>${c.tipos.map(tag).join(' ')}</span><span>Nv ${c.nivel}</span></button>`).join('')}</div>`); }
   // Iniciales que se abren al llegar a un mundo
