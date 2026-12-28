@@ -87,6 +87,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
 | Nombre del personaje y de lo que capturas: qué letras valen y cuántas / cuándo se piden / pantalla | `roguelike/nombres.js` / `pideNombres` y `bautiza` en `nucleo/game.js` / `nombra` en `interfaz/ui.js` | |
 | Modo trucos (escondido): cuáles hay y qué hacen / panel y cómo se descubre | `roguelike/trucos.js`; en el motor, `truco(c, id)`; ganar de golpe, `remata` en `combate/battle.js` / `interfaz/trucos-ui.js`, `interfaz/partida.css` | |
+| Rarezas (los secretos escondidos): cuáles hay, pistas y textos / cuándo saltan y qué enseñan. **Destripan el juego: no se lo cuentes a quien quiera descubrirlos** | `roguelike/rarezas.js` / `interfaz/rarezas.js` y `.css` (`pasaRarezas`, al final de cada `step` de `nucleo/game.js`); la lista de encontradas sale en `refugio/records.js` | |
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
 | Menú: el cuaderno, sus secciones, teclas, mapa y mejoras | `interfaz/menu.js`, `interfaz/menu.css`; dibujos y fondos en `interfaz/menu-arte.js` | |
 | Umbrario: lista, buscador, filtros y ficha de especie con sus caramelos | `interfaz/umbrario.js`, `interfaz/ficha-ui.css` | |
