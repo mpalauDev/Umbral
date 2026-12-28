@@ -112,14 +112,16 @@ class Game {
     this.fx.ring(h, 2.4, 'luz'); await this.tween(.85, t => { const k = t * t * (3 - 2 * t); g.target.lerpVectors(t0, a, k); g.zoom = lerp(z0, g.zB * 1.7, k); this.lampMul = 1 + 1.6 * k; if (Math.random() < .7) { const w = Math.random() * 6.3, r = 1.6 * (1 - t) + .4; this.fx.p(h.x + Math.cos(w) * r, .2, h.z + Math.sin(w) * r, { to: this.lampPos(), vy: 1, l: .4, s: 4, s2: 1, ramp: 'luz' }); } });
     snd('escaleras'); g.flash = .7; g.flashC = [1, .9, .6]; g.wipeAt = this.lampPos(); await this.tween(.4, t => { g.wipe = 1 - t; }); g.wipeAt = null; this.heroCast = 0; this.lampMul = 1; g.zoom = g.zB; document.body.classList.remove('title');
   }
-  // Ajustes durante la partida. Salir al título conserva la partida desde la entrada de esta planta; abandonar la cierra y cobra
+  // Ajustes en el Refugio y durante la partida. En el Refugio no hay partida que perder: se sale al título sin preguntar. En la partida, salir al título conserva la partida desde la entrada de esta planta; abandonar la cierra y cobra
   async ajustes() {
-    if (this.battle || this.mode !== 'explore') return; this.mode = 'choice'; const v = await this.ui.ajustes(true); if (v !== 'titulo' && v !== 'deja') { this.mode = 'explore'; return; }
+    if (this.battle || this.mode !== 'explore') return; this.mode = 'choice'; this.keys = {}; this.ptr = this.destino = null; this.heroSpd = 0;
+    if (!this.run) { if (await this.ui.ajustes('refugio') !== 'titulo') { this.mode = 'explore'; return; } this.mode = 'trans'; await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); return this.room.alTitulo(); }
+    const v = await this.ui.ajustes(true); if (v !== 'titulo' && v !== 'deja') { this.mode = 'explore'; return; }
     const ok = await this.ui.modal(v === 'titulo' ? '<h2>Salir al título</h2><p>La partida se guarda al llegar a cada planta. Al continuar volverás a la entrada de esta, como estabas al llegar.</p><button class="go" data-v="si" data-k="1" data-enter>Salir</button><button class="lnk" data-v="no" data-k="Escape">Seguir jugando</button>' : '<h2>Abandonar la partida</h2><p>Vuelves al Refugio con la ceniza y los caramelos que llevas. Las criaturas de esta partida se quedan abajo.</p><button class="go" data-v="si" data-k="1">Abandonar</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Seguir jugando</button>');
     if (ok !== 'si') { this.mode = 'explore'; return; } if (v === 'deja') return this.over(false); await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.vacia(); this.salir(); this.title();
   }
   vacia() { const e = $('#cora'); e.innerHTML = ''; e._k = ''; this.pintaCorazones(); $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; }
-  async toHub() { this.run = null; this.newRun(await enterHub(this), this.salida || 0); }
+  async toHub() { this.run = null; const sts = await enterHub(this); if (!sts) { this.vacia(); return this.title(); } this.newRun(sts, this.salida || 0); }
   pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
   toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
 

@@ -30,11 +30,21 @@ export class UI {
   banner(n, sub, ty, long) { $('.ban')?.remove(); const e = E('div', 'ban' + (long ? ' lg' : ''), `<div><small>${sub}</small><b>${n}</b></div>`); e.style.setProperty('--c', TC[ty] || '#ffe08a'); this.root.append(e); setTimeout(() => e.remove(), long ? 2600 : 1250); }
   bars(on, jefe) { document.body.classList.toggle('fight', on); document.body.classList.toggle('conjefe', !!(on && jefe)); } dark(on) { document.body.classList.toggle('dark', on); }
   battle(b) { this.b = b; this.alto = 0; for (const k in this.pl) this.pl[k].hidden = true; if (b) this.refresh(b); else this.closeCommands(); }
+  // Barra y cifra de una placa. Quien está cayendo (u.cae) la enseña en rojo: 1, caída normal; 2, de un solo golpe
+  barra(p, u) {
+    const c = u.c, h = c.vida / c.vidaMax * 100, v = p.querySelector('.hp u'); v.style.width = h + '%'; v.className = h < 25 ? 'lo' : h < 50 ? 'md' : ''; p.querySelector('.hp s').style.width = h + '%'; p.querySelector('.hp em').textContent = `${c.vida}/${c.vidaMax}`;
+    p.classList.toggle('cae', !!u.cae); p.classList.toggle('seco', u.cae === 2); p.classList.toggle('quieta', !!this.g.meta.quieto);
+  }
+  // La vida baja en el momento del golpe, sin esperar a que acabe el ataque. Devuelve cuánto ha bajado, de 0 a 1
+  vida(u) {
+    const p = this.pl[`${u.l}${u.i}`]; if (!p || p.hidden) return 0; const antes = (parseFloat(p.querySelector('.hp u').style.width) || 0) / 100, baja = antes - u.c.vida / u.c.vidaMax;
+    if (u.c.vida <= 0 && !u.cae) u.cae = baja >= .6 ? 2 : 1; this.barra(p, u); return baja;
+  }
   refresh(b) {
     if (!this.b) return; const { D, M } = this.g, F = b.F;
     for (const k in this.pl) {
-      const p = this.pl[k], s = b.L[+k[0]][+k[1]]; p.hidden = !s || !!s.hide; if (p.hidden) continue; const c = s.c, h = c.vida / c.vidaMax * 100, $q = q => p.querySelector(q), foe = k[0] === '1';
-      $q('b').innerHTML = foe ? c.nombre + (b.boss && c.jefe ? '' : this.g.tengo(c.id) ? `<span class="ya" title="Ya la tienes">${icon('bola', '#8af0dc', 1.5)}</span>` : '<span class="ya no" title="Aún no la has capturado">nueva</span>') : deQuien(c) + c.nombre; $q('b').insertAdjacentHTML('afterbegin', this.sello(c)); p.classList.toggle('j2', !foe && c.j === 1); $q('i').innerHTML = c.tipos.map(t => icon(t, TC[t], 2)).join('') + 'Nv ' + c.nivel; const u = $q('u'); u.style.width = h + '%'; u.className = h < 25 ? 'lo' : h < 50 ? 'md' : ''; $q('s').style.width = h + '%'; $q('em').textContent = `${c.vida}/${c.vidaMax}`; 
+      const p = this.pl[k], s = b.L[+k[0]][+k[1]]; p.hidden = !s || !!s.hide; if (p.hidden) continue; const c = s.c, $q = q => p.querySelector(q), foe = k[0] === '1';
+      $q('b').innerHTML = foe ? c.nombre + (b.boss && c.jefe ? '' : this.g.tengo(c.id) ? `<span class="ya" title="Ya la tienes">${icon('bola', '#8af0dc', 1.5)}</span>` : '<span class="ya no" title="Aún no la has capturado">nueva</span>') : deQuien(c) + c.nombre; $q('b').insertAdjacentHTML('afterbegin', this.sello(c)); p.classList.toggle('j2', !foe && c.j === 1); $q('i').innerHTML = c.tipos.map(t => icon(t, TC[t], 2)).join('') + 'Nv ' + c.nivel; this.barra(p, s);
       // Una estrella y sus puntos: la especie salvaje que ya tienes mejorada en el Refugio
       const mj = foe && !c.jefe && !c.entrenador && mejorada(this.g, c.id); $q('.mej').innerHTML = mj ? `${icon('luz', '#ffd45a', 1.5)}Tuya: ${mj.iv ? `+${mj.iv}` : 'mejorada'}` : '';
       $q('.et').innerHTML = [['atk', 'Atq'], ['def', 'Def'], ['ate', 'AtE'], ['dfe', 'DfE'], ['vel', 'Vel'], ['precision', 'Pre'], ['evasion', 'Eva']].filter(([q]) => c.etapas[q]).map(([q, n]) => `<span class="${c.etapas[q] > 0 ? 'up' : 'dn'}">${n}${c.etapas[q] > 0 ? '▲' : '▼'}${Math.abs(c.etapas[q]) > 1 ? Math.abs(c.etapas[q]) : ''}</span>`).join(' ');
@@ -134,9 +144,10 @@ export class UI {
       e.addEventListener('pointerdown', v => { if (v.target.closest('button')) return; sigue(); }); e.querySelector('button').onclick = fin; this.key = k => k === 'Escape' ? fin() : sigue(); sigue(); });
   }
   // Volumen, sacudidas y, en partida, salir
+  // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button><button class="lnk mal" data-v="deja">Abandonar la partida</button>' : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
       if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js

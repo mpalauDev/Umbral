@@ -13,6 +13,11 @@ Los gimnasios enseñan habilidades para llegar a más sitios: cruzar el agua, ga
 En algunas plantas duerme un guardián: lo peleas tú, sin criaturas. Esquiva, y dale cuando se canse. Y hay guaridas de bandidos, tras una llave o un paso cerrado, con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.
 
 
+
+UMBRAL · Golpes que tumban
+
+Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
 UMBRAL · Discos
 
 Las tiendas venden discos de movimiento. Son caros, de 60 a 130 de ceniza, y se quedan contigo para siempre: enseñas su movimiento a tus criaturas las veces que quieras, en todas tus partidas.
@@ -47,6 +52,13 @@ Los caramelos ya no bastan para todo: los IV se pueden subir hasta 10, y cada po
 Lo que mejoras en una criatura vale para toda su familia y no se pierde al evolucionar. Las evoluciones traen además sus propios movimientos para desbloquear, que se abren la primera vez que llegas a ellas.
 
 
+
+
+UMBRAL · Menú del Refugio
+
+En el Refugio ya no salen los botones de la mochila, el mapa, el equipo, las mejoras y el Umbrario: son de la partida. El Umbrario sigue en su atril.
+
+El botón «Menú» funciona también ahí, y la tecla Tab: volumen, sacudidas de cámara y salir al título.
 
 
 UMBRAL · Cofres
