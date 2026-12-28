@@ -139,7 +139,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```
 - `level_up`: lo aprende sola al llegar a ese nivel de la partida. En combate lleva cuatro como mucho, además de Golpe. Dale al menos cuatro, dos de ellos a nivel 1.
 - `species_unlock`: se compra en el Umbrario con `points` caramelos, y luego lo aprende a ese nivel.
-- `learnable`: queda apuntado, sin usarse todavía.
+- `learnable`: no lo aprende sola. Puede aprenderlo con un disco, si ese movimiento tiene uno. Los discos los elige el juego: de cada tipo, los movimientos que más familias aprenden.
 - Se sube más o menos un nivel por combate ganado, así que usa niveles bajos, no de 1 a 100.
 
 ## moves.json
