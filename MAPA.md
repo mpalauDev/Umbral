@@ -41,6 +41,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Salas con varios entrenadores: cuántas, cuántos, cuánto lleva cada uno | `grupos` en `roguelike/gimnasios.json`; `rivales_grupo` y `eligeRival` en `roguelike/gimnasios.js` | |
 | Cuántas salas salvajes hay por planta y con qué suerte sale algo raro | `salvajes` en `roguelike/gimnasios.json` | |
+| Escenas de premio: ceniza que se gana al vencer, experiencia, subida de nivel y captura / sus sonidos | `interfaz/festejos.js` y `.css`; de dónde sale cada cantidad, `cobra` en `nucleo/game.js`; el brillo en la sala, `brillaNivel` en `roguelike/crecer.js` / `audio/premios.js` | |
 | Escena de la medalla y ruleta de la hierba alta | `interfaz/escenas.js`, `interfaz/escenas.css` | |
 | Mundos: nombre, historia, desenlace, nombres de las salas y de las plantas, inscripciones | `roguelike/mundos.json`. Un mod los cambia con `worlds` en `game.json`. Se cuentan en `cuentaMundo`, `cuentaFinal` y `monta_voz` (`roguelike/encuentros.js`); se releen en el Diario del Umbrario (`diario` en `interfaz/menu.js`) | código |
 | Muebles de cada ambiente (casas, tanques, cristales…) y figuras de los encuentros | `escenario/adornos.js`; cuáles lleva un ambiente, `adornos` en su estilo | |
@@ -60,7 +61,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | «Buscar actualizaciones» y el marco aislado de la web pública | `herramientas/web/` (léelo en su `LEEME.md`). Se instala a mano en el servidor: cambiarlo aquí no cambia la web. El botón del título, `act` en `nucleo/game.js`, solo sale ahí | |
 | Título, historia de la primera vez, entrada animada | `title`, `historia` y `adentro` en `nucleo/game.js`; `interfaz/partida.css` | |
 | Ajustes: volumen, sacudidas, salir y abandonar | `ajustes` en `interfaz/ui.js` y en `nucleo/game.js` | |
-| Escenas de primera vez vista y primera captura; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
+| Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
