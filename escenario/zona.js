@@ -11,6 +11,7 @@ export const COLOR_FUEGO = [0xff5a4a, 0x58c8ff, 0x9cf07c, 0xffd45a];
 const giro = ([dx, dz]) => Math.atan2(dx, dz);
 
 export function montaZona(room, s, { R, over }) {
+  room.sinVasijas = true; // nada rompible al azar: estorbaría a los bloques y a las rondas
   const T = room.terreno = new Terreno(s), G = room.group, e = room.env, th = room.th, stone = [], wood = [], glow = [], c = (i, j) => T.centro(i, j);
   const M = (L, defs = {}, id = 0) => { const m = new THREE.Mesh(merge(L), e.mat(defs, id)); if (defs.STONE) m.material.uniforms.uMoss.value = .84 - th.over * .28; m.frustumCulled = false; return m; };
   const pon = (m, x, y, z) => { m.position.set(x, y, z); G.add(m); return m; }, coll = (x, z, r) => { const q = { x, z, r }; room.colliders.push(q); return q; };

@@ -45,3 +45,10 @@ test('pisos: tres zonas distintas por planta, el guardián solo cuando toca, y s
   }
   assert.ok(peor < 1500, `intentos: ${peor}`);
 });
+
+test('habilidades: cada una que piden las zonas se aprende de alguien, y las plantas existen', async () => {
+  const { readFileSync } = await import('node:fs'), lee = r => JSON.parse(readFileSync(new URL('../' + r, import.meta.url), 'utf8')), D = lee('roguelike/dones.json').lista, P = new Set(lee('roguelike/plantas.json').lista.map(p => p.id)), L = lee('roguelike/gimnasios.json').lideres.lista;
+  for (const e of ['rompe_rocas', 'quema_zarzas', 'surf', 'gancho', 'cana', 'trepa', 'cascada', 'buceo']) { const d = D.find(q => q.efecto === e); assert.ok(d && P.has(d.planta), e); }
+  for (const l of L) assert.equal(D.find(d => d.id === l.don)?.planta, l.planta, l.id); assert.equal(new Set(D.map(d => d.id)).size, D.length);
+  for (const id of ['zancada', 'vista_de_cueva', 'manojo', 'cosecha']) assert.ok(D.some(d => d.id === id), `${id}: la conserva quien ya la tenía`);
+});

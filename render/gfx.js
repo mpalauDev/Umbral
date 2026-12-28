@@ -101,7 +101,7 @@ void main(){
  }
  #elif defined(WATER)
  { vec2 p=vP.xz; float dr=vC.a>.5?1.6:.35; float w=vn(p*2.2+vec2(uTime*.35,uTime*dr))+vn(p*4.1-vec2(uTime*.3,uTime*dr*.5)); if(N.y<.6)w=vn(vec2((p.x+p.y)*5.,vP.y*1.6+uTime*4.))+vn(vec2((p.x-p.y)*9.,vP.y*2.6+uTime*6.));
-   c=mix(uM2*.22,uM2*.42,step(.95,w))*vec3(.75,.95,1.2)*vC.r; if(abs(w-1.)<.045)c=uM2*1.05; if(N.y<.6&&w>1.25)c=vec3(.85,.97,1.); em=abs(w-1.)<.025?.5:.12; if(N.y>=.6)N=normalize(vec3((w-1.)*.6,1.,(vn(p*4.+uTime*.5)-.5)*.6)); }
+   vec3 A=mix(uM2,vec3(.22,.62,1.),.72);c=mix(A*.22,A*.42,step(.95,w))*vec3(.75,.95,1.2)*vC.r; if(abs(w-1.)<.045)c=A*1.05; if(N.y<.6&&w>1.25)c=vec3(.85,.97,1.); em=abs(w-1.)<.025?.4:.1; if(N.y>=.6)N=normalize(vec3((w-1.)*.6,1.,(vn(p*4.+uTime*.5)-.5)*.6)); }
  #else
   #ifdef STONE
   c*=.88+.2*step(.5,vn(vP.xz*3.+vP.y*4.+vR*9.)); vec3 a=abs(N); vec2 q=a.y>.6?vP.xz:(a.x>a.z?vP.zy:vP.xy);

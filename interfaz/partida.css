@@ -52,4 +52,4 @@
 #cora{display:flex;gap:3px;align-items:center;background:#1e1229cc;padding:4px 10px;height:34px}#cora:empty,.title #cora,.fight #cora{display:none}#cora.late{animation:cora-late .5s}#cora.pierde{animation:cora-pierde .45s steps(6)}
 @keyframes cora-late{40%{transform:scale(1.18)}}@keyframes cora-pierde{0%,60%{background:#c8283c}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}}
 #esq{position:fixed;right:102px;bottom:20px;width:62px;height:62px;background:#8af0dc;color:#1b1022;font-weight:400;font-size:16px;display:none;place-items:center;z-index:3;box-shadow:0 5px 0 #3a8a80}@media(pointer:coarse){#esq{display:grid}}.fight #esq,.title #esq,.hub #esq,.enmenu #esq,body.muerte #esq{display:none}
-@media(max-width:700px){#cora{height:30px;padding:3px 6px;gap:2px}#cora .ic{--s:1.5!important}}
+@media(max-width:700px){#esq{right:24px;bottom:108px}#cora{height:30px;padding:3px 6px;gap:2px}#cora .ic{--s:1.5!important}}
