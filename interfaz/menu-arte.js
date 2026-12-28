@@ -79,6 +79,18 @@ export function libro(cv, w, h, doble) {
   x.putImageData(im, 0, 0);
 }
 
+// El fondo de una ficha: penumbra del color de sus tipos, un foco de farol y el suelo donde se apoya la criatura. Se dibuja una vez por pareja de colores
+const fondos = {};
+export function escena(a, b = a, w = 210, h = 60) {
+  const k = [a, b, w, h].join(); if (fondos[k]) return fondos[k]; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), im = x.createImageData(w, h), D = im.data, N = [22, 12, 32], mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t), A = rgb(a), C = rgb(b), rampa = c => [.06, .2, .36, .54, .76].map(t => mix(N, c, t)), RA = rampa(A), RB = rampa(C), fx = w - 38, fy = h - 8;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const dx = (i + .5 - fx) / 32, dy = (j + .5 - fy) / 6, suelo = dx * dx + dy * dy, luz = Math.max(0, 1 - Math.hypot((i - fx) / 62, (j - h * .5) / 44)), rayo = Math.max(0, 1 - Math.abs((i - fx) - (j - h) * .5) / 26) * .16; let v = .14 + luz * .5 + rayo * (1 - j / h) + (noise(i * .07, j * .11, 4) - .5) * .22;
+    if (suelo < 1) v = suelo < .62 ? .86 : .66; else if (j > fy - 3) v -= .1; if (((i * 73 + j * 151) % 397) === 0 && j < h - 14) v += .45;
+    const c = pick(i + bay(i, j) * 40 < w * .42 ? RB : RA, Math.max(0, Math.min(1, v)), i, j), o = (j * w + i) * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); return fondos[k] = cv.toDataURL();
+}
+
 // ---------- mapa isométrico
 const INK = [52, 24, 40], GRIS = ['#8a6248', '#b08860', '#c8a274'];
 const casillas = s => s.celdas || (() => { const L = []; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) L.push([s.x + i, s.y + j]); return L; })();
