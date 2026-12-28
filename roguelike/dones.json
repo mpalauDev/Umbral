@@ -11,7 +11,7 @@
   {"id": "cosecha", "nombre": "Buena cosecha", "texto": "Ganas un 20% más de ceniza en todas las partidas", "efecto": "ceniza_mas", "valor": 20, "icono": "ceniza"},
   {"id": "tabla", "nombre": "Cruzar el agua", "texto": "Vas por el agua de las zonas sobre una tabla", "planta": "gimnasio_2", "efecto": "surf", "icono": "agua"},
   {"id": "gancho", "nombre": "Gancho", "texto": "Tu farol se engancha a los postes y te lleva volando hasta ellos", "planta": "gimnasio_3", "efecto": "gancho", "icono": "diana"},
-  {"id": "cana", "nombre": "Caña de pescar", "texto": "Pescas donde el agua se mueve: salen criaturas y cosas perdidas", "efecto": "cana", "icono": "agua"},
+  {"id": "cana", "mision": "cana", "nombre": "Caña de pescar", "texto": "Pescas donde el agua se mueve: salen criaturas y cosas perdidas", "efecto": "cana", "icono": "agua"},
   {"id": "trepar", "nombre": "Trepar", "texto": "Subes por las paredes con agarres", "planta": "gimnasio_8", "efecto": "trepa", "icono": "roca"},
   {"id": "remontar", "nombre": "Remontar cascadas", "texto": "Subes por las cascadas hasta el agua de arriba", "planta": "planta_3", "efecto": "cascada", "icono": "agua"},
   {"id": "bucear", "nombre": "Bucear", "texto": "Te sumerges donde el agua es honda y sales por el otro lado", "planta": "planta_4", "efecto": "buceo", "icono": "agua"}
