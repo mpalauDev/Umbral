@@ -10,6 +10,7 @@ import { pesosDe, idZona, sortea, dentro, tramoDe, avanceDe, cifrasDe, aTono, mo
 import { temasDe } from '../escenario/estilos.js';
 import { plantaMata } from '../escenario/mata.js';
 import { PisoVivo } from '../escenario/piso-vivo.js';
+import { Fauna } from '../escenario/fauna.js';
 import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
@@ -68,7 +69,7 @@ export const Mazmorra = {
     (async () => { const L = [...piso.salas.filter(s => s.criaturas).sort((a, b) => a.prof - b.prof).flatMap(s => s.criaturas), ...suyas, ...(R.jefe ? [R.jefe, ...this.datosJefe(R.jefe).escolta.criaturas] : []), ...Object.values(D.entrenadores.lista).flatMap(t => t.criaturas.length > 12 ? [] : this.caben(t.criaturas).slice(0, 12))]; for (const id of L) { if (this.run !== R) return; await necesita([id]); await new Promise(r => setTimeout(r, 60)); } })();
     R.hierba = null; this.ponEntrenadores(piso); this.ponVoces(piso); this.salir(); this.dropRoom(); this.clearActors(); R.hecho = {}; R.puntos = {}; this.lampMul = 1; this.gfx.dim = this.base = 1; this.gfx.sat = 1.08; this.destino = null; h.set(0, 0, 0); this.hero.rotation.y = -Math.PI * .75; this.heroSpd = 0; this.posa(h.clone());
     this.pv = new PisoVivo({ piso, gfx: this.gfx, fx: this.fx, sabe: s => this.sabe(s), opcional: D.piso.captura.opcional, alMover: (dx, dz) => this.desplaza(dx, dz), alEntrar: (s, r, enlace, nueva) => this.alEntrar(s, r, enlace, nueva), alDescubrir: (s, tipo) => { snd(tipo === 'cerradura' ? 'cofre' : tipo === 'sello' ? 'curar' : tipo === 'zarzas' ? 'llamarada' : 'golpe'); snd('reliquia', { gain: .6 }); this.gfx.shake = .3; if (tipo && tipo !== 'cerradura') R.atajos++; this.ui.room('', tipo ? BARRERA[tipo].hecho : 'Has encontrado un pasadizo'); }, rompe: tipo => this.abreBarrera(tipo), alChocar: (d, tipo) => { snd('muro'); this.ui.float(d.pos.clone().setY(2), BARRERA[tipo].no, '#ffb0a0'); } });
-    R.mapa = this.pv.mapa; R.mapa.conocidas = this.salasSabidas(piso); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
+    this.fauna = new Fauna(this.gfx, piso, D.criaturas, W.filter(i => !D.criaturas[i].formaDe)); R.mapa = this.pv.mapa; R.mapa.conocidas = this.salasSabidas(piso); this.pv.empezar(); const t = this.pv.room.th, g = this.gfx.th; for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = t[c].slice(); g.ray = t.ray;
     this.mini ||= new Minimapa(document.querySelector('#ui'), () => { if (this.menu.puede()) this.abrirMapa(); }); this.mini.cam = null; for (const e of Object.values(this.mini.ico)) e.remove(); this.mini.ico = {};
     this.followers(); this.gfx.target.copy(h).addScaledVector(BACK, 1.3); this.gfx.zoom = this.gfx.zE; this.ui.hud(); this.music('exploracion');
     this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>Espacio</kbd> para dar un golpe de farol'); await cartel; await this.aterriza(); await this.recibeGuia(); await this.eligeSalida(); this.mode = 'explore';
@@ -95,12 +96,12 @@ export const Mazmorra = {
   nivelSala() { return this.level() + (this.planta.nivelExtra || 0) + this.riesgo('nivel_rival'); },
   async abreTelon() { this.gfx.wipeAt = this.hero.position.clone().setY(1); await this.tween(.42, t => { this.gfx.wipe = t; }); this.gfx.wipeAt = null; },
   // Fin de la partida: fuera el piso entero. La sala siguiente la pone setRoom, con su tema
-  salir() { if (!this.pv) return; this.sinEtiquetas(); this.clearActors(); this.pv.destruir(); this.pv = null; this.room = null; this.puntos = []; this.ui.tip(''); this.mini?.mostrar(false); },
+  salir() { if (!this.pv) return; this.sinEtiquetas(); this.clearActors(); this.pv.destruir(); this.pv = null; this.fauna?.destruir(); this.fauna = null; this.room = null; this.puntos = []; this.ui.tip(''); this.mini?.mostrar(false); },
   sinEtiquetas() { (this.ui.dt || []).forEach((_, i) => this.ui.doorTag(i)); },
 
   // La sala actual siempre está en (0, 0): al cruzar se desplaza todo lo que está suelto en el mundo
   desplaza(dx, dz) {
-    const f = p => { p.x -= dx; p.z -= dz; }, fx = this.fx, D = this.destino; for (const p of this.rastro || []) f(p); if (this.seguro) f(this.seguro); f(this.hero.position); if (D) { if (D.p) f(D.p); D.t = 0; } f(this.gfx.target); if (this.gfx.wipeAt) f(this.gfx.wipeAt); for (const a of this.actors) { f(a.pos); a.m.position.x -= dx; a.m.position.z -= dz; } for (const q of this.ghosts) f(q.s.position);
+    const f = p => { p.x -= dx; p.z -= dz; }, fx = this.fx, D = this.destino; for (const p of this.rastro || []) f(p); if (this.seguro) f(this.seguro); f(this.hero.position); this.fauna?.desplaza(dx, dz); if (D) { if (D.p) f(D.p); D.t = 0; } f(this.gfx.target); if (this.gfx.wipeAt) f(this.gfx.wipeAt); for (const a of this.actors) { f(a.pos); a.m.position.x -= dx; a.m.position.z -= dz; } for (const q of this.ghosts) f(q.s.position);
     for (const p of fx.P) { f(p); if (p.x0 !== undefined) { p.x0 -= dx; p.z0 -= dz; } } for (const l of fx.lights) f(l.p); for (const q of fx.quads) if (q.on && q.o.d < 1e8) f(q.m.position);
   },
   // Los rivales de la sala que dejas se deshacen
