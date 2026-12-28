@@ -6,6 +6,8 @@ export const VERSION_ESQUEMA = 1;
 const STATS5 = ['attack', 'defense', 'sp_attack', 'sp_defense', 'speed'];
 // Dónde puede aparecer un objeto (items.weights). found: solo las bolas, en cofres, alijos y premios
 export const LUGARES = { treasure: 'tesoro', trainer: 'entrenador', pots: 'vasijas', shop: 'tienda', found: 'hallazgo' };
+// Rareza de un objeto para equipar, de la que más sale a la que menos. Con qué probabilidad, en roguelike/objetos.json
+export const RAREZAS = ['comun', 'poco_comun', 'raro', 'epico', 'legendario'];
 // Precio en caramelos de un desbloqueo. Las filas de antes pedían además un nivel de especie (species_level): se cobra multiplicado
 export const caramelos = f => (f.points ?? 1) * (f.species_level || 1);
 export const TABLAS = {
@@ -25,7 +27,7 @@ export const TABLAS = {
   evolutions: { entidad: 'Evolution', archivo: 'evolutions', col: { id, from_creature_id: fk('creatures', 1), to_creature_id: fk('creatures', 1), order: { ...ent, def: 1 } }, unica: ['from_creature_id', 'to_creature_id'] },
   evolution_conditions: { entidad: 'EvolutionCondition', archivo: 'evolutions', col: { id, evolution_id: fk('evolutions', 1), kind: { ...txt, ob: 1 }, value: { ...json, ob: 1 } } },
   natures: { entidad: 'Nature', archivo: 'natures', opcional: 1, col: { id, name: { ...txt, ob: 1 }, raises: { ...txt, en: STATS5 }, lowers: { ...txt, en: STATS5 } } },
-  items: { entidad: 'Item', archivo: 'items', opcional: 1, col: { id, name: { ...txt, ob: 1 }, description: txt, price: { ...ent, def: 0 }, icon: txt, where: { ...txt, en: ['battle', 'outside'] }, whole_team: { t: 'bool' }, heal: { ...num, min: 0 }, heal_fraction: { ...num, min: 0, max: 1 }, revive: { ...num, min: 0, max: 1 }, cures: json, charge: ent, cheers: { t: 'bool' }, levels: ent, changes_nature: { t: 'bool' }, evolves: { t: 'bool' }, teaches: { t: 'bool' }, reveals_map: { t: 'bool' }, held: json, weights: json, capture_power: { ...num, min: 0 }, capture_always: { t: 'bool' }, from_floor: { ...ent, def: 1 }, colors: json } },
+  items: { entidad: 'Item', archivo: 'items', opcional: 1, col: { id, name: { ...txt, ob: 1 }, description: txt, price: { ...ent, def: 0 }, icon: txt, where: { ...txt, en: ['battle', 'outside'] }, whole_team: { t: 'bool' }, heal: { ...num, min: 0 }, heal_fraction: { ...num, min: 0, max: 1 }, revive: { ...num, min: 0, max: 1 }, cures: json, charge: ent, cheers: { t: 'bool' }, levels: ent, changes_nature: { t: 'bool' }, evolves: { t: 'bool' }, teaches: { t: 'bool' }, reveals_map: { t: 'bool' }, held: json, rarity: { ...txt, en: RAREZAS }, needs: json, weights: json, capture_power: { ...num, min: 0 }, capture_always: { t: 'bool' }, from_floor: { ...ent, def: 1 }, colors: json } },
   assets: { entidad: 'Asset', archivo: 'assets', col: { id, role: { ...txt, ob: 1 }, path: txt, creature_id: fk('creatures'), form_id: fk('creature_forms'), move_id: fk('moves'), variant: txt, frames: json, fallback_asset_id: fk('assets'), meta: json } }
 };
 export const ARCHIVOS = ['creatures', 'moves', 'types', 'abilities', 'learnsets', 'evolutions', 'assets', 'natures', 'items'];

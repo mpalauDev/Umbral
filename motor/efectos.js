@@ -20,7 +20,7 @@ export const EFECTOS = {
   // Estados: ponerlos y quitarlos
   apply_status: { params: ['status', 'duration'], pide: ['status'], ia: 4, usa: (x, e, c) => x.m.estados.tiene(c, e.status) ? 0 : .4,
     aplica(x, e, c) {
-      if (c !== x.atq && x.m.hab.inmune(c, e.status) || !x.m.estados.pon(c, e.status, x.atq, e.duration)) return;
+      if (c !== x.atq && x.m.hab.inmune(c, e.status) || !x.m.estados.pon(c, e.status, x.atq, e.duration)) return; c.estados[e.status].rondas += x.m.hab.dura(x.atq, e.status);
       if (x.golpe) (x.golpe.estados ??= []).push(e.status); else x.ev.efectos.push({ c, tipo: 'estado', estado: e.status });
       if (c !== x.atq) x.m.reacciona(c, 'on_status', { estado: e.status, campo: x.campo }, x.ev);
     } },
@@ -57,7 +57,7 @@ export const EFECTOS = {
 
   // Sobre los movimientos del rival. disable_move bloquea el que ha elegido o el último; copy_move lo resuelve el motor
   // duration: rondas, contando esta
-  disable_move: { params: ['duration'], aplica(x, e, c) { const B = x.m.basico, o = c.eleccion && c.eleccion !== B ? c.eleccion : c.ultimo; if (o && o !== B) { c.bloqueo = o; c.bloqueoRondas = e.duration ?? x.m.C.bloqueoRondas + 1; if (x.golpe) x.golpe.bloquea = o; } } },
+  disable_move: { params: ['duration'], aplica(x, e, c) { const B = x.m.basico, o = c.eleccion && c.eleccion !== B ? c.eleccion : c.ultimo; if (o && o !== B) { c.bloqueo = o; c.bloqueoRondas = e.duration ?? x.m.C.bloqueoRondas + 1; if (x.golpe) x.golpe.bloquea = o; x.m.reacciona(c, 'on_disable', { campo: x.campo }, x.ev); } } },
   copy_move: { params: [] },
   // Se retira y sale otra de su equipo, si ha acertado. El cambio lo hace quien lleva el combate (combate/battle.js)
   switch_out: { params: [], global: true, aplica(x, e, c) { if (c.vida > 0 && x.acierta !== false) x.ev.relevo = true; } },

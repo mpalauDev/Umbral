@@ -105,17 +105,18 @@ export function valida({ manifest, tablas }, { reglas = null, version = null } =
       const G = GANCHOS[e?.hook]; if (!G) { mal(t, id, `Gancho desconocido "${e?.hook}"`); continue; }
       for (const k of G) if (!vale(e[k])) mal(t, id, `A "${e.hook}" le falta "${k}"`);
       if (REACCIONA.includes(e.hook) && !ACCIONES.some(k => vale(e[k]))) mal(t, id, `"${e.hook}" no hace nada: le falta ${ACCIONES.join(', ')}`);
-      cond(t, id, e.when); for (const k of ['multiply', 'fraction', 'add', 'charge', 'heal_fraction', 'hp_fraction', 'stages', 'uses']) if (vale(e[k]) && !Number.isFinite(e[k])) mal(t, id, `"${k}" tiene que ser un número`);
+      cond(t, id, e.when); for (const k of ['multiply', 'fraction', 'add', 'charge', 'heal_fraction', 'hp_fraction', 'stages', 'uses', 'heal', 'at_least', 'multiply_speed']) if (vale(e[k]) && !Number.isFinite(e[k])) mal(t, id, `"${k}" tiene que ser un número`);
       if (vale(e.chance) && !(e.chance >= 0 && e.chance <= 1)) mal(t, id, '"chance" tiene que estar entre 0 y 1');
       if (vale(e.status) && e.status !== 'all') for (const s of [].concat(e.status)) if (ix.status_conditions.get(s)?.scope === 'field' || !hay('status_conditions', s)) mal(t, id, `Nombra el estado "${s}", que no existe`);
-      if (vale(e.stat)) for (const s of [].concat(e.stat)) if (!CAMPO[s]) mal(t, id, `Estadística desconocida "${s}"`); if (vale(e.stages) && !vale(e.stat)) mal(t, id, 'A "stages" le falta "stat"');
-      if (e.hook === 'type_immunity' && vale(e.type) && !hay('types', e.type)) mal(t, id, `El tipo "${e.type}" no existe`); if (vale(e.field) && ix.status_conditions.get(e.field)?.scope !== 'field') mal(t, id, `"${e.field}" no es un efecto de campo`);
+      if (vale(e.stat)) for (const s of [].concat(e.stat)) if (!CAMPO[s] && !(e.hook === 'stat' && s === 'highest')) mal(t, id, `Estadística desconocida "${s}"`); if (vale(e.stages) && !vale(e.stat)) mal(t, id, 'A "stages" le falta "stat"');
+      if (e.hook === 'type_immunity' && vale(e.type) && !hay('types', e.type)) mal(t, id, `El tipo "${e.type}" no existe`); if (vale(e.field) && e.field !== 'all') for (const f of [].concat(e.field)) if (ix.status_conditions.get(f)?.scope !== 'field') mal(t, id, `"${f}" no es un efecto de campo`);
+      if (vale(e.move)) listaDe(t, id, 'move', [].concat(e.move), 'moves'); if (Array.isArray(e.cure)) listaDe(t, id, 'cure', e.cure, 'status_conditions'); if (vale(e.switch) && !['self', 'foe'].includes(e.switch)) mal(t, id, '"switch" tiene que ser "self" o "foe"');
     }
   };
   for (const a of filas('abilities')) pasivas('abilities', a.id, a.effects);
   for (const o of filas('items')) {
     if (vale(o.colors) && !(Array.isArray(o.colors) && o.colors.length === 3 && o.colors.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)))) mal('items', o.id, '"colors" son tres colores: ["#arriba", "#franja", "#abajo"]');
-    pasivas('items', o.id, o.held); listaDe('items', o.id, 'cures', o.cures, 'status_conditions');
+    pasivas('items', o.id, o.held); cond('items', o.id, o.needs); listaDe('items', o.id, 'cures', o.cures, 'status_conditions');
     if (vale(o.weights)) for (const [k, p] of Object.entries(o.weights)) if (!LUGARES[k]) mal('items', o.id, `"weights" no conoce el sitio "${k}": ${Object.keys(LUGARES).join(', ')}`); else if (!(p >= 0)) mal('items', o.id, `El peso de "${k}" tiene que ser un número`);
     if (vale(o.icon) && !/^[a-z0-9_]+$/i.test(o.icon)) mal('items', o.id, '"icon" es el id de otro objeto. Para un dibujo propio, pon iconos/' + o.id + '.png en tu mod');
   }

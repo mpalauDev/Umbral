@@ -26,7 +26,7 @@ const DE = Object.fromEntries(Object.entries(STAT).map(([k, v]) => [v, k]));
 function losObjetos(filas) {
   const equipo = {}, objetos = filas.map(o => {
     if (o.held?.length) equipo[o.id] = { ganchos: porGancho(o.id, o.held) };
-    const d = { id: o.id, nombre: seguro(o.name), texto: seguro(o.description ?? ''), precio: o.price ?? 0, dibujo: o.icon, donde: { battle: 'combate', outside: 'fuera' }[o.where], todos: o.whole_team, vida: o.heal, vidaPct: o.heal_fraction, revive: o.revive, quita: o.cures, carga: o.charge, anima: o.cheers, nivel: o.levels, naturaleza: o.changes_nature, evoluciona: o.evolves, ensena: o.teaches, mapa: o.reveals_map, equipa: !!o.held?.length, pesos: Object.fromEntries(Object.entries(o.weights ?? {}).map(([k, p]) => [LUGARES[k] ?? k, p])) };
+    const d = { id: o.id, nombre: seguro(o.name), texto: seguro(o.description ?? ''), precio: o.price ?? 0, dibujo: o.icon, donde: { battle: 'combate', outside: 'fuera' }[o.where], todos: o.whole_team, vida: o.heal, vidaPct: o.heal_fraction, revive: o.revive, quita: o.cures, carga: o.charge, anima: o.cheers, nivel: o.levels, naturaleza: o.changes_nature, evoluciona: o.evolves, ensena: o.teaches, mapa: o.reveals_map, equipa: !!o.held?.length, rareza: o.held?.length ? o.rarity ?? 'raro' : undefined, pide: o.needs, pesos: Object.fromEntries(Object.entries(o.weights ?? {}).map(([k, p]) => [LUGARES[k] ?? k, p])) };
     for (const k of Object.keys(d)) if (d[k] === undefined || d[k] === false) delete d[k]; return d;
   });
   // Las bolas de captura no van en la mochila con los demás: se cuentan aparte (roguelike/bolas.js)

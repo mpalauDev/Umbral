@@ -1,3 +1,11 @@
+UMBRAL · Objetos para equipar, con rareza
+
+Hay 16 objetos nuevos para que los lleven tus criaturas: suelas que aguantan las trampas, un banderín que echa a quien te pega, una cuerda para retirarte al recibir un golpe, frutas que curan un estado y más.
+
+Todos los objetos para equipar tienen ahora rareza, y sale con su color en la mochila, en la tienda y al abrir un cofre. Los comunes salen el 45% de las veces; los poco comunes, el 27%; los raros, el 16%; los épicos, el 9%, y los legendarios, el 3%. Los mejores son más caros y cuesta bastante más que antes encontrarlos.
+
+Los de un solo uso se recuperan en cada combate.
+
 UMBRAL · Movimientos con más miga
 
 Los movimientos pueden hacer cosas nuevas: retirarse después de pegar para que salga otra criatura, sembrar trampas que hieren a quien entra, protegerse una ronda entera, encadenar golpes sin poder parar, quitar el objeto del rival o pegar con otra característica. La ficha de cada movimiento lo cuenta.

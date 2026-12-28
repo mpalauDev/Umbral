@@ -198,7 +198,9 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```
 - Un objeto con `"reveals_map": true` enseña el mapa entero de la planta, con sus secretos. `whole_team: true` hace que cure o levante a todo el equipo.
 - Para cambiar solo el nombre o el icono de un objeto de la base, usa su `id` (lista en `paquetes/umbral/items.json`) y pon el dibujo en `iconos/<id>.png`.
-- `held`: lo que hace al llevarlo equipado, con los mismos ganchos que las habilidades. `uses`: cuántas veces por combate.
+- `held`: lo que hace al llevarlo equipado, con los mismos ganchos que las habilidades (la lista, al principio de `motor/habilidades.js`). `uses`: cuántas veces por combate.
+- `rarity`, en los que se equipan: `comun`, `poco_comun`, `raro`, `epico` o `legendario`. Manda en lo que cuesta que salga; sin ella, `raro`. `weights` reparte entre los de la misma rareza.
+- `needs`: condición que tiene que cumplir alguien de tu equipo para que salga, como `{ "self.creature": "bicho_025" }`. Es para los que solo sirven a unas pocas.
 - `weights`: dónde sale (`treasure`, `trainer`, `pots`, `shop`; para las bolas, `found` y `shop`) y con cuánto peso.
 - `natures`: `{ "id", "name", "raises", "lowers" }`. `types`: `{ "id", "name", "color" }`, y `type_effectiveness`: `{ "attacking_type_id", "defending_type_id", "multiplier" }`.
 

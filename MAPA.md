@@ -101,6 +101,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Lo que se elige al empezar, dentro de la primera sala | `eligeSalida` en `roguelike/mazmorra.js`; cuánto toca, `salida` en `newRun` de `nucleo/game.js` | |
 | Conseguir a la segunda criatura en la primera sala | `segunda` en `roguelike/mazmorra.js` (cuándo), `interfaz/ui.js` (pantalla) y `fight` en `nucleo/game.js` (siempre acaba contigo) | |
 | Objetos de la mochila y equipables: qué hacen, precio, dónde salen | `paquetes/umbral/items.json`; un efecto nuevo, en `roguelike/objetos.js` (usar) o `motor/habilidades.js` (llevar puesto) | |
+| Rareza de los objetos para equipar: con qué probabilidad sale cada una, cuántas veces toca equipable en cofres, tiendas, entrenadores y vasijas, su color | `roguelike/objetos.json` (`rarezas`, `equipables`). La rareza de cada uno, `rarity` en `items.json`; el sorteo, `sorteaObjeto` en `roguelike/objetos.js` | |
+| Objetos que hacen cambiar de criatura en combate | `switch` en `held` (`items.json`); quién puede salir, `hayBanca` y `relevo` en `combate/battle.js` | |
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
 | Placas, órdenes de combate, avisos | `interfaz/ui.js` (`refresh`, `openCommands`, `verEquipo`), `interfaz/combate.css` | |

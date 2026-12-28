@@ -22,3 +22,14 @@ export function aplicar(o, c, g) {
   if (o.naturaleza) { const N = g.D.naturalezas, L = Object.keys(N).filter(n => n !== c.naturaleza); c.naturaleza = L[Math.random() * L.length | 0]; g.setLevel(c, c.nivel); T.push(`ahora es de naturaleza ${N[c.naturaleza].nombre.toLowerCase()}`); }
   return { vida: c.vida - v, texto: T.join(' y ') };
 }
+// Un objeto al azar de los que salen en ese sitio, o null. K: objetos.json. Primero se decide si es para equipar; si lo es, su rareza, y después cuál.
+// Una rareza sin nadie que pueda salir deja su parte a las demás
+export function sorteaObjeto(objetos, K, sitio, rnd = Math.random, filtro = () => true) {
+  const L = objetos.filter(o => o.pesos[sitio] > 0 && filtro(o)), uno = (H, peso) => { let r = rnd() * H.reduce((s, o) => s + peso(o), 0); for (const o of H) if ((r -= peso(o)) < 0) return o; return H[H.length - 1] ?? null; }, de = H => uno(H, o => o.pesos[sitio])?.id ?? null;
+  const E = L.filter(o => o.equipa), N = L.filter(o => !o.equipa); if (!E.length || !K?.rarezas) return de(L);
+  if (N.length && rnd() >= (K.equipables?.[sitio] ?? .3)) return de(N);
+  const R = Object.keys(K.rarezas).filter(r => E.some(o => o.rareza === r)); if (!R.length) return de(E);
+  const r = uno(R, q => K.rarezas[q].peso); return de(E.filter(o => o.rareza === r));
+}
+// Con qué probabilidad sale una rareza cuando toca objeto para equipar, en %
+export const probRareza = (K, r) => 100 * K.rarezas[r].peso / Object.values(K.rarezas).reduce((s, q) => s + q.peso, 0);
