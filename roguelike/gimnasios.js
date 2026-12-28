@@ -76,5 +76,5 @@ export const Gimnasios = {
     const q = suerteDe(K, r); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
   },
   // Lo que se esconde en la hierba se descubre girando
-  async descubre(s) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), this.suerte(s), Object.keys(this.pesosSalvajes())); }
+  async descubre(s, suerte = this.suerte(s)) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), suerte, Object.keys(this.pesosSalvajes())); }
 };
