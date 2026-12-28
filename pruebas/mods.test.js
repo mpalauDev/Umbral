@@ -28,9 +28,9 @@ function zip(L) {
   } const i = Buffer.concat(C), f = Buffer.alloc(22); f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(L.length, 8); f.writeUInt16LE(L.length, 10); f.writeUInt32LE(i.length, 12); f.writeUInt32LE(en, 16); return new Uint8Array(Buffer.concat([...T, i, f]));
 }
 
-test('la base: 151 bichos con nombre propio y el resto genéricos, solo el jefe del laboratorio con dibujo, y cuatro movimientos que se aprenden solos', () => {
+test('la base: 151 bichos con nombre propio y el resto genéricos, solo el jefe del laboratorio con dibujo, y todos empiezan con algún movimiento', () => {
   const C = U.tablas.creatures; assert.equal(C.length, 1000); assert.ok(C.every((c, i) => c.number === i + 1 && (i < 151 ? !/^Bicho \d/.test(c.name) : c.name === `Bicho ${i + 1}`) && c.id === 'bicho_' + String(i + 1).padStart(3, '0'))); assert.equal(new Set(C.map(c => c.name)).size, 1000); assert.equal(C[149].name, 'Noveno'); assert.deepEqual(readdirSync(new URL('criaturas/sprites/', R)).sort(), ['0.gif', '150.gif', '150_accion.gif']);
-  const G = new Progreso({ ...montar(U), progreso: reglas.progreso }, {}); for (const c of C) { assert.equal(G.ataques(c.id, 3).length, 5, c.id); assert.equal(G.ataques(c.id, 1).length, 3, c.id); }
+  const G = new Progreso({ ...montar(U), progreso: reglas.progreso }, {}); for (const c of C) { const n = G.ataques(c.id, 1).length; assert.ok(c.number <= 151 ? n >= 2 && n <= 5 : n === 3 && G.ataques(c.id, 3).length === 5, c.id); }
 });
 test('juntar: el mod cambia lo que nombra y lo demás se queda', async () => {
   const B4 = U.tablas.creatures[3].name;
@@ -40,6 +40,16 @@ test('juntar: el mod cambia lo que nombra y lo demás se queda', async () => {
 test('dos mods: manda el último, y el orden lo eliges tú', async () => {
   const n = t => ({ 'creatures.json': { creatures: [{ id: 'bicho_001', name: t }] }, 'sprites/1.gif': GIF }), a = await mod('a', n('A')), b = await mod('b', n('B')); assert.equal(criatura(pon(a, b), 'bicho_001').nombre, 'B'); assert.equal(criatura(pon(b, a), 'bicho_001').nombre, 'A'); assert.equal(dibujo(pon(a, b), 'bicho_001'), '/mods/b/sprites/1.gif');
   assert.deepEqual(ordena(['z', 'mis_fichas', 'b', 'a'], { orden: ['b'] }), ['b', 'a', 'z', 'mis_fichas']); assert.match(pon(a, a).mods[1].errores[0], /Ya hay otro mod/);
+});
+test('niveles de evolución: los antiguos de un mod se ponen al día, salvo que diga que son suyos', async () => {
+  const evo = (value, x) => ({ 'evolutions.json': { ...x, evolutions: [{ id: 'e', from_creature_id: 'bicho_001', to_creature_id: 'bicho_002' }], evolution_conditions: [{ evolution_id: 'e', kind: 'level', value }] } });
+  const nivel = r => r.p.tablas.evolution_conditions.filter(c => c.evolution_id === 'e').map(c => [c.kind, c.value]), sale = async (id, value, x) => { const r = pon(await mod(id, evo(value, x))); return [nivel(r), r.mods[0].avisos.length]; };
+  assert.deepEqual(await sale('a', 5), [[['level', 16]], 1]); assert.deepEqual(await sale('a', 20), [[['level', 20]], 0]);
+  assert.deepEqual(await sale('a', 5, { own_levels: true }), [[['level', 5]], 0]); assert.deepEqual(await sale('mis_fichas', 5), [[['level', 5]], 0]);
+});
+test('dos versiones del mismo mod: vale la más nueva, estén en el orden que estén', async () => {
+  const v = (version, name) => mod('a', { 'creatures.json': { creatures: [{ id: 'bicho_001', name }] } }, { version }), a = await v('1.9.0', 'Viejo'), b = await v('1.10.0', 'Nuevo');
+  for (const L of [[a, b], [b, a]]) { const r = pon(...L); assert.equal(criatura(r, 'bicho_001').nombre, 'Nuevo'); assert.deepEqual(r.mods.map(m => m.vale), L.map(m => m === b)); assert.match(r.mods.find(m => !m.vale).errores[0], /más nueva, la 1\.10\.0/); }
 });
 test('dibujos: por número, y sin dibujo sale el marcador', async () => {
   const r = pon(await mod('a', { 'sprites/7.gif': GIF, 'sprites/7_accion.gif': GIF, 'sprites/007.json': { pies: 60, escala: 1.5 }, 'sprites/5000.gif': GIF, 'iconos/unguento.png': GIF })); assert.equal(dibujo(r, 'bicho_007'), '/mods/a/sprites/7.gif'); assert.equal(dibujo(r, 'bicho_008'), '/criaturas/sprites/0.gif'); assert.equal(r.iconos.unguento, '/mods/a/iconos/unguento.png'); assert.match(r.mods[0].avisos.join(), /5000/);

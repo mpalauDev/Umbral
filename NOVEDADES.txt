@@ -1,3 +1,12 @@
+UMBRAL · Evoluciones y movimientos al día
+
+Las criaturas del juego base evolucionan ahora más tarde: las tres primeras, al nivel 16 y al 36 o cerca. Algunas necesitan una piedra. Los movimientos también se aprenden a otros niveles, repartidos por toda la partida.
+
+Cambia lo que hacen 39 movimientos: las curas devuelven media vida, protegerse vale para la ronda entera, hay provocaciones, maldiciones y golpes que no se pueden parar. La ficha de cada uno lo cuenta.
+
+Si tienes un mod hecho con los niveles de antes, el juego usa los de ahora y te lo dice en «Mods». Si tienes dos versiones del mismo mod, se usa la más nueva, y puedes importar una nueva sin quitar antes la vieja.
+
+
 UMBRAL · Objetos para equipar, con rareza
 
 Hay 16 objetos nuevos para que los lleven tus criaturas: suelas que aguantan las trampas, un banderín que echa a quien te pega, una cuerda para retirarte al recibir un golpe, frutas que curan un estado y más.
