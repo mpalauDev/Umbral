@@ -8,7 +8,7 @@ import { registraEstilos, estilosDe } from '../escenario/estilos.js';
 const J = async f => (await fetch(f)).json();
 
 export async function cargarDatos() {
-  const [ajustes, partida, equipos, fichas, mejoras, progreso, plantas, dones, poderes, mundos, marcas, lazos, riesgos, encuentros, gimnasios, entrenador, talentos] = await Promise.all(['combate/ajustes', 'roguelike/partida', 'entrenadores/equipos', 'entrenadores/fichas', 'roguelike/mejoras', 'criaturas/progreso', 'roguelike/plantas', 'roguelike/dones', 'roguelike/poderes', 'roguelike/mundos', 'roguelike/marcas', 'roguelike/lazos', 'roguelike/riesgos', 'roguelike/encuentros', 'roguelike/gimnasios', 'roguelike/entrenador', 'roguelike/talentos'].map(f => J(f + '.json')));
+  const [ajustes, partida, equipos, fichas, mejoras, progreso, plantas, dones, poderes, mundos, marcas, lazos, riesgos, encuentros, gimnasios, entrenador, talentos, linaje, discos] = await Promise.all(['combate/ajustes', 'roguelike/partida', 'entrenadores/equipos', 'entrenadores/fichas', 'roguelike/mejoras', 'criaturas/progreso', 'roguelike/plantas', 'roguelike/dones', 'roguelike/poderes', 'roguelike/mundos', 'roguelike/marcas', 'roguelike/lazos', 'roguelike/riesgos', 'roguelike/encuentros', 'roguelike/gimnasios', 'roguelike/entrenador', 'roguelike/talentos', 'criaturas/linaje', 'roguelike/discos'].map(f => J(f + '.json')));
   let p = await new Catalogos({ reglas: ajustes }).activo(), reglas = { ...ajustes, progreso }, mods = [], antiguos = {}, iconos = {};
   // Los mods van sobre el juego de siempre; un catálogo completo elegido aparte se juega tal cual. Pase lo que pase con ellos, el juego arranca
   if (p.id === POR_DEFECTO) try {
@@ -17,6 +17,6 @@ export async function cargarDatos() {
     for (const [id, t] of Object.entries(r.entrenadores)) if (fichas[id]) fichas[id].dibujo = t;
   } catch (e) { console.error(e); mods = [{ nombre: 'Mods', vale: false, errores: [`No se han podido leer: ${e.message}`], avisos: [] }]; }
   const estilos = Object.fromEntries(await Promise.all(estilosDe(plantas.lista).map(async e => [e, await J(`escenario/estilos/${e}.json`)]))); registraEstilos(estilos);
-  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos });
+  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos, linaje, discos });
   return { D, fichas, mejoras, mods, antiguos, iconos, catalogo: { id: p.id, nombre: p.manifest.name.replace(/[&<>"]/g, ''), version: p.version, recursos: p.tablas.assets, aviso: p.aviso, nota: p.nota, cuantos: p.cuantos } };
 }

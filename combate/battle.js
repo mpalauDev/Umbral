@@ -66,7 +66,7 @@ export class Battle {
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
         const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
-        const ev = E.actuar(b, q); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
+        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
       if (this.A.length && this.F.length) for (const e of E.finRonda(b)) { n++; await this.tick(e); } for (const u of this.all) if (this.walls.has(u) && !u.c.muro) this.dropWall(u);

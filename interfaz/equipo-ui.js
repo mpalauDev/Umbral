@@ -5,6 +5,7 @@ import { arte } from './menu-arte.js';
 import { deQuien, lazoDice } from './ui.js';
 import { STAT, cabeza, pestanas, hexagono, formaDe, fila, titulos, detalle, debilidades, barra } from './ficha-ui.js';
 import { familia } from './umbrario.js';
+import { bolsilloDiscos } from './discos-ui.js';
 
 export const RESUMEN = [['info', 'Info', 'ojo'], ['cifras', 'Estadísticas', 'sube'], ['ataques', 'Movimientos', 'combate'], ['futuro', 'Aprenderá', 'escalera']];
 
@@ -49,13 +50,14 @@ function futuro(M, c) {
 }
 
 // ---------- mochila
-export const BOLSILLOS = [['objetos', 'Objetos', 'unguento'], ['equipar', 'Para equipar', 'mejoras'], ['bolas', 'Bolas', 'bola_1'], ['clave', 'Clave', 'bola_1']];
+export const BOLSILLOS = [['objetos', 'Objetos', 'unguento'], ['equipar', 'Para equipar', 'mejoras'], ['bolas', 'Bolas', 'bola_1'], ['discos', 'Discos', 'disco'], ['clave', 'Clave', 'bola_1']];
 export function mochila(M) {
   const g = M.g, r = g.run, L = Object.keys(M.bolsa).map(id => M.def(id)).filter(o => o && M.quedan(o.id) > 0).sort((a, b) => g.D.objetos.indexOf(a) - g.D.objetos.indexOf(b)).map(o => ({ ...o, n: M.quedan(o.id) }));
   const B = { objetos: L.filter(o => !o.equipa), equipar: L.filter(o => o.equipa), bolas: g.D.bolas.filter((o, i) => !i || r.bolas[o.id] > 0).map(o => ({ ...o, n: r.bolas[o.id] || 0, texto: `${o.texto}. Se captura a uno por combate. Las más sencillas también abren los sellos de luz.` })), clave: [{ id: 'llave', nombre: 'Llave', n: r.llaves, texto: 'Abre los cofres de hierro y las cámaras selladas. Las sueltan los rivales de élite y algunas vasijas, y las venden en la tienda.' }, { id: 'ceniza', nombre: 'Ceniza', n: r.ceniza, texto: `Lo que recoges en esta partida. Al terminar se suma a lo que tienes guardado (${g.meta.ceniza}) y sirve para comprar mejoras permanentes.` }] };
-  const k = M.bolsillo, H = B[k], s = H.find(o => o.id === M.sel.mochila) || H[0]; M.sel.mochila = s?.id ?? null; const dib = (o, z) => o.id === 'llave' ? `<span class="art" style="--s:${z}">${icon('llave', '#ffd45a', z * 1.4)}</span>` : arte(M.dib(o), z);
+  const k = M.bolsillo, H = B[k] ?? [], s = H.find(o => o.id === M.sel.mochila) || H[0]; if (k !== 'discos') M.sel.mochila = s?.id ?? null; const dib = (o, z) => o.id === 'llave' ? `<span class="art" style="--s:${z}">${icon('llave', '#ffd45a', z * 1.4)}</span>` : arte(M.dib(o), z);
   const vacio = { objetos: 'No llevas objetos. Mira en los cofres y rompe vasijas.', equipar: 'No llevas nada para equipar. Cada criatura puede llevar uno puesto.' }[k];
-  const a = `<div class="bks" role="tablist">${BOLSILLOS.map(([q, n, d]) => `<button role="tab" data-a="bolsillo" data-v="${q}" aria-selected="${q === k}" class="${q === k ? 'on' : ''}">${arte(d, 2)}<span>${n}</span></button>`).join('')}</div><div class="obs">${H.map(o => `<button class="oj ${o === s ? 'on' : ''}" data-a="mochila" data-v="${o.id}">${dib(o, 2)}<b>${o.nombre}</b><i>×${o.n}</i></button>`).join('') || `<p class="vac">${vacio}</p>`}</div>`;
+  const pes = `<div class="bks" role="tablist">${BOLSILLOS.map(([q, n, d]) => `<button role="tab" data-a="bolsillo" data-v="${q}" aria-selected="${q === k}" class="${q === k ? 'on' : ''}">${d === 'disco' ? `<span class="art">${icon('disco', '#8af0dc', 3)}</span>` : arte(d, 2)}<span>${n}</span></button>`).join('')}</div>`; if (k === 'discos') return bolsilloDiscos(M, pes);
+  const a = `${pes}<div class="obs">${H.map(o => `<button class="oj ${o === s ? 'on' : ''}" data-a="mochila" data-v="${o.id}">${dib(o, 2)}<b>${o.nombre}</b><i>×${o.n}</i></button>`).join('') || `<p class="vac">${vacio}</p>`}</div>`;
   if (!s) return [a, ''];
   const def = M.def(s.id), av = M.aviso ? `<p class="av">${M.aviso}</p>` : '', ico = `<div class="obd">${M.movil ? '<button class="vuelve" data-a="fuera">◀ Mochila</button>' : ''}<div class="vt">${dib(s, M.movil ? 5 : 7)}</div><div><h2>${s.nombre}</h2><small>Tienes ${s.n}</small><p>${s.texto}</p></div></div>`; if (!def) return [a, ico + av];
   if (def.mapa) { const no = M.pega(def, g.team[0]); return [a, `${ico}${av}<button class="bt" data-a="usar" data-v="0" ${no ? 'disabled' : ''}>${no || 'Desplegar'}</button>`]; }

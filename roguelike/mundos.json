@@ -1,25 +1,23 @@
 {
- "nota": "Los mundos, en orden. Cada planta dice a cuál pertenece (mundo, en plantas.json). historia: se cuenta la primera vez que entras. desenlace: al vencer al jefe de su última planta. {jefe} es el nombre del jefe vencido, sea quien sea. plantas: el nombre de cada una de las suyas, en orden. jefe: lo que se lee al ver al último. salas: cómo se llama aquí cada clase de sala. voces: lo que se puede leer en las inscripciones; planta, en cuál de las suyas. Un mod cambia todo esto con \"worlds\" en su game.json (MODS.md).",
+ "nota": "Los mundos, en orden. Cada planta dice a cuál pertenece (mundo, en plantas.json). historia: se cuenta la primera vez que entras. desenlace: al vencer al jefe de su última planta. {jefe} es el nombre del jefe vencido, sea quien sea. plantas: el nombre de cada una de las suyas, en orden. jefe: lo que se lee al ver al último. salas: cómo se llama aquí cada clase de sala. guia (opcional): quién te recibe en la primera sala de las plantas con \"guia\" (plantas.json). id, en entrenadores/fichas.json; sitio, cómo se llama su sala; recibe, la primera vez que sales de viaje; llama, al ganar la primera medalla; charla, si le hablas, según las medallas que tengas; fin, cuando has terminado este mundo. En sus frases, {nombre}, {criatura}, {profesor}, {lider}, {medalla}, {tipo} y {medallas}; en llama, {ganada} es la medalla que acabas de ganar, y el líder y la medalla son los siguientes. voces: lo que se puede leer en las inscripciones; planta, en cuál de las suyas. Un mod cambia todo esto con \"worlds\" en su game.json (MODS.md).",
  "lista": [
   {
    "id": "mundo_1",
    "nombre": "Albor",
-   "texto": "Un valle que se hundió una tarde de verano",
+   "texto": "Ocho medallas y un pueblo que se te queda pequeño",
    "color": "#ffd46a",
    "historia": [
-    "Albor era un valle con un pueblo, un bosque, una playa y muchas ganas de irse de viaje.",
-    "Cada verano, quien cumplía la edad salía a recorrerlo con la primera criatura que quisiera seguirle.",
-    "Ocho maestros guardaban el camino. A quien les ganaba le daban una medalla y le dejaban pasar.",
-    "El último verano no volvió nadie. La tarde se quedó quieta y el valle se hundió con ella.",
-    "En los mapas hay una casa de cristal que nadie recuerda haber visto construir."
+    "Albor es un valle con ocho gimnasios. Quien gana las ocho medallas puede cruzar el Umbral, la última puerta del camino.",
+    "Todo el mundo sale de Pueblo Candil con lo mismo: unas bolas, una criatura y un bocadillo.",
+    "Este verano se están apagando las farolas, una detrás de otra. El profesor Quejigo dice que no es nada. Lo dice muchas veces."
    ],
    "desenlace": [
     "El cristal se rompe, y la luz que guardaba sale por todas las ventanas.",
     "{jefe} no pidió que lo hicieran. Quería ver el sol una vez, y se bebió cada lámpara del valle buscándolo.",
-    "En las libretas hay ocho nombres tachados y un sello: la corona de la Ciudadela.",
-    "Arriba, en Albor, se hace de día. Más abajo, alguien canta dentro de la piedra."
+    "En las libretas hay un sello con una corona y una firma que conoces: Quejigo. La última página está arrancada.",
+    "En Pueblo Candil se encienden las farolas, todas a la vez. Más abajo, alguien canta dentro de la piedra."
    ],
-   "plantas": ["La cantera", "El faro", "La central", "El claustro", "La ciénaga", "El velo", "La fragua", "El barbecho", "La Casa de Cristal"],
+   "plantas": ["Pueblo Candil", "El faro", "La central", "El claustro", "La ciénaga", "El velo", "La fragua", "El barbecho", "La Casa de Cristal"],
    "salas": {
     "inicio": "El sendero",
     "captura": "Hierba alta",
@@ -34,14 +32,14 @@
     {
      "planta": 1,
      "titulo": "Cartel del pueblo",
-     "texto": "Bienvenidos a Albor. Si sales de viaje, avisa en casa. Si ya has salido, avisa cuando llegues."
+     "texto": "Pueblo Candil. Doce casas, un laboratorio. Si sales a por las medallas, avisa en casa. Si ya has vuelto, no hace falta que lo cuentes."
     },
-    {"planta": 1, "titulo": "Cuaderno mojado", "texto": "Día 3. La criatura no me hace caso, pero duerme encima de mis botas. Creo que eso es que sí."},
-    {"planta": 1, "titulo": "Marcas en un tronco", "texto": "Cada raya es un verano. La última está a medio hacer."},
+    {"planta": 1, "titulo": "Cuaderno mojado", "texto": "Día 1. Salgo a por la primera medalla. Día 1, por la tarde. Berrocal pega muy fuerte. Vuelvo a casa a cenar."},
+    {"planta": 1, "titulo": "Marcas en un tronco", "texto": "Cada raya es alguien de Candil que salió de viaje. Hay una con tu apellido y ocho muescas: tu abuela."},
     {
      "planta": 1,
      "titulo": "Nota en una botella",
-     "texto": "Desde la playa se ve luz en la casa de cristal, también de noche. Mi abuela dice que no es una casa."
+     "texto": "Desde la playa se ve luz en la casa de cristal, también de noche. El profesor cambia de tema si le pregunto."
     },
     {"planta": 2, "titulo": "Libro del faro", "texto": "Noche 400. Ningún barco. He dejado la luz puesta por si alguien viene andando."},
     {"planta": 3, "titulo": "Aviso en un poste", "texto": "Si esta lámpara parpadea, no es avería. Está saludando."},
@@ -61,9 +59,37 @@
      "texto": "Ha abierto los ojos y se ha apagado. He pedido más bolas al valle. No preguntan para qué."
     },
     {"planta": 9, "titulo": "Libreta, ensayo noveno", "texto": "Respira. Mira la ventana todo el día. Hemos tapado la ventana."},
-    {"planta": 9, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."}
+    {"planta": 9, "titulo": "Orden con sello de corona", "texto": "Queremos una luz que no se canse ni haga preguntas. El precio lo paga el valle."},
+    {"planta": 1, "titulo": "Nota en la puerta de la panadería", "texto": "Pan gratis para quien vuelva con su primera medalla. Este año no hemos regalado ninguno."},
+    {"planta": 1, "titulo": "Consejo pintado en una valla", "texto": "En la hierba alta hay criaturas. A Berrocal no se va con una sola. Firmado: uno que fue con una sola."},
+    {"planta": 2, "titulo": "Postal sin enviar", "texto": "Mamá, ya tengo una medalla. Me faltan siete y unos calcetines secos."},
+    {"planta": 9, "titulo": "Libreta, última página", "texto": "Me vuelvo a mi pueblo. Que otro le explique por qué no puede salir. Quejigo."}
    ],
-   "jefe": "Algo despierta dentro del cristal"
+   "jefe": "Algo despierta dentro del cristal",
+   "guia": {
+    "id": "profesor",
+    "sitio": "El laboratorio",
+    "recibe": [
+     "¡{nombre}! Pasa, pasa. Cuidado con los cables. Soy yo, {profesor}. En Candil nos conocemos todos.",
+     "Así que te llevas a {criatura}. Buena elección. A mí me mordió.",
+     "Esto va así: en el valle hay ocho gimnasios, y cada maestro da una medalla. Con las ocho se abre el Umbral.",
+     "Pero no corras. Hoy tu objetivo es uno solo: la {medalla}. Te espera {lider}, al final de este camino, con un equipo de tipo {tipo}.",
+     "Antes pasa por la hierba alta y consigue compañía. Nadie ha ganado su primera medalla con una sola criatura.",
+     "Y no te vas con las manos vacías. Elige algo de mi armario, que para eso está."
+    ],
+    "llama": [
+     "¿{nombre}? ¿Se oye? Aquí {profesor}. La bola de tu vara también sirve para hablar. Se me olvidó decírtelo.",
+     "¡La {ganada}! ¡Tu primera medalla! Candil entero está en la plaza. Tu vecino dice que ha sido suerte.",
+     "Quedan siete. La siguiente es la {medalla}: la tiene {lider}, con un equipo de tipo {tipo}. ¡Venga, que ya no eres de los que vuelven a comer!"
+    ],
+    "charla": [
+     {"desde": 0, "frases": ["¿Otra vez por aquí? Normal. {lider} tumba a todo Candil a la primera.", "Su equipo es de tipo {tipo}. Busca en la hierba alta a alguien que le plante cara y vuelve a por la {medalla}."]},
+     {"desde": 1, "frases": ["¡Ya tienes tu primera medalla! En la panadería no se habla de otra cosa.", "Las medallas se quedan contigo aunque te tumben. Lo que toca ahora es llegar más lejos."]},
+     {"desde": 2, "frases": ["{medallas} medallas ya. He tenido que hacerles sitio en la pizarra.", "Oye, si ves una casa de cristal al final del valle... no, nada. Tú a lo tuyo."]},
+     {"desde": 8, "frases": ["Las ocho. Como tu abuela.", "Entonces ya solo queda la casa de cristal. Yo trabajé allí. Lo que hay dentro no tiene la culpa de nada."]}
+    ],
+    "fin": ["Encontraste las libretas, ¿verdad? Yo era quien las escribía. Me fui el día que abrió los ojos.", "Debí contártelo antes de darte las bolas. Gracias por hacer lo que yo no hice."]
+   }
   },
   {
    "id": "mundo_2",
