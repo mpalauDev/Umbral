@@ -53,8 +53,8 @@ export const Crecer = {
   async evoluciona(c, e) {
     await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
     if (a && !a.off) await this.tween(1.1, k => { a.flash = Math.max(a.flash, .35 + .65 * Math.abs(Math.sin(k * k * 22))); a.y = k * .5; a.sy = 1 + Math.sin(k * 40) * .06 * k; const p = a.pos, g = k * 16; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.5 * (1 - k) + .3; this.fx.p(p.x + Math.cos(q) * r, .1 + k * 1.8, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: t }); } });
-    const L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
-    const N = this.prog.estrena(c.id, e, c.nivel); if (N.habilidad) c.habilidad = N.habilidad; // y lo que hayas comprado de esa forma
+    const N = this.prog.estrena(c.id, e, c.nivel, c.habilidad), L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
+    if (N.habilidad) c.habilidad = N.habilidad; // y lo que hayas comprado de esa forma
     c.id = e; if (!this.D.criaturas[e].evoluciones.length) this.cuentaLinaje(c, 'evolucion'); this.setLevel(c, c.nivel); if (!this.meta.seen.includes(e)) this.meta.seen.push(e); this.save();
     const cola = []; this.ensena(c, [...this.prog.porMetodo(c, 'evolution'), ...N.ataques], cola);
     this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }

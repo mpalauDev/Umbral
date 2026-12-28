@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { chest, bonfire, altar } from '../escenario/world.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
-import { icon } from '../interfaz/icons.js';
+import { icon, TC, TN } from '../interfaz/icons.js';
 import { generarPiso, refuerzoEn } from './pisos.js';
 import { pesosDe, idZona, sortea, dentro, tramoDe, avanceDe, cifrasDe, aTono, modera } from './zonas.js';
 import { temasDe } from '../escenario/estilos.js';
@@ -16,6 +16,7 @@ import { BARRERA } from './farol.js';
 import { encuentro } from './equilibrio.js';
 import { salvajesDe } from './lideres.js';
 import { sorteaBola } from './bolas.js';
+import { ofrece as ofreceDiscos } from './discos.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -160,7 +161,7 @@ export const Mazmorra = {
     if (q === 'santuario') return this.monta_altar(s, r);
     const v = K.trato.vida; this.ara(s, r, ['#ff4a6a'], () => `${icon('jefe', '#ff5a8a', 2)}<b>Un trato</b><span>una reliquia por el ${Math.round(v * 100)}% de tu vida</span>`, async () => { this.pagaVida(v); await this.wait(.3); await this.relic('Trato hecho'); return true; });
   },
-  // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar
+  // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar. Los discos van al final y no se rebajan
   monta_tienda(s, r) {
     const T = this.D.piso.tienda, m = this.hero.material, malla = L => { const g = new THREE.Group(); for (const q of L) g.add(new THREE.Mesh(q, m.clone())); return g; }, B = (w, h, y, c, e) => pieza(new THREE.BoxGeometry(w, h, w), c, e, y), giro = (g, f) => { f(g); return g; };
     const objeto = ob => ({ n: ob.nombre, precio: ob.precio, ic: ['cofre', '#c9ec74'], d: ob.texto.toLowerCase(), g: malla([pieza(new THREE.CylinderGeometry(.2, .27, .4, 8), 0x7ab85a, .5, 0), pieza(new THREE.CylinderGeometry(.1, .1, .16, 8), 0x8a4a2c, 0, .27)]), da: p => { if (this.menu.dar(ob.id)) { snd('recoger'); return true; } this.ui.float(p.clone().setY(1.8), 'No te caben más', '#ffb0a0'); snd('ui_error'); return false; } });
@@ -175,9 +176,10 @@ export const Mazmorra = {
       ...obs.map(id => objeto(this.menu.def(id))),
       { n: 'Caldo', precio: T.curarEquipo.precio, ic: ['hoguera', '#c9ec74'], d: `cura al equipo un ${Math.round(T.curarEquipo.cura * 100)}%`, g: malla([pieza(new THREE.CylinderGeometry(.34, .22, .34, 10), 0x8a4a2c, 0, 0), pieza(new THREE.CylinderGeometry(.29, .29, .06, 10), 0xb8e85a, .8, .17)]), da: p => this.cura(T.curarEquipo.cura, p) }
     ], rb = rng(s.semilla).shuffle(L.map((_, i) => i)).slice(0, this.meta.buy.includes('buen_cliente') ? 2 : 1); for (const i of rb) L[i].rebaja = true;
+    L.push(...ofreceDiscos(this.D, this.D.discos, this.misDiscos, this.team, this.rnd).map(d => { const a = this.D.ataques[d.id], c = parseInt(TC[d.tipo].slice(1), 16); return { n: `Disco: ${a.nombre}`, precio: d.clase.precio, ic: ['disco', TC[d.tipo]], d: `${TN[d.tipo].toLowerCase()}, tuyo para siempre`, g: malla([giro(pieza(new THREE.CylinderGeometry(.36, .36, .07, 20), c, .12), g => g.rotateX(Math.PI / 2)), giro(pieza(new THREE.CylinderGeometry(.13, .13, .1, 12), 0x2a1a34, 0), g => g.rotateX(Math.PI / 2))]), da: (p, v) => this.compraDisco(d, v) }; }));
     const precio = o => Math.max(1, Math.round(o.precio * (o.rebaja ? 1 - T.rebaja : 1) * (1 - (this.has('moneda_de_canto') ? this.R.find(q => q.id === 'moneda_de_canto').valor : 0)) * (1 + this.riesgo('precio') / 100)));
     this.run.puntos[s.id] = r.pedestales.slice(0, L.length).map((q, i) => { const o = L[i], p = q.clone().setY(0); o.g.position.copy(q).setY(q.y + .55); r.group.add(o.g); const u = { p, y: 2.1, cerca: 1.9, lejos: 5, g: o.g, html: c => `${o.dib ?? icon(...o.ic, 2)}${c ? `<b>${o.n}</b><span>${o.d}</span>` : ''}<b class="${this.run.ceniza < precio(o) ? 'no' : ''}">${icon('ceniza', '#ffc94a', 2)}${precio(o)}</b>${o.rebaja ? '<em class="reb">rebaja</em>' : ''}`,
-      go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p); if (ok) { this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
+      go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p, v); if (ok) { this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
     r.tick = dt => { for (const u of this.run?.puntos?.[s.id] || []) { if (!u.g) continue; u.g.rotation.y += dt * 1.2; u.g.position.y = u.p.y + 1.24 + Math.sin(this.time * 2 + u.p.x) * .07; } };
   },
   // Cura a todo el equipo; devuelve false si no hacía falta

@@ -10,9 +10,9 @@ export { STATS };
 
 export class Progreso {
   constructor(D, meta) { this.D = D; this.meta = meta; this.K = D.progreso; meta.especies ||= {}; for (const id of Object.keys(meta.especies)) if (D.criaturas[id]) { this.devuelve(id); if (D.linaje) this.revisa(id); } }
-  // Un movimiento que se compró y ahora se aprende solo: se quita de lo comprado y vuelven sus caramelos
+  // Algo que se compró y la familia ya no vende (se aprende solo, o un mod lo ha cambiado): se quita de lo comprado y vuelven sus caramelos. Si la familia no vende nada, falta el mod y se deja como está
   devuelve(id) {
-    const d = this.datos(id), N = this.nodos(id), sin = d.nodos.filter(k => !N.some(n => n.k === k)); if (!sin.length || !sin.every(k => k.startsWith('at_') && this.ficha(this.base(id)).aprende.some(a => 'at_' + a.ataque === k))) return;
+    const d = this.datos(id), N = this.nodos(id), sin = d.nodos.filter(k => !N.some(n => n.k === k)); if (!sin.length || !N.length && !sin.every(k => k.startsWith('at_') && this.ficha(this.base(id)).aprende.some(a => 'at_' + a.ataque === k))) return;
     const v = Math.max(0, d.gasto - STATS.reduce((s, q) => s + this.iv(id, q) * (this.iv(id, q) + 1) / 2, 0) - N.filter(n => d.nodos.includes(n.k)).reduce((s, n) => s + n.caramelos, 0)); d.nodos = d.nodos.filter(k => !sin.includes(k)); d.c += v; d.gasto -= v;
   }
   base(id) { return this.D.criaturas[id]?.raiz || id; }
@@ -29,18 +29,21 @@ export class Progreso {
   caramelos(id) { return this.datos(id).c; }
   sumar(id, n) { this.datos(id).c += n; }
   // Movimientos y habilidades que se compran en una familia, en orden
+  // La habilidad que se compra es una por familia y cambia con cada forma: ids dice cuál es en cada una, y k lleva la de la primera que la trae
   // Entran los de todas sus formas. formas: las que lo traen; lo usan ellas y las que vengan detrás. Si está en varias, manda la primera
   nodos(id) {
     const b = this.base(id); if (this._nodos?.[b]) return this._nodos[b]; const N = new Map(), pon = (n, f) => { const q = N.get(n.k); if (q) q.formas.push(f); else N.set(n.k, { ...n, formas: [f] }); };
-    for (const f of this.familia(b)) { const d = this.ficha(f).desbloquea; for (const a of d.ataques) pon({ k: 'at_' + a.ataque, t: 'ataque', id: a.ataque, nivel: a.nivel, caramelos: a.caramelos }, f); for (const h of d.habilidades) pon({ k: 'ha_' + h.id, t: 'habilidad', id: h.id, caramelos: h.caramelos }, f); }
+    for (const f of this.familia(b)) { const d = this.ficha(f).desbloquea; for (const a of d.ataques) pon({ k: 'at_' + a.ataque, t: 'ataque', id: a.ataque, nivel: a.nivel, caramelos: a.caramelos }, f); d.habilidades.forEach((h, i) => { const p = this.camino(f).slice(1).map(q => this.ficha(q).desbloquea.habilidades[i] && [...N.values()].find(n => n.ids?.[q] === this.ficha(q).desbloquea.habilidades[i].id)).find(Boolean); if (p) { p.formas.push(f); p.ids[f] = h.id; } else { pon({ k: 'ha_' + h.id, t: 'habilidad', id: h.id, caramelos: h.caramelos }, f); (N.get('ha_' + h.id).ids ??= {})[f] = h.id; } }); }
     return (this._nodos ??= {})[b] = [...N.values()].sort((p, q) => (p.t === 'habilidad') - (q.t === 'habilidad'));
   }
   // Todas las formas de la familia, de la primera a las últimas
   familia(id) { const L = [this.base(id)]; for (const f of L) for (const e of this.ficha(f).evoluciones ?? []) if (this.D.criaturas[e.a] && this.base(e.a) === L[0] && !L.includes(e.a)) L.push(e.a); return L; }
   // La forma y las que ha pasado para llegar a ella
   camino(id) { const L = [id]; for (let p; (p = this.ficha(L.at(-1))?.previa) && this.D.criaturas[p] && !L.includes(p);) L.push(p); return L; }
-  // Los de la familia que le sirven a esa forma
-  nodosDe(id) { const C = this.camino(id); return this.nodos(id).filter(n => n.formas.some(f => C.includes(f))); }
+  // Los de la familia que le sirven a esa forma, con su versión de cada habilidad
+  nodosDe(id) { const C = this.camino(id); return this.nodos(id).filter(n => n.formas.some(f => C.includes(f))).map(n => n.ids ? { ...n, id: n.ids[C.find(f => n.ids[f])] } : n); }
+  // La habilidad elegida, tal como es en esa forma
+  elegida(id) { const h = this.datos(id).habilidad, n = h && !this.ficha(id).habilidades.includes(h) && this.nodos(id).find(q => q.ids && Object.values(q.ids).includes(h) && this.tiene(id, q.k)); return n ? this.nodosDe(id).find(q => q.k === n.k)?.id ?? h : h; }
   // Lo que solo trae una evolución se abre al alcanzarla una vez. Devuelve la forma que falta, o null
   cerrado(id, k) { const n = this.nodos(id).find(q => q.k === k), b = this.base(id); return !n || n.formas.some(f => f === b || this.meta.seen?.includes(f)) ? null : n.formas[0]; }
   // Los IV suben de uno en uno, y llegar al IV n cuesta n caramelos. Al máximo no queda siguiente
@@ -68,11 +71,13 @@ export class Progreso {
   // Con cuál aparece un salvaje: la que hayas elegido para su especie o, si no, una al azar
   naturalezaSalvaje(id, rnd = Math.random) { const N = Object.keys(this.D.naturalezas); return this.naturaleza(id) ?? N[rnd() * N.length | 0]; }
   // Fija la habilidad o la naturaleza. Repetir la elección la quita, y vuelve a salir al azar
-  elegir(id, t, v) { const d = this.datos(id); if (!(t === 'habilidad' ? this.habilidades(id) : this.naturalezas(id)).includes(v)) return false; d[t] = d[t] === v ? null : v; return true; }
+  elegir(id, t, v) { const d = this.datos(id); if (!(t === 'habilidad' ? this.habilidades(id) : this.naturalezas(id)).includes(v)) return false; d[t] = (t === 'habilidad' ? this.elegida(id) : d[t]) === v ? null : v; return true; }
   // Con qué nace una criatura tuya. Sin mejoras: IV a 0, naturaleza neutra y una habilidad de serie
-  genes(id, rnd = Math.random) { const d = this.datos(id), H = this.habilidades(id); return { ivs: Object.fromEntries(STATS.map(s => [s, this.iv(id, s)])), naturaleza: this.naturaleza(id) ?? 'seria', habilidad: H.includes(d.habilidad) ? d.habilidad : H[rnd() * H.length | 0] ?? null }; }
-  // Al pasar de una forma a otra: movimientos comprados que solo trae la nueva y que ya le tocan por nivel, y la habilidad elegida si antes no podía llevarla
-  estrena(de, a, nivel) { const ya = this.nodosDe(de), N = this.nodosDe(a).filter(n => !ya.includes(n) && this.tiene(a, n.k)), h = this.datos(a).habilidad; return { ataques: N.filter(n => n.t === 'ataque' && n.nivel <= nivel).map(n => n.id), habilidad: N.some(n => n.t === 'habilidad' && n.id === h) ? h : null }; }
+  genes(id, rnd = Math.random) { const h = this.elegida(id), H = this.habilidades(id); return { ivs: Object.fromEntries(STATS.map(s => [s, this.iv(id, s)])), naturaleza: this.naturaleza(id) ?? 'seria', habilidad: H.includes(h) ? h : H[rnd() * H.length | 0] ?? null }; }
+  // Al pasar de una forma a otra: movimientos comprados que solo trae la nueva y que ya le tocan por nivel, y la habilidad comprada que le toca (hab: la que lleva; pasa a ser la de la forma nueva)
+  estrena(de, a, nivel, hab = null) {
+    const ya = this.nodosDe(de), T = this.nodosDe(a), N = T.filter(n => !ya.some(q => q.k === n.k) && this.tiene(a, n.k)), h = this.elegida(a), v = !this.ficha(de).habilidades.includes(hab) && ya.find(n => n.t === 'habilidad' && n.id === hab); return { ataques: N.filter(n => n.t === 'ataque' && n.nivel <= nivel).map(n => n.id), habilidad: N.some(n => n.t === 'habilidad' && n.id === h) ? h : v ? T.find(n => n.k === v.k)?.id ?? null : null };
+  }
 
   // ---------- linaje: desafíos de la familia, que dan dones y suben hasta dónde llegan los IV
   // datos.h: { cuenta: cuánto lleva }; datos.des: desafíos cumplidos; datos.dones: los de los dones puestos
