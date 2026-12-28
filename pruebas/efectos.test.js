@@ -29,6 +29,11 @@ test('habilidades por gancho: inmunidad, daño de contacto y cura por ronda', ()
   let d = duelo('esfera', 'esfera', ['nana_lenta'], () => .1); d.B.habilidad = 'oido_fino'; d.usa('nana_lenta'); assert.ok(!d.M.estados.tiene(d.B, 'sueno'));
   d = duelo('cubo', 'cubo', []); d.B.habilidad = 'cantos_vivos'; assert.ok(d.usa('toque').golpes[0].espinas > 0); d.A.habilidad = 'papel_secante'; const v = d.A.vida; d.cierra(); assert.ok(d.A.vida > v);
 });
+test('una pasiva que pide un clima cuenta para decidir quién actúa antes', () => {
+  const h = { nombre: 'x', texto: '', ganchos: { stat: [{ hook: 'stat', stat: 'speed', when: { field: 'eco' }, multiply: 3 }], priority: [{ hook: 'priority', when: { field: 'calma' }, add: 1 }] } }, M = crearMotor({ ...D, habilidades: { ...D.habilidades, con_eco: h } }, () => .5), id = Object.keys(D.criaturas)[0];
+  const A = M.crear(id, 5), B = M.crear(id, 5); A.habilidad = 'con_eco'; B.habilidad = null; A.vel = 10; B.vel = 20; const primero = campo => M.ordenar([{ c: A, ataque: M.basico }, { c: B, ataque: M.basico }], campo)[0].c;
+  assert.equal(primero({}), B); assert.equal(primero({ eco: 2 }), A); assert.equal(primero({ calma: 1 }), A);
+});
 test('un efecto nuevo se añade registrándolo, sin tocar el motor', () => {
   registraEfecto('prueba_mitad', { params: [], aplica(x, e, c) { c.vida = Math.ceil(c.vida / 2); } }); const O = { ...D, ataques: { ...D.ataques, m: { ...D.ataques.nana_lenta, precision: null, fases: { use: [], hit: [{ effect: 'prueba_mitad', chance: null }], after: [] } } } }, d = duelo('cubo', 'cono', ['m'], undefined, undefined, O); d.usa('m'); assert.equal(d.B.vida, Math.ceil(d.B.vidaMax / 2)); delete EFECTOS.prueba_mitad;
 });
