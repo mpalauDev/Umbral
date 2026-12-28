@@ -26,7 +26,7 @@ export class Menu {
     this.listo = fetch('roguelike/objetos.json').then(r => r.json()).then(o => { this.obj = o; }).catch(() => { });
     const d = this.dock = document.createElement('div'); d.id = 'dock'; d.innerHTML = SEC.map(([k, n, t]) => `<button data-s="${k}" aria-label="${n}" title="${n}">${arte(k, 2)}<kbd>${t.toUpperCase()}</kbd></button>`).join(''); document.body.append(d);
     d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.open(b.dataset.s); });
-    const b = document.createElement('button'); b.id = 'mn'; b.textContent = 'Menú'; b.onclick = () => this.open(); document.querySelector('#sys')?.prepend(b);
+    const b = document.createElement('button'); b.id = 'mn'; b.textContent = 'Menú'; b.onclick = () => { b.blur(); this.g.run ? this.open() : this.g.ajustes(); }; document.querySelector('#sys')?.prepend(b);
     g.abrirMapa = () => this.open('mapa');
     addEventListener('keydown', e => { if (e.key === 'Tab' && (this.on || this.puede())) e.preventDefault(); });
     addEventListener('resize', () => { if (this.on) { clearTimeout(this.rz); this.rz = setTimeout(() => this.marco(), 80); } });
@@ -79,7 +79,7 @@ export class Menu {
   ir(s) { if (s === this.sec) return; this.sec = s; this.aviso = ''; this.dentro = false; snd('ui_mover', { rate: .8 }); this.marco(); if (this.tec) this.el.querySelector('nav .on')?.focus({ preventScroll: true }); }
   // El juego llama aquí con cada tecla. Devuelve true si el menú se la queda.
   key(k) {
-    if (!this.on) { const s = SEC.find(q => q[2] === k); if ((k === 'Tab' || s) && this.puede()) { this.open(s?.[0]); return true; } return false; }
+    if (!this.on) { const s = SEC.find(q => q[2] === k); if (k === 'Tab' && !this.g.run) { this.g.ajustes(); return true; } if ((k === 'Tab' || s) && this.puede()) { this.open(s?.[0]); return true; } return false; }
     this.tec = true; const S = this.secs, n = S.findIndex(q => q[0] === this.sec), s = S.find(q => q[2] === k); if (k === 'Escape' || k === 'Tab' || k === 'Backspace') this.close(); else if (s) s[0] === this.sec ? this.close() : this.ir(s[0]); else if (k === 'q' || k === 'e') this.ir(S[(n + (k === 'e' ? 1 : S.length - 1)) % S.length][0]); else if (this.hojas && +k >= 1 && +k <= this.hojas.length) this.hojaN(+k - 1); else if (k === 'PageUp' || k === 'PageDown') this.paso(k === 'PageUp' ? -1 : 1); else if (k === ' ') document.activeElement?.closest('#menu') && document.activeElement.click(); else if (k.startsWith('Arrow') || 'wasd'.includes(k)) this.mueve({ w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight' }[k] || k); return true;
   }
   mueve(k) { // foco al botón más cercano en esa dirección
