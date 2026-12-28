@@ -4,7 +4,8 @@ import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
 import { clamp } from '../nucleo/util.js';
 import { arte, dibujoDe, hayArte, tieneSuyo } from './menu-arte.js';
 import { ficha, mejorada, masDetalle, aprender } from './combate-ui.js';
-import { snd, volumen } from '../audio/audio.js';
+import { snd } from '../audio/audio.js';
+import { barras, conecta } from './volumen.js';
 import { escenaExp } from './festejos.js';
 import { liderDe } from '../roguelike/lideres.js';
 const $ = s => document.querySelector(s), E = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -129,9 +130,9 @@ export class UI {
   }
   // Volumen, sacudidas y, en partida, salir
   async ajustes(partida) {
-    const g = this.g, m = g.meta, N = [['master', 'Volumen'], ['music', 'Música'], ['sfx', 'Efectos']], barra = k => { const v = Math.round((volumen(k) ?? 1) * 10); return `<div class="aj"><span>${N.find(q => q[0] === k)[1]}</span><button data-v="${k}-" aria-label="Bajar">−</button><i>${Array.from({ length: 10 }, (_, i) => `<u class="${i < v ? 'on' : ''}"></u>`).join('')}</i><button data-v="${k}+" aria-label="Subir">+</button></div>`; };
-    for (;;) { const v = await this.modal(`<h2>Ajustes</h2>${N.map(q => barra(q[0])).join('')}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button><button class="lnk mal" data-v="deja">Abandonar la partida</button>' : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus');
-      if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } const q = v?.match(/^(\w+)([-+])$/); if (q) { volumen(q[1], Math.round((volumen(q[1]) ?? 1) * 10 + (q[2] === '+' ? 1 : -1)) / 10); snd('ui_confirmar'); continue; } return v; }
+    const g = this.g, m = g.meta;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button><button class="lnk mal" data-v="deja">Abandonar la partida</button>' : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+      if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js
   primera(L) {

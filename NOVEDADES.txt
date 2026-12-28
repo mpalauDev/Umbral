@@ -6,6 +6,8 @@ El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movim
 
 En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
 
+El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
+
 Teclas en las fichas: del 1 al 4 cambian de página, y Re Pág y Av Pág pasan a la anterior y a la siguiente.
 
 

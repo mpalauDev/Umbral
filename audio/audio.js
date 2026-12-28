@@ -16,5 +16,8 @@ export const setDanger = v => safe(() => A()?.setDanger(v));
 let mudo = false;
 export const callado = () => mudo;
 export const mute = m => { mudo = !!m; safe(() => A()?.mute(m)); };
-// Volumen de 'master', 'music' o 'sfx', de 0 a 1. Sin v, lo devuelve
-export const volumen = (k, v) => safe(() => A()?.volume(k, v));
+// Volumen de 'master', 'music' o 'sfx', de 0 a 1. Sin v, lo devuelve. Mientras el audio no ha cargado, se apunta donde él lo leerá al llegar
+export const volumen = (k, v) => safe(() => {
+  if (A()) return A().volume(k, v); const q = { master: 1, music: .8, sfx: .9, ...JSON.parse(localStorage.getItem('umbral-audio') || '{}') };
+  if (v == null) return q[k]; q[k] = Math.max(0, Math.min(1, v)); localStorage.setItem('umbral-audio', JSON.stringify(q));
+});
