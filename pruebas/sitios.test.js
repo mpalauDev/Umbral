@@ -25,6 +25,6 @@ test('sitios: no se pisan, no tapan la llegada desde las puertas y dejan paso en
 test('sitios: en todas las plantas salen dos salvajes, nunca más, y del tipo de su sitio', () => {
   for (let i = 0; i < D.plantas.length; i++) {
     const planta = D.plantas[i], g = partida(D, { pareja: INI.slice(0, 2), planta: i, nivel: 4 + i * 4 }), tramo = tramoDe(Q, planta, D.captura, avanceDe(D.plantas, i));
-    for (const clase of K.clases) { const pesos = pesosSitio(g.pesosSalvajes(), Q, clase, { planta, K: D.captura, tramo }); assert.ok(Object.keys(pesos).length > 1, `${planta.id} ${clase.id}`); for (let k = 0; k < 4; k++) { const L = encuentro(g, { prof: 5 }, { i, pesos }); assert.equal(L.length, 2); if (clase.tipos) for (const c of L) assert.ok(D.criaturas[c.id].tipos.some(t => clase.tipos.includes(t)), `${planta.id} ${clase.id} ${c.id}`); } }
+    for (const clase of K.clases) { const pesos = pesosSitio(g.pesosSalvajes(), Q, clase, { planta, K: D.captura, tramo }); assert.ok(Object.keys(pesos).length > 1, `${planta.id} ${clase.id}`); for (let k = 0; k < 4; k++) { const L = encuentro(g, { prof: 5 }, { i, pesos }); assert.equal(L.length, 2); assert.notEqual(g.prog.base(L[0].id), g.prog.base(L[1].id), `${planta.id} ${clase.id}: dos iguales`); if (clase.tipos) for (const c of L) assert.ok(D.criaturas[c.id].tipos.some(t => clase.tipos.includes(t)), `${planta.id} ${clase.id} ${c.id}`); } }
   }
 });

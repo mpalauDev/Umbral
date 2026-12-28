@@ -28,12 +28,12 @@ export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, 
     const q = g.D.criaturas[id], f = fuerza({ vidaMax: q.vida * sube, atk: q.ataque * sube, ate: q.ataqueEsp * sube, def: q.defensa, dfe: q.defensaEsp, vel: q.velocidad }) / suya;
     fuera[id] = Math.max(f / F.tope, Math.max(q.ataque, q.ataqueEsp) * sube / (pega * F.pico)); pesos[id] = P[id] * Math.exp(-5 * Math.abs(f - (F.tope - .12)));
   }
-  // Las que no se pasan de fuerza; si no hay ninguna, unas pocas de las que menos se pasen, para que no salgan siempre las mismas
-  const aptas = L => { const A = L.filter(id => fuera[id] <= 1); return A.length ? A : [...L].sort((a, b) => fuera[a] - fuera[b]).slice(0, Math.max(n, 8)); }, ids = Object.keys(P), raras = ids.filter(id => g.D.criaturas[id].rareza === 'rara'), comunes = ids.filter(id => g.D.criaturas[id].rareza === 'comun');
+  // Las que no se pasan de fuerza; si no llegan para que sean distintas, también unas pocas de las que menos se pasen, para que no salgan siempre las mismas
+  const aptas = (L, m = n) => { const A = L.filter(id => fuera[id] <= 1); return new Set(A.map(familia)).size >= m ? A : [...L].sort((a, b) => fuera[a] - fuera[b]).slice(0, A.length ? A.length + n : Math.max(n, 8)); }, ids = Object.keys(P), raras = ids.filter(id => g.D.criaturas[id].rareza === 'rara'), comunes = ids.filter(id => g.D.criaturas[id].rareza === 'comun');
   const normales = aptas(F.soloComunes && comunes.length ? comunes : ids), salida = [], elegidas = new Set();
   for (let k = 0; k < n; k++) {
     // Mejor si no es de una familia tuya, ni de la vez anterior, ni de las últimas que han salido
-    const lista = !k && rara && raras.length ? aptas(raras) : normales, libres = lista.filter(id => !elegidas.has(familia(id))), otras = libres.filter(id => !propias.has(familia(id))), distintas = otras.filter(id => !anteriores.has(familia(id))), nuevas = distintas.filter(id => !recientes.includes(familia(id)));
+    const lista = !k && rara && raras.length ? aptas(raras, 1) : normales, libres = lista.filter(id => !elegidas.has(familia(id))), otras = libres.filter(id => !propias.has(familia(id))), distintas = otras.filter(id => !anteriores.has(familia(id))), nuevas = distintas.filter(id => !recientes.includes(familia(id)));
     const pool = [nuevas, distintas, otras, libres, lista].find(l => l.length).slice(), con = k ? '' : marca; let mejor, riesgo = Infinity;
     while (pool.length && riesgo > F.limite) {
       const id = sortea(pool, pesos, g.rnd); pool.splice(pool.indexOf(id), 1);
