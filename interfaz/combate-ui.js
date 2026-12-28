@@ -10,7 +10,7 @@ const pct = m => `${Math.abs(Math.round((m - 1) * 100))}%`, rondas = n => n === 
 
 // Qué hace un estado, dicho con sus propios números: vale también para los que trae un mod
 export function queHace(d, M, c = null) {
-  const T = [], K = d.modifiers || {}, num = v => v === undefined ? 1 : M.valor(c, v); if (d.tick) T.push('pierde vida cada ronda'); if (d.skip_chance) T.push(d.skip_chance >= 1 ? 'no puede moverse' : 'puede perder el turno'); if (d.self_hit) T.push('puede golpearse a sí misma'); if (d.redirects) T.push('atrae los ataques a un solo objetivo');
+  const T = [], K = d.modifiers || {}, num = v => v === undefined ? 1 : M.valor(c, v); if (d.tick) T.push('pierde vida cada ronda'); if (d.skip_chance) T.push(d.skip_chance >= 1 ? 'no puede moverse' : 'puede perder el turno'); if (d.self_hit) T.push('puede golpearse a sí misma'); if (d.redirects) T.push('atrae los ataques a un solo objetivo'); if (d.no_switch) T.push('no puede retirarse'); if (d.blocks_category) T.push({ status: 'no puede usar movimientos de estado', physical: 'no puede usar movimientos físicos', special: 'no puede usar movimientos especiales' }[d.blocks_category]);
   for (const [k, n] of [['damage_dealt', 'daño que hace'], ['damage_taken', 'daño que recibe'], ['physical_dealt', 'daño físico que hace'], ['special_dealt', 'daño especial que hace'], ['physical_taken', 'daño físico que recibe'], ['special_taken', 'daño especial que recibe'], ['speed', 'velocidad'], ['accuracy', 'precisión'], ['evasion', 'evasión']]) { const v = num(K[k]); if (v && v !== 1) T.push(`${n} ${v > 1 ? '+' : '−'}${pct(v)}`); }
   for (const [t, v] of Object.entries(d.boosts || {})) if (v !== 1) T.push(`${(TN[t] || t).toLowerCase()} ${v > 1 ? '+' : '−'}${pct(v)}`); return T.join(', ');
 }

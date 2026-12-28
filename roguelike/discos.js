@@ -10,16 +10,17 @@ function familias(D) {
   return memo.get(D.criaturas);
 }
 const media = a => a.potencia * (a.precision ?? 100) / 100;
-export const claseDe = (K, a) => K.clases.find(c => a.categoria === 'estado' ? c.estado : !c.estado && media(a) >= c.potencia[0] && media(a) < c.potencia[1]) ?? null;
+// escala: la de las potencias del catálogo (combate.escalaPotencia)
+export const claseDe = (K, a, escala = 1) => K.clases.find(c => a.categoria === 'estado' ? c.estado : !c.estado && media(a) * escala >= c.potencia[0] && media(a) * escala < c.potencia[1]) ?? null;
 // La colección entera, por tipos y de menos a más: [{ id, tipo, clase, num }]
 export function catalogo(D, K) {
   const n = {}; for (const L of familias(D).values()) for (const a of L) n[a] = (n[a] || 0) + 1;
-  const mejor = {}; for (const [id, a] of Object.entries(D.ataques)) { if (id === D.basico || !D.tipos[a.tipo] || (n[id] || 0) < K.familiasMin) continue; const c = claseDe(K, a), k = c && `${a.tipo}.${c.id}`; if (c && (!mejor[k] || n[id] > n[mejor[k]])) mejor[k] = id; }
+  const mejor = {}; for (const [id, a] of Object.entries(D.ataques)) { if (id === D.basico || !D.tipos[a.tipo] || (n[id] || 0) < K.familiasMin) continue; const c = claseDe(K, a, D.combate?.escalaPotencia), k = c && `${a.tipo}.${c.id}`; if (c && (!mejor[k] || n[id] > n[mejor[k]])) mejor[k] = id; }
   return Object.keys(D.tipos).flatMap(tipo => K.clases.filter(c => mejor[`${tipo}.${c.id}`]).map(clase => ({ id: mejor[`${tipo}.${clase.id}`], tipo, clase }))).map((d, i) => ({ ...d, num: i + 1 }));
 }
 // Un disco que ya es tuyo sigue valiendo aunque el catálogo haya cambiado y ya no se venda
 export function coleccion(D, K, tengo = []) {
-  const L = catalogo(D, K), ya = new Set(L.map(d => d.id)); return [...L, ...tengo.filter(id => D.ataques[id] && !ya.has(id)).map((id, i) => ({ id, tipo: D.ataques[id].tipo, clase: claseDe(K, D.ataques[id]) ?? K.clases[0], num: L.length + i + 1 }))];
+  const L = catalogo(D, K), ya = new Set(L.map(d => d.id)); return [...L, ...tengo.filter(id => D.ataques[id] && !ya.has(id)).map((id, i) => ({ id, tipo: D.ataques[id].tipo, clase: claseDe(K, D.ataques[id], D.combate?.escalaPotencia) ?? K.clases[0], num: L.length + i + 1 }))];
 }
 // ¿Puede llegar a aprenderlo? Si es de uno de sus tipos, si es normal o si alguien de su familia lo aprende
 export const compatible = (D, id, disco) => { const c = D.criaturas[id]; return disco.tipo === 'normal' || c.tipos.includes(disco.tipo) || !!familias(D).get(c.raiz || id)?.has(disco.id); };

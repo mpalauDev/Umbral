@@ -1,3 +1,12 @@
+UMBRAL · Movimientos con más miga
+
+Los movimientos pueden hacer cosas nuevas: retirarse después de pegar para que salga otra criatura, sembrar trampas que hieren a quien entra, protegerse una ronda entera, encadenar golpes sin poder parar, quitar el objeto del rival o pegar con otra característica. La ficha de cada movimiento lo cuenta.
+
+Algunas criaturas pueden necesitar un objeto para evolucionar. Si llevas una así, la tienda tiene el suyo. Al evolucionar puedes aprender lo que la forma nueva ya sabría.
+
+El juego base trae los mismos movimientos y evoluciones que antes: esto lo aprovechan los mods.
+
+
 UMBRAL · Entrenadores con definición
 
 La luz de las salas ya no les come el contorno ni les mete grano: se les ve la cara y la ropa con sus colores. En reposo respiran más despacio y casi sin encogerse. Vale para los rivales, los líderes, el profesor y los vecinos.

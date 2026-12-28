@@ -71,7 +71,7 @@ export class Battle {
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))];
       for (const q of E.orden(b, acts)) {
         const x = this.L[q.lado][q.hueco]; if (!x || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
-        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); ui.refresh(this); await this.wait(.06);
+        const ev = E.actuar(b, q); if (ev) G.golpeLinaje(this, x, ev); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); if (ev?.relevo) await this.relevo(x); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.F) u.int = null; let n = 0;
       if (this.A.length && this.F.length) for (const e of E.finRonda(b)) { n++; await this.tick(e); } for (const u of this.all) if (this.walls.has(u) && !u.c.muro) this.dropWall(u);
@@ -177,7 +177,7 @@ export class Battle {
   }
   campo(L, x) { for (const k of L || []) { const d = this.M.estados.def(k); if (d.display.fx !== 'dark') this.ui.float(this.center.clone().setY(3), d.display.applied || d.name, d.display.color || '#ffe08a'); else if (!this.dark) this.setDark(true, x); } }
   // Lo que hacen la habilidad y el objeto de quien acaba de salir al campo
-  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad]; if (h && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); }
+  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad], T = ev.efectos.filter(e => e.trampa); for (const e of T) this.ui.float(u.act.top.addScaledVector(UP, .4), e.trampa, '#dcb468'); if (h && (ev.campo || T.length < ev.efectos.length) && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); }
   // Lo que deja un ataque además del daño: curas, ánimo, PP, provocación, retroceso, freno y debilidad
   async efectos(x, ev, G, at, rp) {
     const { fx, ui } = this;
@@ -189,6 +189,9 @@ export class Battle {
       else if (e.tipo === 'etapa') { if (!e.valor) continue; fx[e.valor > 0 ? 'rise' : 'fall'](p, a.w * .5, e.valor > 0 ? 'electrico' : 'hielo', 16, a.h); ui.float(a.top, `${NOMBRE[e.stat]} ${e.valor > 0 ? 'sube' : 'baja'}`, e.valor > 0 ? '#ffd45a' : '#8ad0f8'); }
       else if (e.tipo === 'limpia') { fx.rise(p, a.w * .5, 'planta', 20); ui.float(a.top, e.estado ? `Se le pasa: ${this.M.estados.def(e.estado).name.toLowerCase()}` : 'Se recupera', '#9cf07c'); }
       else if (e.tipo === 'objeto') { const o = this.G.menu.def(e.objeto); if (o) ui.float(a.top, `${arte(dibujoDe(o), 1.5)} ${o.nombre}`, '#ffe08a'); }
+      else if (e.tipo === 'sinObjeto') { const o = this.G.menu.def(e.objeto); ui.float(a.top, `Pierde ${o?.nombre ?? 'su objeto'}`, '#ff9a8a'); }
+      else if (e.tipo === 'falla') { ui.float(a.top, 'No le sale', '#b896f0'); snd('fallo'); }
+      else if (e.tipo === 'trampa') { ui.float(a.top, e.nombre, '#dcb468'); fx.dust(this.L[1 - u.l].find(Boolean)?.home ?? this.center, 16, 3); }
       else if (e.tipo === 'forma') this.cambiaForma(u);
       else if (e.tipo === 'pp') { fx[e.valor > 0 ? 'rise' : 'fall'](p, a.w * .4, e.valor > 0 ? 'electrico' : 'sombra', 14, a.h); ui.float(a.top, `${e.valor > 0 ? '+' : '−'}${Math.abs(e.valor)} PP`, e.valor > 0 ? '#ffe08a' : '#b896f0'); }
       else if (e.tipo === 'retroceso') { a.hit(.4); fx.burst(a.mid, 12, 'polvo', 2); ui.dmg(a.top, e.valor, '#ff9a6a', .3); }
@@ -244,6 +247,12 @@ export class Battle {
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
     this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
   }
+  // Un movimiento que retira a quien lo usa: tú eliges quién sale; un entrenador saca a la siguiente y guarda a la que vuelve. Los salvajes se quedan
+  async relevo(x) {
+    if (this.L[x.l][x.i]?.c !== x.c || x.c.vida <= 0 || !this.A.length || !this.F.length) return;
+    if (!x.l) { const L = this.bench(x.i); if (L.length) await this.swap(this.L[0][x.i], L.length === 1 ? L[0] : await this.ui.pickSwap(this, L)); return; }
+    if (!this.res.length || !x.c.entrenador) return; const c = this.res.shift(); this.res.push(x.c); this.fx.burst(this.L[1][x.i].act.mid, 24, 'sombra', 2.5, { g: 0 }); this.drop(this.L[1][x.i]); await this.enter(c, x.i);
+  }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(c.id); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }
   // El entrenador rival saca a la siguiente
   async enter(c, i) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
@@ -290,7 +299,7 @@ export class Battle {
     snd('ko'); G.slow(.25, .22); if (s.cae === 2) gfx.shake = Math.max(gfx.shake, .4); a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
   async flee(u) { const { fx, ui } = this, a = u.act; ui.float(a.top, '¡Huye con la luz!', '#b896f0'); snd('huida'); const p = a.pos.clone(); await this.tw(.5, t => { a.y = t * t * 6; a.pos.copy(p).addScaledVector(RIGHT, t * t * 5); if (Math.random() < .5) a.ghost(0x7a52c8); }); a.vis = false; }
   async end(why) {
-    const { G, ui } = this; ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;
+    const { G, ui } = this; for (const c of [...G.team, ...this.caught]) this.M.devuelve(c); ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;
     if (this.tr && why === 'win') { this.tr.act.pose?.('derrota'); if (this.tr.derrota) { ui.float(this.tr.act.top, this.tr.derrota, '#ffe08a'); await this.wait(1.1); } }
     for (const u of this.all) this.dropWall(u); if (this.dark) this.setDark(false); for (const q of [this.circle, this.rA, this.rT]) q.kill = true; this.rA = null; ui.bars(false);
     const on = this.A.map(u => u.c); const at = c => on.indexOf(c) < 0 ? 9 : on.indexOf(c); G.team.sort((p, q) => at(p) - at(q)); return { why, caught: this.caught, fled: this.fled, allies: this.A, jugaron: this.jugaron, derrotadas: this.beaten.map(u => u.c).filter(c => !this.caught.includes(c)) };

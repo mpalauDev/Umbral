@@ -168,7 +168,9 @@ export const Mazmorra = {
   monta_tienda(s, r) {
     const T = this.D.piso.tienda, m = this.hero.material, malla = L => { const g = new THREE.Group(); for (const q of L) g.add(new THREE.Mesh(q, m.clone())); return g; }, B = (w, h, y, c, e) => pieza(new THREE.BoxGeometry(w, h, w), c, e, y), giro = (g, f) => { f(g); return g; };
     const objeto = ob => ({ n: ob.nombre, precio: ob.precio, ic: ['cofre', '#c9ec74'], d: ob.texto.toLowerCase(), g: malla([pieza(new THREE.CylinderGeometry(.2, .27, .4, 8), 0x7ab85a, .5, 0), pieza(new THREE.CylinderGeometry(.1, .1, .16, 8), 0x8a4a2c, 0, .27)]), da: p => { if (this.menu.dar(ob.id)) { snd('recoger'); return true; } this.ui.float(p.clone().setY(1.8), 'No te caben más', '#ffb0a0'); snd('ui_error'); return false; } });
-    const obs = []; for (let k = 0; k < 12 && obs.length < 1; k++) { const id = this.menu.sortear('tienda'); if (id && !obs.includes(id)) obs.push(id); }
+    // Si alguien de tu equipo evoluciona con un objeto, la tienda lo tiene
+    const piedras = this.rnd.shuffle([...new Set(this.team.flatMap(c => this.prog.conObjeto(c.id).map(q => q.objeto)))].filter(o => this.menu.def(o) && !this.menu.bolsa[o]));
+    const obs = piedras.slice(0, 1); for (let k = 0; k < 12 && obs.length < 1; k++) { const id = this.menu.sortear('tienda'); if (id && !obs.includes(id)) obs.push(id); }
     // Un lote de la bola más sencilla y otra mejor, según la planta
     const A = this.D.bolas[0], mejor = A && sorteaBola(this.D.bolas, 'tienda', this.run.planta, this.rnd, [A.id]), enVenta = [...(A?.pesos.tienda > 0 ? [[A.id, T.lote]] : []), ...(mejor ? [[mejor, 1]] : [])];
     const L = [
@@ -179,7 +181,7 @@ export const Mazmorra = {
       { n: 'Corazón', precio: T.corazon, ic: ['corazon', '#ff5a6a'], d: 'recupera uno de los tuyos', g: malla([pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(-.12, 0, 0), pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(.12, 0, 0), pieza(new THREE.ConeGeometry(.27, .38, 8).rotateX(Math.PI), 0xe83a50, .6, -.12)]), da: p => { if (this.daCorazones(1, this.hero.position)) return true; this.ui.float(p.clone().setY(1.8), 'Los tienes todos', '#ff8a9a'); snd('ui_error'); return false; } },
       // El último pedestal, a suertes: un objeto o caldo para el equipo
       ...obs.map(id => objeto(this.menu.def(id))), { n: 'Caldo', precio: T.curarEquipo.precio, ic: ['hoguera', '#c9ec74'], d: `cura al equipo un ${Math.round(T.curarEquipo.cura * 100)}%`, g: malla([pieza(new THREE.CylinderGeometry(.34, .22, .34, 10), 0x8a4a2c, 0, 0), pieza(new THREE.CylinderGeometry(.29, .29, .06, 10), 0xb8e85a, .8, .17)]), da: p => this.cura(T.curarEquipo.cura, p) }
-    ]; if (obs.length && L.length > r.pedestales.length - this.D.discos.enTienda) L.splice(s.semilla % 2 ? -1 : -2, 1);
+    ]; if (obs.length && L.length > r.pedestales.length - this.D.discos.enTienda) L.splice(s.semilla % 2 || piedras.length ? -1 : -2, 1);
     const rb = rng(s.semilla).shuffle(L.map((_, i) => i)).slice(0, 1 + this.talento('rebajas')); for (const i of rb) L[i].rebaja = true;
     L.push(...ofreceDiscos(this.D, this.D.discos, this.misDiscos, this.team, this.rnd).map(d => { const a = this.D.ataques[d.id], c = parseInt(TC[d.tipo].slice(1), 16); return { n: `Disco: ${a.nombre}`, precio: d.clase.precio, ic: ['disco', TC[d.tipo]], d: `${TN[d.tipo].toLowerCase()}, tuyo para siempre`, g: malla([giro(pieza(new THREE.CylinderGeometry(.36, .36, .07, 20), c, .12), g => g.rotateX(Math.PI / 2)), giro(pieza(new THREE.CylinderGeometry(.13, .13, .1, 12), 0x2a1a34, 0), g => g.rotateX(Math.PI / 2))]), da: (p, v) => this.compraDisco(d, v) }; }));
     const precio = o => Math.max(1, Math.round(o.precio * (o.rebaja ? 1 - T.rebaja : 1) * (1 - this.talento('regateo') / 100) * (1 - (this.has('moneda_de_canto') ? this.R.find(q => q.id === 'moneda_de_canto').valor : 0)) * (1 + this.riesgo('precio') / 100) * (1 - this.favor('regateo') / 100)));
