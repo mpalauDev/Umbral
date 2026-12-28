@@ -83,6 +83,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Naturalezas | `paquetes/umbral/natures.json` | |
 | Entrenadores: frases y nombre / dificultad | `entrenadores/fichas.json` / `entrenadores/equipos.json` | |
 | Placas, órdenes de combate, avisos | `interfaz/ui.js` (`refresh`, `openCommands`, `verEquipo`), `interfaz/combate.css` | |
+| Cómo baja la barra de vida al recibir un golpe, y cómo se vacía en rojo al caer | `vida` y `barra` en `interfaz/ui.js`; `.plate.cae` y `.seco` en `interfaz/combate.css`; cuánto se espera antes de que desaparezca, `baja` y `ko` en `combate/battle.js` | motor |
 | Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
 | Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
 | PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
