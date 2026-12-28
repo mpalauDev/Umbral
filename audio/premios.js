@@ -37,3 +37,22 @@ export const fanfarria = gala => {
   for (const [f, t, d] of L) { nota(f, t, d + .05, { g: .085 }); nota(f * .75, t, d + .05, { g: .04 }); nota(f / 2, t, d + .05, { g: .1, tipo: 'triangle' }); }
   for (let i = 0; i < (gala ? 16 : 8); i++) nota(sube(1568, i % 10), .8 + i * .055, .12, { g: .018, tipo: 'sine' });
 };
+
+// ---------- la muerte
+// Soplo de ruido filtrado: d, cuánto dura; de y a, por dónde pasa el filtro
+function aire(t, d, g, de, a) {
+  const c = salida(); if (!c) return; const T = c.currentTime + t, b = c.createBuffer(1, Math.ceil(c.sampleRate * d), c.sampleRate), L = b.getChannelData(0); for (let i = 0; i < L.length; i++) L[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(de, T); f.frequency.exponentialRampToValueAtTime(a, T + d); v.gain.setValueAtTime(.0001, T); v.gain.exponentialRampToValueAtTime(g, T + d * .15); v.gain.exponentialRampToValueAtTime(.0001, T + d); s.connect(f).connect(v).connect(bus); s.start(T);
+}
+// El golpe que acaba contigo
+export const mazazo = () => { nota(120, 0, .9, { g: .4, tipo: 'sine', hasta: 28 }); nota(70, 0, .5, { g: .14, tipo: 'sawtooth', hasta: 30 }); aire(0, .35, .3, 2400, 200); };
+// El cuerpo contra el suelo
+export const desplome = () => { nota(95, 0, .3, { g: .34, tipo: 'sine', hasta: 34 }); aire(0, .22, .22, 700, 120); metal(620, .05, .06); metal(480, .19, .035); };
+// Cada letra que se enciende, bajando
+export const letra = i => { const f = 392 * 2 ** (-i / 9); nota(f, 0, .5, { g: .05, tipo: 'triangle' }); nota(f / 2, 0, .3, { g: .06, tipo: 'sine' }); };
+// La llama se apaga
+export const soplo = () => { aire(0, .9, .22, 1800, 180); nota(220, .1, 1.1, { g: .05, tipo: 'triangle', hasta: 55 }); };
+// Golpecito seco. i: cuántos van; alegre: sube en vez de bajar
+export const toc = (i, alegre) => { nota(alegre ? sube(523, i) : 180 - i * 14, 0, alegre ? .12 : .16, { g: alegre ? .06 : .16, tipo: alegre ? 'square' : 'sine', hasta: alegre ? undefined : 60 }); };
+// Lo que queda de luz se va hacia arriba
+export const alma = () => { for (let i = 0; i < 9; i++) nota(sube(392, i), i * .05, .35, { g: .035, tipo: 'sine' }); };
