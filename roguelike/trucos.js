@@ -1,4 +1,4 @@
-// Modo trucos: ayudas para probar el juego. Está escondido (interfaz/trucos-ui.js dice cómo se abre) y nada cuenta hasta que se enciende algo.
+// Modo trucos: ayudas para probar el juego. Se abre con el botón «···» (interfaz/trucos-ui.js) y nada cuenta hasta que se enciende algo.
 // Son métodos de Game (se añaden a su prototipo en game.js). Lo encendido vive en meta.trucos y dura entre partidas.
 // El motor los lee en criatura.mods como truco.<id>: solo los lleva tu equipo, porque sus criaturas comparten run.mods.
 export const TRUCOS = [

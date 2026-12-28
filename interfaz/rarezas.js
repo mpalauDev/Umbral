@@ -46,9 +46,9 @@ export const Rarezas = {
     for (let i = 0; i < 40 && L.length < 7; i++) { const g = az() * 6.283, d = 2 + az() * 2.6, x = Math.cos(g) * d, z = Math.sin(g) * d; if (!r.free(x, z, .4) || L.some(a => Math.hypot(a.pos.x - x, a.pos.z - z) < 1.1)) continue; const a = this.spawnAct(id); a.pos.set(x, 0, z); a.fase = az() * 6; a.dado = false; L.push(a); }
     if (!L.length) return; this.rz.baile = L; setTimeout(() => { if (this.sala !== s) return; this.ui.room('Aquí no hay ninguna sala', 'La sala que no existe'); setTimeout(() => this.halla('fiesta'), 2400); }, 900);
   },
-  // Lo que se le hace al reflejo del Refugio. M: su matriz. Si te miras mucho rato, deja de mirarte
-  espejoRaro(M) {
-    const z = this.rz, quieto = this.mode === 'explore' && this.heroSpd < .05; z.mira = quieto ? (z.mira || 0) + (this.rz.dt || 0) : 0; const k = Math.min(1, Math.max(0, (z.mira - 9) / 2.5)); if (!k) return; const h = this.hero.position;
+  // Lo que se le hace al reflejo del Refugio. M: su matriz; seVe: si desde donde estás cae dentro del marco. Si te miras mucho rato, deja de mirarte
+  espejoRaro(M, seVe) {
+    const z = this.rz, quieto = seVe && this.mode === 'explore' && this.heroSpd < .05; z.mira = quieto ? (z.mira || 0) + (this.rz.dt || 0) : 0; const k = Math.min(1, Math.max(0, (z.mira - 9) / 2.5)); if (!k) return; const h = this.hero.position;
     M.multiply(new THREE.Matrix4().makeTranslation(h.x, 0, h.z)).multiply(new THREE.Matrix4().makeRotationY(Math.PI * k * k * (3 - 2 * k))).multiply(new THREE.Matrix4().makeTranslation(-h.x, 0, -h.z)); if (k === 1 && z.mira > 12.5) this.halla('espejo');
   },
 
