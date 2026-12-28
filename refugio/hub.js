@@ -25,7 +25,7 @@ export async function enterHub(g) {
   g.mode = 'trans'; g.run = null; g.team = []; g.ui.tip(''); (g.ui.dt || []).forEach((_, i) => g.ui.doorTag(i)); if (g.gfx.wipe > 0) { g.gfx.wipeAt = g.hero.position.clone().setY(1); await g.tween(.3, t => { g.gfx.wipe = 1 - t; }); }
   g.setRoom({ theme: 'jardin', kind: 'hub', exits: [], build: () => buildHub(g) }); wear(g, m.skin); g.gfx.sat = 1.08; g.gfx.dim = g.base = g.lampMul = 1; g.music('exploracion'); document.body.classList.remove('title', 'fight', 'dark'); document.body.classList.add('hub');
   const room = g.room, h = g.hero, root = E('div', 'hubui'), card = E('div', 'hcard'); card.hidden = true; g.ui.root.append(root); document.body.append(card);
-  const bag = () => { document.querySelector('#path').innerHTML = document.querySelector('#rel').innerHTML = document.querySelector('#team').innerHTML = ''; document.querySelector('#bag').innerHTML = `<span title="Ceniza">${icon('ceniza', '#d8cfe8', 2)}${m.ceniza}</span>`; }; bag();
+  const bag = () => { document.querySelector('#path').innerHTML = document.querySelector('#rel').innerHTML = document.querySelector('#team').innerHTML = ''; document.querySelector('#bag').innerHTML = `<span title="Ceniza">${icon('ceniza', '#ffc94a', 2)}${m.ceniza}</span>`; }; bag();
   h.position.copy(BACK).multiplyScalar(-3.4); h.rotation.y = -Math.PI * .75; let pal = null; const crew = [null, null], put = (i, id) => { const a = i ? (pal?.dispose(), pal = new Actor(g, id, g.D.criaturas[id])) : g.spawnAlly(id); return crew[i] = a; };
   for (const i of [0, 1]) { const a = put(i, m.starters[i]); a.pos.copy(h.position).addScaledVector(RIGHT, i ? 1.3 : -1.3); room.move(a.pos, .4); a.face(i ? -1 : 1); }
 
@@ -76,7 +76,7 @@ export async function enterHub(g) {
       go.onclick = ok; e.querySelector('.lnk').onclick = () => { snd('ui_cancelar'); fin(); }; g.ui.key = k => { if (['ArrowDown', 'ArrowRight', 's', 'd'].includes(k)) sel(i + 1); else if (['ArrowUp', 'ArrowLeft', 'w', 'a'].includes(k)) sel(i - 1); else if (['Enter', 'e', ' '].includes(k)) ok(); else if (k === 'Escape') { snd('ui_cancelar'); fin(); } }; draw();
     });
   }
-  const price = n => `${icon('ceniza', '#d8cfe8', 2)}${n}`;
+  const price = n => `${icon('ceniza', '#ffc94a', 2)}${n}`;
   async function mirror() {
     const spot = V(-H + 2.0, 0, MZ - 1.45), from = h.position.clone(); cam = { p: spot, y: .95, ry: Math.PI * .25 }; walkTo = { a: from, b: spot }; snd('ui_confirmar');
     const fx = () => { g.fx.burst(h.position.clone().setY(1), 22, 'vinculo', 2.2, { g: -1, l: .7 }); g.fx.ring(h.position, 1.2, 'vinculo'); h.material.uniforms.uFlash.value = .9; g.heroCast = 1; setTimeout(() => { g.heroCast = 0; }, 260); cam.ry += TAU; };

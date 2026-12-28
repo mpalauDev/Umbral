@@ -4,6 +4,8 @@ import { U, RIGHT, UP, BACK, VIEW, mat } from '../render/gfx.js';
 import { clamp, lerp, hex, easeOut, easeBack } from '../nucleo/util.js';
 import { RAMP } from '../render/fx.js';
 import { snd, enterCombat, setDark } from '../audio/audio.js';
+import { cierre } from '../audio/premios.js';
+import { confeti } from '../interfaz/festejos.js';
 import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
@@ -243,7 +245,7 @@ export class Battle {
   prob(u, id) { return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña la bola
   async lanza(prob, f, id) {
-    const { G, fx, ui, gfx } = this, act = f.act, RP = 'vinculo'; f.hide = true; ui.refresh(this);
+    const { G, fx, ui, gfx } = this, act = f.act, RP = 'vinculo'; f.c.bola = id; f.hide = true; ui.refresh(this);
     G.heroCast = 1; snd('capturar'); this.hush = .45; await this.wait(.16);
     const lm = G.bolaMesh(id), p0 = G.lampPos(), T = act.pos.clone().setY(act.fly + Math.min(2.5, act.h * .97)), L = { p: lm.position, c: [.6, 1.3, 1.2], r: 6, i: 1.4, pri: 3 }; lm.scale.setScalar(1); lm.position.copy(p0); gfx.scene.add(lm); gfx.lights.push(L);
     const tag = ui.capTag(prob), follow = () => ui.put(tag, lm.position.clone().setY(lm.position.y + .75)); this.cam = this.camHome().addScaledVector(RIGHT, .6);
@@ -264,7 +266,7 @@ export class Battle {
     }
     const done = () => { tag.remove(); gfx.scene.remove(lm); lm.children[0].geometry.dispose(); lm.children[0].material.dispose(); gfx.lights.splice(gfx.lights.indexOf(L), 1); this.cam = null; this.zk = 0; this.hush = 0; };
     if (ok) {
-      snd('captura_ok'); snd('reliquia', { gain: .7 }); tag.classList.add('ok'); G.stop(.12); this.hush = 0; gfx.flash = .4; gfx.flashC = [.6, 1, .95]; gfx.shock = { t: 0, p: G0.clone(), a: 8 }; gfx.shake = .2; const c = G0.clone().setY(.6); fx.star(c, 3.2, RP, .45); fx.burst(c, 70, RP, 5.5, { up: 2.5, l: 1.1 }); fx.burst(c, 40, 'electrico', 4, { up: 3, l: 1.2 }); fx.ring(G0, 3.4, RP, .6); fx.ring(G0, 2, 'electrico', .8);
+      cierre(); snd('reliquia', { gain: .5 }); confeti(...gfx.project(G0.clone().setY(.6)), 60, ['#8af0dc', '#ffe858', '#ffffff']); fx.pillar(G0, .35, 'luz', 70); fx.pillar(G0, .7, RP, 50); tag.classList.add('ok'); G.stop(.12); this.hush = 0; gfx.flash = .4; gfx.flashC = [.6, 1, .95]; gfx.shock = { t: 0, p: G0.clone(), a: 8 }; gfx.shake = .2; const c = G0.clone().setY(.6); fx.star(c, 3.2, RP, .45); fx.burst(c, 70, RP, 5.5, { up: 2.5, l: 1.1 }); fx.burst(c, 40, 'electrico', 4, { up: 3, l: 1.2 }); fx.ring(G0, 3.4, RP, .6); fx.ring(G0, 2, 'electrico', .8);
       for (const u of this.A) u.act.squash(.8, 1.3); ui.banner(f.c.nombre, '¡Capturado!', f.c.tipos[0]); // las tuyas lo celebran a saltos
       await this.tw(.8, t => { this.A.forEach((u, i) => { u.act.y = Math.abs(Math.sin((t + i * .12) * Math.PI * 3)) * .5 * (1 - t); }); L.i = 3 - t; follow(); if (Math.random() < .8) { const a = Math.random() * 6.3, r = Math.random() * .5; fx.p(G0.x + Math.cos(a) * r, .2, G0.z + Math.sin(a) * r, { vy: 3 + Math.random() * 3, l: .7, s: 4, s2: 1, ramp: Math.random() < .3 ? 'electrico' : RP }); } });
       const h = G.lampPos(), q0 = lm.position.clone(); this.zk = 0; this.cam = null; tag.remove(); await this.tw(.3, t => { lm.position.lerpVectors(q0, h, t * t); lm.position.y += Math.sin(t * Math.PI) * 1.4; lm.rotation.z = t * 6.28; lm.scale.setScalar(1.18 - t * .5); fx.p(lm.position.x, lm.position.y, lm.position.z, { l: .4, s: 4, s2: 1, ramp: RP }); }); fx.star(h, 1.2, RP); snd('recoger'); done(); return true;
