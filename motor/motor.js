@@ -56,7 +56,8 @@ export function crearMotor(D, rnd = Math.random) {
 
   // ---------- daño
   // Lo que dan las mejoras de entrenador a quien las lleva (roguelike/entrenador.json), en tanto por uno
-  const de = (c, efecto) => c.mods?.['entrenador.' + efecto] || 0;
+  // y los dones de su linaje (criaturas/linaje.json), que son de cada criatura y van en %
+  const de = (c, efecto) => (c.mods?.['entrenador.' + efecto] || 0) + (c.linaje?.[efecto] || 0) / 100;
   // Trucos encendidos (roguelike/trucos.js). Solo los llevan las criaturas del jugador
   const truco = (c, id) => !!c?.mods?.['truco.' + id];
   // e: efecto "damage" que se calcula; si falta, el primero del movimiento
@@ -92,7 +93,7 @@ export function crearMotor(D, rnd = Math.random) {
       if (atq.jefe) d = Math.round(d * C.apagonContraJefe); else { out.fallo = true; return out; }
     }
     if (!e?.pierce_shield) { out.absorbido = Math.min(def.muro, d); def.muro -= out.absorbido; d -= out.absorbido; }
-    if (d >= def.vida && def.vida > 1 && !def.aguantado && hab.dispara(def, 'survive_ko', { target: atq })) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
+    if (d >= def.vida && def.vida > 1 && !def.aguantado && (hab.dispara(def, 'survive_ko', { target: atq }) || def.linaje?.aguanta && def.vida > def.vidaMax / 2 && !def.gastado?.brasa && ((def.gastado ??= {}).brasa = 1))) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
     out.dano = Math.min(def.vida, d); def.vida -= out.dano; if (out.dano) (def.gastado ??= {}).tocado = 1;
     if (daCarga && !PP) def.carga = Math.min(C.cargaMax, def.carga + C.cargaAlRecibirGolpe);
     return out;
@@ -229,7 +230,7 @@ export function crearMotor(D, rnd = Math.random) {
   const provoca = c => estados.activos(c).some(s => estados.def(s).redirects);
   // Orden de la ronda. acciones: [{c, ataque}]. Prioridad: 2 defensas, 1 golpes rápidos, 0 resto; luego velocidad; empate al azar.
   // Cambios y bola van antes que todo esto.
-  const ordenar = acciones => acciones.map(x => ({ x, p: (truco(x.c, 'primero') ? 100 : 0) + +(D.ataques[x.ataque]?.prioridad ?? 0) + hab.activos(x.c, 'priority', { mov: { id: x.ataque, categoria: D.ataques[x.ataque]?.categoria } }).reduce((s, e) => s + (hab.suerte(e) ? (hab.usa(x.c, e), e.add) : 0), 0), v: x.c.vel * (1 + de(x.c, 'velocidad')) * etapa(x.c, 'vel') * hab.stat(x.c, 'vel') * estados.mult(x.c, 'speed'), e: rnd() }))
+  const ordenar = (acciones, campo) => acciones.map(x => ({ x, p: (truco(x.c, 'primero') ? 100 : 0) + +(D.ataques[x.ataque]?.prioridad ?? 0) + hab.activos(x.c, 'priority', { campo, mov: { id: x.ataque, categoria: D.ataques[x.ataque]?.categoria } }).reduce((s, e) => s + (hab.suerte(e) ? (hab.usa(x.c, e), e.add) : 0), 0), v: x.c.vel * (1 + de(x.c, 'velocidad')) * etapa(x.c, 'vel') * hab.stat(x.c, 'vel', { campo }) * estados.mult(x.c, 'speed'), e: rnd() }))
     .sort((m, n) => n.p - m.p || n.v - m.v || n.e - m.e).map(o => o.x);
   // Cierre de ronda. A y B: huecos de cada bando. Devuelve [{tipo: 'aplazado' | 'estado' | 'regenera' | 'finMuro' | 'finCampo', c, estado?, dano?, golpes?}].
   function finRonda(A, B, campo) {
@@ -259,7 +260,7 @@ export function crearMotor(D, rnd = Math.random) {
     const evs = [];
     for (const c of [...A, ...B]) if (c) c.eleccion = null;
     for (const x of acciones) x.c.eleccion = x.ataque;
-    for (const x of ordenar(acciones)) {
+    for (const x of ordenar(acciones, campo)) {
       const mio = A.includes(x.c) ? A : B.includes(x.c) ? B : null; // null: ya no está en el campo (capturada)
       if (!mio) continue;
       const otro = mio === A ? B : A;
@@ -296,7 +297,7 @@ export function crearMotor(D, rnd = Math.random) {
     for (const c of b.lados.flat()) if (c) c.eleccion = null;
     const L = acciones.map(x => ({ c: b.lados[x.lado][x.hueco], ataque: x.ataque, x })).filter(o => o.c && o.c.vida > 0);
     for (const o of L) o.c.eleccion = o.ataque;
-    return ordenar(L).map(o => o.x);
+    return ordenar(L, b.campo).map(o => o.x);
   };
   const actuarEn = (b, { lado, hueco, ataque, objetivo }) => {
     const c = b.lados[lado][hueco], otro = b.lados[1 - lado];
