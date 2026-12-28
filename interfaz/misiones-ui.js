@@ -6,7 +6,7 @@ import { barra } from './ficha-ui.js';
 import { fullPortrait, portrait } from '../criaturas/actor.js';
 import { donDe, misionDe, pasoDe } from '../roguelike/misiones.js';
 
-const INK = '#3a1a2c', ORO = '#ffd45a';
+const ORO = '#ffd45a';
 const cara = (v, cls = '') => `<img class="vcara ${cls}" src="${fullPortrait('t_' + v)}" alt="">`;
 const plazo = m => m.plazo ? 'Solo en esta partida' : 'Sin prisa: sigue en las próximas partidas';
 // Lo que se gana. Si es una habilidad del personaje, el nombre y el dibujo son los suyos
@@ -44,5 +44,5 @@ export function diarioMisiones(M) {
   const e = A[sel.id], P = premioDe(g, sel), n = e ? e.paso : sel.pasos.length, frase = e && n ? sel.pasos[n - 1].cumple.at(-1) : e ? sel.pide.at(-1) : sel.pasos.at(-1).cumple.at(-1);
   return [L, `<div class="mfic"><div class="mq">${cara(sel.vecino)}<div><h2>${sel.nombre}</h2><p>${T[sel.vecino].nombre}, ${T[sel.vecino].oficio.toLowerCase()}</p>${e ? `<em>${plazo(sel)}</em>` : '<em class="ok">Cumplida</em>'}</div></div><blockquote>${frase}</blockquote>
     <h3>${sel.pasos.length > 1 ? 'Pasos' : 'Qué te ha pedido'}</h3><ol class="mpa">${sel.pasos.map((p, i) => i < n ? `<li class="ok"><b>✓</b><span>${p.texto}</span></li>` : i === n ? `<li class="on"><b>${i + 1}</b><span>${p.texto}<span class="lpg">${barra(e.van, p.n, 'iv')}<small>${e.van} de ${p.n}</small></span>${p.distinto && e.vistos?.length ? M.tipos(e.vistos) : ''}${e.roto ? '<small>Esta planta ya no cuenta. Empieza de nuevo en la siguiente.</small>' : ''}</span></li>` : `<li><b>${i + 1}</b><span>Aún no te lo ha contado</span></li>`).join('')}</ol>
-    <h3>${e ? 'Lo que ganarás' : 'Lo que has ganado'}</h3><div class="me ${e ? '' : 'ow2'}"><span class="art">${icon(P.icono, e ? INK : ORO, 3)}</span><div><b>${P.nombre}</b><p>${P.texto}</p></div></div></div>`];
+    <h3>${e ? 'Lo que ganarás' : 'Lo que has ganado'}</h3><div class="me"><span class="art">${icon(P.icono, ORO, 3)}</span><div><b>${P.nombre}</b><p>${P.texto}</p></div></div></div>`];
 }
