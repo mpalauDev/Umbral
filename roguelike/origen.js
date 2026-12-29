@@ -58,10 +58,13 @@ export function movimientos(K, ataques, basico, rivales, tipos, dano) {
 }
 
 // ---------- la primera cápsula
-// Las criaturas que pueden salir y con qué peso: ya evolucionadas del todo, de las mejores por sus cifras, y ninguna de tus familias. C: las del juego; mias: tus especies raíz; num: el número de quien guarda la cámara
-export function premios(K, C, mias, num) {
-  const F = Object.entries(C).filter(([, c]) => c.rareza !== 'jefe' && c.sale !== 'nunca' && !c.formaDe && !c.varianteDe && c.num !== num && !c.evoluciones?.length), q = ([, c]) => ({ cifras: ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].map(s => c[s]) }), total = medidor(F.map(q)), T = F.map(x => [x[0], total(q(x))]).sort((a, b) => a[1] - b[1]);
-  const buenas = T.slice(Math.floor(T.length * K.mejores)), nuevas = buenas.filter(([id]) => !mias.includes(C[id].raiz ?? id)); return Object.fromEntries((nuevas.length ? nuevas : buenas).map(([id]) => [id, C[id].rareza === 'rara' ? K.rara : 1]));
+// Los rangos que entran en el sorteo, cada uno con sus criaturas (ids): ya evolucionadas del todo y, mientras queden, de familias que no llevas. K: piso.origen.premio; C: las del juego; mias: tus especies raíz; num: el número de quien guarda la cámara
+// legendarios: números de las que lo son, que solo salen en su rango y si abierto(id)
+export function premios(K, C, mias, num, legendarios, abierto) {
+  const L = new Set(legendarios), F = Object.entries(C).filter(([, c]) => c.rareza !== 'jefe' && c.sale !== 'nunca' && !c.formaDe && !c.varianteDe && c.num !== num && !c.evoluciones?.length), cifras = ([, c]) => ({ cifras: ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].map(s => c[s]) });
+  const N = F.filter(([, c]) => !L.has(c.num)), total = medidor(N.map(cifras)), T = N.map(x => [x[0], total(cifras(x))]).sort((a, b) => a[1] - b[1]).map(x => x[0]), leg = F.filter(([id, c]) => L.has(c.num) && abierto(id)).map(x => x[0]);
+  return K.rangos.map(r => { const ids = r.legendarios ? leg : T.slice(Math.floor(T.length * r.desde), Math.ceil(T.length * r.hasta)), nuevas = ids.filter(id => !mias.includes(C[id].raiz ?? id)); return { ...r, ids: nuevas.length || r.legendarios ? nuevas : ids }; }).filter(r => r.ids.length);
 }
-export const sorteaPremio = (P, rnd) => sortea(Object.keys(P), P, rnd);
+// Primero el rango y luego la criatura. R: lo que da premios()
+export function sorteaPremio(R, rnd) { const r = R[+sortea(R.map((_, i) => i), R.map(r => r.peso), rnd)]; return { rango: r, id: r.ids[Math.floor(rnd() * r.ids.length)] }; }
 export const sorteaPasiva = rnd => PASIVAS[Math.floor(rnd() * PASIVAS.length)].id;

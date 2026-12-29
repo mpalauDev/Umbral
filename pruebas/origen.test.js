@@ -28,9 +28,15 @@ test('misión secreta: quien guarda la cámara existe y elige lo que más duele'
   assert.ok(suya); const c = M.crear(suya, 20), T = Object.keys(C).filter(i => C[i].rareza === 'comun').slice(0, 40).filter((_, i) => i % 19 === 0).map(i => M.crear(i, 20)), dano = (t, q) => M.dano(c, t, q, M.campo(), { azar: false }) / t.vidaMax, L = movimientos(K, D.ataques, D.basico, T, c.tipos, dano);
   assert.equal(L.length, K.movimientos + 1); assert.equal(L[0], D.basico); assert.equal(new Set(L.map(a => D.ataques[a].tipo)).size, L.length); assert.ok(c.tipos.includes(D.ataques[L[1]].tipo)); for (const t of T) assert.ok(Math.max(...L.slice(1).map(q => dano(t, q))) >= dano(t, D.basico));
 });
-test('misión secreta: el premio está evolucionado del todo, es de los buenos y no repite familia', () => {
-  const P = premios(K.premio, C, [], K.numero), L = Object.keys(P), mia = C[L[0]].raiz ?? L[0]; assert.ok(L.length > 20); for (const i of L) { assert.equal(C[i].evoluciones?.length || 0, 0); assert.notEqual(C[i].rareza, 'jefe'); assert.notEqual(C[i].num, K.numero); }
-  assert.ok(!Object.keys(premios(K.premio, C, [mia], K.numero)).some(i => (C[i].raiz ?? i) === mia)); const q = i => ({ cifras: cifrasDe(C[i]) }), total = medidor(Object.keys(C).map(q)), media = X => X.reduce((s, i) => s + total(q(i)), 0) / X.length; assert.ok(media(L) > media(Object.keys(C)) + 4, 'mejores que la media'); assert.ok(L.includes(sorteaPremio(P, rng(9))));
+const LEG = J('roguelike/partida.json').piso.legendarios.numeros, saca = (mias = [], abierto = () => false) => premios(K.premio, C, mias, K.numero, LEG, abierto), raiz = i => C[i].raiz ?? i;
+test('misión secreta: el premio está evolucionado del todo, cada rango es mejor que el anterior y no repite familia', () => {
+  const R = saca(), L = R.flatMap(r => r.ids), mia = raiz(R[0].ids[0]); assert.deepEqual(R.map(r => r.id), ['medio', 'bueno', 'muy_bueno']); for (const r of R) assert.ok(r.ids.length > 10, r.id);
+  for (const i of L) { assert.equal(C[i].evoluciones?.length || 0, 0); assert.notEqual(C[i].rareza, 'jefe'); assert.notEqual(C[i].num, K.numero); assert.ok(!LEG.includes(C[i].num)); } assert.ok(!saca([mia]).some(r => r.ids.some(i => raiz(i) === mia)));
+  const q = i => ({ cifras: cifrasDe(C[i]) }), total = medidor(L.map(q)), M = R.map(r => r.ids.reduce((s, i) => s + total(q(i)), 0) / r.ids.length); assert.ok(M[0] < M[1] && M[1] < M[2], M.join());
+});
+test('misión secreta: un legendario solo sale si está desbloqueado, y muy pocas veces', () => {
+  const id = Object.keys(C).find(i => LEG.includes(C[i].num) && C[i].num !== K.numero && C[i].rareza !== 'jefe' && !C[i].evoluciones?.length), R = saca([], i => i === id), rnd = rng(5), n = {}; assert.deepEqual(R.at(-1).ids, [id]); assert.ok(!saca([raiz(id)], i => i === id).some(r => r.legendarios), 'si ya lo llevas, no se repite');
+  for (let i = 0; i < 6000; i++) { const s = sorteaPremio(R, rnd); assert.ok(s.rango.ids.includes(s.id)); n[s.rango.id] = (n[s.rango.id] || 0) + 1; } assert.ok(n.legendario > 0 && n.legendario < 6000 * .02, JSON.stringify(n)); assert.ok(n.medio > n.bueno && n.bueno > n.muy_bueno && n.muy_bueno > n.legendario);
 });
 test('misión secreta: las pasivas usan ganchos que existen y se van con la partida', () => {
   assert.equal(new Set(PASIVAS.map(p => p.id)).size, PASIVAS.length); for (const p of PASIVAS) { assert.ok(p.efectos || p.entrena || p.pp); for (const e of p.efectos ?? []) assert.ok(e.hook in GANCHOS, e.hook); }

@@ -16,6 +16,8 @@ const RISA = ['¡Ji, ji!', '¿Otra vez?', '¡Ji, ji, ji!'], SOMBRA = [.1, .07, .
 export const Camara = {
   // Quien guarda la cámara: la criatura con el número de piso.origen. null si no la hay
   get guardiana() { const n = this.D.piso.origen?.numero; return Object.keys(this.D.criaturas).find(i => this.D.criaturas[i].num === n && !this.D.criaturas[i].formaDe) ?? null; },
+  // Un legendario se desbloquea al capturarlo. Lo que los desbloquee de otra forma apunta aquí su especie raíz: meta.legendarios
+  legendarioAbierto(id) { return this.tengo(id) || !!this.meta.legendarios?.includes(this.prog.base(id)); },
   get enCamara() { return !!this.sala?.oculta; },
   ganchosOrigen() { return ganchosOrigen(this.run?.origen); },
 
@@ -146,8 +148,8 @@ export const Camara = {
   },
   async premiaOrigen() {
     const o = this.run.origen, K = this.D.piso.origen, P = K.premio, C = this.D.criaturas, r = this.room, id = this.guardiana; o.fin = 'ganada'; this.mode = 'trans'; const a = r.quien = this.spawnAct(id); a.pos.copy(this.enfrente(r, 2.4)); a.y = 1; this.aparece(a); r.esferas.ve(true); this.gfx.target.copy(this.hero.position).lerp(a.pos, .5); await this.wait(.7); this.rie(a, '¡Me gusta!'); await this.wait(1.3);
-    const W = premios(P, C, this.team.map(c => this.prog.base(c.id)), K.numero), sale = sorteaPremio(W, this.rnd), pas = pasivaDe(o.pasiva = sorteaPasiva(this.rnd)); await necesita([sale]);
-    const c = this.mk(sale, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(P.ivs, false)); c.extra = P.extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, pasiva: pas, adornos: Object.keys(W) }); this.ui.hasModal = false;
+    const W = premios(P, C, this.team.map(c => this.prog.base(c.id)), K.numero, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id: sale, rango } = sorteaPremio(W, this.rnd), pas = pasivaDe(o.pasiva = sorteaPasiva(this.rnd)); await necesita([sale]);
+    const c = this.mk(sale, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(P.ivs, false)); c.extra = P.extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
     this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia) mia.vida = mia.vidaMax; this.followers(); this.halla('camara'); this.mode = 'trans'; this.rie(a, '¡Hasta otra!'); await this.wait(.8); const p = a.pos.clone(); snd('huida', { rate: 1.4 }); await this.tween(.7, t => { a.y = 1 + t * t * 7; a.pos.copy(p).addScaledVector(RIGHT, t * 3); this.fx.burst(a.mid, 2, 'hada', 1); }); a.dispose(); r.quien = null; r.esferas.ve(false); await this.dejaCamara(); this.open();
   }
 };
