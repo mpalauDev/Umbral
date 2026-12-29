@@ -38,7 +38,7 @@ export const Trucos = {
     if (id === 'bolas') this.daBolas(BOLAS, p);
     if (id === 'mapa') this.revelaPlanta();
     if (id === 'camara') { this.run.origen.fin = ''; this.entraCamara(); return true; }
-    if (id.startsWith('ave_')) { const o = this.run.aves, k = id.slice(4); o.hechas = o.hechas.filter(q => q !== k); o.armonia = false; this.entraAve(k); return true; }
+    if (id.startsWith('ave_')) { const o = this.run.aves, k = id.slice(4); o.hechas = o.hechas.filter(q => q !== k); o.perdidas = (o.perdidas ?? []).filter(q => q !== k); o.armonia = false; this.entraAve(k); return true; }
     this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
   }
 };

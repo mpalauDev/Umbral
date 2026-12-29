@@ -11,6 +11,8 @@ const da = (t, nivel) => ({ ...(t.efecto ? { [t.efecto]: al(t.valores, nivel) } 
 export const valeTalento = (K, tengo, efecto) => K.lista.reduce((s, t) => { const n = nivelDe(tengo, t); return s + (n ? da(t, n)[efecto] || 0 : 0); }, 0);
 // Niveles comprados en una rama
 export const enRama = (K, tengo, rama) => K.lista.reduce((s, t) => s + (t.rama === rama ? nivelDe(tengo, t) : 0), 0);
+// Qué parte del árbol se tiene, de 0 a 1, contando niveles. De las cimas de cada rama solo cabe una
+export function avance(K, tengo) { let n = 0, m = 0; const cimas = new Set(); for (const t of K.lista) { n += nivelDe(tengo, t); if (!t.cima || !cimas.has(t.rama)) m += t.costes.length; if (t.cima) cimas.add(t.rama); } return m ? Math.min(1, n / m) : 0; }
 // Ceniza que vale lo comprado de un talento
 const gastado = (tengo, t) => t.costes.slice(0, nivelDe(tengo, t)).reduce((a, b) => a + b, 0);
 

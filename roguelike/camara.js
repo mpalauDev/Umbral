@@ -12,6 +12,8 @@ import { MARCAS, NOTAS, ARCHIVO, nuevo, toca, salasDe, pisa, movimientos, premio
 import { SALAS, nuevo as nuevoAves, tocan, ganchosAves } from './aves.js';
 import { snd, callaMusica, vuelveMusica } from '../audio/audio.js';
 
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), tactil = () => matchMedia('(pointer:coarse)').matches;
 const RISA = ['¡Ji, ji!', '¿Otra vez?', '¡Ji, ji, ji!'], SOMBRA = [.1, .07, .2];
 
@@ -154,8 +156,8 @@ export const Camara = {
   // ---------- cómo acaba. Los llama fight() (nucleo/game.js)
   // Perder no acaba la partida: se aburre, y despiertas donde estaba la grieta. En esta partida ya no hay más
   async caeOrigen() {
-    this.run.origen.fin = 'perdida'; this.mode = 'trans'; this.gfx.sat = .3; await this.wait(.6); this.ui.banner('Se ha aburrido', 'Hoy no quiere jugar más', 'psiquico', true); await this.wait(1.4); for (const c of this.team) { this.M.entrar(c); c.vida = Math.max(1, Math.round(c.vidaMax * this.D.piso.origen.derrota)); } this.clearActors(); this.foeT = this.nuevas = null; this.antes = null; this.lampMul = 1; this.gfx.dim = this.base = 1;
-    this.followers(); await this.dejaCamara(); this.gfx.sat = 1.08; this.mode = 'choice'; await this.ui.modal('<h2>Despiertas junto a la grieta</h2><p>El muro está entero, como si nunca se hubiera roto. Alguien se ríe al otro lado.</p><p>En esta partida ya no se va a abrir. En la próxima, quién sabe.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'); this.ui.hud(); this.open();
+    const ave = this.sala.ave, o = this.run.aves, nombre = ave && esc(this.D.criaturas[this.aveDe(ave)].nombre); if (ave) (o.perdidas ??= []).push(ave); else this.run.origen.fin = 'perdida'; this.mode = 'trans'; this.gfx.sat = .3; await this.wait(.6); this.ui.banner(ave ? `${nombre} ha podido contigo` : 'Se ha aburrido', ave ? 'Levanta el vuelo sin mirar atrás' : 'Hoy no quiere jugar más', ave ? SALAS[ave].rampa : 'psiquico', true); await this.wait(1.4); for (const c of this.team) { this.M.entrar(c); c.vida = Math.max(1, Math.round(c.vidaMax * (ave ? this.D.piso.aves.combate : this.D.piso.origen).derrota)); } this.clearActors(); this.foeT = this.nuevas = null; this.antes = null; this.lampMul = 1; this.gfx.dim = this.base = 1;
+    this.followers(); await this.dejaCamara(); this.gfx.sat = 1.08; this.mode = 'choice'; await this.ui.modal('<h2>Despiertas junto a la grieta</h2>' + (ave ? `<p>El muro está entero y al otro lado no se oye nada. ${nombre} se ha ido.</p><p>En esta partida ya no va a volver. En la próxima, su sala te estará esperando.</p>` : '<p>El muro está entero, como si nunca se hubiera roto. Alguien se ríe al otro lado.</p><p>En esta partida ya no se va a abrir. En la próxima, quién sabe.</p>') + '<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'); this.ui.hud(); this.open();
   },
   // La máquina de cápsulas: una criatura por rangos y una pasiva. pasiva(): la que toca; menos: el número que no puede salir; ivs, extra: genes perfectos y fuerza de más; prefiere(id): cuántas veces más sale
   async maquina({ pasiva, menos = 0, ivs, extra, prefiere }) {
@@ -164,6 +166,7 @@ export const Camara = {
     this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia) mia.vida = mia.vidaMax; this.followers();
   },
   async premiaOrigen() {
+    if (this.sala.ave) return this.premiaAve(this.sala, this.room, this.room.S);
     const o = this.run.origen, K = this.D.piso.origen, P = K.premio, r = this.room, id = this.guardiana; o.fin = 'ganada'; this.mode = 'trans'; const a = r.quien = this.spawnAct(id); a.pos.copy(this.enfrente(r, 2.4)); a.y = 1; this.aparece(a); r.esferas.ve(true); this.gfx.target.copy(this.hero.position).lerp(a.pos, .5); await this.wait(.7); this.rie(a, '¡Me gusta!'); await this.wait(1.3);
     this.abreLegendario(id); await this.maquina({ pasiva: () => pasivaDe(o.pasiva = sorteaPasiva(this.rnd)), menos: K.numero, ivs: P.ivs, extra: P.extra }); this.halla('camara'); this.mode = 'trans'; this.rie(a, '¡Hasta otra!'); await this.wait(.8); const p = a.pos.clone(); snd('huida', { rate: 1.4 }); await this.tween(.7, t => { a.y = 1 + t * t * 7; a.pos.copy(p).addScaledVector(RIGHT, t * 3); this.fx.burst(a.mid, 2, 'hada', 1); }); a.dispose(); r.quien = null; r.esferas.ve(false); await this.dejaCamara(); this.open();
   }
