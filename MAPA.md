@@ -8,6 +8,10 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Las criaturas del juego base | Las 151 primeras (nombre, cifras, tipos, qué aprenden), en `herramientas/base-151.json`; las genéricas, en `herramientas/generar-base.mjs`. Después, `node herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
 | Qué salvajes salen antes y cuáles después | Se calcula solo con el total de estadísticas de los que haya, base o mod, y con la posición de la planta en su mundo: `roguelike/zonas.js` (`PRIMERA` y `ULTIMA`). Una planta lo fija a mano con `"fuerza": [desde, hasta]` en `plantas.json`. También se aplica al equipo de los entrenadores. Cuánto se modera un jefe: `jefes.tope` en `partida.json` | |
 | Leer, juntar o validar mods / escribirlos desde el editor | `contenido/mods.js`, `mods-origen.js`, `zip.js` / `contenido/mods-escribe.js`, `editor/guardar.js` | |
+| Qué sistemas puede cambiar un mod (talentos, misiones, medallas, tienda…) y cómo se funden | `contenido/sistemas.js` | |
+| Palabras del juego que un mod cambia por las suyas | `contenido/glosario.js`; en pantalla, `interfaz/glosario.js` | |
+| La plantilla de mod | `herramientas/plantilla-mod.mjs`, que escribe `mods-ejemplo/plantilla/` | |
+| La criatura que espera junto a un líder | `companera` en `roguelike/gimnasios.json` o `ace` en `gyms` de un mod; `ponCompanera` en `roguelike/gimnasios.js` | |
 | Pantalla «Mods» y avisos del título | `interfaz/mods-ui.js` | |
 | Cuánto cuesta capturar cada especie, dónde sale y con qué peso | La ficha (`creatures.json`). Reglas: `motor/captura.js`, `roguelike/zonas.js`, `criaturas/progreso.js` | |
 | Quién sale de inicial, jefe, primer rival o en el equipo de un entrenador | `paquetes/umbral/game.json` | código |
@@ -141,7 +145,8 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 **El juego base solo lleva contenido genérico o propio.** Ningún archivo del repositorio contiene nombres, textos o imágenes de otras marcas.
 - `paquetes/umbral/`: 1000 criaturas `bicho_001`… escritas por `herramientas/generar-base.mjs` (las 151 primeras, desde `herramientas/base-151.json`), con movimientos, habilidades, objetos y naturalezas propios. No se editan a mano. Los `id` no se cambian: las partidas guardadas dependen de ellos.
 - `mods/`: los de cada uno. Git la ignora. **Al actualizar la carpeta de alguien, `mods/` no se toca nunca.** Marc lleva sus criaturas en su mod; Claude lleva la lógica. Si un cambio pide otro formato, se convierte su mod tal como está allí, con copia antes, y se le dice.
-- `mods-ejemplo/`: las 38 criaturas originales de Umbral y una plantilla vacía.
+- `mods-ejemplo/`: las 38 criaturas originales de Umbral, una plantilla vacía y `plantilla/`, con todo lo que se puede cambiar. Esta última la escribe `node herramientas/plantilla-mod.mjs`: **pásalo cada vez que cambies un JSON del juego** (una prueba avisa si se queda atrás).
+- Todo dato nuevo tiene que poder cambiarlo un mod: ponlo en un JSON con `lista` de filas con `id`, y añádelo a `SISTEMAS` en `contenido/sistemas.js`. El código no lleva listas ni textos de contenido, y no decide nada leyendo `textContent`: un glosario cambia lo que se ve.
 - Antes de subir nada, comprueba que no va contenido ajeno.
 
 Reglas de los datos (el detalle, en `MODS.md`):

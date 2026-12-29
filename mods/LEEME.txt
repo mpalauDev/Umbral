@@ -4,7 +4,8 @@ Copia aquí la carpeta o el .zip de un mod y vuelve a abrir el juego. No hace fa
 Para apagarlos, ordenarlos o quitarlos, entra en "Mods" desde la pantalla de título.
 
 Cómo se hace un mod: MODS.md, en la carpeta del juego.
-Hay uno de ejemplo y una plantilla vacía en la carpeta mods-ejemplo: cópialos aquí para probarlos.
+En mods-ejemplo/plantilla hay un mod con todo lo que se puede cambiar: copia la carpeta, cambia lo que quieras, comprímela en un .zip y déjalo aquí.
+En mods-ejemplo hay también uno ya hecho, criaturas-de-umbral, y una plantilla vacía.
 
 Las carpetas que empiezan por _ no se leen.
 Al actualizar el juego, esta carpeta no se toca.

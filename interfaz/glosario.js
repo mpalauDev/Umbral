@@ -1,6 +1,6 @@
 // Cambia en pantalla las palabras del juego por las del glosario de un mod. Mira lo que se va escribiendo en la página, así que vale para cualquier pantalla sin que tenga que saberlo.
 // Por eso el código no debe decidir nada leyendo textContent: el texto que se ve puede ser otro.
-// Lo que esté dentro de un elemento con data-literal, y lo que escribe quien juega, se deja como está.
+// Devuelve { cambia(texto), para() }, o null si no hay nada que cambiar. Lo que esté dentro de un elemento con data-literal, y lo que escribe quien juega, se deja como está.
 import { creaGlosario } from '../contenido/glosario.js';
 const ATR = ['title', 'aria-label', 'placeholder', 'alt'], FUERA = 'script,style,textarea,input,[data-literal]';
 export function ponGlosario(G, raiz = document.body) {
@@ -9,5 +9,5 @@ export function ponGlosario(G, raiz = document.body) {
   const atributo = (e, a) => { const t = e.getAttribute(a); if (!t || e.closest('[data-literal]')) return; const M = puesto.get(e) ?? {}; if (M[a] === t) return; M[a] = f(t); puesto.set(e, M); if (M[a] !== t) e.setAttribute(a, M[a]); };
   const mira = n => { if (n.nodeType === 3) return texto(n); if (n.nodeType !== 1) return; for (const a of ATR) atributo(n, a); for (const e of n.querySelectorAll('[title],[aria-label],[placeholder],[alt]')) for (const a of ATR) atributo(e, a); const W = document.createTreeWalker(n, 4), L = []; while (W.nextNode()) L.push(W.currentNode); L.forEach(texto); };
   const O = new MutationObserver(L => { for (const m of L) if (m.type === 'childList') m.addedNodes.forEach(mira); else if (m.type === 'characterData') texto(m.target); else atributo(m.target, m.attributeName); });
-  O.observe(raiz, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATR }); mira(raiz); return O;
+  O.observe(raiz, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATR }); mira(raiz); return { cambia: f, para: () => O.disconnect() };
 }
