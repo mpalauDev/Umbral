@@ -7,7 +7,9 @@ import { icon } from '../interfaz/icons.js';
 import { escenaCapsulas } from '../interfaz/capsulas.js';
 import { antesala, archivo, espejo, esferas, grieta, salas } from '../escenario/camara.js';
 import { rng, easeOut } from '../nucleo/util.js';
+import { dentro } from './zonas.js';
 import { MARCAS, NOTAS, ARCHIVO, nuevo, toca, salasDe, pisa, movimientos, premios, sorteaPremio, sorteaPasiva, pasivaDe, ganchosOrigen } from './origen.js';
+import { SALAS, nuevo as nuevoAves, tocan, ganchosAves } from './aves.js';
 import { snd, callaMusica, vuelveMusica } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), tactil = () => matchMedia('(pointer:coarse)').matches;
@@ -18,37 +20,43 @@ export const Camara = {
   get guardiana() { const n = this.D.piso.origen?.numero; return Object.keys(this.D.criaturas).find(i => this.D.criaturas[i].num === n && !this.D.criaturas[i].formaDe) ?? null; },
   // Un legendario se desbloquea al capturarlo. Lo que los desbloquee de otra forma apunta aquí su especie raíz: meta.legendarios
   legendarioAbierto(id) { return this.tengo(id) || !!this.meta.legendarios?.includes(this.prog.base(id)); },
+  // Desbloquea para siempre a una legendaria: podrá salir en las máquinas de cápsulas y en la hierba. Devuelve si no lo estaba
+  abreLegendario(id) { const b = this.prog.base(id), antes = this.legendarioAbierto(id); if (!this.meta.legendarios?.includes(b)) { (this.meta.legendarios ||= []).push(b); this.save(); } return !antes; },
+  // Las que pueden salir en la hierba, y si en este encuentro toca una. Casi nunca: piso.legendarios.salvaje
+  get legendariasAbiertas() { const K = new Set(this.D.piso.legendarios?.numeros), C = this.D.criaturas; return Object.keys(C).filter(i => K.has(C[i].num) && C[i].rareza !== 'jefe' && !C[i].formaDe && !C[i].varianteDe && dentro(this.censo[i], this.planta) && this.legendarioAbierto(i)); },
+  legendariaSalvaje() { if (!(this.rnd() < (this.D.piso.legendarios?.salvaje ?? 0))) return null; const L = this.legendariasAbiertas; return L.length ? L[Math.floor(this.rnd() * L.length)] : null; },
   get enCamara() { return !!this.sala?.oculta; },
-  ganchosOrigen() { return ganchosOrigen(this.run?.origen); },
+  ganchosOrigen() { const G = ganchosOrigen(this.run?.origen); for (const [h, L] of Object.entries(ganchosAves(this.run?.aves))) G[h] = [...G[h] ?? [], ...L]; return G; },
 
   // ---------- la grieta
-  // Al generar la planta: qué hay escondido y en qué salas puede estar
+  // Al generar la planta: qué hay escondido (lo de los azulejos y las salas de las aves) y en qué salas puede estar cada grieta. Empiezan a buscar sitio en salas distintas
   ponOrigen(piso) {
     const R = this.run, K = this.D.piso.origen; R.origen ??= nuevo(rng(R.seed + 151)); const que = this.guardiana && toca(K, R.origen, this.recorrido.i, !!this.lider);
-    const L = que ? salasDe(K, piso, rng(R.seed + R.planta * 389 + 5)) : []; for (const s of piso.salas) if (L.includes(s.id)) s.grieta = true;
-    piso.grieta = que ? { que, salas: L, en: null, t: 0, paso: 0, polvo: 3 } : null;
+    R.aves ??= nuevoAves(); const Q = [...que ? [{ que }] : [], ...tocan(this.D.piso.aves, R.aves, this.recorrido.i, !!this.lider).filter(id => this.aveDe(id)).map(ave => ({ que: 'ave', ave }))], L = Q.length ? salasDe(K, piso, rng(R.seed + R.planta * 389 + 5)) : []; for (const s of piso.salas) if (L.includes(s.id)) s.grieta = true;
+    piso.grietas = Q.map((q, i) => ({ ...q, salas: L.map((_, k) => L[(k + i) % L.length]), en: null, t: 0, paso: 0, polvo: 1 }));
   },
-  // Al entrar en una sala. Si en la primera de la lista no hay muro libre, pasa a la siguiente
+  // Al entrar en una sala. Si en la primera de la lista no hay muro libre, o ya hay otra grieta, pasa a la siguiente
   ponGrieta(s, r) {
-    const q = this.run.mapa?.piso.grieta; if (!q || q.en || q.salas[0] !== s.id) return; const w = r.reserva; if (!w) { q.salas.shift(); return; }
-    const o = this.run.origen; q.en = s.id; q.p = w.p; q.marca = q.que === 'marca' ? MARCAS[o.orden[o.n]] : null; q.g = grieta(r, w, q.marca);
+    const G = this.run.mapa?.piso.grietas ?? [], w = r.reserva, o = this.run.origen; let libre = !!w && !G.some(q => q.en === s.id), q = null; for (const c of G) if (!c.en && c.salas[0] === s.id) { if (libre) { q = c; libre = false; } else c.salas.shift(); } if (!q) return;
+    q.en = s.id; q.p = w.p; q.marca = q.que === 'marca' ? MARCAS[o.orden[o.n]] : null; q.g = grieta(r, w, q.marca);
   },
-  get grietaAqui() { const q = this.run?.mapa?.piso.grieta; return q && !q.hecha && q.en === this.pv?.actual ? q : null; },
+  get grietaAqui() { return this.run?.mapa?.piso.grietas?.find(q => !q.hecha && q.en === this.pv?.actual) ?? null; },
   // Cómo suenan los pasos: junto a una grieta, a hueco
   suenaPaso() { const q = this.grietaAqui; return q && lejos(q.p, this.hero.position) < 2.6 ? { gain: .75, rate: .55 } : { gain: .4 }; },
   // Se llama en cada fotograma: quedarse quieto delante hace ceder el muro
   pasaOrigen(dt) {
     if (this.enCamara && (this.sala.paso < 3 || this.room.quien)) for (const a of this.allies) a.vis = false; // tus criaturas no salen hasta que hay que pelear
-    const q = this.grietaAqui; if (!q || this.mode !== 'explore' || this.battle || this.pv.dentroDe) return; const d = lejos(q.p, this.hero.position), K = this.D.piso.origen, muro = q.g.g.position; if (q.sale) { q.sale = d < 2.2; return; } // recién salido: hay que apartarse para volver a entrar
-    if (d < 7 && (q.polvo -= dt) < 0) { q.polvo = 3 + Math.random() * 4; for (let i = 0; i < 7; i++) this.fx.p(muro.x + (Math.random() - .5) * .5, 1.2 + Math.random() * .7, muro.z + (Math.random() - .5) * .5, { vy: -.4, g: -2.5, l: .8, s: 2, s2: 1, ramp: 'polvo', add: 0, floor: 0 }); }
-    if (d > 1.5 || this.heroSpd > .05 || this.dash) { q.t = Math.max(0, q.t - dt * 2); q.paso = Math.floor(q.t / (K.quieto / 4)); return; } q.t += dt;
-    const n = Math.floor(q.t / (K.quieto / 4)); if (n > q.paso) { q.paso = n; snd('golpe', { gain: .18 + n * .1, rate: .6 }); this.gfx.shake = .04 * n; this.fx.dust(muro.clone().setY(0), 5 + n * 3, 1.4); } if (q.t >= K.quieto) this.abreGrieta(q);
+    const q = this.grietaAqui; if (!q || this.mode !== 'explore' || this.battle || this.pv.dentroDe) return; const d = lejos(q.p, this.hero.position), K = this.D.piso.origen, muro = q.g.g.position, quieto = q.abierta ? .6 : K.quieto; if (q.sale) { q.sale = d < 2.2; return; } // recién salido: hay que apartarse para volver a entrar
+    if (q.ave && d < 7 && (q.polvo -= dt) < 0) { q.polvo = .12 + Math.random() * .25; const S = SALAS[q.ave], f = q.ave === 'hielo' ? { vy: -.5, g: -.4, l: 1.5, s: 3, s2: 1, sw: 1 } : q.ave === 'rayo' ? { vy: (Math.random() - .3) * 2, g: -3, l: .35, s: 3, s2: 1 } : { vy: .9, l: 1.2, s: 3, s2: 1, sw: 2 }, n = q.p.clone().sub(muro).setY(0).normalize(); for (let i = 0; i < (q.ave === 'rayo' ? 3 : 1); i++) this.fx.p(muro.x + (Math.random() - .5) * .4, .5 + Math.random() * 1.2, muro.z + (Math.random() - .5) * .4, { vx: n.x * (.3 + Math.random() * .5), vz: n.z * (.3 + Math.random() * .5), ramp: S.rampa, ...f }); if (d < 4.5 && !q.dicho) { q.dicho = true; this.diceHeroe(S.pista, 3); } }
+    if (!q.ave && d < 7 && (q.polvo -= dt) < 0) { q.polvo = 3 + Math.random() * 4; for (let i = 0; i < 7; i++) this.fx.p(muro.x + (Math.random() - .5) * .5, 1.2 + Math.random() * .7, muro.z + (Math.random() - .5) * .5, { vy: -.4, g: -2.5, l: .8, s: 2, s2: 1, ramp: 'polvo', add: 0, floor: 0 }); }
+    if (d > 1.5 || this.heroSpd > .05 || this.dash) { q.t = Math.max(0, q.t - dt * 2); q.paso = Math.floor(q.t / (quieto / 4)); return; } q.t += dt;
+    const n = Math.floor(q.t / (quieto / 4)); if (n > q.paso) { q.paso = n; snd('golpe', { gain: .18 + n * .1, rate: .6 }); this.gfx.shake = .04 * n; this.fx.dust(muro.clone().setY(0), 5 + n * 3, 1.4); } if (q.t >= quieto) this.abreGrieta(q);
   },
   // Un golpe de vara en p. Devuelve si le ha dado
   golpeaGrieta(p) { const q = this.grietaAqui; if (!q || Math.min(lejos(q.p, p), lejos(q.g.g.position, p)) > 1.25) return false; this.abreGrieta(q); return true; },
   async abreGrieta(q) {
-    const o = this.run.origen, g = q.g.g.position; q.hecha = true; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.sinEtiquetas(); snd('golpe', { rate: .7 }); snd('muro', { delay: .12 }); this.gfx.shake = .3; await this.wait(.25); q.g.abre();
-    this.fx.burst(g.clone().setY(1.2), 50, 'piedra', 3.4, { up: 1, l: .9, x: { add: 0 } }); this.fx.dust(g.clone().setY(0), 26, 2.6); await this.wait(.7); if (q.que === 'camara') return this.entraCamara();
+    const o = this.run.origen, g = q.g.g.position; q.hecha = q.abierta = true; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.sinEtiquetas(); snd('golpe', { rate: .7 }); snd('muro', { delay: .12 }); this.gfx.shake = .3; await this.wait(.25); q.g.abre();
+    this.fx.burst(g.clone().setY(1.2), 50, 'piedra', 3.4, { up: 1, l: .9, x: { add: 0 } }); this.fx.dust(g.clone().setY(0), 26, 2.6); await this.wait(.7); if (q.ave) return this.entraAve(q.ave, q); if (q.que === 'camara') return this.entraCamara(q);
     o.n++; this.mode = 'choice'; snd('curar', { gain: .5, rate: .7 }); await this.leeAzulejo(q.marca, o.n); this.mode = 'explore';
   },
   leeAzulejo(m, n) {
@@ -57,17 +65,20 @@ export const Camara = {
   },
 
   // ---------- entrar, pasar de una sala a otra y salir
-  async entraCamara() {
-    const m = this.run.mapa; this.vuelta = { id: this.pv.actual, p: this.hero.position.clone() }; const S = salas(this.run.seed); for (const s of S) { m.piso.salas.push(s); this.pv.sala[s.id] = { s, room: null, dis: 1, muro: 0 }; }
+  // q: la grieta por la que se entra, para volver por ella. Sin ella se entra con el truco
+  meteSalas(S, q = null) { const m = this.run.mapa; this.vuelta = { id: this.pv.actual, p: this.hero.position.clone(), q }; for (const s of S) { m.piso.salas.push(s); this.pv.sala[s.id] = { s, room: null, dis: 1, muro: 0 }; } },
+  async entraCamara(q) {
+    const S = salas(this.run.seed); this.meteSalas(S, q);
     necesita([this.guardiana]); callaMusica(); await this.pasaA(S[0].id, V(-2.8, 0, 2.6));
   },
   async pasaA(id, p, tono = null) {
     const g = this.gfx, h = this.hero.position; this.mode = 'trans'; this.heroSpd = 0; this.destino = this.ptr = null; this.sinEtiquetas(); this.ui.tip(''); snd('escaleras', { rate: .8 }); if (tono) { g.flash = .8; g.flashC = tono; } g.wipeAt = h.clone().setY(1); await this.tween(.4, t => { g.wipe = 1 - t; });
-    this.room.alSalir?.(); this.pv.viajar(id, true); this.posa(p.clone()); for (const a of this.allies) { a.vis = !this.enCamara; this.pv.mover(a.pos, .35); } this.hero.rotation.y = -Math.PI * .75; g.target.copy(h).addScaledVector(BACK, 1.3); if (this.mini) this.mini.cam = null; await this.wait(.15); await this.abreTelon(); this.mode = 'explore';
+    this.room.alSalir?.(); this.pv.viajar(id, true); this.posa(p.clone()); for (const a of this.allies) { a.vis = !this.enCamara; this.pv.mover(a.pos, .35); } this.hero.rotation.y = -Math.PI * .75; g.target.copy(h).addScaledVector(BACK, 1.3); if (this.room.encuadre) this.encuadra(g.target); if (this.mini) this.mini.cam = null; await this.wait(.15); await this.abreTelon(); this.mode = 'explore';
   },
-  // Vuelve a la sala del piso en la que estaba la grieta y borra las otras
-  async dejaCamara() {
-    const m = this.run.mapa, pv = this.pv, v = this.vuelta, muro = m.piso.grieta?.g?.g; if (muro && this.run.origen.fin) muro.visible = false; await this.pasaA(v.id, v.p); // el muro vuelve a estar entero this.vuelta = null; for (const s of m.piso.salas.filter(s => s.oculta)) { const q = pv.sala[s.id]; if (q.room) { this.gfx.scene.remove(q.room.group); this.gfx.lights = this.gfx.lights.filter(l => !q.room.lights.includes(l)); q.room.dispose(); } delete pv.sala[s.id]; delete this.run.puntos[s.id]; delete this.run.hecho[s.id]; }
+  // Vuelve a la sala del piso en la que estaba la grieta y borra las otras. entera: el muro se cierra; si no, se puede volver a entrar
+  async dejaCamara(entera = true) {
+    const m = this.run.mapa, pv = this.pv, v = this.vuelta, q = v.q; if (q && entera) q.g.g.visible = false; if (q && !entera) Object.assign(q, { hecha: false, sale: true, t: 0, paso: 0 }); await this.pasaA(v.id, v.p); this.vuelta = null;
+    for (const s of m.piso.salas.filter(s => s.oculta)) { const q = pv.sala[s.id]; if (q.room) { this.gfx.scene.remove(q.room.group); this.gfx.lights = this.gfx.lights.filter(l => !q.room.lights.includes(l)); q.room.dispose(); } delete pv.sala[s.id]; delete this.run.puntos[s.id]; delete this.run.hecho[s.id]; }
     const fuera = id => !String(id).startsWith('origen_'); m.piso.salas = m.piso.salas.filter(s => !s.oculta); for (const k of ['visitadas', 'conocidas', 'limpias']) m[k] = m[k].filter(fuera); this.followers(); this.ui.hud(); vuelveMusica();
   },
   monta_origen(s, r) { this[['monta_antesala', 'monta_archivo', 'monta_reflejo', 'monta_jardin'][s.paso]](s, r); },
@@ -79,7 +90,7 @@ export const Camara = {
     const o = this.run.origen, A = antesala(r, o.orden.map(k => MARCAS[k])), P = []; let espera = 0, hecho = false; this.base = .7;
     this.run.puntos[s.id] = [this.cruce(A.sale.p, () => A.sale.k > .9, () => this.pasaA('origen_1', V(-6, 0, 1))),
       { p: A.reloj, y: 4, cerca: 2.1, lejos: 5, html: () => `${icon('duda', '#e8e0d0', 2)}<b>Un reloj</b><span>anda hacia atrás</span>`, go: async () => { this.mode = 'choice'; await this.ui.lee({ titulo: 'Un reloj parado que anda', texto: 'Las agujas giran al revés. Debajo de la esfera, tres marcas grabadas con uno, dos y tres puntos. Las mismas que has ido encontrando, y en el mismo orden.' }, { color: '#e8e0d0' }); this.mode = 'explore'; } },
-      { p: A.entrada, y: 2.4, cerca: 1.3, lejos: 3, html: () => `${icon('escalera', '#e8e0d0', 2)}<b>La grieta</b><span>volver por donde has venido</span>`, go: async () => { const q = this.run.mapa.piso.grieta; await this.dejaCamara(); Object.assign(q, { hecha: false, sale: true, t: 0, paso: 0 }); } }];
+      { p: A.entrada, y: 2.4, cerca: 1.3, lejos: 3, html: () => `${icon('escalera', '#e8e0d0', 2)}<b>La grieta</b><span>volver por donde has venido</span>`, go: () => this.dejaCamara(false) }];
     r.tick = dt => {
       A.tick(dt, this.time); if (hecho || this.mode !== 'explore') return; if (espera > 0 && (espera -= dt) <= 0) { for (const b of A.baldosas) b.on = false; P.length = 0; }
       for (const b of A.baldosas) { const antes = b.pisa; b.pisa = !this.dash && Math.max(Math.abs((b.p.x - this.hero.position.x) + (b.p.z - this.hero.position.z)), Math.abs((b.p.x - this.hero.position.x) - (b.p.z - this.hero.position.z))) < 1; if (!b.pisa || antes || b.on || espera > 0) continue; // solo cuenta al pisarla, no por seguir encima
@@ -146,10 +157,14 @@ export const Camara = {
     this.run.origen.fin = 'perdida'; this.mode = 'trans'; this.gfx.sat = .3; await this.wait(.6); this.ui.banner('Se ha aburrido', 'Hoy no quiere jugar más', 'psiquico', true); await this.wait(1.4); for (const c of this.team) { this.M.entrar(c); c.vida = Math.max(1, Math.round(c.vidaMax * this.D.piso.origen.derrota)); } this.clearActors(); this.foeT = this.nuevas = null; this.antes = null; this.lampMul = 1; this.gfx.dim = this.base = 1;
     this.followers(); await this.dejaCamara(); this.gfx.sat = 1.08; this.mode = 'choice'; await this.ui.modal('<h2>Despiertas junto a la grieta</h2><p>El muro está entero, como si nunca se hubiera roto. Alguien se ríe al otro lado.</p><p>En esta partida ya no se va a abrir. En la próxima, quién sabe.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'); this.ui.hud(); this.open();
   },
+  // La máquina de cápsulas: una criatura por rangos y una pasiva. pasiva(): la que toca; menos: el número que no puede salir; ivs, extra: genes perfectos y fuerza de más; prefiere(id): cuántas veces más sale
+  async maquina({ pasiva, menos = 0, ivs, extra, prefiere }) {
+    const W = premios(this.D.piso.origen.premio, this.D.criaturas, this.team.map(c => this.prog.base(c.id)), menos, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id, rango } = sorteaPremio(W, this.rnd, prefiere), pas = pasiva(); await necesita([id]);
+    const c = this.mk(id, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(ivs, false)); c.extra = extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
+    this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia) mia.vida = mia.vidaMax; this.followers();
+  },
   async premiaOrigen() {
-    const o = this.run.origen, K = this.D.piso.origen, P = K.premio, C = this.D.criaturas, r = this.room, id = this.guardiana; o.fin = 'ganada'; this.mode = 'trans'; const a = r.quien = this.spawnAct(id); a.pos.copy(this.enfrente(r, 2.4)); a.y = 1; this.aparece(a); r.esferas.ve(true); this.gfx.target.copy(this.hero.position).lerp(a.pos, .5); await this.wait(.7); this.rie(a, '¡Me gusta!'); await this.wait(1.3);
-    const W = premios(P, C, this.team.map(c => this.prog.base(c.id)), K.numero, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id: sale, rango } = sorteaPremio(W, this.rnd), pas = pasivaDe(o.pasiva = sorteaPasiva(this.rnd)); await necesita([sale]);
-    const c = this.mk(sale, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(P.ivs, false)); c.extra = P.extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
-    this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia) mia.vida = mia.vidaMax; this.followers(); this.halla('camara'); this.mode = 'trans'; this.rie(a, '¡Hasta otra!'); await this.wait(.8); const p = a.pos.clone(); snd('huida', { rate: 1.4 }); await this.tween(.7, t => { a.y = 1 + t * t * 7; a.pos.copy(p).addScaledVector(RIGHT, t * 3); this.fx.burst(a.mid, 2, 'hada', 1); }); a.dispose(); r.quien = null; r.esferas.ve(false); await this.dejaCamara(); this.open();
+    const o = this.run.origen, K = this.D.piso.origen, P = K.premio, r = this.room, id = this.guardiana; o.fin = 'ganada'; this.mode = 'trans'; const a = r.quien = this.spawnAct(id); a.pos.copy(this.enfrente(r, 2.4)); a.y = 1; this.aparece(a); r.esferas.ve(true); this.gfx.target.copy(this.hero.position).lerp(a.pos, .5); await this.wait(.7); this.rie(a, '¡Me gusta!'); await this.wait(1.3);
+    this.abreLegendario(id); await this.maquina({ pasiva: () => pasivaDe(o.pasiva = sorteaPasiva(this.rnd)), menos: K.numero, ivs: P.ivs, extra: P.extra }); this.halla('camara'); this.mode = 'trans'; this.rie(a, '¡Hasta otra!'); await this.wait(.8); const p = a.pos.clone(); snd('huida', { rate: 1.4 }); await this.tween(.7, t => { a.y = 1 + t * t * 7; a.pos.copy(p).addScaledVector(RIGHT, t * 3); this.fx.burst(a.mid, 2, 'hada', 1); }); a.dispose(); r.quien = null; r.esferas.ve(false); await this.dejaCamara(); this.open();
   }
 };

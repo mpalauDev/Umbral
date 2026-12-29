@@ -18,8 +18,8 @@ export function fase(r, prof, i) {
   const k = Math.min(2, i); return { id: 'resto', tope: 1.13 + .045 * k, limite: .64 + .04 * k, nivel: 1, pico: 1.6, soloComunes: false };
 }
 // El grupo de la sala s, ya creado: [criatura]. g: la partida (Game).
-// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza y brio: por cuánto se multiplican su vida y su ataque. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: dos, que son los que pelean; más, solo para elegir a uno entre ellos, que saldrá solo. pesos: { id: peso } de los que pueden salir; si falta, los de la planta
-export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, brio = 1, marca = '', rara = false, entre = [], cuantos = 2, pesos: todas = g.pesosSalvajes() } = {}) {
+// i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza y brio: por cuánto se multiplican su vida y su ataque. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: dos, que son los que pelean; más, solo para elegir a uno entre ellos, que saldrá solo. pesos: { id: peso } de los que pueden salir; si falta, los de la planta. legendaria: la que sale en el primer hueco, si toca (camara.js)
+export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, brio = 1, marca = '', rara = false, entre = [], cuantos = 2, legendaria = null, pesos: todas = g.pesosSalvajes() } = {}) {
   const r = g.run, pareja = g.team.slice(0, 2), K = g.D.partidaDemo, F = fase(r, s.prof, i), media = f => pareja.reduce((x, c) => x + f(c), 0) / pareja.length;
   const nivel = Math.min(g.nivelSala() - nivelExtra, Math.ceil(media(c => c.nivel)) + F.nivel) + nivelExtra, n = cuantos;
   const ajuste = F.id === 'inicio' ? K.primera : K.salvaje;
@@ -34,6 +34,7 @@ export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, 
   const aptas = (L, m = n) => { const A = L.filter(id => fuera[id] <= 1); return new Set(A.map(familia)).size >= m ? A : [...L].sort((a, b) => fuera[a] - fuera[b]).slice(0, A.length ? A.length + n : Math.max(n, 8)); }, ids = Object.keys(P), raras = ids.filter(id => g.D.criaturas[id].rareza === 'rara'), comunes = ids.filter(id => g.D.criaturas[id].rareza === 'comun');
   const normales = aptas(F.soloComunes && comunes.length ? comunes : ids), salida = [], elegidas = new Set();
   for (let k = 0; k < n; k++) {
+    if (!k && legendaria && F.id === 'resto') { salida.push(g.mk(legendaria, nivel, { multVida: ajuste.multVida * dureza, multAtaque: ajuste.multAtaque * brio, ivs: g.M.tirarGenes(0, false).ivs, naturaleza: g.prog.naturalezaSalvaje(legendaria, g.rnd) })); elegidas.add(familia(legendaria)); continue; }
     // Mejor si no es de una familia tuya, ni de la vez anterior, ni de las últimas que han salido
     const lista = !k && rara && raras.length ? aptas(raras, 1) : normales, libres = lista.filter(id => !elegidas.has(familia(id))), otras = libres.filter(id => !propias.has(familia(id))), distintas = otras.filter(id => !anteriores.has(familia(id))), nuevas = distintas.filter(id => !recientes.includes(familia(id)));
     const pool = [nuevas, distintas, otras, libres, lista].find(l => l.length).slice(), con = k ? '' : marca; let mejor, riesgo = Infinity;

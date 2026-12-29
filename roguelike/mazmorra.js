@@ -22,7 +22,7 @@ import { ofrece as ofreceDiscos } from './discos.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'Rival de élite', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián dormido', guarida: 'Guarida de bandidos', origen: 'Esto no sale en el mapa' };
+const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'Rival de élite', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián dormido', guarida: 'Guarida de bandidos', origen: 'Esto no sale en el mapa', ave: 'Esto no sale en el mapa' };
 const PUERTA = { inicio: 'Entrada', captura: 'Captura', entrenador: 'Entrenador', capitan: 'Élite', tesoro: 'Tesoro', tienda: 'Tienda', hoguera: 'Hoguera', secreta: 'Secreta', altar: 'Altar', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián', guarida: 'Guarida' };
 const ICONO = { inicio: 'bola', captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', secreta: 'ojo', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo', zona: 'escalera', guardian: 'jefe', guarida: 'jaula' };
 const MAPA = { tienda: 1, hoguera: 2, altar: 2, tesoro: 3, jefe: 3 }; // desde qué nivel del talento «Buen mapa» se sabe dónde está cada sala
@@ -37,12 +37,12 @@ export const Mazmorra = {
   get sala() { return this.pv?.sala[this.pv.actual].s || null; },
   // Datos del jefe de este piso, tanto si la lista trae varios como si solo hay uno
   datosJefe(id) {
-    const J = this.D.partidaDemo.jefes, q = J.lista[id] ?? { multVida: 2.8, escolta: [] }, E = aTono(q.escolta.filter(i => this.cabe(i)), this.censo, this.tramo, 0), W = Object.entries(this.pesosSalvajes()).sort((a, b) => b[1] - a[1]).map(([i]) => i).filter(i => i !== id && !E.includes(i)); while (E.length < 2 && W.length) E.push(W.shift());
+    const J = this.D.partidaDemo.jefes, q = J.lista[id] ?? { multVida: 2.8, escolta: [] }, E = aTono(q.escolta.filter(i => this.cabe(i)), this.censo, this.tramo, 0), W = Object.entries(this.pesosPlanta()).sort((a, b) => b[1] - a[1]).map(([i]) => i).filter(i => i !== id && !E.includes(i)); while (E.length < 2 && W.length) E.push(W.shift());
     return { id, nombre: this.D.criaturas[id].nombre, nivelExtra: J.nivelExtra || 0, multVida: q.multVida, multAtaque: q.multAtaque || J.multAtaque, escolta: { criaturas: E, ...J.escoltaMult } };
   },
   // Límite de números de la planta (planta.numeros). cabe: ¿puede salir aquí?; caben: los de una lista que pueden, o los comunes de la planta si no puede ninguno
   cabe(id) { return dentro(this.D.criaturas[id], this.planta); },
-  caben(L) { const n = L.filter(i => this.cabe(i)); return n.length ? n : Object.keys(this.pesosSalvajes()); },
+  caben(L) { const n = L.filter(i => this.cabe(i)); return n.length ? n : Object.keys(this.pesosPlanta()); },
   // Un rival de entrenador ya evolucionado, si la evolución también cabe en la planta
   formaAqui(id, nivel) { const f = this.prog.forma(id, nivel); return this.cabe(f) ? f : id; },
   // Números que otra planta guarda para su jefe: no salen antes de tiempo
@@ -53,7 +53,10 @@ export const Mazmorra = {
     const fuerza = i => ['ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, k) => s + C[i][k], 0), T = Object.keys(C).filter(i => this.cabe(i) && !this.reservadas.has(C[i].num)).sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 3); return T.length ? T : Object.keys(J);
   },
   // Peso de cada salvaje en la planta actual: { id: peso }. Las reglas, en zonas.js
-  pesosSalvajes() { return pesosDe(this.censo, this.planta, idZona(this.planta, this.run.planta), this.D.captura, this.avance); },
+  pesosPlanta() { return pesosDe(this.censo, this.planta, idZona(this.planta, this.run.planta), this.D.captura, this.avance); },
+  // Los que puedes encontrar tú: sin legendarias, que se desbloquean aparte (legendariaSalvaje, en camara.js). Las de los rivales van con pesosPlanta
+  pesosSalvajes() { const P = this.pesosPlanta(), L = Object.entries(P).filter(([id]) => !this.legendarias.has(this.D.criaturas[id].num)); return L.length ? Object.fromEntries(L) : P; },
+  get legendarias() { return this._legendarias ??= new Set(this.D.piso.legendarios?.numeros); },
   get avance() { return avanceDe(this.D.plantas, this.run.planta); },
   // Lo que zonas.js necesita saber de cada criatura
   get censo() { return this._censo ??= censoDe(this.D.criaturas); },
@@ -211,7 +214,7 @@ export const Mazmorra = {
   salvajes(s) {
     const R = this.run, firma = this.firmaSalvaje(); if (s.grupoSalvaje && s.firma === firma) return s.criaturas;
     const P = this.D.partidaDemo.starters, entre = R.first ? R.sts.flatMap(id => P[id]?.primera ?? []) : [];
-    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2 }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
+    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2, legendaria: this.segunda ? null : this.legendariaSalvaje() }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
   },
   // Al salir de una sala de hierba sin combatir, las criaturas cambian. Solo pasa si esas salas se dejan abiertas (piso.captura.opcional en partida.json)
   renueva(s) { const R = this.run, a = R.hierba; if (a && a !== s && !R.hecho[a.id]) { a.anteriores = a.criaturas; a.firma = null; if (a.sitios) for (const q of a.sitios) q.anteriores = q.grupo?.map(c => c.id); else this.salvajes(a); } R.hierba = s.tipo === 'captura' ? s : null; },

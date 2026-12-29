@@ -11,7 +11,7 @@ import { montaZona } from './zona.js';
 import { VACIO, AGUA } from '../roguelike/terreno.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI2 = Math.PI / 2;
-export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, zona: 0x6ad0ff, guardian: 0xff5a8a, guarida: 0xc8743c, boveda: 0xffc040, encuentro: 0xe0a0ff, origen: 0xffc0e8 };
+export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, zona: 0x6ad0ff, guardian: 0xff5a8a, guarida: 0xc8743c, boveda: 0xffc040, encuentro: 0xe0a0ff, origen: 0xffc0e8, ave: 0xc0e8ff };
 export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
