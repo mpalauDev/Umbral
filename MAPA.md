@@ -136,6 +136,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js` y `refugio/portadores.js`, rasgos especiales `roguelike/rasgos.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins del personaje | `refugio/sala.js`; `refugio/skins.js` | |
+| Enciclopedia: la lista de todo lo que hay (mejoras, objetos, misiones, movimientos, criaturas…), lo tengas o no. Se abre en el Refugio (tecla L), en el título y en Ajustes | Qué secciones hay y qué se cuenta de cada cosa, `contenido/enciclopedia.js`; pantalla, `interfaz/enciclopedia.js` y `.css`. Una fila nueva en un JSON sale sola; un sistema nuevo necesita su sección (lo avisa `pruebas/enciclopedia.test.js`) | |
 | Expositores de la presala: medallas, objetos clave y puesto del Bazar | `refugio/vitrinas.js` (muebles) y `refugio/vitrina.js` (pantalla) | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |
