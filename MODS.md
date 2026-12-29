@@ -1,6 +1,6 @@
 # Mods de Umbral
 
-El juego trae 1000 criaturas sin dibujo propio: las 151 primeras con nombre, características y movimientos, y el resto genéricas («Bicho 152», «Bicho 153»…). Un **mod** les pone nombre, datos y dibujo, y puede cambiar también movimientos, objetos, entrenadores y reglas. No hace falta programar ni tocar los archivos del juego.
+El juego trae 1025 criaturas sin dibujo propio: las 151 primeras con nombre, características y movimientos, y el resto genéricas («Bicho 152», «Bicho 153»…). Trae también 326 huecos para formas alternativas. Un **mod** les pone nombre, datos y dibujo, y puede cambiar también movimientos, objetos, entrenadores y reglas. No hace falta programar ni tocar los archivos del juego.
 
 - [Instalar un mod](#instalar-un-mod)
 - [Hacer tu primer mod](#hacer-tu-primer-mod)
@@ -109,7 +109,13 @@ Un mod solo lleva JSON, GIF y PNG. Cualquier otro archivo se ignora y nunca se e
 - Para dejar a un dueño sin filas: `"empty": { "evolutions": ["bicho_004"] }` en el archivo de esa tabla.
 - En las tablas por dueño puedes omitir el `id` de la fila.
 
-Las criaturas de la base son `bicho_001` a `bicho_1000`. **Conserva esos `id`** y cambia `name`: así la partida guardada sirve con cualquier mod. Las nuevas empiezan en el número 1001.
+Las criaturas de la base son `bicho_001` a `bicho_1025`, y las formas alternativas, `bicho_10001` a `bicho_10326`. **Conserva esos `id`** y cambia `name`: así la partida guardada sirve con cualquier mod. Las que añadas tú, con números a partir del 20001.
+
+**Formas alternativas.** Son criaturas como las demás, con su ficha, su dibujo (`sprites/10091.gif`) y sus evoluciones, y dos campos más en `creatures`:
+- `variant_of`: el `id` de su especie. La forma cuenta con el número de ella: sale en las mismas plantas y va detrás en el Umbrario.
+- `appears`: `wild` sale salvaje como cualquiera (lo normal si no pones nada); `rival` solo la llevan los entrenadores; `never` no sale por sí sola ni está en el Umbrario, pero vale como `aspecto` de una pieza del Bazar.
+
+Las 326 de la base son copias de su especie con `never`. Para que una salga basta con darle `name` y `"appears": "wild"`. De qué especie es cada una se ve en `paquetes/umbral/creatures.json`.
 
 ## creatures.json
 ```json creatures.json

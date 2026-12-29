@@ -8,7 +8,7 @@ import { Trainer, necesita } from '../criaturas/actor.js';
 import { icon, TC, TN } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { generarPiso, refuerzoEn } from './pisos.js';
-import { pesosDe, idZona, sortea, dentro, tramoDe, avanceDe, cifrasDe, aTono, modera } from './zonas.js';
+import { pesosDe, idZona, sortea, dentro, tramoDe, avanceDe, censoDe, aTono, modera } from './zonas.js';
 import { temasDe } from '../escenario/estilos.js';
 import { plantaMata } from '../escenario/mata.js';
 import { PisoVivo } from '../escenario/piso-vivo.js';
@@ -56,7 +56,7 @@ export const Mazmorra = {
   pesosSalvajes() { return pesosDe(this.censo, this.planta, idZona(this.planta, this.run.planta), this.D.captura, this.avance); },
   get avance() { return avanceDe(this.D.plantas, this.run.planta); },
   // Lo que zonas.js necesita saber de cada criatura
-  get censo() { return this._censo ??= Object.fromEntries(Object.entries(this.D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, tipos: c.tipos, raiz: c.raiz, cifras: cifrasDe(c) }])); },
+  get censo() { return this._censo ??= censoDe(this.D.criaturas); },
   // Tramo de estadísticas de la planta actual
   get tramo() { return tramoDe(this.censo, this.planta, this.D.captura, this.avance); },
 

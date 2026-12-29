@@ -81,7 +81,7 @@ export async function montaEditor(raiz, { paquete = POR_DEFECTO, especie = null,
     }
   };
   // ---------- zonas
-  const Q = () => { const ev = new Set(B.map(b => b.evolucion?.a)); return Object.fromEntries(B.filter(b => b.estado === 'lista').map(b => [b.id, { rareza: b.rareza, num: b.id, zonas: b.zonas, evolucionada: ev.has(b.id), cifras: cifrasDe(b) }])); };
+  const Q = () => { const ev = new Set(B.map(b => b.evolucion?.a)); return Object.fromEntries(B.filter(b => b.estado === 'lista').map(b => [b.id, { rareza: b.rareza, num: b.id, orden: b.orden, sale: b.sale, zonas: b.zonas, evolucionada: ev.has(b.id), cifras: cifrasDe(b) }])); };
   const comunes = z => pesosComunes(Q(), z.planta, ajustes.captura, z.avance), peso = (b, z, C = comunes(z)) => `<input type="number" min="0" max="9999" step="any" data-z="${b.id}:${z.id}" value="${b.zonas[z.id] ?? ''}" placeholder="${C[b.id] ?? 0}" aria-label="Peso de ${esc(b.nombre)} en ${esc(z.nombre)}">`;
   // Rellena todo lo que se calcula sin volver a pintar, para no perder el foco al escribir
   function calcula() {

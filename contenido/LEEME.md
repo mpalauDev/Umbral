@@ -1,6 +1,6 @@
 # Catálogos de criaturas: arquitectura y plan de migración
 
-El motor no sabe qué criaturas existen. Todas salen de un **paquete de contenido**, y el jugador elige cuál está activo. El de siempre es `paquetes/umbral`, con 1000 criaturas genéricas, y sigue siendo el que se usa si nadie elige otro. Encima de él, y solo de él, se ponen los mods (`mods.js`): ver [MODS.md](../MODS.md).
+El motor no sabe qué criaturas existen. Todas salen de un **paquete de contenido**, y el jugador elige cuál está activo. El de siempre es `paquetes/umbral`, con 1025 criaturas genéricas y 326 formas alternativas, y sigue siendo el que se usa si nadie elige otro. Encima de él, y solo de él, se ponen los mods (`mods.js`): ver [MODS.md](../MODS.md).
 
 ```
 paquetes/<id>/*.json ─┐

@@ -3,9 +3,12 @@
 // y solo salen las que están en el tramo de estadísticas de la planta: de las más flojas a las más fuertes según se baja.
 export const idZona = (planta, i) => planta.id ?? `planta_${i + 1}`;
 // ¿Puede aparecer aquí? planta.numeros: [primero, último]. Vale para todo lo que sale en la planta, también si su ficha le pone peso
-export const dentro = (q, planta) => !planta.numeros || q.num >= planta.numeros[0] && q.num <= planta.numeros[1];
-// q: { rareza, num, zonas, evolucionada, cifras } (evolucionada: es la forma evolucionada de otra; cifras: sus seis estadísticas). K: "captura" de combate/ajustes.json
-export const pesoComun = (q, planta, K) => dentro(q, planta) && ['comun', 'rara'].includes(q.rareza) && !q.evolucionada && (!planta.criaturas || planta.criaturas.includes(q.num)) ? K.pesoSalvaje?.[q.rareza] ?? 1 : 0;
+// Una forma alternativa cuenta con el número de su especie (orden). sale: "salvaje"; "rival", solo la llevan los entrenadores; "nunca", no sale por sí sola
+export const dentro = (q, planta, n = q.orden ?? q.num) => q.sale !== 'nunca' && (!planta.numeros || n >= planta.numeros[0] && n <= planta.numeros[1]);
+// Lo que se necesita saber de cada criatura para lo de abajo
+export const censoDe = criaturas => Object.fromEntries(Object.entries(criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, orden: c.orden, sale: c.sale, zonas: c.zonas, evolucionada: !!c.previa, tipos: c.tipos, raiz: c.raiz, cifras: cifrasDe(c) }]));
+// q: { rareza, num, orden, sale, zonas, evolucionada, cifras } (evolucionada: es la forma evolucionada de otra; cifras: sus seis estadísticas). K: "captura" de combate/ajustes.json
+export const pesoComun = (q, planta, K) => dentro(q, planta) && q.sale !== 'rival' && ['comun', 'rara'].includes(q.rareza) && !q.evolucionada && (!planta.criaturas || planta.criaturas.includes(q.num)) ? K.pesoSalvaje?.[q.rareza] ?? 1 : 0;
 const STATS = ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'], MINIMO = 12;
 export const cifrasDe = c => STATS.map(s => c[s]);
 // Total de estadísticas, con cada una medida contra la media de las criaturas L. Así la vida, que usa cifras más altas, cuenta igual que las demás, y vale para cualquier escala que traiga un mod. 100: una criatura media

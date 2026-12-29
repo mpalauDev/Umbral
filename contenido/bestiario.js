@@ -1,6 +1,6 @@
 // Puente entre las tablas del paquete y la ficha por especie con la que trabaja el editor (y el antiguo bestiario.json).
 // Al guardar solo se tocan las filas que la ficha conoce: formas, otros métodos de aprendizaje y columnas extra se conservan.
-import { caramelos } from './esquema.js';
+import { caramelos, SALE } from './esquema.js';
 const STAT = { vida: 'hp', ataque: 'attack', defensa: 'defense', ataqueEsp: 'sp_attack', defensaEsp: 'sp_defense', velocidad: 'speed' };
 const hueco = v => v ?? '';
 const agrupa = (F, k) => { const m = new Map(); for (const r of F) (m.get(r[k]) ?? m.set(r[k], []).get(r[k])).push(r); return m; };
@@ -12,7 +12,7 @@ export function aFichas(T) {
     const de = t => g[t].get(c.id) ?? [], s = de('creature_stats')[0], L = de('learnsets'), H = de('creature_abilities'), e = (ev.get(c.id) ?? [])[0], q = e && (co.get(e.id) ?? []).find(x => ['level', 'item'].includes(x.kind)), im = idle.get(c.id);
     return { id: c.number, clave: c.id, estado: c.status === 'draft' ? 'vacia' : 'lista', nombre: c.name ?? '', tipos: de('creature_types').sort((a, b) => (a.slot ?? 1) - (b.slot ?? 1)).map(t => t.type_id), rareza: c.rarity ?? 'comun', descripcion: c.description ?? '',
       ...Object.fromEntries(Object.entries(STAT).map(([k, p]) => [k, s?.[p] ?? 0])), tipoGolpe: c.basic_type_id ?? '', captura: { base: hueco(c.capture_rate), baja: hueco(c.capture_rate_low), ultima: hueco(c.last_light_rate) },
-      zonas: Object.fromEntries(de('creature_encounters').map(z => [z.zone_id, z.weight])), vuela: !!c.floats, ...(c.flees_at_round ? { huyeEnRonda: c.flees_at_round } : {}),
+      zonas: Object.fromEntries(de('creature_encounters').map(z => [z.zone_id, z.weight])), vuela: !!c.floats, ...(c.variant_of ? { orden: num.get(c.variant_of) } : {}), ...(c.appears ? { sale: SALE[c.appears] } : {}), ...(c.flees_at_round ? { huyeEnRonda: c.flees_at_round } : {}),
       aprende: L.filter(f => f.acquisition_method === 'level_up').map(f => ({ nivel: f.acquisition_level, ataque: f.move_id })), puede: L.filter(f => f.acquisition_method === 'learnable').map(f => f.move_id), habilidades: H.filter(h => h.slot !== 'unlock').map(h => h.ability_id),
       desbloquea: { ataques: L.filter(f => f.acquisition_method === 'species_unlock').map(f => ({ ataque: f.move_id, nivel: f.acquisition_level, caramelos: caramelos(f.additional_conditions) })), habilidades: H.filter(h => h.slot === 'unlock').map(h => ({ id: h.ability_id, caramelos: caramelos(h) })) },
       evolucion: e ? { ...(q?.kind === 'item' ? { objeto: q.value } : { nivel: q?.value ?? 1 }), a: num.get(e.to_creature_id) } : null, sprite: im ? im.meta ?? {} : null };

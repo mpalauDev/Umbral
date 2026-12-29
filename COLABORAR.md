@@ -93,7 +93,7 @@ Los mods de la web están en el servidor, no en el repositorio: para publicar un
 | `escenario/`, `render/` | Salas en 3D, luz y partículas |
 | `interfaz/` | Menús, placas, mapa, pantalla de mods |
 | `refugio/` | La sala inicial |
-| `contenido/`, `paquetes/` | Carga de datos y mods, y las 1000 criaturas genéricas |
+| `contenido/`, `paquetes/` | Carga de datos y mods, y las 1025 criaturas genéricas |
 | `editor/` | «Editar fichas» |
 | `pruebas/` | Lo que comprueba `npm test` |
 

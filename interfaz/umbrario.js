@@ -3,7 +3,7 @@
 import { icon, TC, TN } from './icons.js';
 import { DESC } from './ui.js';
 import { STATS } from '../criaturas/progreso.js';
-import { pesosDe, idZona, avanceDe, cifrasDe } from '../roguelike/zonas.js';
+import { pesosDe, idZona, avanceDe, censoDe } from '../roguelike/zonas.js';
 import { STAT, PUNTAS, cabeza, pestanas, dato, dulce, hexagono, formaDe, tope, fila, titulos, detalle, debilidades, barra } from './ficha-ui.js';
 
 import { linaje, comparten } from './linaje-ui.js';
@@ -16,10 +16,11 @@ export const dexNuevo = () => ({ q: '', ver: 'todas', tipo: '', modo: 'lista', o
 // ---------- el registro
 // Quién está en qué estado: 2 conseguida, 1 vista, 0 sin descubrir
 export function censo(M) {
-  const g = M.g, D = g.D, seen = new Set(g.meta.seen), suyas = new Set([...g.team.map(c => g.prog.base(c.id)), ...(g.meta.starters || [])]), jefes = Object.keys(D.partidaDemo.jefes.lista), todas = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe');
+  const g = M.g, D = g.D, seen = new Set(g.meta.seen), suyas = new Set([...g.team.map(c => g.prog.base(c.id)), ...(g.meta.starters || [])]), jefes = Object.keys(D.partidaDemo.jefes.lista), todas = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && D.criaturas[i].sale !== 'nunca');
   const sabe = i => seen.has(i) || suyas.has(i) ? 2 : seen.has('m_' + i) ? 1 : 0; return { todas, jefes, esJefe: i => jefes.includes(i), ids: [...todas, ...jefes], sabe };
 }
-const numero = q => String(q.num).padStart(3, '0');
+// Una forma alternativa lleva el número de su especie
+const numero = q => String(q.orden).padStart(3, '0');
 // Las que se ven con el filtro y el orden puestos
 export function filtradas(M, C = censo(M)) {
   const { D, prog: P } = M.g, F = M.dex, q = llano(F.q.trim()), pasa = { todas: () => true, vistas: i => C.sabe(i) > 0, tengo: i => C.sabe(i) === 2, mejora: i => C.sabe(i) === 2 && !C.esJefe(i) && P.alcanza(i) }[F.ver];
@@ -48,7 +49,7 @@ export function registro(M, tab) {
 // ---------- la ficha
 // En qué plantas sale salvaje una especie, juntadas por mundo
 function habitat(M, id) {
-  const D = M.g.D, Z = M._zonas ??= (() => { const Q = Object.fromEntries(Object.entries(D.criaturas).map(([k, c]) => [k, { rareza: c.rareza, num: c.num, zonas: c.zonas, evolucionada: !!c.previa, tipos: c.tipos, raiz: c.raiz, cifras: cifrasDe(c) }])); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
+  const D = M.g.D, Z = M._zonas ??= (() => { const Q = censoDe(D.criaturas); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
   const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('bola', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
 }
 const comoPasa = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };

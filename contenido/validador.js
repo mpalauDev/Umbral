@@ -58,6 +58,7 @@ export function valida({ manifest, tablas }, { reglas = null, version = null } =
   for (const c of filas('creatures')) {
     if (num.has(c.number)) mal('creatures', c.id, `El número ${c.number} ya es de "${num.get(c.number)}"`); num.set(c.number, c.id);
     if (vale(c.rarity) && !['inicial', 'comun', 'rara', 'jefe'].includes(c.rarity)) mal('creatures', c.id, `"rarity" es "${c.rarity}" y tiene que ser inicial, comun, rara o jefe`);
+    if (vale(c.variant_of) && (c.variant_of === c.id || vale(ix.creatures.get(c.variant_of)?.variant_of))) mal('creatures', c.id, `"variant_of" tiene que ser la especie de siempre, no "${c.variant_of}", que es ella misma u otra forma`);
     if (c.status === 'draft') continue;
     if (!c.name) mal('creatures', c.id, 'Falta el nombre'); if (!st.has(c.id)) mal('creatures', c.id, 'No tiene estadísticas en creature_stats'); if (!ty.has(c.id)) mal('creatures', c.id, 'No tiene ningún tipo en creature_types');
     if (!c.basic_type_id) mal('creatures', c.id, 'Falta "basic_type_id", el tipo de su movimiento básico'); if (!le.has(c.id)) ojo('creatures', c.id, 'No aprende ningún movimiento: solo tendrá el básico');
