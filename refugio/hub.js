@@ -59,6 +59,8 @@ export async function enterHub(g) {
   const selector = E('button', 'htrainer'); selector.type = 'button'; root.append(selector);
   const pintaEntrenador = () => { const p = personajeDe(m.entrenador); selector.innerHTML = `${icon('cambio', p.color, 2)}<span><b>Entrenadores</b><small>${p.nombre} · ${p.pasiva}</small></span>`; };
   pintaEntrenador(); selector.onclick = () => { if (g.mode === 'explore') { walk = null; g.destino = null; void mirror(true); } };
+  // La enciclopedia: todo lo que hay en el juego
+  const enc = E('button', 'hencic', `${icon('ojo', '#ffd45a', 2)}Enciclopedia${coarse() ? '' : '<kbd>L</kbd>'}`); enc.type = 'button'; root.append(enc); const verTodo = () => { walk = null; g.destino = null; return abre(() => g.enciclopedia()); }; enc.onclick = () => { enc.blur(); void verTodo(); };
   for (const s of ST) { s.el = E('button', 'htag'); s.el.style.setProperty('--c', s.c); s.el.onclick = () => { if (g.mode === 'explore') near === s ? s.go() : (g.destino = null, walk = s, route = path(h.position, s.p)); }; root.append(s.el); s.w = s.p; }
   let near = null, walk = null, done; const out = new Promise(r => { done = r; }), key = coarse() ? '' : '<kbd>E</kbd>';
 
@@ -133,7 +135,7 @@ export async function enterHub(g) {
   }
 
   // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
-  const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
+  const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.key.toLowerCase() === 'l' && !e.repeat && g.mode === 'explore' && !g.ui.key) return void verTodo(); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
   g.swipe = () => { if (g.mode === 'explore' && near && (near.k !== 'door' || coarse())) near.go(); else Object.getPrototypeOf(g).swipe.call(g); };
   let cam = null, walkTo = null, idle = [...TRAINER_SKINS, ...SKINS].map(s => s.id), it = 0;
   room.off = () => { removeEventListener('keydown', onKey, true); delete g.swipe; act.textContent = actT; root.remove(); document.body.classList.remove('hub'); rf.visible = false; h.material.uniforms.uFlash.value = 0; g.heroCast = 0; room.off = null; };
@@ -154,7 +156,7 @@ export async function enterHub(g) {
     near = null; if (g.mode === 'explore') { let b = 1e9; for (const s of ST) { const d = Math.hypot(h.position.x - s.p.x, h.position.z - s.p.z); if (d < s.r && d / s.r < b) { b = d / s.r; near = s; } } }
     act.textContent = near?.k === 'door' ? (coarse() ? 'Bajar' : actT) : near ? 'Usar' : actT;
     for (const s of ST) { const n = near === s;
-      const html = s.k === 'door' ? `${icon(s.ic, s.c, 2)}<b>${n ? 'Bajar' : s.name}</b>` : `${n ? key : ''}${icon(s.ic, s.c, 2)}<b>${n && s.verb ? s.verb : s.name}</b>`; if (s.h !== html) { s.h = html; s.el.innerHTML = html; } const p = (s.at || s.p).clone().setY(s.y), [x, y] = g.gfx.project(p), alto = innerWidth < innerHeight, guia = (alto || coarse()) && s.k === 'door', far = !n && !guia && (y < (alto ? 130 : 24) || x < -40 || x > innerWidth + 40); s.el.hidden = far; s.el.classList.toggle('on', n); if (far) continue; const w = s.el.offsetWidth / 2 + 8; const [a, b] = enBorde(s.el, [x, y], w, alto ? 146 : 80, guia, false); s.el.style.transform = `translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`; }
+      const html = s.k === 'door' ? `${icon(s.ic, s.c, 2)}<b>${n ? 'Bajar' : s.name}</b>` : `${n ? key : ''}${icon(s.ic, s.c, 2)}<b>${n && s.verb ? s.verb : s.name}</b>`; if (s.h !== html) { s.h = html; s.el.innerHTML = html; } const p = (s.at || s.p).clone().setY(s.y), [x, y] = g.gfx.project(p), alto = innerWidth < innerHeight, guia = (alto || coarse()) && s.k === 'door', far = !n && !guia && (y < (alto ? 150 : 24) || x < -40 || x > innerWidth + 40); s.el.hidden = far; s.el.classList.toggle('on', n); if (far) continue; const w = s.el.offsetWidth / 2 + 8; const [a, b] = enBorde(s.el, [x, y], w, alto ? 166 : 80, guia, false); s.el.style.transform = `translate(${Math.round(a)}px,${Math.round(b)}px) translate(-50%,-100%)`; }
     if (g.mode === 'explore' && Math.hypot(h.position.x - room.doors[0].pos.x, h.position.z - room.doors[0].pos.z) < 1.15) leave();
     // esculpe las skins que faltan de una en una, con la sala ya en pantalla
     if ((it += dt) > .5 && idle.length && g.heroSpd === 0) { it = 0; const id = idle.shift(); if (!skinReady(id)) skinGeo(h, id); }
