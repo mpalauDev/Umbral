@@ -9,6 +9,9 @@ import { snd } from '../audio/audio.js';
 import { verRecords } from './records.js';
 import { elegidas } from '../roguelike/iniciales.js';
 import { verTalentos } from './talentos.js';
+import { verVitrina } from './vitrina.js';
+import { verBazar } from './bazar.js';
+import { Trainer } from '../criaturas/actor.js';
 import { enRama, nivelDe } from '../roguelike/talentos.js';
 import { SKINS, TRAINER_SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
@@ -29,7 +32,7 @@ export async function enterHub(g) {
   g.setRoom({ theme: 'jardin', kind: 'hub', exits: [], build: () => buildHub(g) }); wear(g, m.skin); g.gfx.sat = 1.08; g.gfx.dim = g.base = g.lampMul = 1; g.music('exploracion'); document.body.classList.remove('title', 'fight', 'dark'); document.body.classList.add('hub');
   const room = g.room, h = g.hero, root = E('div', 'hubui'); g.ui.root.append(root);
   const bag = () => { document.querySelector('#path').innerHTML = document.querySelector('#rel').innerHTML = document.querySelector('#team').innerHTML = ''; document.querySelector('#bag').innerHTML = `<span title="Ceniza">${icon('ceniza', '#ffc94a', 2)}${m.ceniza}</span>`; }; bag();
-  h.position.copy(BACK).multiplyScalar(-3.4); h.rotation.y = -Math.PI * .75;
+  h.position.copy(BACK).multiplyScalar(-.6); h.rotation.y = -Math.PI * .75;
 
   // Uno o dos jugadores
   const quienes = E('div', 'hdos'); root.append(quienes); quienes.hidden = !parejas;
@@ -46,8 +49,13 @@ export async function enterHub(g) {
     { k: 'fra', p: room.forge, r: 1.9, y: 2.0, name: 'Fragua', verb: 'Árbol de habilidades', ic: 'ceniza', c: '#ffb35c', go: () => forge() },
     { k: 'bes', p: room.atril, r: 1.8, y: 2.35, name: 'Umbrario', verb: 'Mejorar bichos', ic: 'ojo', c: '#c89cf8', go: () => { snd('ui_confirmar'); g.menu.abrirRefugio(); } },
     { k: 'rec', p: room.estela, r: 1.8, y: 2.9, name: 'Récords', verb: 'Mejores partidas', ic: 'cofre', c: '#ffd45a', go: async () => { snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; await verRecords(g); g.mode = 'explore'; } },
+    { k: 'vit', p: room.vitrina, r: 1.9, y: 3.6, name: 'Medallas', verb: 'Ver las medallas', ic: 'estrella', c: '#ffe08a', go: () => abre(() => verVitrina(g, 'medallas')) },
+    { k: 'cla', p: room.repisa, r: 1.8, y: 3.4, name: 'Objetos clave', verb: 'Ver los objetos clave', ic: 'llave', c: '#ffd45a', go: () => abre(() => verVitrina(g, 'claves')) },
+    { k: 'baz', p: room.bazar, r: 1.9, y: 3.2, name: g.D.bazar.nombre, verb: 'Comprar', ic: 'ceniza', c: '#ff9a6a', go: () => abre(() => verBazar(g, bag)) },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
   ];
+  const abre = async f => { if (g.mode !== 'explore') return; snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; root.hidden = true; await f(); root.hidden = false; g.mode = 'explore'; };
+  if (g.T[g.D.bazar.tendero]) { const t = new Trainer(g, g.D.bazar.tendero); g.actors.add(t); t.pos.copy(room.tendero); t.face(1); }
   const selector = E('button', 'htrainer'); selector.type = 'button'; root.append(selector);
   const pintaEntrenador = () => { const p = personajeDe(m.entrenador); selector.innerHTML = `${icon('cambio', p.color, 2)}<span><b>Entrenadores</b><small>${p.nombre} · ${p.pasiva}</small></span>`; };
   pintaEntrenador(); selector.onclick = () => { if (g.mode === 'explore') { walk = null; g.destino = null; void mirror(true); } };
@@ -139,7 +147,7 @@ export async function enterHub(g) {
     if (walk) { const K = g.keys, d = walk.p.clone().sub(h.position).setY(0); if (g.mode !== 'explore' || g.ptr || g.destino || K.w || K.a || K.s || K.d || K.ArrowUp || K.ArrowDown || K.ArrowLeft || K.ArrowRight) walk = null; else if (near === walk && walk.k !== 'door') { const s = walk; walk = null; g.heroSpd = 0; s.go(); } else { while (route.length && Math.hypot(route[0].x - h.position.x, route[0].z - h.position.z) < .3) route.shift(); if (route.length) d.set(route[0].x - h.position.x, 0, route[0].z - h.position.z); d.normalize(); const p0 = h.position.clone(); h.position.addScaledVector(d, 4.5 * dt); room.move(h.position, .32); stuck = dt && h.position.distanceTo(p0) < dt ? stuck + dt : 0; if (stuck > .6) { stuck = 0; walk = null; g.heroSpd = 0; return; } h.rotation.y += angDiff(h.rotation.y, Math.atan2(d.x, d.z)) * (1 - Math.exp(-16 * dt)); g.heroSpd = 1; } }
     // paneles: cámara cerca y protagonista mirando
     if (g.mode === 'panel' && cam) { const G2 = g.gfx, wide = innerWidth > 760, off = wide ? 170 * G2.dpr / G2.zoom / 32 : 0, dn = wide ? 0 : innerHeight * .24 * G2.dpr / G2.zoom / 32; const to = cam.p.clone().setY(cam.y).addScaledVector(RIGHT, off).addScaledVector(V(0, 1, 0), -dn * 1.15); G2.target.lerp(to, 1 - Math.exp(-7 * dt)); G2.zoom = lerp(G2.zoom, G2.zB, 1 - Math.exp(-7 * dt)); if (Math.abs(G2.zoom - G2.zB) < .012) G2.zoom = G2.zB; h.rotation.y = damp(h.rotation.y, h.rotation.y + angDiff(h.rotation.y, cam.ry), 9, dt); if (walkTo) { const d = walkTo.b.clone().sub(h.position).setY(0), l = d.length(); g.heroSpd = l > .1 ? .8 : 0; if (l > .02) h.position.addScaledVector(d.normalize(), Math.min(l, dt * 4)); } }
-    if (g.mode === 'explore' && innerWidth >= innerHeight) g.gfx.target.lerp(V(-1.1, 0, -1.1), 1 - Math.exp(-3.2 * dt)); // en vertical no cabe la sala entera: la cámara sigue a la farolera
+    if (g.mode === 'explore' && innerWidth >= innerHeight) g.gfx.target.lerp(V(-5, 0, -5).lerp(h.position, .55), 1 - Math.exp(-6 * dt)); // en horizontal se ve casi entera: la cámara acompaña a medias. En vertical va con quien caminas
     // reflejo
     const rx = h.position.x - MX; rf.visible = rx < 3.2 && Math.abs(h.position.z - MZ) < 2.6; if (rf.visible) { h.updateMatrixWorld(true); rf.matrix.copy(FL); g.espejoRaro(rf.matrix, Math.abs(h.position.z - MZ + rx) < .7); rf.matrixWorldNeedsUpdate = true; rf.geometry = h.geometry; }
     // cercanía y etiquetas

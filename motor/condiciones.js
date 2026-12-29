@@ -15,7 +15,9 @@ const deCriatura = {
 // status, sin nadie delante: el estado que se está poniendo (en on_status)
 const DATOS = { status: x => [x.estado ?? null], field: x => [Object.keys(x.campo ?? {}).filter(k => x.campo[k] > 0)], item: x => [x.objeto ?? null], method: x => [x.metodo ?? null],
   // El movimiento que se está usando: su clase (physical, special, status), su tipo y cuánto le hace al rival (2 es muy eficaz)
-  'move.id': x => [x.mov?.id], 'move.category': x => [{ fisico: 'physical', especial: 'special', estado: 'status' }[x.mov?.categoria]], 'move.type': x => [x.mov?.tipo], 'move.effectiveness': x => [x.mov?.eficacia ?? 1] };
+  'move.id': x => [x.mov?.id], 'move.category': x => [{ fisico: 'physical', especial: 'special', estado: 'status' }[x.mov?.categoria]], 'move.type': x => [x.mov?.tipo], 'move.effectiveness': x => [x.mov?.eficacia ?? 1],
+  // A quién va, si absorbe vida y si el campo le favorece ("type": a su tipo; "move": ese movimiento mejora con él)
+  'move.target': x => [{ uno: 'opponent', area: 'all_opponents', azar: 'random_opponent' }[x.mov?.alcance] ?? 'self'], 'move.drains': x => [!!x.mov?.absorbe], 'move.weather': x => [x.mov?.campo ?? []] };
 for (const [k, f] of Object.entries(deCriatura)) { DATOS['self.' + k] = x => x.self ? f(x.self) : [undefined]; DATOS['target.' + k] = x => x.target ? f(x.target) : [undefined]; }
 
 const PRUEBAS = {

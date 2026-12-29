@@ -4,6 +4,7 @@ El juego trae 1000 criaturas sin dibujo propio: las 151 primeras con nombre, car
 
 - [Instalar un mod](#instalar-un-mod)
 - [Hacer tu primer mod](#hacer-tu-primer-mod)
+- [Cambiar cualquier cosa: la plantilla](#cambiar-cualquier-cosa-la-plantilla)
 - [Dibujos](#dibujos)
 - [Compartir un mod](#compartir-un-mod)
 - [Si algo no funciona](#si-algo-no-funciona)
@@ -28,6 +29,16 @@ Tu partida guardada va por número de criatura. Si desactivas un mod, conservas 
 
 Hay un mod completo para mirar en `mods-ejemplo/criaturas-de-umbral`.
 
+## Cambiar cualquier cosa: la plantilla
+`mods-ejemplo/plantilla` es un mod con **todo** lo que se puede cambiar, tal como viene en el juego: criaturas, movimientos, objetos, líderes, talentos, mejoras, misiones, tienda, textos y hasta las palabras del juego.
+
+1. Copia la carpeta y ponle el nombre de tu mod.
+2. En `manifest.json`, cambia `id` y `name`.
+3. Abre el archivo de lo que quieras cambiar, cámbialo y guarda. `LEEME.txt` dice qué hay en cada uno, y `DIBUJOS.txt`, qué nombre lleva cada dibujo.
+4. Comprime la carpeta en un `.zip`, déjalo en `mods` y vuelve a abrir el juego.
+
+Solo cuenta lo que cambies: el juego compara tus archivos con la copia que hay en `original/`. Por eso, cuando el juego se actualiza, lo que no has tocado se actualiza también. No borres esa carpeta.
+
 ## Dibujos
 | Archivo | Qué es |
 |---|---|
@@ -35,6 +46,8 @@ Hay un mod completo para mirar en `mods-ejemplo/criaturas-de-umbral`.
 | `sprites/25_accion.gif` | Opcional. Cuatro fotogramas: los dos primeros al atacar, los otros dos al recibir daño |
 | `sprites/25.json` | Opcional. Ajustes de ese dibujo |
 | `sprites/0.gif` | La silueta que sale cuando una criatura no tiene dibujo |
+| `iconos/<id>.png` | También el de un talento, una mejora, una mecha, una misión, una habilidad del mapa… Si dos cosas comparten `id`, `iconos/<sistema>_<id>.png` es solo para una: `iconos/talentos_zancada.png` |
+| `iconos/ui_<nombre>.png` | Un dibujo suelto de la pantalla: `ui_ceniza.png`, `ui_llave.png`… |
 | `iconos/<objeto>.png` | El icono de un objeto o una reliquia, de unos 24 × 24 píxeles. Con el nombre de un líder (`iconos/lider_1.png`), su medalla |
 | `entrenadores/<id>.png` | El dibujo de un entrenador o de un líder (`lider_1` a `lider_8`): 256 × 64 píxeles, cuatro fotogramas de 64 en fila, mirando como los de la base |
 | `entrenadores/<id>_accion.png` | Opcional. El mismo, señalando al empezar el combate |
@@ -70,7 +83,9 @@ mi_mod/
   manifest.json
   creatures.json  learnsets.json  abilities.json  evolutions.json
   moves.json  types.json  natures.json  items.json  assets.json
-  game.json  settings.json  trainers.json  relics.json
+  game.json  settings.json  trainers.json  relics.json  glosario.json
+  sistemas/NOMBRE.json
+  original/                 (solo si partes de la plantilla)
   sprites/N.gif  sprites/N_accion.gif  sprites/N.json
   iconos/ID.png
   entrenadores/ID.png  entrenadores/ID_accion.png
@@ -267,6 +282,7 @@ Quien te recibe al empezar es la ficha `profesor`: un mod le cambia el nombre en
 {
   "gyms": {
     "lider_1": { "type": "roca", "size": 3, "medal": "Medalla Peñasco", "color": "#c8a878" },
+    "lider_3": { "ace": "bicho_025" },
     "lider_2": { "team": ["bicho_007", "bicho_054", "bicho_120"] }
   }
 }
@@ -274,6 +290,7 @@ Quien te recibe al empezar es la ficha `profesor`: un mod le cambia el nombre en
 Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo que cambies:
 - `type`: el tipo de su equipo. El juego lo monta con las criaturas de ese tipo que salen en la planta, sean de la base o de tu mod.
 - `size`: cuántas criaturas lleva, de 1 a 6. `team`: su equipo exacto; la última es la más fuerte y sale al final.
+- `ace`: su criatura de siempre. Espera a su lado en la sala, sale la última y es la más fuerte; las demás se sortean en cada partida. Con `team` no hace falta.
 - `medal`: el nombre de la medalla. `color`: el de su borde. Su dibujo, `iconos/lider_1.png`.
 - El nombre y las frases del líder van en `trainers.json`; su dibujo, en `entrenadores/lider_1.png`.
 
@@ -292,6 +309,29 @@ Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo qu
 { "ascua_viva": { "nombre": "Brasa eterna" } }
 ```
 `trainers.json` cambia `nombre`, `oficio`, `descripcion`, `entrada` y `derrota` (los `id`, en `entrenadores/fichas.json`). `relics.json`, `nombre` y `texto` (en `roguelike/mejoras.json`).
+
+## sistemas/
+Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma forma que el del juego:
+
+`partida` `plantas` `mundos` `gimnasios` `dones` `entrenador` `talentos` `mejoras` `poderes` `objetos` `discos` `claves` `bazar` `misiones` `encuentros` `marcas` `lazos` `riesgos` `linaje` `equipos` `cofres` `personajes`
+
+**Objetos clave, mecánicas y Bazar.** `dones` son los objetos clave: nombre, texto, icono y quién los da. Los que tienen por `efecto` el `id` de una fila de `claves` abren esa mecánica en combate. `claves` dice cómo se llama cada una, qué se grita al usarla, cuánto pega y cuánto dura. `bazar` lleva las piezas: una fila con `criatura` es la piedra de esa criatura y una con `tipo`, el cristal de ese tipo. Una piedra puede llevar `mejora` (por cuánto multiplica cada estadística), `tipos`, `habilidad`, `nombre`, `texto` y `aspecto`: el `id` de otra criatura del catálogo con cuyo dibujo se ve mientras dura.
+
+```json sistemas/talentos.json
+{ "lista": [{ "id": "colmillo", "nombre": "Garra", "valores": [2, 4, 6, 8, 10] }] }
+```
+- Escribe solo lo que cambias. Un grupo `{ … }` se cambia clave a clave, y una lista de filas con `id`, fila a fila. Cualquier otra lista se cambia entera.
+- Un `id` nuevo añade una fila, que tiene que llevar los campos que llevan todas las demás. `"quita": true` quita una. En `plantas`, `mundos`, `personajes` y los líderes no se añaden ni se quitan.
+- Un campo opcional a `null` se borra.
+- Lo que no encaja se queda como estaba, y «Mods» dice qué es. En los textos, `<`, `>` y `"` salen como ‹, › y ”.
+- Si `game.json` o `trainers.json` cambian lo mismo, mandan ellos.
+- La `nota` de cada archivo del juego explica sus campos. Los efectos son los que el juego conoce: un nombre inventado no hace nada.
+
+## glosario.json
+```json glosario.json
+{ "palabras": { "el Umbrario": "la libreta", "Umbrario": "libreta", "bola": "canica", "bolas": "canicas" } }
+```
+Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego. Para que un nombre no cambie, ponlo igual a los dos lados: `"Bola de fuego": "Bola de fuego"`.
 
 ## sprites/N.json
 `pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.

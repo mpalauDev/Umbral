@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "reliquias": {
+  "opcionesPorEleccion": 3, "cuando": ["combate ganado o capturado", "tesoro", "elite"], "repetibles": false,
+  "notaTimer": "Si combate.timerActivo es false, no se ofrecen las reliquias con requiereTimer y no hay bono por decidir en menos de 1 segundo.",
+  "nota": "Las que solo afectan a la mazmorra llevan 'efecto' y se consultan por su id con has(). En combate van en criatura.mods de combate.mjs: mods[ruta] = valor, o mods[efecto] = true. Solo afectan al equipo del jugador. 'soloSi' evita ofrecer reliquias que el equipo no puede usar.",
+  "lista": [
+   {"id": "ascua_viva", "nombre": "Ascua viva", "texto": "La quemadura dura 4 turnos", "ruta": "combate.quemaduraTurnos", "valor": 4, "soloSi": "llamarada"},
+   {"id": "carbon_negro", "nombre": "Carbón negro", "texto": "Cometa pega un 25% más", "ruta": "ataques.cometa.mult", "valor": 1.25, "soloSi": "cometa"},
+   {"id": "noche_cerrada", "nombre": "Noche cerrada", "texto": "La oscuridad dura 3 rondas", "ruta": "combate.oscuridadRondas", "valor": 3, "soloSi": "apagon"},
+   {"id": "lente_rajada", "nombre": "Lente rajada", "texto": "Destello pega x2 a oscuras", "ruta": "ataques.destello.multOscuras", "valor": 2, "soloSi": "destello"},
+   {"id": "argamasa", "nombre": "Argamasa", "texto": "Almena absorbe el 30% de la vida", "ruta": "ataques.almena.muroPct", "valor": 0.30, "soloSi": "almena"},
+   {"id": "grieta_antigua", "nombre": "Grieta antigua", "texto": "Derrumbe gana un 30% más con la vida perdida", "ruta": "ataques.derrumbe.potenciaVidaPerdida", "valor": 34, "soloSi": "derrumbe"},
+   {"id": "mecha_corta", "nombre": "Mecha corta", "texto": "Al ganar un combate, tu equipo recupera 3 PP de cada movimiento", "efecto": "pp_al_ganar", "pp_victoria": 3},
+   {"id": "reloj_de_arena", "requiereTimer": true, "nombre": "Reloj de arena", "texto": "+1 segundo para decidir", "efecto": "timer_mas_1"},
+   {"id": "pulso_firme", "requiereTimer": true, "nombre": "Pulso firme", "texto": "Decidir en menos de 1 s da +20% de daño", "ruta": "combate.reflejoBonus", "valor": 0.20},
+   {"id": "farol_de_repuesto", "nombre": "Zurrón de bolas", "texto": "+3 bolas de captura", "efecto": "bolas_mas_3"},
+   {"id": "vendas_de_musgo", "nombre": "Vendas de musgo", "texto": "Curas el 28% tras cada combate", "ruta": "partidaDemo.curaTrasCombate", "valor": 0.28},
+   {"id": "relevo", "nombre": "Relevo", "texto": "Quien entra al cambiar recupera 2 PP de cada movimiento", "efecto": "pp_al_cambiar"},
+   {"id": "llavero_viejo", "nombre": "Llavero viejo", "texto": "+1 llave ahora y otra al empezar cada planta", "efecto": "llavero"},
+   {"id": "saco_hondo", "nombre": "Saco hondo", "texto": "Todas las vasijas sueltan ceniza, y el doble", "efecto": "saco"},
+   {"id": "moneda_de_canto", "nombre": "Moneda de canto", "texto": "Las tiendas te cobran un 25% menos", "efecto": "regateo", "valor": 0.25},
+   {"id": "pan_de_ceniza", "nombre": "Pan de ceniza", "texto": "Las hogueras curan del todo", "efecto": "hoguera_entera"},
+   {"id": "vela_de_vigilia", "nombre": "Vela de vigilia", "texto": "Los rivales de élite y los jefes empiezan con un 12% menos de vida", "efecto": "vigilia", "valor": 0.12},
+   {"id": "cuarta_mecha", "nombre": "Cuarta mecha", "texto": "Eliges entre cuatro mechas en vez de tres", "efecto": "mecha_de_mas"},
+   {"id": "brujula_rota", "nombre": "Brújula rota", "texto": "Al llegar a una planta el mapa marca al jefe, la tienda y el altar", "efecto": "brujula"},
+   {"id": "manta_de_viaje", "nombre": "Manta de viaje", "texto": "Tras cada combate, las que esperan en reserva curan un 15% más", "efecto": "manta", "valor": 0.15},
+   {"id": "diente_de_cofre", "nombre": "Diente de cofre", "texto": "Los cofres malditos ya no te hacen daño", "efecto": "sin_maldicion"},
+   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Las debilitadas se levantan con la mitad de la vida tras el combate", "efecto": "campana", "valor": 0.5}
+  ]
+ },
+ "permanentes": {
+  "nota": "Lo que cuentan los talentos (talentos.json) y la ceniza que se gana. vitrina: reliquias que solo salen con el talento Vitrina.",
+  "moneda": "Ceniza",
+  "ganancia": {"porSalaSuperada": 5, "porCriaturaNueva": 15, "porJefe": 30},
+  "vitrina": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]
+ }
+}

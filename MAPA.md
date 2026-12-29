@@ -8,6 +8,10 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Las criaturas del juego base | Las 151 primeras (nombre, cifras, tipos, qué aprenden), en `herramientas/base-151.json`; las genéricas, en `herramientas/generar-base.mjs`. Después, `node herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
 | Qué salvajes salen antes y cuáles después | Se calcula solo con el total de estadísticas de los que haya, base o mod, y con la posición de la planta en su mundo: `roguelike/zonas.js` (`PRIMERA` y `ULTIMA`). Una planta lo fija a mano con `"fuerza": [desde, hasta]` en `plantas.json`. También se aplica al equipo de los entrenadores. Cuánto se modera un jefe: `jefes.tope` en `partida.json` | |
 | Leer, juntar o validar mods / escribirlos desde el editor | `contenido/mods.js`, `mods-origen.js`, `zip.js` / `contenido/mods-escribe.js`, `editor/guardar.js` | |
+| Qué sistemas puede cambiar un mod (talentos, misiones, medallas, tienda…) y cómo se funden | `contenido/sistemas.js` | |
+| Palabras del juego que un mod cambia por las suyas | `contenido/glosario.js`; en pantalla, `interfaz/glosario.js` | |
+| La plantilla de mod | `herramientas/plantilla-mod.mjs`, que escribe `mods-ejemplo/plantilla/` | |
+| La criatura que espera junto a un líder | `companera` en `roguelike/gimnasios.json` o `ace` en `gyms` de un mod; `ponCompanera` en `roguelike/gimnasios.js` | |
 | Pantalla «Mods» y avisos del título | `interfaz/mods-ui.js` | |
 | Cuánto cuesta capturar cada especie, dónde sale y con qué peso | La ficha (`creatures.json`). Reglas: `motor/captura.js`, `roguelike/zonas.js`, `criaturas/progreso.js` | |
 | Quién sale de inicial, jefe, primer rival o en el equipo de un entrenador | `paquetes/umbral/game.json` | código |
@@ -65,7 +69,10 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántas criaturas de más lleva un entrenador según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |
 | Cuánto se endurecen los rivales en cada planta y desde cuál va completo el de élite | `enemigos.crece` y `enemigos.eliteDesde`, en `roguelike/partida.json`; la cuenta, `durezaEn` en `roguelike/equilibrio.js`, y se usa con `dureza()` (vida) y `brio()` (ataque) de `roguelike/mazmorra.js`. La base lleva los suyos en `rival_growth` de `paquetes/umbral/game.json` | |
-| Habilidades del personaje, una por medalla o jefe: romper rocas, cruzar el agua, gancho, pescar, trepar | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; se consultan con `don(efecto)` de `nucleo/game.js` | |
+| Objetos clave, los que llevas siempre: moverte por el mapa y abrir mecánicas de combate. Los dan los líderes la primera vez, y algunas misiones | `roguelike/dones.json`; cuál da cada líder, `don` en `gimnasios.json`; cuál da una misión, `premio.don` en `misiones.json`; se consultan con `don(efecto)` de `nucleo/game.js`. Los tuyos, en `meta.dones`. En el menú, `interfaz/claves-ui.js` | |
+| Mecánicas de combate de los objetos clave (cénit, fulgor y coloso): cuánto suben, cuánto duran, qué se lee | `roguelike/claves.json`. Reglas: `motor/despertar.js` (qué cambia en la criatura y cómo vuelve) y `roguelike/claves.js` (cuáles puedes usar). Animación, `despierta` en `combate/battle.js`; botones, `openCommands` en `interfaz/ui.js` | |
+| Bazar del Refugio: discos, piedras y cristales que se compran para siempre con la ceniza guardada | `roguelike/bazar.json`. Reglas: `roguelike/bazar.js`; pantalla, `refugio/bazar.js` y `.css`. Lo comprado, en `meta.piezas` y `meta.discos` | |
+| Movimientos de serie, los que una familia lleva puestos al entrar en el equipo / cambiar movimientos, naturaleza y habilidad dentro de la partida | `serie`, `deSerie`, `sabe` y `cambiaAtaque` en `criaturas/progreso.js`; se eligen en el Umbrario del Refugio (`interfaz/umbrario.js`) / `ajustaCriatura` en `roguelike/crecer.js`, páginas Movimientos y Rasgos de `interfaz/equipo-ui.js` | |
 | Barreras de los atajos: rocas, zarzas, sello, cerradura, reja | Dónde salen: `roguelike/pisos.js` y `barreras` de cada planta. Qué las abre y qué cuesta: `puedeAbrir` en `roguelike/farol.js`. Dibujo: `tapon` en `escenario/salas.js`. Golpearlas: `golpear` en `escenario/piso-vivo.js` | |
 | Mechas (poderes de la partida): cuáles, cuánto hacen | `roguelike/poderes.json`. Reglas: `roguelike/mechas.js`. Un efecto nuevo se consulta con `mecha(efecto)`, de `roguelike/farol.js` | |
 | Cofres, secretos, llaves, botín de los entrenadores, precios | `piso`, en `roguelike/partida.json`. Qué pasa al usarlos: `cofre`, `ara` y `monta_*` en `roguelike/mazmorra.js` | |
@@ -83,6 +90,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Volumen: las barras y el panel del botón «Sonido» | `interfaz/volumen.js`; estilos en `interfaz/partida.css` | `audio/umbral-audio.js` |
 | Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
+| Cuántos combates de entrenador y cuántas zonas con salvajes hay por planta | `piso.ritmo` en `roguelike/partida.json`: `entrenadores` (0 a 3 salas obligatorias) y `zonasConHierba`. Dónde se colocan: `conPeleas` en `roguelike/pisos.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Zonas (las salas grandes con trampas, alturas y puzles): los mapas, letra a letra | `roguelike/zonas-mapas.js`; la leyenda está al principio. Después, `node --test pruebas/zonas.test.js`, que comprueba que se pueden resolver | código |
@@ -94,7 +102,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
 | Dificultad y precios de la tienda | `roguelike/partida.json` | |
-| Discos de movimiento, los que se compran en las tiendas y se quedan para siempre: precio, nivel que piden y cuántos salen por tienda | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
+| Discos de movimiento, los que se compran en el Bazar y se quedan para siempre: precio, nivel que piden y cuántos salen además en las tiendas de la partida (`enTienda`) | `roguelike/discos.json`. Reglas: `roguelike/discos.js` (cuáles hay se calcula del catálogo o del mod; los comprados, en `meta.discos`). Puesto en la tienda, `monta_tienda` en `roguelike/mazmorra.js`; pantallas, `interfaz/discos-ui.js` | |
 | Reliquias; ceniza que da cada cosa; reliquias que abre el talento Vitrina | `roguelike/mejoras.json` | |
 | Árbol de habilidades de la Fragua (talentos): cuáles, dónde se dibujan, qué abre cada una, cuánto dan y cuánto cuestan | `roguelike/talentos.json` (su `nota` explica cada campo). Reglas: `roguelike/talentos.js`; pantalla, `refugio/talentos.js` y `refugio/arbol.css`; el dibujo, dónde cae cada una (`sitios`) y las luces de aprender una, `refugio/arbol.js`. Un efecto se consulta con `talento(efecto)`; si ya lo tiene una mejora de entrenador, se suma solo en `entrena(efecto)`. Las que actúan en combate son `pasivas`, con los mismos ganchos que las habilidades: `motor/habilidades.js` | |
 | Criaturas iniciales: cuáles y en qué mundo se abren | `starters` y `later_starters` en `game.json` (base, desde `herramientas/generar-base.mjs`). Reglas: `roguelike/iniciales.js`; se eligen en el laboratorio al empezar cada partida: `roguelike/eleccion.js`, con las cartas de `inicial` en `interfaz/ui.js`; aviso al abrirse, `estrenaIniciales` en `roguelike/encuentros.js` | |
@@ -110,7 +118,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
 | Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
 | PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
-| Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
+| Clases de entrenador: cuáles, qué da cada nivel, cuántas se combinan (`maxClases`) y cuántas se ofrecen | `roguelike/entrenador.json` (su `nota` explica cada campo). Reglas: `roguelike/lecciones.js` (`revisaClases` dice qué está mal escrito); en la partida, `roguelike/entrenador.js`. Pruebas: `pruebas/clases.test.js` | |
+| Qué hace un nivel de clase en combate | Un efecto lleva `hook` (los mismos ganchos que las habilidades, `motor/habilidades.js`) o `rule` (reglas solo de clases, `REGLAS` en `motor/clases.js`). Una regla nueva se añade ahí y se usa en `motor/motor.js` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
 | Rarezas (los secretos escondidos): cuáles hay, pistas y textos / cuándo saltan y qué enseñan. **Destripan el juego: no se lo cuentes a quien quiera descubrirlos** | `roguelike/rarezas.js` / `interfaz/rarezas.js` y `.css` (`pasaRarezas`, al final de cada `step` de `nucleo/game.js`); la lista de encontradas sale en `refugio/records.js` | |
@@ -126,6 +135,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js` y `refugio/portadores.js`, rasgos especiales `roguelike/rasgos.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins del personaje | `refugio/sala.js`; `refugio/skins.js` | |
+| Expositores de la presala: medallas, objetos clave y puesto del Bazar | `refugio/vitrinas.js` (muebles) y `refugio/vitrina.js` (pantalla) | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |
 | Movimiento, controles, arranque, partida nueva | `nucleo/game.js` | |
@@ -137,7 +147,8 @@ Otros: `nucleo/datos.js` carga el catálogo activo y lo junta con los demás JSO
 **El juego base solo lleva contenido genérico o propio.** Ningún archivo del repositorio contiene nombres, textos o imágenes de otras marcas.
 - `paquetes/umbral/`: 1000 criaturas `bicho_001`… escritas por `herramientas/generar-base.mjs` (las 151 primeras, desde `herramientas/base-151.json`), con movimientos, habilidades, objetos y naturalezas propios. No se editan a mano. Los `id` no se cambian: las partidas guardadas dependen de ellos.
 - `mods/`: los de cada uno. Git la ignora. **Al actualizar la carpeta de alguien, `mods/` no se toca nunca.** Marc lleva sus criaturas en su mod; Claude lleva la lógica. Si un cambio pide otro formato, se convierte su mod tal como está allí, con copia antes, y se le dice.
-- `mods-ejemplo/`: las 38 criaturas originales de Umbral y una plantilla vacía.
+- `mods-ejemplo/`: las 38 criaturas originales de Umbral, una plantilla vacía y `plantilla/`, con todo lo que se puede cambiar. Esta última la escribe `node herramientas/plantilla-mod.mjs`: **pásalo cada vez que cambies un JSON del juego** (una prueba avisa si se queda atrás).
+- Todo dato nuevo tiene que poder cambiarlo un mod: ponlo en un JSON con `lista` de filas con `id`, y añádelo a `SISTEMAS` en `contenido/sistemas.js`. El código no lleva listas ni textos de contenido, y no decide nada leyendo `textContent`: un glosario cambia lo que se ve.
 - Antes de subir nada, comprueba que no va contenido ajeno.
 
 Reglas de los datos (el detalle, en `MODS.md`):

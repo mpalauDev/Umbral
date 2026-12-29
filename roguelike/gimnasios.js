@@ -2,7 +2,7 @@
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas, sin gráficos, están en lideres.js; los datos, en gimnasios.json.
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT } from '../render/gfx.js';
-import { Trainer, necesita } from '../criaturas/actor.js';
+import { Actor, Trainer, necesita } from '../criaturas/actor.js';
 import { rng } from '../nucleo/util.js';
 import { snd } from '../audio/audio.js';
 import { sortea, aTono } from './zonas.js';
@@ -30,9 +30,11 @@ export const Gimnasios = {
   },
   rivales_lider(s, r) {
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), duro = this.dureza() * (1 + this.riesgo('vida_jefe') / 100);
-    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * this.brio(), entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa && !o.pide) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
-    necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, l.id); this.actors.add(f); f.pos.copy(this.enfrente(r, 3.2)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 }); this.music(null);
+    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas || id === l.companera ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * this.brio(), entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa && !o.pide) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
+    necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, l.id); this.actors.add(f); f.pos.copy(this.enfrente(r, 3.2)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 }); this.music(null); this.ponCompanera(f, this.foeT.at(-1).id);
   },
+  // La criatura más fuerte del líder espera a su lado hasta que empieza el combate
+  async ponCompanera(f, id) { await necesita([id]); if (f.off || this.foe !== f || this.mode === 'battle') return; const a = this.acompana = new Actor(this, id, this.D.criaturas[id]), d = f.rs + a.rs + .35, p = [1, -1].map(s => f.pos.clone().addScaledVector(RIGHT, s * d)); a.pos.copy(p.find(q => this.room.free(q.x, q.z, .4)) ?? p[0]); this.actors.add(a); a.flip = f.flip; this.aparece(a); },
   // La primera medalla de cada líder enseña una habilidad; las siguientes se cambian por ceniza
   async premiaMedalla(l) {
     const M = this.meta.medallas ||= {}, nueva = !M[l.id], d = this.D.dones?.find(q => q.id === l.don && !this.meta.dones?.includes(q.id)); M[l.id] = (M[l.id] || 0) + 1; if (d) (this.meta.dones ||= []).push(d.id); this.save();

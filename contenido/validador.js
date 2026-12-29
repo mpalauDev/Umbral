@@ -144,7 +144,7 @@ export function validaJuego(juego, tablas) {
     if (!G(juego.gyms)) mal('gyms', 'Tiene que ser un grupo { "lider_1": { … } }'); else for (const [k, g] of Object.entries(juego.gyms)) {
       const d = 'gyms.' + k; if (!/^lider_\d+$/.test(k) || !G(g)) { mal(d, 'Cada líder se llama "lider_1", "lider_2"… y lleva un grupo { … }'); continue; }
       if (g.type !== undefined && !tablas.types.some(t => t.id === g.type)) mal(d, `El tipo "${g.type}" no existe`); if (g.size !== undefined && !(Number.isInteger(g.size) && g.size >= 1 && g.size <= 6)) mal(d, '"size" tiene que ser un número entero de 1 a 6');
-      if (g.team !== undefined && !(Array.isArray(g.team) && g.team.length >= 1 && g.team.length <= 6)) mal(d, '"team" tiene que ser una lista de 1 a 6 criaturas'); else mira(d, g.team);
+      if (g.team !== undefined && !(Array.isArray(g.team) && g.team.length >= 1 && g.team.length <= 6)) mal(d, '"team" tiene que ser una lista de 1 a 6 criaturas'); else mira(d, g.team); if (g.ace !== undefined && typeof g.ace !== 'string') mal(d, '"ace" tiene que ser el id de una criatura'); else mira(d, g.ace);
       if (g.medal !== undefined && typeof g.medal !== 'string') mal(d, '"medal" tiene que ser un texto'); if (g.color !== undefined && !/^#[0-9a-f]{6}$/i.test(g.color)) mal(d, '"color" tiene que ser como "#c8a878"');
     }
   }

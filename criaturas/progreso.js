@@ -112,6 +112,34 @@ export class Progreso {
   // Lo que suman los dones puestos: { vida: 10, precoz: 2... }, o null
   dones(id) { if (!this.D.linaje) return null; const T = {}; for (const q of this.desafios(id)) if (q.hecho && q.puesto) for (const [k, v] of Object.entries(q.don.efectos)) T[k] = (T[k] || 0) + v; return Object.keys(T).length ? T : null; }
 
+  // ---------- movimientos de serie: los que eliges en el Umbrario y se ponen solos cada vez que esa familia entra en el equipo. Van en datos.serie
+  // extra(id): otros que también puede aprender esa forma, como [{ ataque, nivel }]. Lo pone el juego con tus discos
+  extra() { return []; }
+  // Todo lo que esa forma puede llegar a saber con lo que tienes: [{ ataque, nivel }], por nivel
+  puedeSaber(id) { const L = new Map(); for (const f of this.camino(id)) for (const a of this.aprende(f, true)) if (a.ataque !== this.D.basico && !(L.get(a.ataque)?.nivel <= a.nivel)) L.set(a.ataque, a); for (const a of this.extra(id)) if (!L.has(a.ataque) && a.ataque !== this.D.basico) L.set(a.ataque, a); return [...L.values()].sort((a, b) => a.nivel - b.nivel); }
+  serie(id) { return this.datos(id).serie ?? []; }
+  // Pone o quita uno. false si no lo puede saber o ya no caben más
+  ponSerie(id, a) { const d = this.datos(id), L = [...this.serie(id)], i = L.indexOf(a); if (i >= 0) L.splice(i, 1); else { const S = L.filter(q => this.familia(id).some(f => this.puedeSaber(f).some(p => p.ataque === q))); if (!this.puedeSaber(id).some(q => q.ataque === a) || S.length >= this.K.partida.ataquesMax) return false; L.splice(0, L.length, ...S, a); } if (L.length) d.serie = L; else delete d.serie; return true; }
+  // Los de serie que esa forma ya sabe a ese nivel. solo: los que le tocan justo en él
+  serieEn(id, nivel, solo = false) { const S = this.serie(id); if (!S.length) return []; const P = new Map(this.puedeSaber(id).map(a => [a.ataque, a.nivel])); return S.filter(a => P.has(a) && (solo ? P.get(a) === nivel : P.get(a) <= nivel)); }
+  // Movimientos con los que entra en tu equipo: los de serie y, en los huecos que queden, los últimos que habría aprendido
+  deSerie(id, nivel) { const L = this.ataques(id, nivel, true), S = this.serieEn(id, nivel); if (!S.length) return L; const n = this.K.partida.ataquesMax - S.length, R = L.filter(a => a !== this.D.basico && !S.includes(a)); return [this.D.basico, ...S, ...(n > 0 ? R.slice(-n) : [])]; }
+
+  // ---------- dentro de la run: cambiar lo que lleva una criatura por otra cosa que ya tengas
+  // Movimientos que sabe y no lleva puestos: los de su nivel, los de tus discos que ya has enseñado y los que ha dejado
+  sabe(c) { return [...new Set([...this.camino(c.id).flatMap(f => this.aprende(f, true)).filter(a => a.nivel <= c.nivel).map(a => a.ataque), ...(c.sabidos ?? [])])].filter(a => a !== this.D.basico && this.D.ataques[a] && !c.ataques.includes(a)); }
+  // Pone el movimiento a en lugar de quita (o en un hueco libre). Los PP gastados se conservan: guardar uno y sacarlo no lo recarga
+  cambiaAtaque(c, a, quita = null) {
+    if (!this.sabe(c).includes(a)) return false; const libre = c.ataques.length - 1 < this.K.partida.ataquesMax, i = quita ? c.ataques.indexOf(quita) : -1; if (quita === this.D.basico || i < 0 && !libre) return false;
+    const G = c.guardados ??= {}; this.apunta(c, a); if (i >= 0 && quita) { this.apunta(c, quita); if (c.pp?.[quita] !== undefined) G[quita] = c.pp[quita]; if (c.pp) delete c.pp[quita]; c.ataques = c.ataques.map(q => q === quita ? a : q); } else c.ataques = [...c.ataques, a];
+    if (this.D.ataques[a].pp) (c.pp ??= {})[a] = G[a] ?? this.D.ataques[a].pp; delete G[a]; return true;
+  }
+  // Recuerda un movimiento que ha sabido, para poder volver a ponerlo
+  apunta(c, a) { if (a !== this.D.basico && !c.sabidos?.includes(a)) (c.sabidos ??= []).push(a); }
+  // Naturalezas y habilidades que se le pueden poner: las suyas de nacimiento y las conseguidas. nuevas: las de lo capturado en esta partida
+  natDe(c, nuevas = []) { c.nat0 ??= c.naturaleza; return [...new Set([c.nat0, c.naturaleza, ...this.naturalezas(c.id), ...nuevas])].filter(n => n && this.D.naturalezas[n]); }
+  habDe(c) { return [...new Set([c.habilidad, ...this.habilidades(c.id)])].filter(h => h && this.D.habilidades[h]); }
+
   habilidadDeSerie(id, rnd = Math.random) { const H = this.ficha(id).habilidades; return H[rnd() * H.length | 0] ?? null; }
 
   // ---------- dentro de la run: ataques y niveles

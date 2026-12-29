@@ -1,0 +1,43 @@
+{
+ "nota": "Bazar del Refugio: la tienda donde se gasta la ceniza guardada en cosas que ya no se pierden. tendero: quién atiende (una ficha de entrenadores o vecinos). secciones: sus pestañas; la de clase 'disco' vende los discos de discos.json. lista: las piezas. clase piedra: despierta a 'criatura' (y solo a ella) con la mecánica 'para' de claves.json; mejora: por cuánto multiplica cada característica (ataque, defensa, ataqueEsp, defensaEsp, velocidad); opcionales: tipos (los que pasa a tener), habilidad (id) y aspecto (id de otra criatura cuyo dibujo se usa al cambiar). clase cristal: vale para los movimientos de 'tipo'. nombre y texto son opcionales: si faltan, salen de su sección, con {criatura} y {tipo}. icono: el de icons.js; un mod puede poner iconos/<id>.png.",
+ "nombre": "El Bazar",
+ "tendero": "vecino_mercader",
+ "saludo": "Lo que compres aquí es tuyo para siempre. Ni yo puedo quitártelo.",
+ "secciones": [
+  {"id": "discos", "clase": "disco", "nombre": "Discos", "icono": "disco", "texto": "Enseña su movimiento las veces que quieras, en cualquier partida"},
+  {"id": "piedras", "clase": "piedra", "nombre": "Piedras de cénit", "icono": "luz", "pieza": "Cénit de {criatura}", "texto": "Con el brazalete del cénit, {criatura} despierta su otra forma en combate"},
+  {"id": "cristales", "clase": "cristal", "nombre": "Cristales", "icono": "diana", "pieza": "Cristal {tipo}", "texto": "Con la pulsera de fulgor, un movimiento de tipo {tipo} pega con todo una vez por combate"}
+ ],
+ "lista": [
+  {"id": "cenit_cebollarca", "clase": "piedra", "para": "cenit", "criatura": "bicho_003", "precio": 260, "mejora": {"defensa": 1.35, "defensaEsp": 1.35, "ataqueEsp": 1.2}},
+  {"id": "cenit_incendron", "clase": "piedra", "para": "cenit", "criatura": "bicho_006", "precio": 260, "mejora": {"ataque": 1.35, "ataqueEsp": 1.35}, "tipos": ["fuego", "dragon"]},
+  {"id": "cenit_ollacorazo", "clase": "piedra", "para": "cenit", "criatura": "bicho_009", "precio": 260, "mejora": {"ataqueEsp": 1.45, "defensa": 1.2, "defensaEsp": 1.15}},
+  {"id": "cenit_pinchurron", "clase": "piedra", "para": "cenit", "criatura": "bicho_015", "precio": 260, "mejora": {"ataque": 1.6, "velocidad": 1.4}},
+  {"id": "cenit_migarrey", "clase": "piedra", "para": "cenit", "criatura": "bicho_018", "precio": 260, "mejora": {"ataqueEsp": 1.6, "velocidad": 1.2}},
+  {"id": "cenit_archicuchara", "clase": "piedra", "para": "cenit", "criatura": "bicho_065", "precio": 260, "mejora": {"ataqueEsp": 1.35, "velocidad": 1.3, "defensaEsp": 1.1}},
+  {"id": "cenit_bobancon", "clase": "piedra", "para": "cenit", "criatura": "bicho_080", "precio": 260, "mejora": {"defensa": 1.6, "ataqueEsp": 1.3}},
+  {"id": "cenit_vahombra", "clase": "piedra", "para": "cenit", "criatura": "bicho_094", "precio": 260, "mejora": {"ataqueEsp": 1.35, "velocidad": 1.2, "defensa": 1.2}},
+  {"id": "cenit_mamalona", "clase": "piedra", "para": "cenit", "criatura": "bicho_115", "precio": 260, "mejora": {"ataque": 1.4, "defensa": 1.2, "defensaEsp": 1.2}},
+  {"id": "cenit_tenacio", "clase": "piedra", "para": "cenit", "criatura": "bicho_127", "precio": 260, "mejora": {"ataque": 1.3, "defensa": 1.2, "velocidad": 1.2}, "tipos": ["bicho", "volador"]},
+  {"id": "cenit_boquerazo", "clase": "piedra", "para": "cenit", "criatura": "bicho_130", "precio": 260, "mejora": {"ataque": 1.3, "defensa": 1.3, "defensaEsp": 1.3}, "tipos": ["agua", "siniestro"]},
+  {"id": "cenit_pedraptero", "clase": "piedra", "para": "cenit", "criatura": "bicho_142", "precio": 260, "mejora": {"ataque": 1.35, "defensa": 1.2, "velocidad": 1.2}},
+  {"id": "cristal_normal", "clase": "cristal", "para": "fulgor", "tipo": "normal", "precio": 160},
+  {"id": "cristal_fuego", "clase": "cristal", "para": "fulgor", "tipo": "fuego", "precio": 160},
+  {"id": "cristal_agua", "clase": "cristal", "para": "fulgor", "tipo": "agua", "precio": 160},
+  {"id": "cristal_planta", "clase": "cristal", "para": "fulgor", "tipo": "planta", "precio": 160},
+  {"id": "cristal_electrico", "clase": "cristal", "para": "fulgor", "tipo": "electrico", "precio": 160},
+  {"id": "cristal_hielo", "clase": "cristal", "para": "fulgor", "tipo": "hielo", "precio": 160},
+  {"id": "cristal_lucha", "clase": "cristal", "para": "fulgor", "tipo": "lucha", "precio": 160},
+  {"id": "cristal_veneno", "clase": "cristal", "para": "fulgor", "tipo": "veneno", "precio": 160},
+  {"id": "cristal_tierra", "clase": "cristal", "para": "fulgor", "tipo": "tierra", "precio": 160},
+  {"id": "cristal_volador", "clase": "cristal", "para": "fulgor", "tipo": "volador", "precio": 160},
+  {"id": "cristal_psiquico", "clase": "cristal", "para": "fulgor", "tipo": "psiquico", "precio": 160},
+  {"id": "cristal_bicho", "clase": "cristal", "para": "fulgor", "tipo": "bicho", "precio": 160},
+  {"id": "cristal_roca", "clase": "cristal", "para": "fulgor", "tipo": "roca", "precio": 160},
+  {"id": "cristal_fantasma", "clase": "cristal", "para": "fulgor", "tipo": "fantasma", "precio": 160},
+  {"id": "cristal_dragon", "clase": "cristal", "para": "fulgor", "tipo": "dragon", "precio": 160},
+  {"id": "cristal_siniestro", "clase": "cristal", "para": "fulgor", "tipo": "siniestro", "precio": 160},
+  {"id": "cristal_acero", "clase": "cristal", "para": "fulgor", "tipo": "acero", "precio": 160},
+  {"id": "cristal_hada", "clase": "cristal", "para": "fulgor", "tipo": "hada", "precio": 160}
+ ]
+}

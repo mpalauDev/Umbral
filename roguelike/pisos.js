@@ -11,7 +11,7 @@ import { ZONAS } from './zonas-mapas.js';
 import { VACIO, AGUA } from './terreno.js';
 import { sortea } from './zonas.js';
 
-const CAJON = { ...PLANTILLAS, zona: ZONAS, guardian: PLANTILLAS.capitan, guarida: PLANTILLAS.capitan };
+const CAJON = { ...PLANTILLAS, entrenador: PLANTILLAS.combate, zona: ZONAS, guardian: PLANTILLAS.capitan, guarida: PLANTILLAS.capitan };
 
 export const LOSETA = 2;                       // unidades de mundo por loseta
 const LADOS = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
@@ -22,6 +22,7 @@ export const OPUESTO = { 'x-': 'x+', 'x+': 'x-', 'z-': 'z+', 'z+': 'z-' };
 // 'a%b' es la entrada de la guarida de los bandidos: la cierra una barrera distinta cada vez, que pide una llave o una habilidad.
 // c1 es la sala de captura del principio. z1 a z3 son las zonas: salas grandes con recorrido, trampas y enemigos que se pueden evitar (zonas-mapas.js).
 // El capitán va siempre detrás de la segunda zona: es una condición del equilibrio.
+// p1 a p3, salas de entrenador: no están escritas en los flujos, las mete conPeleas en el camino obligado.
 // e entrenador capitán, g guardián y k guarida (solo en algunas plantas), t1 y t2 tesoros, s tienda, a altar, v cámara sellada, q encuentro, h hoguera, j jefe, i inicio.
 export const FLUJOS = [
   { nombre: 'El gran bucle', enlaces: 'i-c1 c1-z1 z1-s z1-z2 z2-e e-t1 z1<t1 z2-z3 z3-h h-j z3-t2 z2-a1 s#v1 c1-q1 s-g1 z2%k1' },
@@ -32,7 +33,11 @@ export const FLUJOS = [
   { nombre: 'Las tres ramas', enlaces: 'i-c1 c1-z1 z1-z2 c1-s s-t2 z2-e e-t1 z2-z3 z3-h h-j z1<t2 z3-a1 s#v1 z3-q1 z2-g1 z1%k1' },
   { nombre: 'El camino largo', enlaces: 'i-c1 c1-z1 z1-q1 q1-z2 z2-s z2-e e-t1 s-z3 z3-h h-j z3-a1 z1-t2 s#v1 t2-g1 z2%k1' }
 ];
-const TIPO = n => ({ i: 'inicio', c: 'combate', z: 'zona', k: 'guarida', g: 'guardian', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta', q: 'encuentro' })[n[0]];
+// Mete n salas de entrenador (de 0 a 3) donde hay que pasar por fuerza: antes de la hoguera, de la segunda zona y de la tercera, por ese orden
+export function conPeleas(enlaces, n) {
+  return [/(\w+)-(h)(?= |$)/, /(\w+)-(z2)(?= |$)/, /(\w+)-(z3)(?= |$)/].slice(0, n).reduce((t, r, i) => t.replace(r, `$1-p${i + 1} p${i + 1}-$2`), enlaces);
+}
+const TIPO = n => ({ i: 'inicio', p: 'entrenador', c: 'combate', z: 'zona', k: 'guarida', g: 'guardian', e: 'capitan', t: 'tesoro', s: 'tienda', h: 'hoguera', j: 'jefe', a: 'altar', v: 'boveda', x: 'secreta', q: 'encuentro' })[n[0]];
 
 function azar(semilla) {
   let s = semilla >>> 0;
@@ -126,8 +131,8 @@ function caminar(plano, a, b, max = 18) {
 }
 
 // guardian: si esta planta lleva esa sala. guarida: qué cierra la de los bandidos, o '' si no hay
-function intentar(R, flujo, barreras, secretos, guardian, guarida) {
-  const E = flujo.enlaces.split(' ').filter(t => (guardian || !t.includes('g1')) && (guarida || !t.includes('k1'))).map(t => { const m = t.match(/^(\w+)([-=<#%])(\w+)$/); return { a: m[1], b: m[3], cierre: '=<'.includes(m[2]), atajo: m[2] === '<' ? m[3] : null, ...(m[2] === '#' ? { barrera: 'cerradura' } : m[2] === '%' ? { barrera: guarida } : {}) }; });
+function intentar(R, flujo, barreras, secretos, guardian, guarida, peleas = 0) {
+  const E = conPeleas(flujo.enlaces, peleas).split(' ').filter(t => (guardian || !t.includes('g1')) && (guarida || !t.includes('k1'))).map(t => { const m = t.match(/^(\w+)([-=<#%])(\w+)$/); return { a: m[1], b: m[3], cierre: '=<'.includes(m[2]), atajo: m[2] === '<' ? m[3] : null, ...(m[2] === '#' ? { barrera: 'cerradura' } : m[2] === '%' ? { barrera: guarida } : {}) }; });
   const nodos = [...new Set(E.flatMap(e => [e.a, e.b]))], grado = n => E.filter(e => e.a === n || e.b === n).length;
   // 3. plantilla para cada nodo, sin repetir
   const mazo = {}, saca = k => { if (!mazo[k]?.length) mazo[k] = R.baraja(CAJON[k]); return mazo[k].pop(); };
@@ -184,11 +189,12 @@ export const refuerzoEn = (tramos = [], k) => tramos.reduce((n, [desde, v]) => k
 // criaturas: ids que pueden salir en las salas de captura. primeras: listas de ids para la primera sala, una por starter.
 // barreras: qué cierra los atajos de más, uno por cada una que quepa. secretos: probabilidad de cada sala secreta.
 // guardian: si hay sala de guardián. guarida: la barrera que cierra la guarida de los bandidos ('cerradura', 'rocas'...), o '' si no hay.
+// peleas: salas de entrenador en el camino obligado, de 0 a 3. hierbas: en cuántas zonas hay salvajes; las demás llevan sinSalvajes.
 // pesos: { id: peso } para que unas salgan más que otras (1 si falta). jefes: ids posibles; el elegido queda en la sala del jefe.
-export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura' } = {}) {
+export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe = temas[0], temaInicio = null, enOrden = false, criaturas = [], primeras = [], pesos: P = {}, jefes = [], barreras = ['rocas'], secretos = [.9], guardian = true, guarida = 'cerradura', peleas = 0, hierbas = Infinity } = {}) {
   const pesos = Object.fromEntries([...criaturas, ...primeras.flat()].map(c => [c, P[c] ?? 1]));
   const R = azar(semilla), F = flujo != null ? FLUJOS[flujo] : R.uno(FLUJOS); let r = null, intentos = 0;
-  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos, guardian, guarida); }
+  while (!r) { if (++intentos > 4000) throw new Error('No se pudo colocar el piso ' + semilla); r = intentar(R, F, barreras, secretos, guardian, guarida, peleas); }
   const { S, enl, nodos } = r, T = LOSETA;
   const origen = S.i, ox = origen.i + (origen.v.w - 1) / 2, oz = origen.j + (origen.v.h - 1) / 2;
   const mundo = (i, j) => [Math.round((i - Math.round(ox)) * T), Math.round((j - Math.round(oz)) * T)];
@@ -223,6 +229,7 @@ export function generarPiso({ semilla = 1, flujo = null, temas = [''], temaJefe 
       while (s.criaturas.length < 2) s.criaturas.push(saca(criaturas, s.criaturas) ?? criaturas[0]);
     }
   }
+  { const r = azar(semilla ^ 0x2c1b3c6d), Z = r.baraja(salas.filter(s => s.mapa?.some(l => /[hy]/.test(l)))).sort((a, b) => b.mapa.some(l => l.includes('h')) - a.mapa.some(l => l.includes('h'))); for (const s of Z.slice(hierbas)) s.sinSalvajes = true; }
   if (jefes.length) de.j.criatura = azar(semilla ^ 0x5f3759df).uno(jefes);
   // rejilla del piso, para dibujar mapas: casillas enteras desde la esquina superior izquierda
   const pasos = enl.map(e => e.L), mi = Math.min(...nodos.map(n => S[n].i), ...pasos.flat().map(c => c[0])), mj = Math.min(...nodos.map(n => S[n].j), ...pasos.flat().map(c => c[1]));

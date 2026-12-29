@@ -1,0 +1,5 @@
+{
+ "nota": "Ventajas por cómo es el equipo entero, reserva incluida. porTipo: cuánto más pegan (%) los movimientos de un tipo según cuántas criaturas de ese tipo llevas, desde cero. variado: con tantas criaturas y sin repetir ningún tipo, todos los movimientos pegan eso más.",
+ "porTipo": [0, 0, 6, 11, 17, 24, 30],
+ "variado": {"desde": 4, "valor": 9}
+}

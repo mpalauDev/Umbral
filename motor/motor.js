@@ -8,6 +8,8 @@ import { crearEstados } from './estados.js';
 import { ACCIONES, crearHabilidades } from './habilidades.js';
 import { EFECTOS, FUENTES } from './efectos.js';
 import { crearIA } from './ia.js';
+import { danoDespierto, aciertaDespierto } from './despertar.js';
+import * as K from './clases.js';
 
 const CLASES = { fisico: 'physical', especial: 'special', estado: 'status' };
 export function crearMotor(D, rnd = Math.random, rasgo = null) {
@@ -25,7 +27,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // PP: usos de cada movimiento. Lo gastado dura de un combate a otro hasta descansar (descansa). Con C.usaPP a falso vale el sistema antiguo de carga, que solo usan las pruebas de compatibilidad
   const PP = C.usaPP !== false, ppDe = (ids, quedan) => Object.fromEntries(ids.filter(a => D.ataques[a]?.pp).map(a => [a, Math.min(D.ataques[a].pp, quedan?.[a] ?? D.ataques[a].pp)]));
   const ppQuedan = (c, a) => D.ataques[a].pp ? c.pp?.[a] ?? D.ataques[a].pp : Infinity;
-  const descansa = c => { c.pp = ppDe(c.ataques); return c; };
+  const descansa = c => { delete c.guardados; c.pp = ppDe(c.ataques); return c; };
   // Suma n PP a cada movimiento, sin pasar de su máximo. Devuelve cuánto ha subido el que más
   const daPP = (c, n) => { let mas = 0; c.pp ??= {}; for (const a of c.ataques) if (D.ataques[a]?.pp) { const v = Math.min(D.ataques[a].pp, ppQuedan(c, a) + n); mas = Math.max(mas, v - ppQuedan(c, a)); c.pp[a] = v; } return mas; };
   // Quita n PP a un movimiento (el último que ha usado, o el que le quede con más). Devuelve cuántos
@@ -39,13 +41,13 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
       ataques, pp: ppDe(ataques, extra.pp), carga: PP ? C.cargaFija : extra.mods?.['combate.cargaInicial'] ?? C.cargaInicial, mods: extra.mods ?? {}, ...LIMPIO(), jefe: !!extra.jefe, entrenador: !!extra.entrenador, elite: !!extra.elite };
   };
   // Los usos de habilidades y objetos (uses) valen por combate: se recuperan al empezar uno nuevo, no al relevarse
-  const recarga = c => { c.gastado = {}; return devuelve(c); };
+  const recarga = c => { c.gastado = {}; c.etapas = {}; return devuelve(c); };
   // Un objeto quitado por un movimiento vuelve a su dueña al acabar el combate
   const devuelve = c => { if (c.sinObjeto) { c.objeto ??= c.sinObjeto; delete c.sinObjeto; } return c; };
   // Lo que va a hacer esta ronda: su movimiento y de qué clase es (physical, special, status; done si ya ha actuado)
   const elige = (c, a) => { c.eleccion = a; c.clase = a ? CLASES[D.ataques[a]?.categoria] ?? null : null; };
   // Al empezar cada combate o entrar al campo: se limpian estados, etapas y usos; se conserva la vida.
-  const entrar = c => { if (c.formaBase) cambiarForma(c, c.formaBase); const da = hab.suma(c, 'enter_battle', 'charge'); Object.assign(c, LIMPIO(), c.base, { etapas: {}, estados: {}, pp: ppDe(c.ataques, c.pp), carga: PP ? C.cargaFija : Math.min(C.cargaMax, regla(c, 'combate.cargaInicial') + da) }); if (PP && da) daPP(c, da); return c; };
+  const entrar = c => { const etapas = K.tiene(c, 'keep_stages') && c.etapas; if (c.formaBase) cambiarForma(c, c.formaBase); const da = hab.suma(c, 'enter_battle', 'charge'); Object.assign(c, LIMPIO(), c.base, { etapas: {}, estados: {}, pp: ppDe(c.ataques, c.pp), carga: PP ? C.cargaFija : Math.min(C.cargaMax, regla(c, 'combate.cargaInicial') + da) }); if (etapas) c.etapas = etapas; if (PP && da) daPP(c, da); return c; };
   // Pasa a otra forma de su especie y conserva la proporción de vida. Dura hasta el siguiente combate
   function cambiarForma(c, forma) {
     const b = D.criaturas[c.id], id = D.criaturas[forma] ? forma : `${b.formaDe ?? c.id}:${forma}`, q = D.criaturas[id]; if (!q || id === c.id || (q.formaDe ?? id) !== (b.formaDe ?? c.id)) return false;
@@ -68,12 +70,19 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // Trucos encendidos (roguelike/trucos.js). Solo los llevan las criaturas del jugador
   const truco = (c, id) => !!c?.mods?.['truco.' + id];
   // Cuánto le hace un tipo a quien lo recibe. ignores_immunity: le da igual que sea inmune
-  const eficaciaDe = (a, e, tipo, def) => mult(tipo, def.tipos) || (e?.ignores_immunity ? 1 : 0);
+  const contra = (atq, tipo, def) => mult(tipo, K.tiposQueCuentan(atq, tipo, def.tipos, mult));
+  const eficaciaDe = (atq, e, tipo, def) => contra(atq, tipo, def) || (e?.ignores_immunity ? 1 : 0);
+  // Cómo se aprovecha del campo un golpe: "type", el campo favorece a su tipo; "move", el movimiento mejora con él
+  const conCampo = (atq, e, tipo, x) => {
+    const L = []; if (estados.multCampo(x.campo, tipo) > 1) L.push('type');
+    if (e && (e.multipliers?.some(q => q.when?.field && valor(atq, q.multiply) > 1 && cumple(q.when, x)) || ['sure_when', 'instant_when', 'priority_when'].some(k => e[k]?.field && cumple(e[k], x)))) L.push('move'); return L;
+  };
+  const absorbe = a => a.efectos?.some(e => e.effect === 'drain');
   // e: efecto "damage" que se calcula; si falta, el primero del movimiento
   function dano(atq, def, id, campo, { reflejo = false, carga = atq.carga, azar = true, pot = null, area = 1, e = null, critico = false } = {}) {
     const a = D.ataques[id]; e ??= a.dano;
     if (e?.ignores_ability) def = { ...def, habilidad: null };
-    const tipo = tipoDe(atq, a), m = eficaciaDe(a, e, tipo, def), mov = { id, tipo, categoria: a.categoria, eficacia: m };
+    const tipo = tipoDe(atq, a), m = eficaciaDe(atq, e, tipo, def), mov = { id, tipo, categoria: a.categoria, eficacia: m, alcance: a.alcance, absorbe: absorbe(a), campo: conCampo(atq, e, tipo, { self: atq, target: def, campo }) };
     const x = { self: atq, target: def, campo, mov }, f = { atq, def, carga, peso: c => D.criaturas[c.id]?.peso || 1 };
     if (e?.needs && !cumple(e.needs, x)) return 0;
     let p = pot ?? (e ? e.power ?? a.potencia ?? 0 : 0);
@@ -86,10 +95,12 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     if (e?.fixed) return e.fixed; // siempre la misma vida, sin contar nada más
     p *= C.escalaPotencia ?? 1; // un catálogo puede escribir sus potencias en otra escala
     p = hab.multiplica(p, atq, 'damage_dealt', { target: def, campo, mov }, atq.tipos.includes(tipo), azar);
+    p *= K.multPrimero(atq);
     p *= C.multDano ?? 1; // ajusta de una vez lo que duran los combates
     if (atq.tipos.includes(tipo)) p *= (C.multPropio ?? 1) * (1 + de(atq, 'propio')); // un ataque del tipo de quien lo usa pega más
     if (m > 1) p *= 1 + de(atq, 'eficaz'); p *= 1 - de(def, 'aguante'); if (critico) p *= (C.criticoMult ?? 1) * (1 + de(atq, 'critico_dano'));
     if (atq.mods) p *= 1 + (atq.mods['lazo.' + tipo] || 0) + (atq.mods['lazo.*'] || 0); // lo que suma el equipo entero (roguelike/lances.js)
+    p *= danoDespierto(atq, tipo); // objetos clave (despertar.js)
     p = hab.multiplica(p, def, 'damage_taken', { target: atq, campo, mov }, false, azar);
     // Con qué característica pega y contra cuál: lo normal es la de su clase, pero un golpe puede usar otra, o la del rival
     const esp = a.categoria === 'especial', de1 = e?.attack_from, q = de1 === 'target' ? def : atq, B = esp && e?.defend_with !== 'defense' ? 'dfe' : 'def';
@@ -97,7 +108,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     return Math.max(1, Math.round(p * (q[A] * (critico ? Math.max(1, etapa(q, A)) : etapa(q, A)) * hab.stat(q, A, { target: q === atq ? def : atq, campo, mov })) / (def[B] * (critico ? Math.min(1, etapa(def, B)) : etapa(def, B)) * hab.stat(def, B, { target: atq, campo, mov })) * m * (reflejo ? 1 + regla(atq, 'combate.reflejoBonus') : 1) * estados.mult(atq, 'damage_dealt') * estados.mult(def, 'damage_taken') * estados.mult(atq, esp ? 'special_dealt' : 'physical_dealt') * estados.mult(def, esp ? 'special_taken' : 'physical_taken') * estados.multCampo(campo, tipo) * area * v));
   }
   // ¿Es crítico este golpe? Probabilidad base más lo que dé el entrenador. Un crítico no cuenta el ataque bajado de quien pega ni la defensa subida de quien recibe
-  const esCritico = atq => { const p = (C.criticoProb || 0) + de(atq, 'critico') + hab.suma(atq, 'crit_chance', 'add'); return p > 0 && rnd() < p; };
+  const esCritico = atq => { const p = K.criticoMinimo(atq, (C.criticoProb || 0) + de(atq, 'critico') + hab.suma(atq, 'crit_chance', 'add')); return p > 0 && rnd() < p; };
   // Un impacto sobre def: esquiva, muro, vida y carga. Devuelve {dano, absorbido, fallo}.
   function impacto(atq, def, d, e, daCarga = true) {
     const out = { dano: 0, absorbido: 0, fallo: false };
@@ -117,7 +128,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     return out;
   }
   // La precisión solo se tira si el movimiento la trae: null es que nunca falla
-  const acierta = (atq, def, a, campo) => truco(atq, 'acierto') || !!a.dano?.sure_when && cumple(a.dano.sure_when, { self: atq, target: def, campo }) || a.precision === null || a.precision === undefined || rnd() * 100 < a.precision * etapa(atq, 'precision') * estados.mult(atq, 'accuracy') * hab.stat(atq, 'precision', { target: def }) / (etapa(def, 'evasion') * estados.mult(def, 'evasion') * hab.stat(def, 'evasion', { target: atq }));
+  const acierta = (atq, def, a, campo) => truco(atq, 'acierto') || K.tiene(atq, 'never_miss') || aciertaDespierto(atq, tipoDe(atq, a)) || !!a.dano?.sure_when && cumple(a.dano.sure_when, { self: atq, target: def, campo }) || a.precision === null || a.precision === undefined || rnd() * 100 < a.precision * etapa(atq, 'precision') * estados.mult(atq, 'accuracy') * hab.stat(atq, 'precision', { target: def }) / (etapa(def, 'evasion') * estados.mult(def, 'evasion') * hab.stat(def, 'evasion', { target: atq }));
   const veces = (h, c) => { if (!Array.isArray(h)) return h ?? 1; const L = hab.activos(c, 'max_hits'), a = L.length ? Math.min(h[1], Math.max(h[0], ...L.map(e => e.at_least ?? h[1]))) : h[0]; return a + Math.floor(rnd() * (h[1] - a + 1)); };
 
   // Un movimiento contra un objetivo: daño, respuesta y efectos de fase "hit"
@@ -138,7 +149,8 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     // Quien se protege puede devolverle algo a quien le ha pegado de cerca
     if (ev.fallo && def.esquiva?.toda && a.categoria === 'fisico') { const p = def.esquiva, e = op.ev ?? { efectos: [] }; if (p.contact_fraction) resta(atq, p.contact_fraction, e); if (p.stat && !hab.tiene(atq, 'stat_drop_immunity')) baja(atq, CAMPO[p.stat], p.stages ?? -1, p.stat, e); }
     // Un tipo inmune no recibe daño ni efectos.
-    const tipo = tipoDe(atq, a), eficacia = eficaciaDe(a, a.dano, tipo, def), mov = { id, tipo, categoria: a.categoria, eficacia }, y = { target: atq, campo, mov };
+    const tipo = tipoDe(atq, a), eficacia = eficaciaDe(atq, a.dano, tipo, def), mov = { id, tipo, categoria: a.categoria, eficacia, alcance: a.alcance, absorbe: absorbe(a) }, y = { target: atq, campo, mov };
+    if (K.tiene(atq, 'pierce_immunity')) ev.eficacia = eficacia;
     if (truco(atq, 'dano') && ev.dano) ; // ya ha caído: da igual su tipo
     else if (!eficacia) ev.inmune = true;
     else if (!a.dano?.ignores_ability && !a.dano?.ignores_immunity) { const p = hab.inmuneTipo(def, tipo, y); if (p) { ev.inmune = true; if (p.heal_fraction) cura(def, p.heal_fraction, op.ev); } }
@@ -165,8 +177,10 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   const cura = (c, parte, ev) => { const v = Math.min(c.vidaMax - c.vida, Math.max(1, Math.round(parte * c.vidaMax / (c.jefe ? 2 : 1)))); if (v > 0 && c.vida > 0) { c.vida += v; ev?.efectos.push({ c, tipo: 'cura', valor: v }); } };
   const resta = (c, parte, ev) => { if (truco(c, 'inmortal')) return; const v = Math.min(c.vida - 1, Math.max(1, Math.round(parte * c.vidaMax / (c.jefe ? 2 : 1)))); if (v > 0) { c.vida -= v; ev?.efectos.push({ c, tipo: 'retroceso', valor: v }); } };
   // Pone un estado desde fuera de un movimiento y deja que quien lo recibe reaccione
-  function ponEstado(c, s, quien, ev) { if (c !== quien && hab.inmune(c, s) || !estados.pon(c, s, quien)) return false; ev.efectos.push({ c, tipo: 'estado', estado: s }); if (c !== quien) reacciona(c, 'on_status', { estado: s }, ev); return true; }
-  const baja = (c, k, n, stat, ev) => { const d = sumaEtapa(c, k, n); ev.efectos.push({ c, tipo: 'etapa', stat, valor: d }); if (d < 0) reacciona(c, 'on_drop', {}, ev); };
+  function ponEstado(c, s, quien, ev, rondas) { if (c !== quien && hab.inmune(c, s) || !estados.pon(c, s, quien, rondas)) return false; ev.efectos.push({ c, tipo: 'estado', estado: s }); if (c !== quien) reacciona(c, 'on_status', { estado: s }, ev); return true; }
+  // ¿No se le puede bajar nada, ni con sus propios movimientos?
+  const firme = c => hab.activos(c, 'stat_drop_immunity').some(e => e.own);
+  const baja = (c, k, n, stat, ev) => { if (n < 0 && firme(c)) return; const d = sumaEtapa(c, k, K.niveles(c, n)); ev.efectos.push({ c, tipo: 'etapa', stat, valor: d }); if (d < 0) reacciona(c, 'on_drop', {}, ev); };
   // Estados que se quitaría con "cure": true, todos los malos; una lista, solo esos
   const curables = (c, e) => estados.activos(c).filter(s => !estados.def(s).beneficial && (e.cure === true || [].concat(e.cure).includes(s)));
   // ¿Hay alguien en la reserva para salir en su lugar? Lo dice quien lleva el combate (b.banca). Sin eso, los objetos de relevo no hacen nada
@@ -183,7 +197,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
       if (e.unlock) { c.bloqueo = null; c.bloqueoRondas = 0; }
       if (e.heal) { const v = Math.min(c.vidaMax - c.vida, e.heal); if (v > 0) { c.vida += v; ev.efectos.push({ c, tipo: 'cura', valor: v }); } }
       if (e.switch) (ev.relevos ??= []).push({ c: e.switch === 'foe' ? x.target : c, azar: e.switch === 'foe' });
-      if (e.field) { estados.ponCampo(x.campo, e.field, c); (ev.campo ??= []).push(e.field); }
+      if (e.field) { estados.ponCampo(x.campo, e.field, c, undefined, hab.suma(c, 'field_rounds', 'add', { field: e.field })); (ev.campo ??= []).push(e.field); }
       if (e.restore) { for (const k in c.etapas) if (c.etapas[k] < 0) c.etapas[k] = 0; ev.efectos.push({ c, tipo: 'limpia' }); }
       for (const q of a) {
         if (e.heal_fraction && !omite.includes('heal_fraction')) cura(q, e.heal_fraction, ev); if (e.hp_fraction) resta(q, e.hp_fraction, ev);
@@ -195,18 +209,28 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   }
   // Al salir al campo: lo que hacen sus pasivas sobre rivales y campo. Devuelve { efectos, campo? }. La carga ya la da entrar()
   function llegada(c, foes, campo) { const ev = { efectos: [] }; reacciona(c, 'enter_battle', { campo }, ev, ['charge'], foes); ev.efectos.push(...sale()); return ev; }
-  const M = { C, basico, PP, daPP, quitaPP, valor, estados, hab, cambiarForma, reacciona, truco, rnd, resta, ponEstado };
+  const M = { C, basico, PP, daPP, quitaPP, valor, estados, hab, cambiarForma, reacciona, truco, rnd, resta, ponEstado, firme, niveles: K.niveles }, clases = K.crearClases(M);
   // Ejecuta los efectos de una fase, en el orden de los datos
   function aplicaFase(a, fase, x) {
     x.m = M; const solo = fase === 'hit' && a.danos.length && x.def && hab.tiene(x.def, 'secondary_immunity');
     for (const e of a.fases[fase]) {
-      const d = EFECTOS[e.effect]; if (!d?.aplica || !pega(e, { self: x.atq, target: x.def, campo: x.campo })) continue;
+      const d = EFECTOS[e.effect]; if (!d?.aplica || !pega({ conditions: e.conditions, chance: K.probabilidad(x.atq, e) }, { self: x.atq, target: x.def, campo: x.campo })) continue;
       if (solo && e.target === 'target') continue;
       if (d.global) { d.aplica(x, e, x.atq); continue; }
       d.antes?.(x, e);
       const quien = e.target === 'self' ? [x.atq] : e.target === 'all_allies' ? x.aliados : e.target === 'other_ally' ? x.aliados.filter(c => c !== x.atq) : x.golpe ? [x.def] : x.blancos;
       for (const c of quien) d.aplica(x, e, c);
     }
+  }
+
+  // Un ataque a un solo rival que da también al otro (clases de entrenador). Solo hace daño: no lleva sus demás efectos
+  function salpica(atq, blanco, g, id, campo, op) {
+    const parte = K.suma(atq, 'splash', 'fraction'), a = D.ataques[id]; if (!parte || !a.danos.length || a.alcance === 'area' || g.fallo || g.inmune) return [];
+    return (op.rivales ?? []).filter(q => q && q !== blanco && q.vida > 0).flatMap(q => {
+      const r = impacto(atq, q, dano(atq, q, id, campo, { carga: op.carga, area: parte }) * (g.toques ?? 1), a.dano, false); if (!(r.dano + r.absorbido > 0) && !r.fallo) return [];
+      if (r.dano > 0 && q.vida > 0) { const tipo = tipoDe(atq, a), y = { target: atq, campo, mov: { id, tipo, categoria: a.categoria, eficacia: eficaciaDe(atq, a.dano, tipo, q) } }; for (const h of ['on_hit', 'low_hp']) reacciona(q, h, y, op.ev); }
+      return [{ c: q, dano: r.dano, absorbido: r.absorbido, fallo: r.fallo, salpica: true, ...(r.aguanta ? { aguanta: true } : {}) }];
+    });
   }
 
   // op.rivales y op.aliados: criaturas en el campo de cada bando (huecos vacíos = null). def es el objetivo elegido.
@@ -224,7 +248,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     if (!def && a.categoria !== 'estado') return null; // ya no queda a quién pegar: no gasta carga
     // Estados que pueden dejar sin turno
     const libre = [];
-    for (const s of estados.activos(atq)) { const k = estados.def(s).skip_chance; if (a.dano?.thaws?.includes(s) && puede(atq, id)) { delete atq.estados[s]; libre.push({ c: atq, tipo: 'limpia', estado: s }); continue; } if (estados.def(s).cure_chance && rnd() < estados.def(s).cure_chance) { delete atq.estados[s]; libre.push({ c: atq, tipo: 'limpia', estado: s }); continue; } if (k && rnd() < k) return { quien: atq.id, c: atq, ataque: pedido, pierde: s, golpes: [], efectos: libre }; }
+    for (const s of estados.activos(atq)) { const F = atq.estados[s].fuerte, k = F?.skip ?? estados.def(s).skip_chance; if (a.dano?.thaws?.includes(s) && puede(atq, id)) { delete atq.estados[s]; libre.push({ c: atq, tipo: 'limpia', estado: s }); continue; } if (estados.def(s).cure_chance && rnd() < estados.def(s).cure_chance * (F?.cure ?? 1)) { delete atq.estados[s]; libre.push({ c: atq, tipo: 'limpia', estado: s }); continue; } if (k && rnd() < k) return { quien: atq.id, c: atq, ataque: pedido, pierde: s, golpes: [], efectos: libre }; }
     for (const s of estados.activos(atq)) { const y = estados.def(s).self_hit; if (y && !truco(atq, 'inmortal') && rnd() < (y.chance ?? 1)) { const d = Math.max(1, Math.round((y.power ?? 8) * (atq.atk * etapa(atq, 'atk')) / (atq.def * etapa(atq, 'def')) / (atq.jefe ? 2 : 1))), v = Math.min(atq.vida - 1, d); atq.vida -= v; return { quien: atq.id, c: atq, ataque: pedido, pierde: s, golpes: [], efectos: [...libre, { c: atq, tipo: 'retroceso', valor: v }] }; } }
     if (a.pp && !truco(atq, 'pp')) atq.pp[id] = (atq.pp[id] ?? a.pp) - 1;
     if (!PP) atq.carga = a.coste === 'todo' ? valor(atq, a.conserva ?? 0) : carga - a.coste;
@@ -244,15 +268,16 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     else if (a.danos.length || a.fases.hit.length) {
       for (const q of blancos) ev.golpes.push(golpear(atq, q, id, campo, { ...op, ev, aliados, carga: potCarga, area: blancos.length > 1 ? C.multArea : 1 }));
       x.hecho = ev.golpes.reduce((q, g) => q + g.dano, 0); x.acierta = ev.golpes.some(g => !g.fallo && !g.inmune);
+      const otros = blancos.length === 1 ? salpica(atq, blancos[0], ev.golpes[0], id, campo, { rivales, ev, carga: potCarga }) : [], robado = x.hecho + otros.reduce((q, g) => q + g.dano, 0); ev.golpes.push(...otros);
       if (a.dano?.crash && ev.golpes.length && !x.acierta) resta(atq, a.dano.crash, ev);
       const caen = ev.golpes.filter(g => g.c.vida <= 0).length, porCaida = caen ? caen * hab.suma(atq, 'on_ko', 'charge') : 0, gana = PP ? 0 : Math.min(C.cargaMax - atq.carga, porCaida);
       if (PP && porCaida && atq.vida > 0) { const n = daPP(atq, porCaida); if (n) ev.efectos.push({ c: atq, tipo: 'pp', valor: n }); }
       if (gana > 0 && atq.vida > 0) { atq.carga += gana; ev.efectos.push({ c: atq, tipo: 'carga', valor: gana }); }
       if (caen) reacciona(atq, 'on_ko', { campo }, ev, ['charge']);
-      if (x.hecho > 0 && atq.vida > 0) { const v = hab.suma(atq, 'drain', 'fraction', { target: def, campo }), k = hab.suma(atq, 'hp_cost', 'fraction', { target: def, campo }); if (v) { const n = Math.min(atq.vidaMax - atq.vida, Math.round(v * x.hecho / (atq.jefe ? 2 : 1))); if (n > 0) { atq.vida += n; ev.efectos.push({ c: atq, tipo: 'cura', valor: n }); } } if (k) resta(atq, k, ev); }
+      if (x.hecho > 0 && atq.vida > 0) { const v = hab.suma(atq, 'drain', 'fraction', { target: def, campo }), k = hab.suma(atq, 'hp_cost', 'fraction', { target: def, campo }); if (v) { const n = Math.min(atq.vidaMax - atq.vida, Math.round(v * robado / (atq.jefe ? 2 : 1))); if (n > 0) { atq.vida += n; ev.efectos.push({ c: atq, tipo: 'cura', valor: n }); } } if (k) resta(atq, k, ev); }
     }
     aplicaFase(a, 'after', x);
-    atq.ultimo = id; ev.efectos.push(...sale());
+    atq.ultimo = id; ev.efectos.push(...sale()); clases.tras([rivales, aliados], ev);
     return ev;
   }
   // ¿Hay en el campo algún efecto de los que dejan la pantalla a oscuras?
@@ -264,11 +289,11 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     .sort((m, n) => n.p - m.p || n.v - m.v || n.e - m.e).map(o => o.x);
   // Cierre de ronda. A y B: huecos de cada bando. Devuelve [{tipo: 'aplazado' | 'estado' | 'regenera' | 'finMuro' | 'finCampo', c, estado?, dano?, golpes?}].
   function finRonda(A, B, campo) {
-    const evs = [], vivas = L => L.filter(c => c && c.vida > 0);
+    const evs = [], extra = [], vivas = L => L.filter(c => c && c.vida > 0);
     for (const [L, R] of [[A, B], [B, A]]) for (const c of vivas(L)) if (c.espera > 0 && --c.espera === 0) {
       const t = vivas(R);
       const id = c.retardado, blancos = D.ataques[id].alcance === 'area' ? t : [t.reduce((m, x) => x.vida < m.vida ? x : m, t[0])];
-      if (t.length) evs.push({ tipo: 'aplazado', ataque: id, c, golpes: blancos.map(x => golpear(c, x, id, campo, { area: blancos.length > 1 ? C.multArea : 1 })) });
+      if (t.length) evs.push({ tipo: 'aplazado', ataque: id, c, golpes: blancos.flatMap(x => { const ev = { efectos: [] }, g = golpear(c, x, id, campo, { ev, area: blancos.length > 1 ? C.multArea : 1 }), S = blancos.length > 1 ? [] : salpica(c, x, g, id, campo, { rivales: t, ev }); clases.contagia([L, R], ev); for (const q of ev.efectos) extra.push({ ...q, tipo: 'pasiva', que: q.tipo }); return [g, ...S]; }) }, ...extra.splice(0));
     }
     for (const c of vivas([...A, ...B])) {
       for (const s of D.ordenEstados) if (estados.tiene(c, s) && estados.def(s).tick && !truco(c, 'inmortal')) { const base = estados.tic(c, s), d = rasgo?.residual?.(c, c.estados[s].marcaRasgo, base) ?? base, de = c.estados[s].de; c.vida = Math.max(0, c.vida - d); c.estados[s].paso++; evs.push({ tipo: 'estado', estado: s, c, dano: d }); if (de && de.vida > 0) { const v = Math.min(de.vidaMax - de.vida, d); if (v > 0) { de.vida += v; evs.push({ tipo: 'regenera', c: de, dano: v }); } } }
@@ -284,6 +309,8 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
       if (c.muroRondas > 0 && --c.muroRondas === 0) { c.muro = 0; evs.push({ tipo: 'finMuro', c }); }
       if (!PP) c.carga = Math.min(C.cargaMax, c.carga + C.cargaPorRonda);
     }
+    { const ev = { efectos: [] }; clases.contagia([A, B], ev); for (const q of ev.efectos) evs.push({ ...q, tipo: 'pasiva', que: q.tipo }); }
+    for (const e of [...evs]) { const v = e.tipo === 'regenera' ? e.dano : e.que === 'cura' ? e.valor : 0, r = v && clases.reparte(A.includes(e.c) ? A : B, e.c, v); if (r) evs.push({ tipo: 'regenera', c: r.c, dano: r.valor }); }
     for (const k of Object.keys(campo)) if (campo[k] > 0 && --campo[k] === 0) evs.push({ tipo: 'finCampo', campo: k });
     return evs;
   }
@@ -330,7 +357,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   const orden = (b, acciones) => {
     for (const c of b.lados.flat()) if (c) c.eleccion = null;
     const L = acciones.map(x => ({ c: b.lados[x.lado][x.hueco], ataque: x.ataque, x })).filter(o => o.c && o.c.vida > 0);
-    for (const o of L) elige(o.c, o.ataque);
+    for (const o of L) elige(o.c, o.ataque); b.abierta = false; // nadie ha atacado aún
     return ordenar(L, b.campo).map(o => o.x);
   };
   // Trampas puestas en cada lado: dañan a quien sale a combatir ahí. { nombre: { fraction, type } }
@@ -339,7 +366,8 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   const actuarEn = (b, { lado, hueco, ataque, objetivo }) => {
     const c = b.lados[lado][hueco], otro = b.lados[1 - lado];
     if (!c) return null;
-    const ev = conBanca(b, () => actuar(c, otro[objetivo], ataque, b.campo, { rivales: otro, aliados: b.lados[lado], trampas: [trampasDe(b, lado), trampasDe(b, 1 - lado)] }));
+    const ataca = !!D.ataques[ataque].danos.length; c.abre = ataca && !b.abierta;
+    const ev = conBanca(b, () => actuar(c, otro[objetivo], ataque, b.campo, { rivales: otro, aliados: b.lados[lado], trampas: [trampasDe(b, lado), trampasDe(b, 1 - lado)] })); c.abre = false; if (ev && ataca && !ev.pierde) b.abierta = true;
     if (!ev) return ev;
     const { c: _, quien, ...r } = ev;
     return { ...r, lado, hueco, golpes: ev.golpes.map(g => plano(b, g)), efectos: ev.efectos.map(g => plano(b, g)), ...huecos(b, ev.relevos) };
@@ -347,7 +375,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // ¿La sujeta algo? Un estado con no_switch, salvo que lleve algo para soltarse
   const sujeta = c => estados.activos(c).some(s => estados.def(s).no_switch) && !hab.tiene(c, 'free_switch');
   // Un golpe aplazado da un evento por criatura alcanzada, con {de: {lado, hueco}}.
-  const cerrar = b => finRonda(b.lados[0], b.lados[1], b.campo).flatMap(e => e.golpes
+  const cerrar = b => (clases.finRonda(b), finRonda(b.lados[0], b.lados[1], b.campo)).flatMap(e => e.golpes
     ? e.golpes.map(g => ({ tipo: e.tipo, ataque: e.ataque, de: sitio(b, e.c), ...plano(b, g) }))
     : [e.c ? plano(b, e) : e]);
   // Daño sin azar por hueco, para los botones. No cambia nada. Un movimiento que copia se prevé con el último del objetivo.
@@ -360,8 +388,10 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     if (a.categoria === 'estado' || a.contraataca || !a.dano) return [];
     const blancos = a.alcance === 'area' ? otro.filter(viva) : [def], tipo = tipoDe(c, a), media = h => Array.isArray(h) ? (h[0] + h[1]) / 2 : h ?? 1;
     const quien = a.repite ? { ...c, racha: c.ultimo === id ? c.racha + 1 : 0 } : c;
-    return blancos.map(x => ({ ...sitio(b, x), dano: truco(c, 'dano') ? x.vida : Math.round(media(a.dano.hits) * dano(quien, x, id, b.campo, { ...op, azar: false, critico: !!a.dano.always_crit, area: blancos.length > 1 ? C.multArea : 1 })), mult: !a.dano.ignores_ability && !a.dano.ignores_immunity && hab.inmuneTipo(x, tipo, { target: c, campo: b.campo }) ? 0 : eficaciaDe(a, a.dano, tipo, x) }));
+    return blancos.map(x => ({ ...sitio(b, x), dano: truco(c, 'dano') ? x.vida : Math.round(media(a.dano.hits) * dano(quien, x, id, b.campo, { ...op, azar: false, critico: !!a.dano.always_crit, area: blancos.length > 1 ? C.multArea : 1 })), mult: !a.dano.ignores_ability && !a.dano.ignores_immunity && hab.inmuneTipo(x, tipo, { target: c, campo: b.campo }) ? 0 : eficaciaDe(c, a.dano, tipo, x) }));
   };
-  return { batalla, recarga, devuelve, llegada: (b, c) => { const { lado } = sitio(b, c), ev = conBanca(b, () => llegada(c, lado === undefined ? [] : b.lados[1 - lado], b.campo)); pisa(b, c, ev); return { ...ev, efectos: ev.efectos.map(g => plano(b, g)), ...huecos(b, ev.relevos) }; }, intenciones, orden, actuar: actuarEn, finRonda: cerrar, prever, ordenar, decidir, sujeta, mult, tirarGenes, factorGenes, crear, entrar, cambiarForma, coste, puede, descansa, daPP, ppQuedan, legales, campo: estados.campo, dano, ronda, intencion, probCaptura, provoca, aOscuras,
+  // Una cura de fuera del motor (un objeto): lo que le llega a la pareja de c, { lado, hueco, valor }, o null
+  const comparteCura = (b, c, v) => { const { lado } = sitio(b, c), r = lado === undefined ? null : clases.reparte(b.lados[lado], c, v); return r && plano(b, r); };
+  return { comparteCura, batalla, recarga, devuelve, llegada: (b, c) => { const { lado } = sitio(b, c), ev = conBanca(b, () => llegada(c, lado === undefined ? [] : b.lados[1 - lado], b.campo)); pisa(b, c, ev); clases.arranca(b, lado, c, ev); clases.tras(b.lados, ev); return { ...ev, efectos: ev.efectos.map(g => plano(b, g)), ...huecos(b, ev.relevos) }; }, intenciones, orden, actuar: actuarEn, finRonda: cerrar, prever, ordenar, decidir, sujeta, mult, tirarGenes, factorGenes, crear, entrar, cambiarForma, coste, puede, descansa, daPP, ppQuedan, legales, campo: estados.campo, dano, ronda, intencion, probCaptura, provoca, aOscuras,
     basico, valor, estados, pasivas: hab, nucleo: { actuar, finRonda, llegada } };
 }

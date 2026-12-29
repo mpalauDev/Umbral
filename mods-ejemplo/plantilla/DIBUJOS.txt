@@ -1,0 +1,379 @@
+DIBUJOS: con qué nombre se guarda cada uno
+
+Pon el archivo en la carpeta que dice y con ese nombre. Los que no pongas se quedan como en el juego.
+
+CRIATURAS, en sprites/
+  <número>.gif, sin ceros delante: 1.gif, 25.gif, 150.gif. Mirando a la izquierda y con el fondo transparente.
+
+PERSONAS, en entrenadores/
+  PNG de 256 x 64: cuatro dibujos de 64 x 64 en fila.
+  ascuas.png  Vera, Espadachina de ascuas
+  escarcha.png  Nival, Mago del hielo
+  bobina.png  Lía, Ingeniera de tormentas
+  peste.png  Doctor Vaho, Médico de la niebla
+  asta.png  Bronce, Guardia del umbral
+  seta.png  Mora, Bruja del micelio
+  velo.png  Yun, Ninja del velo
+  veta.png  Pico, Minero de ámbar
+  corsaria.png  Salma, Corsaria del pozo
+  bufon.png  Pirueta, Bufón de la corte
+  orbita.png  Elio, Astrónomo errante
+  lobo.png  Fen, Rastreador del norte
+  marea.png  Nereo, Pescador del abismo
+  ronin.png  Akane, Samurái del alba
+  alba.png  Áurea, Custodia del sol
+  cuervo.png  Corva, Bruja de los cuervos
+  profesor.png  Profesor Quejigo, Profesor de Pueblo Candil
+  lider_1.png  Berrocal, Maestra cantera
+  lider_2.png  Mareta, Farera de la playa
+  lider_3.png  Tía Bujía, Electricista del valle
+  lider_4.png  Fray Hinojo, Hortelano del claustro
+  lider_5.png  Ponzo, Catador de venenos
+  lider_6.png  Duermevela, Sonámbula
+  lider_7.png  Maese Yesca, Forjador de bolas
+  lider_8.png  Don Barbecho, Dueño de las tierras
+  vecino_pescador.png  Abuelo Sedal, Pescador sin caña
+  vecino_topera.png  Galería, Topera
+  vecino_pajarera.png  Pluma, Pajarera
+  vecino_cuidadora.png  Doña Nana, Cuidadora de huevos
+  vecino_mercader.png  Regaliz, Mercader ambulante
+  vecino_cerrajera.png  Ganzúa, Cerrajera
+  vecino_cocinero.png  Puchero, Cocinero de camino
+  vecino_guardabosques.png  Jara, Guardabosques
+  vecino_bolero.png  Canica, Aprendiz de bolero
+  vecino_retratista.png  Clara Oscura, Retratista de criaturas
+  vecino_confitero.png  Melindre, Confitero
+  vecino_tahur.png  Dado Cargado, Jugador con deudas
+  vecino_caminante.png  Legua, Caminante
+  vecino_alfarera.png  Terracota, Alfarera
+  vecino_maestro.png  Maestro Calma, Entrenador retirado
+  vecino_mensajera.png  Posta, Mensajera
+  vecino_astrologa.png  Perseida, Astróloga
+  vecino_nino.png  Pipo, Se ha perdido, pero no lo admite
+  vecino_capitana.png  Capitana Brasa, Jefa de rescates
+
+OBJETOS Y BOLAS, en iconos/
+  PNG o GIF de unos 24 x 24.
+  unguento.png  Ungüento de musgo
+  balsamo.png  Bálsamo de resina
+  savia.png  Savia espesa
+  rocio.png  Rocío entero
+  nectar.png  Néctar de luz
+  caldo.png  Caldo del camino
+  olla_comun.png  Olla común
+  alba_entera.png  Alba entera
+  plano_planta.png  Plano de la planta
+  mecha.png  Mecha de vuelta
+  llama.png  Llama de vuelta
+  gran_llama.png  Gran llama
+  hoja_amarga.png  Hoja amarga
+  pano_frio.png  Paño frío
+  infusion.png  Infusión clara
+  chispa.png  Chispa embotellada
+  ascua_brio.png  Ascua de brío
+  fruto.png  Fruto de brasa
+  piedra_genio.png  Piedra de genio
+  piedra_evolucion.png  Piedra de muda
+  bola_calor.png  Bola de calor
+  sales_vivas.png  Sales vivas
+  friegas.png  Friegas de monte
+  broche_certero.png  Broche certero
+  nudo_tenaz.png  Nudo tenaz
+  amuleto_terco.png  Amuleto terco
+  brasa_voraz.png  Brasa voraz
+  guante_obstinado.png  Guante obstinado
+  prisma_obstinado.png  Prisma obstinado
+  bota_obstinada.png  Bota obstinada
+  musgo_tibio.png  Musgo tibio
+  cieno_dulce.png  Cieno dulce
+  chaleco_denso.png  Chaleco denso
+  cascara_de_cria.png  Cáscara de cría
+  placa_de_puas.png  Placa de púas
+  frasco_turbio.png  Frasco turbio
+  carbon_al_rojo.png  Carbón al rojo
+  carta_de_desquite.png  Carta de desquite
+  pluma_serena.png  Pluma serena
+  chispa_guardada.png  Chispa guardada
+  una_presta.png  Uña presta
+  colmillo_helador.png  Colmillo helador
+  caracola_roja.png  Caracola roja
+  lente_fina.png  Lente fina
+  cinta_de_cuero.png  Muñequera de cuero
+  monoculo.png  Monóculo
+  pendulo.png  Péndulo
+  polvo_de_luz.png  Polvo de luz
+  lupa_vieja.png  Lupa vieja
+  bola_de_plomo.png  Bola de plomo
+  arcilla_clara.png  Arcilla clara
+  piedra_del_tiempo.png  Piedra del tiempo
+  dado_trucado.png  Dado trucado
+  capa_opaca.png  Capa opaca
+  sello_limpio.png  Sello limpio
+  globo_de_feria.png  Globo de feria
+  fruta_gorda.png  Fruta gorda
+  fruta_clara.png  Fruta clara
+  fruta_brava.png  Fruta brava
+  fruta_dura.png  Fruta dura
+  fruta_lucida.png  Fruta lúcida
+  fruta_templada.png  Fruta templada
+  fruta_ligera.png  Fruta ligera
+  suela_gruesa.png  Suelas de tronco
+  savia_despierta.png  Savia despierta
+  antiparras.png  Antiparras de viaje
+  hoja_lucida.png  Hoja lúcida
+  muda_resbaladiza.png  Muda resbaladiza
+  canica_de_chispas.png  Canica de chispas
+  banderin_rojo.png  Banderín rojo
+  cuerda_de_huida.png  Cuerda de huida
+  petate_ligero.png  Petate ligero
+  fruta_chica.png  Fruta chica
+  fruta_antidoto.png  Fruta lavada
+  fruta_suelta.png  Fruta suelta
+  fruta_fresca.png  Fruta fresca
+  fruta_madrugadora.png  Fruta madrugadora
+  fruta_picante.png  Fruta picante
+  fruta_serena.png  Fruta serena
+  talla_normal.png  Talla: normal
+  talla_lucha.png  Talla: lucha
+  talla_volador.png  Talla: volador
+  talla_veneno.png  Talla: veneno
+  talla_tierra.png  Talla: tierra
+  talla_roca.png  Talla: roca
+  talla_bicho.png  Talla: bicho
+  talla_fantasma.png  Talla: fantasma
+  talla_acero.png  Talla: acero
+  talla_fuego.png  Talla: fuego
+  talla_agua.png  Talla: agua
+  talla_planta.png  Talla: planta
+  talla_electrico.png  Talla: eléctrico
+  talla_psiquico.png  Talla: psíquico
+  talla_hielo.png  Talla: hielo
+  talla_dragon.png  Talla: dragón
+  talla_siniestro.png  Talla: siniestro
+  talla_hada.png  Talla: hada
+  baya_normal.png  Baya contra normal
+  baya_lucha.png  Baya contra lucha
+  baya_volador.png  Baya contra volador
+  baya_veneno.png  Baya contra veneno
+  baya_tierra.png  Baya contra tierra
+  baya_roca.png  Baya contra roca
+  baya_bicho.png  Baya contra bicho
+  baya_fantasma.png  Baya contra fantasma
+  baya_acero.png  Baya contra acero
+  baya_fuego.png  Baya contra fuego
+  baya_agua.png  Baya contra agua
+  baya_planta.png  Baya contra planta
+  baya_electrico.png  Baya contra eléctrico
+  baya_psiquico.png  Baya contra psíquico
+  baya_hielo.png  Baya contra hielo
+  baya_dragon.png  Baya contra dragón
+  baya_siniestro.png  Baya contra siniestro
+  baya_hada.png  Baya contra hada
+  bola_1.png  Bola de barro
+  bola_2.png  Bola de cobre
+  bola_3.png  Bola de plata
+  bola_4.png  Bola del alba
+
+MEDALLAS, en iconos/
+  lider_1.png  Medalla Berrocal
+  lider_2.png  Medalla Pleamar
+  lider_3.png  Medalla Filamento
+  lider_4.png  Medalla Hinojo
+  lider_5.png  Medalla Ponzoña
+  lider_6.png  Medalla Duermevela
+  lider_7.png  Medalla Yesca
+  lider_8.png  Medalla Barbecho
+
+LO DEMÁS, en iconos/
+  Con ese nombre, el dibujo sale solo en ese sitio. Para cambiar un dibujo suelto de la pantalla, como el de la ceniza: ui_ceniza.png, ui_llave.png, ui_hoguera.png.
+  partida_b_llave.png  Llave
+  partida_b_bolas.png  Dos bolas
+  partida_b_ceniza.png  Puñado de ceniza
+  partida_b_cura.png  Trago largo
+  partida_hierba.png  Hierba alta
+  partida_seca.png  Hierba seca
+  partida_umbria.png  Hierba umbría
+  partida_charca.png  Charca
+  partida_pesca.png  Punto de pesca
+  dones_rompemuros.png  Mazo rompemuros
+  dones_zancada.png  Botas de zancada
+  dones_vista_de_cueva.png  Catalejo de cueva
+  dones_quemazarzas.png  Yesquero quemazarzas
+  dones_manojo.png  Manojo de llaves
+  dones_voz_de_luz.png  Campanilla de luz
+  dones_buen_fuego.png  Fuelle de hoguera
+  dones_cosecha.png  Cedazo de ceniza
+  dones_tabla.png  Tabla de agua
+  dones_gancho.png  Gancho
+  dones_cana.png  Caña de pescar
+  dones_trepar.png  Guantes de trepar
+  dones_remontar.png  Botas de cascada
+  dones_bucear.png  Escafandra
+  dones_brazalete_cenit.png  Brazalete del cénit
+  dones_cinto_coloso.png  Cinto del coloso
+  dones_pulsera_fulgor.png  Pulsera de fulgor
+  entrenador_agilidad.png  Agilidad
+  entrenador_elemental.png  Elemental
+  entrenador_bufos.png  Bufos
+  entrenador_area.png  Daño en área
+  entrenador_chupavidas.png  Chupavidas
+  entrenador_precision.png  Precisión
+  entrenador_clima.png  Clima
+  talentos_brasa.png  Brasa
+  talentos_coraza.png  Coraza
+  talentos_senda.png  Senda
+  talentos_colmillo.png  Colmillo
+  talentos_instinto.png  Instinto
+  talentos_primer_golpe.png  Primer golpe
+  talentos_escuela.png  Mano propia
+  talentos_remate.png  Remate
+  talentos_sangre_fria.png  Sangre fría
+  talentos_embalado.png  Carrerilla
+  talentos_punto_debil.png  Punto débil
+  talentos_ascuas.png  Ascuas
+  talentos_pulso_fino.png  Pulso fino
+  talentos_sed.png  Sed
+  talentos_insistencia.png  Insistencia
+  talentos_ensanamiento.png  Ensañamiento
+  talentos_estampida.png  Estampida
+  talentos_duelista.png  Duelista
+  talentos_rugido.png  Rugido
+  talentos_ultimo_recurso.png  Acorraladas
+  talentos_rafaga.png  Ráfaga
+  talentos_arranque.png  Arranque
+  talentos_cristal.png  Filo de cristal
+  talentos_letal.png  Golpe letal
+  talentos_imparable.png  Imparables
+  talentos_corazon.png  Corazón
+  talentos_segundo_aire.png  Segundo aire
+  talentos_pellejo.png  Pellejo
+  talentos_temple.png  Temple
+  talentos_manos_firmes.png  Manos firmes
+  talentos_savia.png  Savia
+  talentos_recibimiento.png  Guardia alta
+  talentos_aplomo.png  Aplomo
+  talentos_esquiva.png  Paso de sombra
+  talentos_entereza.png  Entereza
+  talentos_relevo_manta.png  Mantas
+  talentos_trago.png  Trago de reserva
+  talentos_espinas.png  Espinas
+  talentos_sangre_espesa.png  Sangre espesa
+  talentos_lumbre.png  Buena lumbre
+  talentos_aferrarse.png  Aferrarse
+  talentos_ultima_linea.png  Última línea
+  talentos_llama_terca.png  Llama terca
+  talentos_sin_miedo.png  Sin miedo
+  talentos_costra.png  Costra
+  talentos_fenix.png  Ave de ceniza
+  talentos_muralla.png  Muralla
+  talentos_raices.png  Raíces hondas
+  talentos_veterania.png  Veteranía
+  talentos_recolecta.png  Recolecta
+  talentos_buena_mano.png  Buena mano
+  talentos_zancada.png  Zancada
+  talentos_regateo.png  Regateo
+  talentos_bolsa_salida.png  Bolsa de salida
+  talentos_farol_extra.png  Cinto de bolas
+  talentos_pies_ligeros.png  Pies ligeros
+  talentos_mapa.png  Buen mapa
+  talentos_buen_cliente.png  Buen cliente
+  talentos_llave_inicial.png  Llave de repuesto
+  talentos_bola_vuelve.png  Bola de ida y vuelta
+  talentos_pies_de_gato.png  Pies de gato
+  talentos_bajada_2.png  Montacargas a las Grutas
+  talentos_vitrina.png  Vitrina
+  talentos_volver_a_elegir.png  Volver a elegir
+  talentos_rastro.png  Rastreadora
+  talentos_bienvenida.png  Bienvenida
+  talentos_bajada_3.png  Montacargas a la Ciudadela
+  talentos_reliquia_inicial.png  Reliquia de salida
+  talentos_mecha_inicial.png  Mecha de salida
+  talentos_golosinas.png  Golosinas
+  talentos_crianza.png  Crianza
+  talentos_heredera.png  Heredera
+  talentos_mano_maestra.png  Mano maestra
+  talentos_trotamundos.png  Trotamundos
+  mejoras_ascua_viva.png  Ascua viva
+  mejoras_carbon_negro.png  Carbón negro
+  mejoras_noche_cerrada.png  Noche cerrada
+  mejoras_lente_rajada.png  Lente rajada
+  mejoras_argamasa.png  Argamasa
+  mejoras_grieta_antigua.png  Grieta antigua
+  mejoras_mecha_corta.png  Mecha corta
+  mejoras_reloj_de_arena.png  Reloj de arena
+  mejoras_pulso_firme.png  Pulso firme
+  mejoras_farol_de_repuesto.png  Zurrón de bolas
+  mejoras_vendas_de_musgo.png  Vendas de musgo
+  mejoras_relevo.png  Relevo
+  mejoras_llavero_viejo.png  Llavero viejo
+  mejoras_saco_hondo.png  Saco hondo
+  mejoras_moneda_de_canto.png  Moneda de canto
+  mejoras_pan_de_ceniza.png  Pan de ceniza
+  mejoras_vela_de_vigilia.png  Vela de vigilia
+  mejoras_cuarta_mecha.png  Cuarta mecha
+  mejoras_brujula_rota.png  Brújula rota
+  mejoras_manta_de_viaje.png  Manta de viaje
+  mejoras_diente_de_cofre.png  Diente de cofre
+  mejoras_campana_de_rescate.png  Campana de rescate
+  poderes_fogonazo.png  Fogonazo
+  poderes_corazon_de_brasa.png  Corazón de brasa
+  poderes_vispera.png  Víspera
+  poderes_calor_de_hogar.png  Calor de hogar
+  poderes_paso_a_paso.png  Paso a paso
+  poderes_rescoldo.png  Rescoldo
+  poderes_llama_de_paso.png  Llama de paso
+  poderes_pies_ligeros.png  Pies ligeros
+  poderes_oido_fino.png  Oído fino
+  poderes_urraca.png  Urraca
+  poderes_dedos_finos.png  Dedos finos
+  poderes_red_de_luz.png  Red de luz
+  claves_cenit.png  Cénit
+  claves_fulgor.png  Fulgor
+  claves_coloso.png  Coloso
+  bazar_discos.png  Discos
+  bazar_piedras.png  Piedras de cénit
+  bazar_cristales.png  Cristales
+  encuentros_tahur.png  El tahúr de las cenizas
+  encuentros_huevo.png  El huevo tibio
+  encuentros_viajera.png  La viajera
+  encuentros_pozo.png  El pozo sin reflejo
+  encuentros_estatua.png  La estatua hambrienta
+  encuentros_campana.png  La campana rajada
+  encuentros_maestra.png  La maestra jubilada
+  encuentros_cerero.png  El cerero
+  encuentros_puerta.png  La puerta con tres ojos
+  encuentros_cuidadora.png  La guardería de abajo
+  marcas_feroz.png  Feroz
+  marcas_enorme.png  Enorme
+  marcas_blindada.png  Blindada
+  marcas_fugaz.png  Fugaz
+  marcas_encendida.png  Encendida
+  marcas_ancestral.png  Ancestral
+  riesgos_luna_marcada.png  Luna marcada
+  riesgos_marea_de_ceniza.png  Marea de ceniza
+  riesgos_estampida.png  Estampida
+  riesgos_noche_cerrada.png  Noche larga
+  riesgos_brasas_frias.png  Brasas frías
+  riesgos_jefe_despierto.png  Jefe despierto
+  riesgos_cerrajero.png  El cerrajero
+  riesgos_piel_fina.png  Piel fina
+  linaje_codo_con_codo.png  Codo con codo
+  linaje_golpe_de_gracia.png  Golpe de gracia
+  linaje_cambio_de_piel.png  Cambio de piel
+  linaje_edad_adulta.png  Edad adulta
+  linaje_donde_mas_duele.png  Donde más duele
+  linaje_buen_pulso.png  Buen pulso
+  linaje_ni_un_rasguno.png  Ni un rasguño
+  linaje_buena_escuela.png  Buena escuela
+  linaje_rompemedallas.png  Rompemedallas
+  linaje_hasta_el_final.png  Hasta el final
+  cofres_tesoro_coraza.png  Coraza de ónice
+  cofres_tesoro_filo.png  Filo solar
+  cofres_tesoro_pacto.png  Pacto de acero
+  cofres_tesoro_maestro.png  Diario del maestro
+  cofres_tesoro_brote.png  Brote vital
+  cofres_tesoro_rescate.png  Último aliento
+  cofres_tesoro_bolsa.png  Bolsa de ceniza
+  cofres_tesoro_luces.png  Bolas gemelas
+  cofres_tesoro_frutos.png  Cosecha de brasa
+  cofres_tesoro_suerte.png  Dado de cristal

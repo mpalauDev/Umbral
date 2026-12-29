@@ -1,4 +1,4 @@
-// Discos de movimiento: coleccionables que se compran caros en las tiendas y se quedan para siempre. Cada uno enseña su movimiento las veces que quieras, en cualquier partida.
+// Discos de movimiento: coleccionables que se compran en el Bazar del Refugio (bazar.js) y se quedan para siempre. Cada uno enseña su movimiento las veces que quieras, en cualquier partida.
 // Arriba, las reglas, sin gráficos; abajo, los métodos de Game (se añaden a su prototipo en game.js). Los números están en discos.json. Los tuyos, en meta.discos: ids de movimiento.
 import { TC } from '../interfaz/icons.js';
 import { snd } from '../audio/audio.js';
@@ -42,6 +42,8 @@ export const Discos = {
     if (await this.ui.disco(d, n.filter(q => this.misDiscos.includes(q.id)).length, n.length, this.team.some(c => !noAprende(this.D, c, d))) === 'ya') { const c = await this.ui.elige('¿Quién lo aprende?', this.team.filter(c => !noAprende(this.D, c, d))); if (c) await this.pasaDisco(d, c); }
     return true;
   },
+  // Los tuyos que puede aprender una especie, para sus movimientos de serie (criaturas/progreso.js)
+  discosDe(id) { return this.misDiscos.length ? this.discos().filter(d => this.misDiscos.includes(d.id) && compatible(this.D, id, d)).map(d => ({ ataque: d.id, nivel: d.clase.nivel })) : []; },
   // Enseña el movimiento. Con los huecos llenos pregunta cuál olvida; el disco no se gasta
   async pasaDisco(d, c) {
     const cola = []; this.ensena(c, [d.id], cola); await this.preguntaYEvoluciona(cola, []); this.ui.hud(); if (!c.ataques.includes(d.id)) return false;

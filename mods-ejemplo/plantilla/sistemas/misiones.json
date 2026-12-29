@@ -1,0 +1,190 @@
+{
+ "nota": "Misiones secundarias. prob: probabilidad de encontrar a un vecino en cada planta; otro: la de encontrar a un segundo. Cada misión: vecino (de 'gente'), escena (cómo lo encuentras: ver ESCENAS en roguelike/vecinos.js), peso (1 si falta), plazo ('partida' si se pierde al acabar la partida; sin él dura lo que haga falta), quedan (plantas que tienen que faltar para que se ofrezca), encuentro (lo primero que te dice), pide (el encargo), pasos (uno detrás de otro) y premio. Cada paso: que (el suceso que cuenta: captura, derrota, combate, cofre, vasija, paso, hoguera, planta, evoluciona, ceniza, sala, trato o duelo), si (lo que tiene que cumplir ese suceso; una lista vale por cualquiera de sus valores), n, distinto (solo cuentan los que no se repiten en ese dato), rompe (un suceso que vuelve a poner la cuenta a cero), texto y cumple (lo que te dice al lograrlo). premio: un desbloqueo permanente. efecto se consulta con favor(efecto); los que empiezan por 'mecha:' o 'entrena:' se suman solos a ese efecto. don: en vez de efecto, entrega la habilidad de dones.json que lleve ese mismo id en 'mision'.",
+ "prob": 0.8,
+ "otro": 0.35,
+ "gente": {
+  "vecino_pescador": {"nombre": "Abuelo Sedal", "oficio": "Pescador sin caña"},
+  "vecino_topera": {"nombre": "Galería", "oficio": "Topera"},
+  "vecino_pajarera": {"nombre": "Pluma", "oficio": "Pajarera"},
+  "vecino_cuidadora": {"nombre": "Doña Nana", "oficio": "Cuidadora de huevos"},
+  "vecino_mercader": {"nombre": "Regaliz", "oficio": "Mercader ambulante"},
+  "vecino_cerrajera": {"nombre": "Ganzúa", "oficio": "Cerrajera"},
+  "vecino_cocinero": {"nombre": "Puchero", "oficio": "Cocinero de camino"},
+  "vecino_guardabosques": {"nombre": "Jara", "oficio": "Guardabosques"},
+  "vecino_bolero": {"nombre": "Canica", "oficio": "Aprendiz de bolero"},
+  "vecino_retratista": {"nombre": "Clara Oscura", "oficio": "Retratista de criaturas"},
+  "vecino_confitero": {"nombre": "Melindre", "oficio": "Confitero"},
+  "vecino_tahur": {"nombre": "Dado Cargado", "oficio": "Jugador con deudas"},
+  "vecino_caminante": {"nombre": "Legua", "oficio": "Caminante"},
+  "vecino_alfarera": {"nombre": "Terracota", "oficio": "Alfarera"},
+  "vecino_maestro": {"nombre": "Maestro Calma", "oficio": "Entrenador retirado"},
+  "vecino_mensajera": {"nombre": "Posta", "oficio": "Mensajera"},
+  "vecino_astrologa": {"nombre": "Perseida", "oficio": "Astróloga"},
+  "vecino_nino": {"nombre": "Pipo", "oficio": "Se ha perdido, pero no lo admite"},
+  "vecino_capitana": {"nombre": "Capitana Brasa", "oficio": "Jefa de rescates"}
+ },
+ "lista": [
+  {
+   "id": "cana", "nombre": "La caña del abuelo", "vecino": "vecino_pescador", "escena": "ataque", "peso": 3, "grande": true,
+   "encuentro": ["¡Fuera, fuera! ¡Que os doy con el sombrero! ... ¿Eh? ¿Se han ido?", "Gracias, criatura. Me han partido la caña en trozos, y se los han repartido como si fuera una tarta."],
+   "pide": ["Esa caña ha sacado peces más grandes que esta sala. Y uno que no pude sacar.", "La Abuela del Río. Cuarenta años llevamos mirándonos, ella desde abajo y yo desde arriba.", "Ayúdame a recuperar la caña y a terminar lo nuestro. Si lo logras, la caña es tuya."],
+   "pasos": [
+    {"que": "combate", "si": {"rival": ["elite", "lider"]}, "n": 2, "texto": "Vence a 2 rivales de élite o líderes: llevan los trozos de la caña", "cumple": ["¡El mango y la puntera! Están mordidos, pero son ellos.", "Falta el carrete. Esa gente guarda lo robado en cofres."]},
+    {"que": "cofre", "n": 3, "texto": "Abre 3 cofres para encontrar el carrete", "cumple": ["¡Ese ruidito! ¡Trrrrr! Es mi carrete.", "La caña está entera. Ahora faltas tú: para entender el agua hay que ir con quien vive en ella."]},
+    {"que": "captura", "si": {"tipo": "agua"}, "n": 2, "texto": "Captura a 2 criaturas de tipo Agua", "cumple": ["Ya miras el agua como hay que mirarla: sin prisa y con un poco de miedo.", "La he visto. Está cerca. Busca mi sombrero en una de las próximas plantas y tráete a tu mejor equipo."]},
+    {"que": "duelo", "n": 1, "texto": "Busca al abuelo Sedal en una de las próximas plantas y vence a la Abuela del Río", "cumple": ["Cuarenta años. Cuarenta años y pesaba justo lo que yo decía.", "Yo ya he pescado lo mío. La caña es tuya. Cuídala y no le cuentes a nadie lo del sombrero."]}
+   ],
+   "premio": {"don": "cana", "nombre": "La caña de pescar", "texto": "Pescas criaturas allí donde haya agua, en todas tus partidas", "icono": "agua"}
+  },
+  {
+   "id": "tunel", "nombre": "Que corra el aire", "vecino": "vecino_topera", "escena": "excava",
+   "encuentro": ["¡Uy! ¿Esto es una sala? Yo iba hacia el norte. O hacia abajo. Depende de cómo se mire."],
+   "pide": ["Mi familia lleva cien años cavando debajo de estas plantas, pero tanta puerta cerrada nos ahoga.", "Abre pasos: muros huecos, rocas, zarzas, sellos. Lo que sea que esté cerrado. Nosotros haremos el resto."],
+   "pasos": [{"que": "paso", "n": 3, "texto": "Abre 3 pasos cerrados o muros huecos", "cumple": ["¡Corre el aire! ¿Lo notas? Los primos ya están cavando.", "Desde ahora tendrás una boca de túnel al llegar a cada planta. Agacha la cabeza."]}],
+   "premio": {"efecto": "tunel", "nombre": "La red de toperas", "texto": "Desde la segunda planta de cada partida, un túnel te lleva de la entrada a la tienda", "icono": "tierra"}
+  },
+  {
+   "id": "vuelo", "nombre": "Cinco pares de alas", "vecino": "vecino_pajarera", "escena": "persigue", "cria": "volador",
+   "encuentro": ["¡Páralo, páralo, páralo! ¡Que se me escapa! ... Uf. Gracias. Es la cuarta vez hoy."],
+   "pide": ["Se me ha roto el silbato y ya no me hace caso nadie que tenga alas.", "Atrapa a cinco voladores. Los suelto, les cuento un secreto y me traen el silbato nuevo. Es un trueque muy antiguo."],
+   "pasos": [{"que": "captura", "si": {"tipo": "volador"}, "n": 5, "texto": "Captura a 5 criaturas de tipo Volador", "cumple": ["¡Cinco! Han vuelto todos con algo en el pico, y uno traía esto.", "Sopla fuerte. Bajará alguien a recogerte."]}],
+   "premio": {"efecto": "vuelo", "valor": 1, "nombre": "Silbato de vuelo", "texto": "Una vez por planta puedes volar desde el mapa a una sala que aún no hayas pisado, menos la del jefe", "icono": "volador"}
+  },
+  {
+   "id": "huevo", "nombre": "Cómo crecen", "vecino": "vecino_cuidadora", "escena": "comida", "plazo": "partida", "quedan": 1,
+   "encuentro": ["Despacio, despacio, que hay para todos. Tú también puedes acercarte, que no muerden. Ese a veces."],
+   "pide": ["Cuido huevos que nadie quiere. Pero no se los doy a cualquiera: quiero ver que contigo crecen bien.", "Enséñame a dos de los tuyos evolucionar en este viaje y te guardaré uno siempre que salgas."],
+   "pasos": [{"que": "evoluciona", "n": 2, "texto": "Haz evolucionar a 2 criaturas", "cumple": ["Mira qué cambio han dado. Se nota cuando alguien los quiere.", "Pásate antes de cada viaje. Tendré un huevo calentito con tu nombre."]}],
+   "premio": {"efecto": "huevo", "valor": 1, "nombre": "Un huevo en la mochila", "texto": "Empiezas cada partida con un huevo, y lo que nace viene marcado", "icono": "huevo"}
+  },
+  {
+   "id": "regateo", "nombre": "Capital inicial", "vecino": "vecino_mercader", "escena": "rescate", "plazo": "partida", "quedan": 1,
+   "encuentro": ["¡Libre! ¡Libre y sin un céntimo! Me han quitado hasta los botones."],
+   "pide": ["Un mercader sin mercancía es solo un señor hablando alto.", "Junta un buen montón de ceniza en este viaje. No es para mí: es para que vean que contigo se hace negocio."],
+   "pasos": [{"que": "ceniza", "n": 200, "texto": "Gana 200 de ceniza en esta partida", "cumple": ["Doscientas. Con eso se monta un imperio. O un puesto de castañas.", "Ya he hablado con todas las tiendas. Contigo, precio de primo."]}],
+   "premio": {"efecto": "regateo", "valor": 15, "nombre": "Precio de primo", "texto": "Todo cuesta un 15% menos en las tiendas", "icono": "ceniza"}
+  },
+  {
+   "id": "cerrajera", "nombre": "Cerraduras con carácter", "vecino": "vecino_cerrajera", "escena": "rescate",
+   "encuentro": ["Encerrada. Yo. En una jaula con un candado de tres al cuarto. No se lo cuentes a nadie."],
+   "pide": ["Tenía las manos atadas, que conste. Con las manos libres no hay hierro que me aguante.", "Abre dos cofres de los que piden llave y fíjate en cómo suenan. Luego te enseño el resto."],
+   "pasos": [{"que": "cofre", "si": {"clase": ["hierro", "dorado"]}, "n": 2, "texto": "Abre 2 cofres de hierro o dorados", "cumple": ["¿Has oído el segundo clic? Ese es el que miente.", "Toma, mi ganzúa de repuesto. Da para un buen susto por planta."]}],
+   "premio": {"efecto": "ganzua", "valor": 1, "nombre": "Ganzúa de repuesto", "texto": "La primera cerradura de cada planta se abre sin gastar llave", "icono": "llave"}
+  },
+  {
+   "id": "fiambrera", "nombre": "Con el estómago lleno", "vecino": "vecino_cocinero", "escena": "cocina", "plazo": "partida", "quedan": 2,
+   "encuentro": ["¡Quieto ahí! Un paso más y pisas el perejil. Pasa por este lado. Huele, huele."],
+   "pide": ["Todo el mundo se para en las hogueras. ¡Las hogueras! Como si el calor alimentara.", "Baja dos plantas seguidas sin usar ninguna hoguera. Si aguantas, te preparo fiambrera para siempre."],
+   "pasos": [{"que": "planta", "n": 2, "rompe": {"que": "hoguera"}, "texto": "Baja 2 plantas seguidas sin usar ninguna hoguera", "cumple": ["Dos plantas a pulso. Eso es tener hambre de verdad.", "Aquí tienes. Se rellena sola. No preguntes con qué."]}],
+   "premio": {"efecto": "fiambrera", "valor": 35, "nombre": "Fiambrera sin fondo", "texto": "Al bajar de planta, tu equipo recupera un 35% de vida", "icono": "hoguera"}
+  },
+  {
+   "id": "socorro", "nombre": "Cinco sin caer", "vecino": "vecino_capitana", "escena": "ataque",
+   "encuentro": ["Eran seis. Cinco, si no cuentas al que lloraba. Los tenía donde quería, pero gracias."],
+   "pide": ["Dirijo los rescates de estas plantas. Bajo a por los que se quedan sin luz.", "Pero solo bajo a por quien cuida de los suyos. Gana cinco combates seguidos sin que caiga nadie y tendrás mi palabra."],
+   "pasos": [{"que": "combate", "si": {"caidas": false}, "n": 5, "rompe": {"que": "combate", "si": {"caidas": true}}, "texto": "Gana 5 combates seguidos sin que caiga ninguna de tus criaturas", "cumple": ["Cinco. Y todos en pie. Así se hace.", "Si un día te quedas sin luz, espera un momento. Ya estaré bajando."]}],
+   "premio": {"efecto": "socorro", "valor": 1, "nombre": "La palabra de la capitana", "texto": "Una vez por partida, si cae todo tu equipo, se levanta con la mitad de la vida", "icono": "luz"}
+  },
+  {
+   "id": "bolero", "nombre": "Control de calidad", "vecino": "vecino_bolero", "escena": "rescate", "plazo": "partida", "quedan": 1,
+   "encuentro": ["¡Querían que les hiciera bolas de captura gratis! ¡Gratis! ¡Con lo que cuesta redondearlas!"],
+   "pide": ["Necesito a alguien que las pruebe en serio. Mi maestro dice que en la mesa funcionan todas.", "Captura a cuatro criaturas en este viaje, con las bolas que quieras, y yo tomo notas."],
+   "pasos": [{"que": "captura", "n": 4, "texto": "Captura a 4 criaturas", "cumple": ["¡Cuatro capturas y ninguna explosión! Bueno, una pequeña.", "Te guardaré las mejores del taller. Las que no salen torcidas."]}],
+   "premio": {"efecto": "bola", "valor": 2, "nombre": "Las que no salen torcidas", "texto": "Empiezas cada partida con dos bolas de captura buenas de más", "icono": "bola"}
+  },
+  {
+   "id": "retratos", "nombre": "Álbum de sala", "vecino": "vecino_retratista", "escena": "retrato",
+   "encuentro": ["No te muevas. Tú no, el otro. Barbilla arriba, cola a la izquierda... ¡Perfecto! ¡Qué porte!"],
+   "pide": ["Preparo un álbum con criaturas de todos los tipos, y siempre me salen las mismas.", "Captura a seis que no se parezcan en nada. Que cada una sea de un tipo distinto."],
+   "pasos": [{"que": "captura", "distinto": "tipo", "n": 6, "texto": "Captura a criaturas de 6 tipos distintos", "cumple": ["¡Qué página doble! La del medio ha salido movida, pero tiene alma.", "Te marco en el mapa mis rincones favoritos. Los tímidos se esconden ahí."]}],
+   "premio": {"efecto": "raras", "valor": 60, "nombre": "Rincones de la retratista", "texto": "Los rastros raros salen un 60% más en la hierba alta", "icono": "ojo"}
+  },
+  {
+   "id": "caramelos", "nombre": "Ladrones de caramelos", "vecino": "vecino_confitero", "escena": "persigue", "plazo": "partida",
+   "encuentro": ["¡Mi bolsa! ¡Tiene mi bolsa! ... Ay, gracias. Quedan tres caramelos. Había doscientos."],
+   "pide": ["Los salvajes de por aquí se han aficionado al azúcar y no me dejan vender ni uno.", "Dales un escarmiento a doce. Con cariño, eh, que luego son mis mejores clientes."],
+   "pasos": [{"que": "derrota", "si": {"salvaje": true}, "n": 12, "texto": "Derrota a 12 criaturas salvajes", "cumple": ["Han venido a pedir perdón en fila india. Uno me ha devuelto un caramelo chupado.", "Te pongo de más en cada bolsa. Invita la casa."]}],
+   "premio": {"efecto": "caramelos", "valor": 2, "nombre": "Invita la casa", "texto": "Cada captura te da 2 caramelos más de su familia", "icono": "caramelo"}
+  },
+  {
+   "id": "tratos", "nombre": "Una deuda de juego", "vecino": "vecino_tahur", "escena": "rescate",
+   "encuentro": ["Te lo puedo explicar. Ellos dicen que hice trampas. Yo digo que gané con entusiasmo."],
+   "pide": ["Les debo un favor a unos cuantos raros de por aquí. Raros de verdad: pozos, estatuas, puertas con ojos.", "Cierra tú dos tratos con ellos y estaremos en paz. Y yo sabré agradecértelo."],
+   "pasos": [{"que": "trato", "n": 2, "texto": "Cierra 2 tratos en salas de encuentro", "cumple": ["¿La puerta? ¿Has hablado con la puerta? Tienes más valor que yo.", "He corrido la voz. Ahora, cuando pactes algo, siempre habrá propina."]}],
+   "premio": {"efecto": "propina", "valor": 1, "nombre": "Propina de la casa", "texto": "Cada trato de un encuentro te da además una bola y 10 de ceniza", "icono": "ceniza"}
+  },
+  {
+   "id": "caminata", "nombre": "Dieciocho puertas", "vecino": "vecino_caminante", "escena": "siesta", "plazo": "partida", "quedan": 1,
+   "encuentro": ["Zzz... ¿Eh? No dormía. Descansaba los ojos. Y las piernas. Y la espalda."],
+   "pide": ["He recorrido todas las salas de aquí abajo. Todas. Bueno, casi. Me fallan las rodillas.", "Pisa dieciocho salas en este viaje y cuéntame qué has visto. A cambio te paso lo que me sobra en la mochila."],
+   "pasos": [{"que": "sala", "n": 18, "texto": "Pisa 18 salas en esta partida", "cumple": ["¿Y la del fondo, con goteras? ¡Ah, qué recuerdos!", "Tengo la mochila llena de cosas por si acaso. Llévate una cada vez que salgas."]}],
+   "premio": {"efecto": "objeto", "valor": 1, "nombre": "Por si acaso", "texto": "Empiezas cada partida con un objeto de tesoro en la mochila", "icono": "cofre"}
+  },
+  {
+   "id": "vasijas", "nombre": "Arte moderno", "vecino": "vecino_alfarera", "escena": "comida",
+   "encuentro": ["Comed, comed, que hoy no hay prisa. Llevo la mañana entera mirando vasijas y odiándolas."],
+   "pide": ["Las hice yo. Todas las de estas plantas. De joven. Son horribles y están por todas partes.", "Rompe treinta. Sin pena. Yo miraré hacia otro lado y sonreiré."],
+   "pasos": [{"que": "vasija", "n": 30, "texto": "Rompe 30 vasijas", "cumple": ["Treinta. He dormido como un bebé.", "Las nuevas las hago mejor, y con algo más dentro. Es nuestro secreto."]}],
+   "premio": {"efecto": "vasijas", "valor": 1, "nombre": "Vasijas con sorpresa", "texto": "Las vasijas con ceniza traen una más", "icono": "ceniza"}
+  },
+  {
+   "id": "calma", "nombre": "Tres lecciones de calma", "vecino": "vecino_maestro", "escena": "entreno", "plazo": "partida",
+   "encuentro": ["Bien. Otra vez. Más despacio. No, tú no: tú sigue mirando, que también se aprende."],
+   "pide": ["La mayoría gana a gritos. Ganar es fácil. Ganar y que nadie acabe en el suelo, eso es entrenar.", "Vence a tres entrenadores sin que caiga ninguna de tus criaturas. No hace falta que sea seguido."],
+   "pasos": [{"que": "combate", "si": {"rival": ["entrenador", "elite", "lider"], "caidas": false}, "n": 3, "texto": "Vence a 3 entrenadores sin que caiga ninguna de tus criaturas", "cumple": ["Has respirado antes de cada golpe. Lo he notado desde aquí.", "Eso no se olvida. Los tuyos tampoco lo olvidarán."]}],
+   "premio": {"efecto": "entrena:experiencia", "valor": 12, "nombre": "Respirar antes del golpe", "texto": "Tu equipo gana un 12% más de experiencia", "icono": "sube"}
+  },
+  {
+   "id": "correo", "nombre": "Correo urgente", "vecino": "vecino_mensajera", "escena": "persigue", "plazo": "partida", "quedan": 1,
+   "encuentro": ["¡Mi reparto! ¡Vuelve aquí con esa carta! ... Gracias. Iba con el sello puesto y todo."],
+   "pide": ["Llego tarde. Llego tardísimo. Esta carta tenía que estar abajo la semana pasada.", "Llévala tú. Pasa una planta entera en menos de ocho minutos. Si te paras a mirar las flores, no vale."],
+   "pasos": [{"que": "planta", "si": {"rapida": true}, "n": 1, "texto": "Pasa una planta entera en menos de 8 minutos", "cumple": ["¡Entregada! Era una felicitación de cumpleaños. De hace dos años. Pero entregada.", "Toma, mis botas viejas. Aún corren solas."]}],
+   "premio": {"efecto": "mecha:velocidad", "valor": 12, "nombre": "Botas de mensajera", "texto": "Caminas un 12% más deprisa, y se suma a todo lo demás", "icono": "cambio"}
+  },
+  {
+   "id": "estrella", "nombre": "La que cayó del cielo", "vecino": "vecino_astrologa", "escena": "siesta",
+   "encuentro": ["Zzz... constelación de... ¡Ah! He soñado contigo. Ibas mejor peinado."],
+   "pide": ["Algunas criaturas nacen con una marca. Dicen que es luz de estrella que se quedó pegada.", "Captura a una marcada y mírala de noche. Verás que tengo razón. O no, y también será bonito."],
+   "pasos": [{"que": "captura", "si": {"marcada": true}, "n": 1, "texto": "Captura a una criatura marcada", "cumple": ["Lo sabía. Brilla cuando cree que no la miras.", "He pedido un deseo por ti. A partir de hoy caerán más cerca."]}],
+   "premio": {"efecto": "marcadas", "valor": 60, "nombre": "Lluvia de estrellas", "texto": "Las criaturas marcadas salen un 60% más", "icono": "luz"}
+  },
+  {
+   "id": "pipo", "nombre": "No estoy llorando", "vecino": "vecino_nino", "escena": "herido",
+   "encuentro": ["No estoy llorando. Es que se ha hecho daño y no sé qué hacer.", "¡Se ha levantado! ¿Has visto? ¡Se ha levantado!"],
+   "pide": ["Fueron dos mayores, de esos que van de duros. Le pegaron sin combate ni nada.", "¿Les puedes ganar tú? A dos de los más fuertes. Para que sepan lo que es."],
+   "pasos": [{"que": "combate", "si": {"rival": ["elite", "lider"]}, "n": 2, "texto": "Vence a 2 rivales de élite o líderes", "cumple": ["¡Toma! ¡Toma y toma! Se lo he contado a todo el pueblo.", "Esta llave es mi tesoro. Tengo muchas. Te doy una cada vez que salgas, ¿vale?"]}],
+   "premio": {"efecto": "llave", "valor": 1, "nombre": "El tesoro de Pipo", "texto": "Empiezas cada partida con una llave más", "icono": "llave"}
+  },
+  {
+   "id": "suave", "nombre": "Sin un rasguño", "vecino": "vecino_guardabosques", "escena": "herido",
+   "encuentro": ["Quieta, bonita. Alguien la dejó medio muerta para meterla en una bola, y luego ni la quiso.", "Mira cómo te mira. Eso no lo hace con cualquiera."],
+   "pide": ["Hay quien no sabe capturar sin pegar una paliza. Tú pareces de otra clase.", "Captura a dos que conserven más de la mitad de la vida. Se puede. Solo hay que tener pulso."],
+   "pasos": [{"que": "captura", "si": {"entera": true}, "n": 2, "texto": "Captura a 2 criaturas con más de la mitad de la vida", "cumple": ["Casi sin despeinarlas. Sabía que podías.", "Te enseño cómo lanzo yo. El truco está en la muñeca y en no tener prisa."]}],
+   "premio": {"efecto": "mecha:captura", "valor": 5, "nombre": "Pulso de guardabosques", "texto": "+5 puntos a la probabilidad de captura", "icono": "diana"}
+  },
+  {
+   "id": "manojo", "nombre": "Llaves sin puerta", "vecino": "vecino_cerrajera", "escena": "siesta",
+   "encuentro": ["Zzz... clic... clac... ¡Eh! Soñaba con una cerradura preciosa. No se dejaba."],
+   "pide": ["Llevo años guardando llaves de puertas que ya no existen. Pesan, y me dan pena.", "Abre cuatro cofres más y tráeme el ruido de cada uno. Si sabes escuchar, el manojo será tuyo."],
+   "pasos": [{"que": "cofre", "n": 4, "texto": "Abre 4 cofres", "cumple": ["Ese último chirriaba en la menor. Precioso.", "Toma el manojo. En cada planta habrá una que todavía encaje."]}],
+   "premio": {"don": "manojo", "nombre": "El manojo de llaves", "texto": "Empiezas cada planta con una llave más, en todas tus partidas", "icono": "llave"}
+  },
+  {
+   "id": "fuelle", "nombre": "Que no se apague", "vecino": "vecino_cocinero", "escena": "cocina",
+   "encuentro": ["¡Sopla, sopla! ... Nada. Se me ha vuelto a morir el fuego con el guiso a medias."],
+   "pide": ["Una hoguera bien llevada da para cenar y para desayunar. La gente enciende y se va.", "Siéntate en tres hogueras y no tengas prisa. Te enseñaré a sacarles la segunda llama."],
+   "pasos": [{"que": "hoguera", "n": 3, "texto": "Usa 3 hogueras", "cumple": ["Hueles a humo del bueno. Eso no se finge.", "Este fuelle era de mi maestra. Dos soplidos y la hoguera vuelve a empezar."]}],
+   "premio": {"don": "buen_fuego", "nombre": "El fuelle de la maestra", "texto": "Cada hoguera te da para dos cosas en vez de una, en todas tus partidas", "icono": "hoguera"}
+  },
+  {
+   "id": "fulgor", "nombre": "Un golpe de luz", "vecino": "vecino_maestro", "escena": "entreno", "grande": true,
+   "encuentro": ["¿Lo has visto? Un solo golpe. Uno. Y luego, a sentarse un buen rato."],
+   "pide": ["Hay una fuerza que solo sale una vez por combate. Quien la gasta antes de tiempo se queda mirando.", "Vence a cuatro rivales de élite o líderes. Después trae a alguien que haya crecido contigo, y te daré mi pulsera."],
+   "pasos": [
+    {"que": "combate", "si": {"rival": ["elite", "lider"]}, "n": 4, "texto": "Vence a 4 rivales de élite o líderes", "cumple": ["Has guardado lo mejor para el final. Bien. Eso no se enseña.", "Ahora quiero ver que los tuyos cambian contigo."]},
+    {"que": "evoluciona", "n": 1, "texto": "Haz evolucionar a 1 criatura", "cumple": ["Ahí está. Esa luz es la misma, solo que más corta.", "La pulsera es tuya. Los cristales los venden en el bazar de tu Refugio."]}
+   ],
+   "premio": {"don": "pulsera_fulgor", "nombre": "La pulsera de fulgor", "texto": "Una vez por combate, un movimiento del tipo de uno de tus cristales pega con todo", "icono": "diana"}
+  }
+ ]
+}

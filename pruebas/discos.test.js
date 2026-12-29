@@ -17,7 +17,7 @@ test('discos: lo aprende quien es de su tipo o lo tiene en la familia, desde su 
 });
 test('discos: la tienda no repite los tuyos y el primero sirve a tu equipo', () => {
   const equipo = [bicho(D.reparto.iniciales[0], 1)], tengo = L.slice(0, 5).map(d => d.id);
-  for (let s = 1; s < 40; s++) { const O = ofrece(D, K, tengo, equipo, azar(s)); assert.equal(O.length, K.enTienda); assert.ok(O.every(d => !tengo.includes(d.id))); assert.equal(noAprende(D, equipo[0], O[0]), ''); }
+  for (let s = 1; s < 40; s++) { const O = ofrece(D, { ...K, enTienda: 2 }, tengo, equipo, azar(s)); assert.equal(O.length, 2); assert.ok(O.every(d => !tengo.includes(d.id))); assert.equal(noAprende(D, equipo[0], O[0]), ''); }
   assert.deepEqual(ofrece(D, K, L.map(d => d.id), equipo, azar(1)), []);
 });
 test('discos: comprar uno lo guarda para siempre y salir sin guardar no devuelve la ceniza', () => {
