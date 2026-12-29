@@ -161,6 +161,30 @@
    "pide": ["Hay quien no sabe capturar sin pegar una paliza. Tú pareces de otra clase.", "Captura a dos que conserven más de la mitad de la vida. Se puede. Solo hay que tener pulso."],
    "pasos": [{"que": "captura", "si": {"entera": true}, "n": 2, "texto": "Captura a 2 criaturas con más de la mitad de la vida", "cumple": ["Casi sin despeinarlas. Sabía que podías.", "Te enseño cómo lanzo yo. El truco está en la muñeca y en no tener prisa."]}],
    "premio": {"efecto": "mecha:captura", "valor": 5, "nombre": "Pulso de guardabosques", "texto": "+5 puntos a la probabilidad de captura", "icono": "diana"}
+  },
+  {
+   "id": "manojo", "nombre": "Llaves sin puerta", "vecino": "vecino_cerrajera", "escena": "siesta",
+   "encuentro": ["Zzz... clic... clac... ¡Eh! Soñaba con una cerradura preciosa. No se dejaba."],
+   "pide": ["Llevo años guardando llaves de puertas que ya no existen. Pesan, y me dan pena.", "Abre cuatro cofres más y tráeme el ruido de cada uno. Si sabes escuchar, el manojo será tuyo."],
+   "pasos": [{"que": "cofre", "n": 4, "texto": "Abre 4 cofres", "cumple": ["Ese último chirriaba en la menor. Precioso.", "Toma el manojo. En cada planta habrá una que todavía encaje."]}],
+   "premio": {"don": "manojo", "nombre": "El manojo de llaves", "texto": "Empiezas cada planta con una llave más, en todas tus partidas", "icono": "llave"}
+  },
+  {
+   "id": "fuelle", "nombre": "Que no se apague", "vecino": "vecino_cocinero", "escena": "cocina",
+   "encuentro": ["¡Sopla, sopla! ... Nada. Se me ha vuelto a morir el fuego con el guiso a medias."],
+   "pide": ["Una hoguera bien llevada da para cenar y para desayunar. La gente enciende y se va.", "Siéntate en tres hogueras y no tengas prisa. Te enseñaré a sacarles la segunda llama."],
+   "pasos": [{"que": "hoguera", "n": 3, "texto": "Usa 3 hogueras", "cumple": ["Hueles a humo del bueno. Eso no se finge.", "Este fuelle era de mi maestra. Dos soplidos y la hoguera vuelve a empezar."]}],
+   "premio": {"don": "buen_fuego", "nombre": "El fuelle de la maestra", "texto": "Cada hoguera te da para dos cosas en vez de una, en todas tus partidas", "icono": "hoguera"}
+  },
+  {
+   "id": "fulgor", "nombre": "Un golpe de luz", "vecino": "vecino_maestro", "escena": "entreno", "grande": true,
+   "encuentro": ["¿Lo has visto? Un solo golpe. Uno. Y luego, a sentarse un buen rato."],
+   "pide": ["Hay una fuerza que solo sale una vez por combate. Quien la gasta antes de tiempo se queda mirando.", "Vence a cuatro rivales de élite o líderes. Después trae a alguien que haya crecido contigo, y te daré mi pulsera."],
+   "pasos": [
+    {"que": "combate", "si": {"rival": ["elite", "lider"]}, "n": 4, "texto": "Vence a 4 rivales de élite o líderes", "cumple": ["Has guardado lo mejor para el final. Bien. Eso no se enseña.", "Ahora quiero ver que los tuyos cambian contigo."]},
+    {"que": "evoluciona", "n": 1, "texto": "Haz evolucionar a 1 criatura", "cumple": ["Ahí está. Esa luz es la misma, solo que más corta.", "La pulsera es tuya. Los cristales los venden en el bazar de tu Refugio."]}
+   ],
+   "premio": {"don": "pulsera_fulgor", "nombre": "La pulsera de fulgor", "texto": "Una vez por combate, un movimiento del tipo de uno de tus cristales pega con todo", "icono": "diana"}
   }
  ]
 }

@@ -29,7 +29,9 @@ QUÉ HAY EN CADA ARCHIVO
   sistemas/entrenador.json  Mejoras de entrenador que se eligen en la partida
   sistemas/personajes.json  Personajes que se pueden llevar y su pasiva
   sistemas/talentos.json    Árbol de habilidades permanente
-  sistemas/dones.json       Habilidades para moverse por el mapa: romper rocas, cruzar el agua...
+  sistemas/dones.json       Objetos clave: los que te mueven por el mapa y los que abren mecánicas de combate
+  sistemas/claves.json      Mecánicas de combate de los objetos clave: nombres, fuerza y duración
+  sistemas/bazar.json       El Bazar del Refugio: piedras, cristales, precios y textos
   sistemas/gimnasios.json   Líderes, medallas, salas con varios entrenadores, suerte de la hierba
   sistemas/mejoras.json     Reliquias
   sistemas/cofres.json      Mejoras de los cofres

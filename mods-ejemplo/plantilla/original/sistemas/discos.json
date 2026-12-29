@@ -1,6 +1,6 @@
 {
- "nota": "Discos de movimiento: se compran en las tiendas con la ceniza de la partida y se conservan para siempre. Qué movimientos tienen disco se calcula solo, con los del catálogo activo (juego base o mod).",
- "enTienda": 2,
+ "nota": "Discos de movimiento: se compran en el Bazar del Refugio con la ceniza guardada y se conservan para siempre. enTienda: cuántos salen además en cada tienda de la partida (0, ninguno). Qué movimientos tienen disco se calcula solo, con los del catálogo activo (juego base o mod).",
+ "enTienda": 0,
  "familiasMin": 2,
  "notaClases": "De cada tipo sale un disco por clase: el movimiento que más familias aprenden. potencia: [desde, hasta], por su potencia media contando la precisión. nivel: el que necesita la criatura para aprenderlo. precio: en ceniza.",
  "clases": [

@@ -195,20 +195,23 @@ LO DEMÁS, en iconos/
   partida_umbria.png  Hierba umbría
   partida_charca.png  Charca
   partida_pesca.png  Punto de pesca
-  dones_rompemuros.png  Rompemuros
-  dones_zancada.png  Zancada
-  dones_vista_de_cueva.png  Vista de cueva
-  dones_quemazarzas.png  Quemazarzas
+  dones_rompemuros.png  Mazo rompemuros
+  dones_zancada.png  Botas de zancada
+  dones_vista_de_cueva.png  Catalejo de cueva
+  dones_quemazarzas.png  Yesquero quemazarzas
   dones_manojo.png  Manojo de llaves
-  dones_voz_de_luz.png  Voz de luz
-  dones_buen_fuego.png  Buen fuego
-  dones_cosecha.png  Buena cosecha
-  dones_tabla.png  Cruzar el agua
+  dones_voz_de_luz.png  Campanilla de luz
+  dones_buen_fuego.png  Fuelle de hoguera
+  dones_cosecha.png  Cedazo de ceniza
+  dones_tabla.png  Tabla de agua
   dones_gancho.png  Gancho
   dones_cana.png  Caña de pescar
-  dones_trepar.png  Trepar
-  dones_remontar.png  Remontar cascadas
-  dones_bucear.png  Bucear
+  dones_trepar.png  Guantes de trepar
+  dones_remontar.png  Botas de cascada
+  dones_bucear.png  Escafandra
+  dones_brazalete_cenit.png  Brazalete del cénit
+  dones_cinto_coloso.png  Cinto del coloso
+  dones_pulsera_fulgor.png  Pulsera de fulgor
   entrenador_aliento.png  Aliento
   entrenador_escuela_propia.png  Escuela propia
   entrenador_ojo_critico.png  Ojo crítico
@@ -328,6 +331,12 @@ LO DEMÁS, en iconos/
   poderes_urraca.png  Urraca
   poderes_dedos_finos.png  Dedos finos
   poderes_red_de_luz.png  Red de luz
+  claves_cenit.png  Cénit
+  claves_fulgor.png  Fulgor
+  claves_coloso.png  Coloso
+  bazar_discos.png  Discos
+  bazar_piedras.png  Piedras de cénit
+  bazar_cristales.png  Cristales
   encuentros_tahur.png  El tahúr de las cenizas
   encuentros_huevo.png  El huevo tibio
   encuentros_viajera.png  La viajera
