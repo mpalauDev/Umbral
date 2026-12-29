@@ -14,6 +14,12 @@
    "nota": "Sala opcional del guardián, que sale en una de cada dos plantas y pelea contigo sin criaturas. golpes: los que aguanta; cansado: segundos en que se le puede pegar; embestida: su velocidad; talla: tamaño del dibujo.",
    "golpes": 5, "cansado": 1.6, "embestida": 9.5, "talla": 0.6
   },
+  "origen": {
+   "nota": "OJO, DESTRIPA: la misión secreta (roguelike/origen.js). plantas: en cuántas de las primeras puede salir algo; cada: cada cuántas plantas toca un azulejo; desde: planta, contando desde 0, en la que se abre la cámara; salas: dónde se esconde la grieta. quieto: segundos parado delante para que ceda. numero: el de la criatura que guarda la cámara. jefe y ecos: sus multiplicadores de vida y ataque; cuantosEcos: copias de tu equipo que la acompañan. distancia: niveles por debajo de tus tres primeras a los que se queda como mucho, si vas por delante de la planta. potencia: entre qué puestos están sus movimientos ordenados por potencia (0, el más flojo; 1, el más fuerte), y cuántos lleva. derrota: con cuánta vida despierta tu equipo si pierdes. premio: la criatura de la cápsula. mejores: se queda con las que superan a esta parte de todas; rara: cuántas veces más sale una rara; ivs: genes perfectos; extra: parte de vida y ataque de más.",
+   "numero": 151, "plantas": 8, "cada": 2, "desde": 6, "salas": ["tesoro", "tienda", "hoguera", "altar"], "quieto": 3,
+   "distancia": 3, "jefe": {"multVida": 1.7, "multAtaque": 0.85, "nivel": 1, "ivs": 6}, "ecos": {"multVida": 0.5, "multAtaque": 0.65}, "cuantosEcos": 2, "potencia": [0.3, 0.65], "movimientos": 4, "derrota": 0.35,
+   "premio": {"mejores": 0.7, "rara": 2, "ivs": 4, "extra": 0.1}
+  },
   "guarida": {
    "nota": "Sala de bandidos con una criatura enjaulada. prob: en cuántas plantas sale; cerradura: peso de que la cierre una llave, frente a 1 de cada barrera de la planta. nivel: niveles de más de la criatura; extra: parte de vida y ataque de más; ivs: genes perfectos; rara: cuántas veces más sale una rara.",
    "prob": 0.6, "cerradura": 2, "nivel": 1, "extra": 0.15, "ivs": 3, "rara": 4

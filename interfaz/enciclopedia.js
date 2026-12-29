@@ -24,7 +24,7 @@ export function verEnciclopedia(g) {
   for (const f of S.find(s => s.id === 'estados').filas) f.texto = mayus(queHace(g.D.estadosAlterados[f.estado], g.M) || '');
   let { sec = S[0].id, sel = null, q = '', ver = 'todo' } = ultima ?? {}, crudo = false; const total = S.reduce((n, s) => n + s.filas.length, 0);
   return new Promise(res => {
-    const e = document.createElement('div'); e.className = 'modal enc'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Enciclopedia');
+    const e = document.createElement('div'); e.className = 'modal encic'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Enciclopedia');
     e.innerHTML = `<div class="in"><header><h2>Enciclopedia</h2><label class="bq">${icon('lupa', '#b8a4cc', 2)}<input type="search" placeholder="Buscar en ${total} cosas" aria-label="Buscar" autocomplete="off" spellcheck="false"></label><div class="vr" role="group" aria-label="Qué se ve"></div><button class="cerrar" aria-label="Cerrar">✕</button></header><nav aria-label="Secciones"></nav><select aria-label="Sección"></select><div class="ls"></div><article></article></div>`;
     document.body.append(e); g.ui.hasModal = true; const $ = s => e.querySelector(s), en = $('input'); en.value = q;
     const actual = () => S.find(s => s.id === sec) ?? S[0]; let L = [];

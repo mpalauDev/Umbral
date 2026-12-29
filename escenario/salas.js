@@ -6,11 +6,12 @@ import { mat } from '../render/gfx.js';
 import { rng, noise, clamp, lerp, hex, smooth, TAU } from '../nucleo/util.js';
 import { THEMES, col, merge, block, at, jarG } from './world.js';
 import { adorna } from './adornos.js';
+import { huecoEnMuro } from './camara.js';
 import { montaZona } from './zona.js';
 import { VACIO, AGUA } from '../roguelike/terreno.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI2 = Math.PI / 2;
-export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, zona: 0x6ad0ff, guardian: 0xff5a8a, guarida: 0xc8743c, boveda: 0xffc040, encuentro: 0xe0a0ff };
+export const COLOR = { inicio: 0x8af0dc, captura: 0xa8dc5c, entrenador: 0xff8a3c, capitan: 0xff5a4a, tesoro: 0xffd45a, tienda: 0x8af0dc, hoguera: 0xff9a4a, jefe: 0xff5a8a, secreta: 0xb896f0, altar: 0xc89cf8, zona: 0x6ad0ff, guardian: 0xff5a8a, guarida: 0xc8743c, boveda: 0xffc040, encuentro: 0xe0a0ff, origen: 0xffc0e8 };
 export const NORMAL = { 'x-': [-1, 0], 'x+': [1, 0], 'z-': [0, -1], 'z+': [0, 1] };
 
 // Uniforms propios de cada pieza: paleta, charcos y disolución (0 visible, 1 invisible)
@@ -90,13 +91,15 @@ export function construirSala(s, { dark = false } = {}) {
     const X = t.eje === 'x', ry = X ? PI2 : 0, W = (u, y, off = 0) => X ? [t.c + .1 + off, y, u] : [u, y, t.c + .1 + off], sd = X ? 11 : 47;
     const ps = s.puertas.filter(p => p.lado === t.lado && Math.abs((X ? p.x : p.z) - t.c) < .1 && (X ? p.z : p.x) > t.a && (X ? p.z : p.x) < t.b).map(p => ({ p, u: X ? p.z : p.x }));
     const wins = []; for (let u = t.a + 2.6; u < t.b - 2; u += 1) if (ps.every(q => Math.abs(q.u - u) > 3.9) && wins.every(w => Math.abs(w - u) > 4.4) && techo(...(X ? [t.c, u] : [u, t.c])) > 9 && R() < .55) wins.push(u);
-    const fin = t.b, largo = t.b - t.a;
+    const fin = t.b, largo = t.b - t.a, H = s.huecos?.filter(h => h.lado === t.lado) ?? []; if (H.length) wins.length = 0; // huecos: trozos de muro que la sala rellena por su cuenta (escenario/camara.js)
+    const cumbre = u => Math.min(techo(...(X ? [t.c, u] : [u, t.c])), 2.9 + noise(u * .35 + sx, sd + t.c) * 3 - smooth(Math.max(t.a, fin - 4), fin, u) * (largo > 5 ? 2.2 : 1)); (room.muretes ||= []).push({ lado: t.lado, ...t, cumbre }); // hasta dónde llega el muro en u
     for (let row = 0; row < 12; row++) for (let i = Math.floor(t.a / 1.02) - 1; i <= Math.ceil(t.b / 1.02) + 1; i++) {
       const u = i * 1.02 + (row % 2 ? .5 : 0), y = row * .5 + .25; if (u < t.a + .1 || u > t.b - .1) continue;
       const cerca = ps.find(q => Math.abs(u - q.u) < 2.3 && !q.p.secreta);
-      const cap = techo(...(X ? [t.c, u] : [u, t.c])), top = Math.min(cap, 2.9 + noise(u * .35 + sx, sd + t.c) * 3 - smooth(Math.max(t.a, fin - 4), fin, u) * (largo > 5 ? 2.2 : 1) + (cerca ? .7 : 0));
+      const cap = techo(...(X ? [t.c, u] : [u, t.c])), top = Math.min(cap, cumbre(u) + (cerca ? .7 : 0));
       if (y > top + (row ? 0 : 1) || (y > top - .9 && row && cap > 9 && R() < .3)) continue;
       if (ps.some(q => !q.p.secreta && Math.hypot(u - q.u, Math.max(0, y - 1.9)) < 1.62)) continue;
+      if (H.some(h => Math.abs(u - h.u) < h.a && y < h.y)) continue;
       if (wins.some(w => Math.hypot(u - w, Math.max(0, Math.abs(y - 2.5) - .8)) < .62)) continue;
       const q = ps.find(q => q.p.secreta && Math.hypot(u - q.u, Math.max(0, y - 1.5)) < 1.5 + noise(u * 3, y * 3) * .4), b = [W(u, y), ry, R.pick(th.wall), R.r(-.05, .06), R.r(-.02, .02)];
       // el muro falso se delata: ladrillos descolocados y más oscuros
@@ -115,7 +118,7 @@ export function construirSala(s, { dark = false } = {}) {
     }
     // antorchas junto a las puertas, o una pareja en los muros largos sin puerta
     const ant = ps.filter(q => !q.p.secreta).flatMap(q => [q.u - 2.75, q.u + 2.75]); if (!ps.length && largo >= 8) ant.push((t.a + t.b) / 2 - 2.5, (t.a + t.b) / 2 + 2.5);
-    for (const u of ant) { if (u < t.a + .5 || u > t.b - .5 || techo(...(X ? [t.c, u] : [u, t.c])) < 6) continue; const p = W(u, 2.1, .75); mStone.push(col(at(new THREE.CylinderGeometry(.24, .1, .28, 7), ...p), 0x3a2c40)); mWood.push(col(at(new THREE.BoxGeometry(.1, .1, .5), ...W(u, 2.0, .45), ry), 0x3a2c40)); room.torches.push({ p: V(p[0], p[1] + .3, p[2]), s: 1, muro: true }); }
+    for (const u of ant) { if (H.some(h => Math.abs(u - h.u) < h.a + .6) || u < t.a + .5 || u > t.b - .5 || techo(...(X ? [t.c, u] : [u, t.c])) < 6) continue; const p = W(u, 2.1, .75); mStone.push(col(at(new THREE.CylinderGeometry(.24, .1, .28, 7), ...p), 0x3a2c40)); mWood.push(col(at(new THREE.BoxGeometry(.1, .1, .5), ...W(u, 2.0, .45), ry), 0x3a2c40)); room.torches.push({ p: V(p[0], p[1] + .3, p[2]), s: 1, muro: true }); }
     for (let k = 0; k < largo * .4 * th.over; k++) { const u = R.r(t.a + .6, t.b - .8), y = R.r(2.3, 4.2); if (ps.some(q => Math.abs(q.u - u) < 2) || techo(...(X ? [t.c, u] : [u, t.c])) < 9) continue; const n = 12 + R.i(14); for (let k = 0; k < n; k++) { const p = W(u + Math.sin(k * .5 + u) * .16 + R.r(-.16, .16) * (1 - k / n), y - k * .13, .48 + R.r(0, .1)); if (p[1] < .1) break; vides.push([...p, .17 * R.r(.8, 1.3), X ? 1 : .25, .5, X ? .25 : 1, R.pick(th.leaf)]); } }
     if (jefe || s.tipo === 'capitan') for (let u = t.a + 3; u < t.b - 2; u += 4.4) if (ps.every(q => Math.abs(q.u - u) > 3.4) && techo(...(X ? [t.c, u] : [u, t.c])) > 9) { const m = new THREE.Mesh(col(new THREE.PlaneGeometry(1.3, 2.6, 4, 10), jefe ? 0x8a2050 : 0xa8482a), e.mat({ CLOTH: 1 }, 0, true)); m.position.set(...W(u, 2.4, .5)); m.rotation.y = ry; muros.add(m); }
   }
@@ -165,7 +168,8 @@ export function construirSala(s, { dark = false } = {}) {
   // hierba en las juntas
   const tuf = [], area = (lim.x1 - lim.x0) * (lim.z1 - lim.z0); for (let i = 0; i < area * 16; i++) { const x = R.r(lim.x0, lim.x1), z = R.r(lim.z0, lim.z1), k = R(); if (!C.dentro(x, z)) continue; const o = over(x, z); if (o < .35 || k > o * 1.1 - .15 || edge(x, z) > -.25 || inPool(x, z, -.05)) continue; tuf.push([x, z, R.r(.55, 1.15) * (.6 + o * .55), R() * TAU, R() < .03 ? 1 : 0]); }
   if (tuf.length) { const p = [], n = [], ix = []; for (let b = 0; b < 4; b++) { const a = b * 1.7, r = .05 + b * .012, bx = Math.cos(a) * r, bz = Math.sin(a) * r, w = .028, h = .22 + (b % 3) * .07, o = p.length / 3, lx = Math.cos(a) * .1, lz = Math.sin(a) * .1; p.push(bx - w * .7, 0, bz + w * .7, bx + w * .7, 0, bz - w * .7, bx + lx, h, bz + lz); n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); ix.push(o, o + 1, o + 2); } const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); gg.setIndex(ix); col(gg, 0xffffff); const gm = new THREE.InstancedMesh(gg, e.mat({ GRASS: 1 }, 1), tuf.length), gc = new Float32Array(tuf.length * 4), a = hex(th.f[0]), b = hex(th.f[1]); tuf.forEach(([x, z, q, r, fl], i) => { M.compose(V(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r, 0)), V(q, q, q)); gm.setMatrixAt(i, M); const k = R.r(.4, 1.25), h = fl ? hex(th.m2) : [0, 1, 2].map(j => lerp(a[j], b[j], k)); gc.set([...h, fl ? .5 : 0], i * 4); }); gg.setAttribute('icol', new THREE.InstancedBufferAttribute(gc, 4)); G.add(gm); }
-  const mGlow = []; if (!s.mapa) adorna({ R: rng(s.semilla + 5), th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props: s.props, jefe });
+  if (s.grieta) room.reserva = huecoEnMuro(s, room, rng(s.semilla + 77));
+  room.sinVasijas = !!s.sinVasijas; const mGlow = []; if (!s.mapa && !s.sinAdornos) adorna({ R: rng(s.semilla + 5), th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props: s.props, jefe });
   const junta = (L, defs, id, muro) => { if (!L.length) return; const m = e.mat(defs, id, muro); if (defs.STONE) m.uniforms.uMoss.value = .84 - th.over * .28; (muro ? muros : G).add(new THREE.Mesh(merge(L), m)); };
   junta(stone, { STONE: 1 }, 0); junta(mStone, { STONE: 1 }, 0, true); junta(wood, {}, 0); junta(mWood, {}, 0, true); junta(glow, {}, 1); junta(mGlow, {}, 1, true);
   for (const p of P('j')) for (let i = 0, n = 1 + R.i(3); i < n; i++) { const x = p.x + (n > 1 ? Math.cos(i * 2.1 + p.x) * .42 : 0), z = p.z + (n > 1 ? Math.sin(i * 2.1 + p.x) * .42 : 0), q = R.r(.8, 1.2), j = new THREE.Mesh(jarG(), e.mat({}, 0)); j.scale.setScalar(q); j.position.set(x, 0, z); j.rotation.y = R() * 6; G.add(j); room.jars.push({ m: j, x, z, r: .28 * q, on: true }); }
