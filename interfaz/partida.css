@@ -60,3 +60,19 @@
 .dlg img{width:128px;height:128px;object-fit:contain;image-rendering:pixelated;background:#3a2850}.dlg b{display:block;font-weight:400;font-size:23px;line-height:1;color:#ffe08a;margin-bottom:6px}.dlg p{margin:0;font-size:27px;line-height:1.15;min-height:3.45em;color:#fff3e0;text-wrap:pretty}.dlg i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:18px;color:#ffe08a;opacity:0}.dlg.ya i{opacity:1;animation:dlgi .7s steps(2) infinite}@keyframes dlgi{50%{transform:translateY(4px)}}.dlg .lnk{position:absolute;right:8px;top:-44px}
 #path .obj{display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;background:none;white-space:nowrap;font-size:20px;line-height:1;color:#ffe08a}#path .obj .mdl{flex:none}.fight #path .obj{display:none}
 @media(max-width:700px){.dlg .q{gap:10px;padding:10px 12px 16px 10px;min-height:128px}.dlg img{width:76px;height:76px}.dlg b{font-size:19px}.dlg p{font-size:21px;min-height:4.6em}#path .obj{font-size:17px}#path .obj small{display:none}}
+
+/* Guía de controles */
+.controles table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 14px;font-size:clamp(16px,3vw,22px);line-height:1.1}
+.controles th,.controles td{padding:7px 3px;border-bottom:1px solid var(--ln);overflow-wrap:anywhere}
+.controles th{font-weight:400;text-align:left;width:29%}
+.controles thead th{color:#ffcf8a}
+.controles thead th:not(:first-child){width:23.66%;text-align:center}
+.controles tbody tr:nth-child(odd){background:#ffffff08}
+.controles .lnk{margin-left:8px}
+@media(max-width:520px),(max-height:520px){
+  .modal.controles{padding:7px}
+  .modal.controles .in{padding:12px 6px}
+  .controles th,.controles td{padding:4px 2px}
+  .controles p{font-size:17px;margin-bottom:6px}
+  .controles .go,.controles .lnk{font-size:18px;padding:7px;min-height:40px}
+}
