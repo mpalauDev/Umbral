@@ -95,7 +95,7 @@ function cartel(R, x, z) {
 const CLASES = 8, baraja = (R, L) => { const q = [...L]; for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } return q; };
 // k: { R, th, C, stone, wood, glow, mWood, mGlow, coll, techo, aPuerta, edge, inPool, room, props, jefe }, lo que ya tiene construirSala
 export function adorna(k) {
-  const { R, th, C, room, props } = k; if (!th.adornos?.length) return; const L = th.adornos; const puestos = [], { lim } = room, area = (lim.x1 - lim.x0) * (lim.z1 - lim.z0), azar = () => [R.r(lim.x0, lim.x1), R.r(lim.z0, lim.z1)];
+  const { R, th, C, room, props } = k; if (!th.adornos?.length) return; const L = th.adornos; const puestos = room.reserva ? [room.reserva] : [], { lim } = room, area = (lim.x1 - lim.x0) * (lim.z1 - lim.z0), azar = () => [R.r(lim.x0, lim.x1), R.r(lim.z0, lim.z1)];
   const libre = (x, z, d) => Math.hypot(x, z) > 5.4 && k.aPuerta(x, z) > d && !k.inPool(x, z, .6) && props.every(p => Math.hypot(p.x - x, p.z - z) > 1.9) && puestos.every(p => Math.hypot(p.x - x, p.z - z) > p.r + 1);
   // nada de lo que se ponga puede cortar el camino a una puerta, ni siquiera a las secretas
   const secretas = room.sala.puertas.filter(p => p.secreta), paso = creaPaso({ lim, suelo: room.suelo, puertas: room.sala.puertas, choques: room.colliders });

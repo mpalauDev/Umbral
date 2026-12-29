@@ -27,7 +27,7 @@ export const Trucos = {
   // ¿Se puede usar ahora una acción? Solo andando por la mazmorra o mientras eliges órdenes, para no cortar nada a medias
   puedeTruco(id) {
     if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
-    return id === 'ganar' ? lucha : id === 'mapa' ? anda : lucha || anda;
+    return id === 'ganar' ? lucha : id === 'camara' ? anda && !this.enCamara && !!this.guardiana && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
   },
   haceTruco(id) {
     if (!this.puedeTruco(id)) return false; this.run.trucos = 1; const p = this.hero.position;
@@ -36,6 +36,7 @@ export const Trucos = {
     if (id === 'ceniza') this.run.ceniza += CENIZA;
     if (id === 'bolas') this.daBolas(BOLAS, p);
     if (id === 'mapa') this.revelaPlanta();
+    if (id === 'camara') { this.run.origen.fin = ''; this.entraCamara(); return true; }
     this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
   }
 };
@@ -44,5 +45,6 @@ export const ACCIONES = [
   { id: 'curar', nombre: 'Curar al equipo' },
   { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
   { id: 'bolas', nombre: `+${BOLAS} bolas` },
-  { id: 'mapa', nombre: 'Ver el mapa entero' }
+  { id: 'mapa', nombre: 'Ver el mapa entero' },
+  { id: 'camara', nombre: 'Ir a la sala sin nombre' }
 ];
