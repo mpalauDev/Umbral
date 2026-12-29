@@ -102,10 +102,11 @@ export function montaZona(room, s, { R, over }) {
   Q.tira = k => { if (Q.palanca) Q.palanca.m.rotation.z = .6 - 1.2 * easeOut(k); };
 }
 
-// El cono de lo que ve un guardia: puntos en el suelo, que cambian de color cuando sospecha
-export function conoVista(room, largo, medio) {
-  const L = []; for (let r = 1; r <= largo; r += .62) for (let k = 0, n = Math.max(1, Math.round(r * medio * 2 / .5)); k <= n; k++) { const a = -medio + k / n * medio * 2; L.push(col(at(new THREE.BoxGeometry(.13, .02, .13), Math.sin(a) * r, 0, Math.cos(a) * r), 0xffffff, .5)); }
-  const m = new THREE.Mesh(merge(L), room.env.mat({}, 1)); m.material.uniforms.uFlashC = { value: V(1, .3, .2) }; m.frustumCulled = false; m.position.y = .05; room.group.add(m); return m;
+// La franja de lo que ve un entrenador: flechas en el suelo, delante de él, hasta donde le llega la vista. pon() la coloca; rojo: 1 si te ha visto
+export function franjaVista(room, largo) {
+  const L = [], G = new THREE.Group(), mat = room.env.mat({}, 1); for (const s of [-1, 1]) { L.push(col(at(new THREE.BoxGeometry(.62, .02, .12), s * .24, 0, .02, s * .7), 0xffd890, .8), col(at(new THREE.BoxGeometry(.07, .02, .5), s * .86, 0, 0), 0xffb860, .6)); }
+  const flecha = merge(L), M = Array.from({ length: largo }, (_, k) => { const m = new THREE.Mesh(flecha, mat); m.frustumCulled = false; m.position.z = k + .9; G.add(m); return m; }); mat.uniforms.uFlashC = { value: V(1, .2, .12) }; room.group.add(G);
+  return { pon(p, d, l, ve, rojo, t) { G.visible = ve; if (!ve) return; G.position.set(p.x, .06, p.z); G.rotation.y = Math.atan2(d.x, d.z); mat.uniforms.uFlash.value = rojo; M.forEach((m, k) => { m.visible = m.position.z < l; m.scale.setScalar(.86 + .14 * Math.sin(t * 5 - k * .9)); }); }, quita() { G.parent?.remove(G); M[0].geometry.dispose(); mat.dispose(); } };
 }
 // La jaula tapada de la guarida. tela: lo que se levanta al abrirla
 export function jaula(room) {

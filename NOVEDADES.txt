@@ -1,3 +1,24 @@
+UMBRAL · Iniciales con naturaleza
+
+Tu inicial sale ahora con una naturaleza al azar, y esa queda desbloqueada en el momento para su especie. Si ya has elegido una en el Umbrario, sale con ella.
+
+
+UMBRAL · Enciclopedia
+
+En el Refugio hay un botón nuevo, «Enciclopedia» (tecla L), con todo lo que existe en el juego, lo tengas o no: talentos, clases, reliquias, mechas, objetos, bolas, discos, medallas, misiones, movimientos, criaturas y lo demás. También se abre desde el título y desde Ajustes.
+
+Puedes buscar por nombre o por lo que hace, y ver solo lo que tienes o lo que te falta. Cada cosa dice cómo se consigue, cuánto cuesta y qué da en cada nivel. Abajo, «Datos del archivo» enseña sus datos tal como los lee el juego.
+
+
+UMBRAL · Entrenadores que te ven
+
+Los entrenadores miran en línea recta y se giran cada poco. La franja del suelo enseña lo que ven: si la pisas, vienen a por ti y toca combatir. Parpadea justo antes de girarse. Los muros, los bloques y las rocas les tapan la vista, y por la espalda no se enteran.
+
+Hay diez salas nuevas de entrenador, los puestos. Las puertas se abren si le vences o si llegas a la palanca sin que te vea. En unas no hay más remedio que combatir. En otras puedes dar un rodeo, esperar a que se gire o empujar un bloque para taparte. Y algunas tienen un atajo que solo sirve si llevas el objeto clave adecuado.
+
+Los guardias de las zonas grandes ven igual, y algunos que antes dormían ahora vigilan. Pies de gato les acorta la vista.
+
+
 UMBRAL · Objetos clave, Bazar y un Refugio más grande
 
 Lo que aprendías de los líderes son ahora objetos clave: el Mazo rompemuros, la Tabla de agua, el Gancho y los demás. Los llevas siempre contigo. Los líderes los dan la primera vez que les vences, y tres encargos de los vecinos dan los suyos.

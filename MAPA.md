@@ -97,7 +97,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Zonas (las salas grandes con trampas, alturas y puzles): los mapas, letra a letra | `roguelike/zonas-mapas.js`; la leyenda está al principio. Después, `node --test pruebas/zonas.test.js`, que comprueba que se pueden resolver | código |
 | Reglas del terreno de una zona: alturas, qué se alcanza con cada habilidad | `roguelike/terreno.js` | escenario |
 | Cómo se dibuja y se mueve cada pieza de una zona: plataformas, fuego, pinchos, bloques, agua | `escenario/zona.js` | `salas.js` |
-| Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos y guardias: qué ven y oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
+| Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos: qué oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
+| Puestos (salas de entrenador que se cruzan peleando, dando un rodeo o con un atajo): los mapas, hacia dónde mira cada uno y qué habilidad las salta (`paso`) | `roguelike/puestos-mapas.js`; la leyenda está al principio. Cuántas salen, `piso.ritmo.puestos` en `partida.json`. Después, `node --test pruebas/puestos.test.js`, que comprueba que cada sala cumple su `paso` | código |
+| Entrenadores que te ven en línea recta: alcance, cada cuánto se giran, qué les tapa la vista, cómo se te acercan | Números: `piso.zona.vista` en `partida.json`. Idioma de las miradas y qué las corta: `roguelike/miradas.js`. En la partida: `roguelike/vigias.js`. La franja del suelo: `franjaVista` en `escenario/zona.js` | |
 | Corazones del personaje, esquiva, caídas, ir despacio | `roguelike/heroe.js`; números, `piso.heroe` en `partida.json` | |
 | Guardián que pelea el personaje solo | `roguelike/guardian.js`; números, `piso.guardian` en `partida.json` | |
 | Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |
@@ -136,6 +138,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js` y `refugio/portadores.js`, rasgos especiales `roguelike/rasgos.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
 | Decorado de la presala; skins del personaje | `refugio/sala.js`; `refugio/skins.js` | |
+| Enciclopedia: la lista de todo lo que hay (mejoras, objetos, misiones, movimientos, criaturas…), lo tengas o no. Se abre en el Refugio (tecla L), en el título y en Ajustes | Qué secciones hay y qué se cuenta de cada cosa, `contenido/enciclopedia.js`; pantalla, `interfaz/enciclopedia.js` y `.css`. Una fila nueva en un JSON sale sola; un sistema nuevo necesita su sección (lo avisa `pruebas/enciclopedia.test.js`) | |
 | Expositores de la presala: medallas, objetos clave y puesto del Bazar | `refugio/vitrinas.js` (muebles) y `refugio/vitrina.js` (pantalla) | |
 | Modo de dos jugadores | Se activa en `refugio/hub.js` (`ponDos`). De quién es cada bicho: `c.j` (0 o 1), con `suyas`, `cupo` y `ordena` en `nucleo/game.js`. Colores y etiqueta: `deQuien` en `interfaz/ui.js`. Cuántos bichos: `equipoMax` y `equipoPorJugador` en `combate/ajustes.json` | motor |
 | Qué sonido suena con cada cosa | `audio/audio.js` | `audio/umbral-audio.js` (6 MB, no abrir) |

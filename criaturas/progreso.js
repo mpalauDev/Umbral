@@ -78,6 +78,8 @@ export class Progreso {
   naturaleza(id) { const n = this.datos(id).naturaleza; return this.naturalezas(id).includes(n) ? n : null; }
   // Con cuál aparece un salvaje: la que hayas elegido para su especie o, si no, una al azar
   naturalezaSalvaje(id, rnd = Math.random) { const N = Object.keys(this.D.naturalezas); return this.naturaleza(id) ?? N[rnd() * N.length | 0]; }
+  // Con cuál sale tu inicial: igual que un salvaje. Sin naturalezas en el paquete, la de siempre
+  naturalezaInicial(id, rnd = Math.random) { const n = this.naturalezaSalvaje(id, rnd); return n ? { naturaleza: n } : {}; }
   // Fija la habilidad o la naturaleza. Repetir la elección la quita, y vuelve a salir al azar
   elegir(id, t, v) { const d = this.datos(id); if (!(t === 'habilidad' ? this.habilidades(id) : this.naturalezas(id)).includes(v)) return false; d[t] = (t === 'habilidad' ? this.elegida(id) : d[t]) === v ? null : v; return true; }
   // Con qué nace una criatura tuya. Sin mejoras: IV a 0, naturaleza neutra y una habilidad de serie

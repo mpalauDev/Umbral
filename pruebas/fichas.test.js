@@ -55,3 +55,9 @@ test('cambios en el navegador: solo las filas distintas, y se ponen encima al ca
   const almacen = memoria(), abreU = () => new Catalogos({ lee: leeDisco, reglas: ajustes, base: false, almacen }).activo(); guardaCambios('umbral', U.tablas, E.T, almacen); let p = await abreU(); assert.equal(proyecta(p).criaturas[id].captura.base, 5); assert.ok(p.cambiado); guardaCambios('umbral', U.tablas, U.tablas, almacen); assert.equal(leeCambios('umbral', almacen), null);
   almacen.setItem('umbral-fichas:umbral', JSON.stringify({ learnsets: { z: { id: 'z', creature_id: 'nadie' } } })); p = await abreU(); assert.ok(p.vale && p.nota && !p.cambiado);
 });
+test('naturalezas: la inicial trae una al azar y la desbloquea; si has elegido una, sale con ella', () => {
+  const N = Object.keys(D.naturalezas), G = new Progreso(D, {});
+  assert.ok(new Set(Array.from({ length: 300 }, () => G.naturalezaInicial(id).naturaleza)).size > N.length / 2); const { naturaleza } = G.naturalezaInicial(id, () => .5); assert.ok(N.includes(naturaleza));
+  assert.ok(G.consigue(id, naturaleza)); assert.deepEqual(G.naturalezas(id), [naturaleza]); assert.ok(G.elegir(id, 'naturaleza', naturaleza)); for (let i = 0; i < 20; i++) assert.equal(G.naturalezaInicial(id).naturaleza, naturaleza);
+  assert.deepEqual(new Progreso({ ...D, naturalezas: {} }, {}).naturalezaInicial(id), {});
+});

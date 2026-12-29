@@ -154,8 +154,8 @@ export class UI {
   // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce">${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
-      if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } return v; }
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce"><button class="lnk" data-v="enc">Enciclopedia</button>${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+      if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } if (v === 'enc') { await g.enciclopedia(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js
   primera(L) {
@@ -242,7 +242,7 @@ const capCol = p => p >= 65 ? '#9cf07c' : p >= 35 ? '#ffe08a' : '#ff9a6a';
 const STAT = { vida: 'Vida', ataque: 'Ataque', defensa: 'Defensa', ataqueEsp: 'Atq. esp.', defensaEsp: 'Def. esp.', velocidad: 'Velocidad' }, CAT = { fisico: 'Físico', especial: 'Especial', estado: 'Estado' };
 const ivSum = c => c.ivs ? `<span class="ivs">IV ${Object.values(c.ivs).reduce((a, b) => a + b, 0)} de ${Object.keys(c.ivs).length * 31}</span>` : '';
 const relIcon = r => ({ ascua_viva: 'fuego', carbon_negro: 'fuego', noche_cerrada: 'sombra', lente_rajada: 'luz', argamasa: 'escudo', grieta_antigua: 'piedra', llavero_viejo: 'llave', saco_hondo: 'ceniza', moneda_de_canto: 'normal', pan_de_ceniza: 'hoguera', vela_de_vigilia: 'elite', cuarta_mecha: 'mecha', brujula_rota: 'diana', manta_de_viaje: 'escudo', diente_de_cofre: 'cofre', campana_de_rescate: 'sube', mecha_corta: 'luz', reloj_de_arena: 'reliquia', pulso_firme: 'ojo', farol_de_repuesto: 'bola', vendas_de_musgo: 'planta', relevo: 'cambio' }[r.id] || r.icono || 'reliquia');
-const relDib = (r, s) => tieneSuyo(r.id) ? arte(r.id, s * .6) : icon(relIcon(r), r.id.startsWith('b_') ? '#8af0dc' : '#ffd45a', s);
+export const relDib = (r, s) => tieneSuyo(r.id) ? arte(r.id, s * .6) : icon(relIcon(r), r.id.startsWith('b_') ? '#8af0dc' : '#ffd45a', s);
 const PUNTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 // Descripción de cada bicho y de cada ataque, del catálogo activo
 export const DESC = {}, TXT = {};
