@@ -8,13 +8,24 @@ export const RASGOS = {
   vulkan: { nombre: 'Temple de hierro', efecto: 'conserva', ambito: 'planta', limite: 10, texto: 'El primer curativo sencillo de hasta 10 de ceniza usado en combate no se gasta (una vez por planta).' },
   sylva: { nombre: 'Raíces vivas', efecto: 'relevo', ambito: 'combate', valor: .12, texto: 'La primera sustitución voluntaria recupera hasta un 12% de vida de quien entra (una vez por combate).' },
   astra: { nombre: 'Lectura del laberinto', efecto: 'revela', ambito: 'planta', texto: 'Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta).' },
+  rix: { nombre: 'Hurto espectral', efecto: 'hurto', ambito: 'partida', valor: 1, texto: 'Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.' },
+  bruna: { nombre: 'Cerrajera maestra', efecto: 'cerrajera', ambito: 'planta', valor: 1, texto: 'Abre el primer cofre con cerradura de cada planta sin gastar llave.' },
+  naia: { nombre: 'Regreso del más allá', efecto: 'regreso', ambito: 'partida', valor: .25, texto: 'Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.' },
+  taro: { nombre: 'Ritmo de guerra', efecto: 'ritmo', ambito: 'continuo', valor: .15, texto: 'Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.' },
+  luma: { nombre: 'Alquimia avanzada', efecto: 'alquimia', ambito: 'continuo', valor: .2, texto: 'Los objetos de curación restauran un 20% más de vida.' },
+  basal: { nombre: 'Fortaleza ancestral', efecto: 'fortaleza', ambito: 'combate', valor: .2, texto: 'Reduce un 20% el primer golpe recibido por el equipo en cada combate.' },
+  sira: { nombre: 'Hilo protector', efecto: 'hilo', ambito: 'combate', valor: .25, texto: 'Reduce un 25% el daño del primer crítico recibido por el equipo en cada combate.' },
+  duna: { nombre: 'Maestra del regateo', efecto: 'descuento', ambito: 'continuo', valor: .1, texto: 'Los precios de las tiendas de la mazmorra bajan un 10%.' },
+  nilo: { nombre: 'Captura experta', efecto: 'devolucion', ambito: 'planta', valor: 1, texto: 'Recupera la primera bola que falle en cada planta.' },
+  iria: { nombre: 'Punto débil', efecto: 'debil', ambito: 'combate', valor: .1, texto: 'El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.' },
+  kael: { nombre: 'Venganza sangrienta', efecto: 'venganza', ambito: 'continuo', valor: .15, texto: 'Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.' },
   morvan: { nombre: 'Toxina espectral', efecto: 'residual', ambito: 'combate', valor: .50, estados: ['quema', 'veneno', 'veneno_grave'], texto: 'El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).' }
 };
 export const rasgoDe = id => Object.hasOwn(RASGOS, id) ? RASGOS[id] : null;
-const clave = (r, q) => q.ambito === 'planta' ? r.planta : r.combateRasgo;
+const clave = (r, q) => q.ambito === 'partida' ? 0 : q.ambito === 'planta' ? r.planta : r.combateRasgo;
 export function disponible(r, efecto) {
   const q = rasgoDe(r?.entrenador);
-  return q?.efecto === efecto && clave(r, q) !== undefined && r.rasgos?.[efecto] !== clave(r, q) ? q : null;
+  return q?.ambito !== "continuo" && q?.efecto === efecto && clave(r, q) !== undefined && r.rasgos?.[efecto] !== clave(r, q) ? q : null;
 }
 export function consume(r, efecto) {
   const q = disponible(r, efecto); if (!q) return null;
@@ -26,6 +37,9 @@ export function activa(g, efecto, condicion = () => true, anuncia = true) {
   consume(g.run, efecto);
   if (anuncia && g.ui && g.hero) g.ui.float(g.hero.position.clone().setY(2.4), q.nombre, '#ffe08a');
   return q;
+}
+export function anotaCurativo(g, o) {
+  if ((o.vida || o.vidaPct || o.revive) && !o.equipa) g.anota('curativos');
 }
 export function conservaCurativo(g, o) {
   return activa(g, 'conserva', q => !!(o.vida || o.vidaPct) && !o.todos && !o.equipa && !o.revive && o.precio > 0 && o.precio <= q.limite);
@@ -47,8 +61,24 @@ export function salaRevelada(g) {
 export function ganchosRasgo(g) {
   const propia = c => !!c && g.team?.includes(c);
   return {
-    dano(atq, def, n) {
+    finAtaque(atq, acierto) {
+      if (propia(atq) && rasgoDe(g.run?.entrenador)?.efecto === 'ritmo' && g.battle)
+        g.battle.ritmo = acierto ? ((g.battle.ritmo || 0) + 1) % 3 : 0;
+    },
+    dano(atq, def, n, { critico, eficaz, evento } = {}) {
+      if (propia(def) && !propia(atq) && n > 0) {
+        const escudo = activa(g, 'fortaleza') || (critico && activa(g, 'hilo'));
+        if (escudo) return Math.max(1, Math.round(n * (1 - escudo.valor)));
+      }
       if (!propia(atq) || propia(def) || n <= 0) return n;
+      const b = g.battle, r = rasgoDe(g.run?.entrenador);
+      if ((r?.efecto === 'ritmo' && evento && b?.ritmo === 2) ||
+          (r?.efecto === 'venganza' && b && b.venganza?.get(atq) >= b.round))
+        return Math.round(n * (1 + r.valor));
+      if (eficaz && (evento?.puntoDebil || activa(g, 'debil'))) {
+        if (evento) evento.puntoDebil = true;
+        return Math.round(n * (1 + r.valor));
+      }
       const q = activa(g, 'remate', q => def.vida / def.vidaMax < q.umbral);
       return q ? Math.round(n * (1 + q.valor)) : n;
     },

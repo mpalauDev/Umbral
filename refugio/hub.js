@@ -92,7 +92,7 @@ export async function enterHub(g) {
         const o = disponible(m,p.id), elegido = p.id === m.entrenador, w = elegido && m.skin === p.id, skin = TRAINER_SKINS.find(s => s.id === p.id);
         const progreso = p.pide ? Math.min(p.pide.n, progresoPersonaje(m, p.pide.tipo)) : 0;
         return { name: p.nombre, dim: !o, pic: swatch(skin), tag: elegido ? 'Elegido' : o ? 'Disponible' : `🔒 ${progreso}/${p.pide.n}`,
-          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')' + (p.coste ? ' o compra por ' + p.coste + ' de ceniza' : '')}`,
+          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + (p.id === 'rix' ? `Entrenadores ${Math.min(25,m.hitos?.rivales || 0)}/25 · Especies ${Math.min(15,progresoPersonaje(m,'especies'))}/15` : p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')') + (p.coste ? ' o compra por ' + p.coste + ' de ceniza' : '')}`,
           btn: w ? 'Entrenador seleccionado' : o ? (elegido ? 'Restaurar aspecto' : 'Elegir entrenador') : !p.coste ? p.pide.texto : m.ceniza >= p.coste ? 'Comprar y elegir · ' + price(p.coste) : 'Te faltan ' + (p.coste - m.ceniza) + ' de ceniza', can: o ? !w : !!p.coste && m.ceniza >= p.coste };
       }),
       on: i => { muestra(PERSONAJES[i].id); snd('cambio', { gain: .5 }); },

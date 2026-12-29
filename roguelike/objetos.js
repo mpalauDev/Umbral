@@ -1,4 +1,5 @@
 // Qué hace cada objeto de la mochila. Los efectos y sus números están en items.json, en el catálogo; aquí solo se aplican.
+import { pasiva } from './personajes.js';
 const cura = o => o.vida || o.vidaPct;
 
 // Motivo por el que no sirve en la criatura c, o '' si sirve
@@ -15,7 +16,7 @@ export function noSirve(o, c, g) {
 export function aplicar(o, c, g) {
   const v = c.vida, T = [];
   if (o.revive) { c.vida = Math.max(1, Math.round(c.vidaMax * o.revive)); T.push('se levanta'); }
-  else if (cura(o)) { c.vida = Math.min(c.vidaMax, c.vida + (o.vida || 0) + Math.round(c.vidaMax * (o.vidaPct || 0))); if (c.vida > v) T.push(`recupera ${c.vida - v} de vida`); }
+  else if (cura(o)) { c.vida = Math.min(c.vidaMax, c.vida + Math.round(((o.vida || 0) + c.vidaMax * (o.vidaPct || 0)) * (1 + pasiva(g.run?.entrenador,'alquimia')))); if (c.vida > v) T.push(`recupera ${c.vida - v} de vida`); }
   if (o.quita && g.M.estados.quita(c, o.quita)) { T.push('se libra de su estado'); }
   if (o.carga && g.M.daPP(c, o.carga)) T.push('recupera PP'); // "charge" en items.json: cuántos PP devuelve a cada movimiento
   if (o.anima && g.M.estados.pon(c, 'animo')) { T.push('se anima'); }

@@ -9,7 +9,8 @@ import { confeti } from '../interfaz/festejos.js';
 import { TC } from '../interfaz/icons.js';
 import { arte, dibujoDe } from '../interfaz/menu-arte.js';
 import { noSirve, aplicar } from '../roguelike/objetos.js';
-import { nuevoCombate, conservaCurativo, curaRelevo } from '../roguelike/rasgos.js';
+import { regreso } from '../roguelike/armados.js';
+import { activa, anotaCurativo, nuevoCombate, conservaCurativo, curaRelevo } from '../roguelike/rasgos.js';
 import { noSePuede } from '../roguelike/bolas.js';
 import { nombra } from '../roguelike/nombres.js';
 import { conQue } from '../roguelike/claves.js';
@@ -68,9 +69,9 @@ export class Battle {
     for (;;) {
       this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
       const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
-      for (const o of ch) if (o.k === 'swap') await this.swap(o.u, o.c);
+      for (const o of ch) if (o.k === 'swap') { await this.swap(o.u, o.c); G.anota('cambios'); }
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
-      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
+      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (activa(G,'devolucion') || Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
       for (const o of ch) if (o.desp) await this.despierta(o.u, o.desp);
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))]; for (const q of acts) q.quien = this.L[q.lado][q.hueco]?.c;
       for (const q of E.orden(b, acts)) {
@@ -85,14 +86,17 @@ export class Battle {
       for (const u of this.F) { const hi = G.D.criaturas[u.c.id].huyeEnRonda; if (hi && this.round >= hi && !u.c.elite && !u.c.entrenador) { await this.flee(u); this.fled++; this.drop(u); } }
       for (const i of [0, 1]) if (!this.L[1][i] && this.res.length) await this.enter(this.res.shift(), i);
       if (!this.F.length) return this.end(this.beaten.length || this.caught.length ? 'win' : 'flee');
+      if (this.bajas?.size) await regreso(G);
       for (const i of [0, 1]) if (!this.L[0][i]) { const nx = this.bench(i); if (!nx.length) continue; const c = nx.length === 1 ? nx[0] : await ui.pickSwap(this, nx); await this.swap({ l: 0, i, s: 1, home: this.spot(0, i) }, c, true); }
+      this.bajas?.clear();
       if (!this.A.length) return this.end('lose'); ui.refresh(this);
     }
   }
   // Quién puede salir al hueco i. Con dos jugadores, cada hueco es de uno y solo saca a las suyas
   bench(i) { const on = this.A.map(u => u.c); return this.G.suyas(i).filter(c => c.vida > 0 && !on.includes(c)); }
   drop(u) { this.dropWall(u); this.put(u.l, u.i, null); u.act.vis = false; const a = u.act; a.dispose(); this.ui.refresh(this); }
-  async fallen() { for (const u of this.all) if (u.c.vida <= 0) { await this.ko(u); if (u.l) this.beaten.push(u); this.drop(u); } }
+  async fallen() { for (const u of this.all) if (u.c.vida <= 0) { await this.ko(u); if (u.l) this.beaten.push(u);
+      else { this.huboBaja = true; (this.bajas ||= new Set()).add(u.i); } this.drop(u); } }
   async tick(e) {
     const u = this.L[e.lado]?.[e.hueco]; if (!u) return; const { fx, ui } = this;
     if (e.tipo === 'aplazado') return this.bolt(u, e);
@@ -242,6 +246,7 @@ export class Battle {
   // Objeto de la mochila: gasta el turno de quien lo usa. Si ya no hace falta, no se gasta
   async objeto({ id, c }) {
     const { G, fx, ui } = this, o = G.menu.def(id), L = (c ? [c] : G.team).filter(x => !noSirve(o, x, G)); if (!L.length) return;
+    anotaCurativo(G,o);
     if (!conservaCurativo(G, o)) G.menu.gasta(id); G.heroCast = 1; ui.float(this.ph.clone().setY(2.3), o.nombre, '#c9ec74'); await this.wait(.2); G.heroCast = 0; snd(o.carga || o.anima ? 'potenciar' : 'curar');
     for (const x of L) { const r = aplicar(o, x, G), u = this.A.find(q => q.c === x), rp = o.anima || o.carga ? 'luz' : 'planta'; if (!u) { ui.float(this.ph.clone().setY(1.9), `${x.nombre} ${r.texto}`, '#c9ec74'); continue; } fx.rise(u.act.pos, u.act.w * .5, rp, 26); fx.ring(u.act.pos, 1.4, rp, .5); u.act.squash(.85, 1.2); if (r.vida) { ui.dmg(u.act.top, `+${r.vida}`, '#9cf07c'); const q = this.M.comparteCura(this.b, x, r.vida), w = q && this.L[q.lado][q.hueco]; if (w) { fx.rise(w.act.pos, w.act.w * .5, 'planta', 14); ui.dmg(w.act.top, `+${q.valor}`, '#9cf07c'); } } else ui.float(u.act.top, r.texto, '#ffe08a'); }
     ui.refresh(this); await this.wait(.45);
@@ -260,6 +265,8 @@ export class Battle {
   async duerme(u) { const a = u.act, de = a.crece || 1; if (!duerme(u.c)) return; if (de !== 1) { this.fx.burst(a.mid, 24, 'luz', 2.5, { g: 0 }); snd('cambio'); await this.tw(.25, t => a.agranda(lerp(de, 1, t))); } this.ui.refresh(this); }
   // Una criatura se retira y sale otra; u puede ser un hueco recién vaciado
   async swap(u, c, forced) {
+    if (forced && !u.l && this.bajas?.has(u.i) && this.G.run.entrenador === 'kael')
+      (this.venganza ||= new Map()).set(c, this.round + 2);
     if (u.c?.despierto && u.c.despierto.clase !== 'forma') duerme(u.c); const { G, fx, ui } = this, old = u.act; if (old && !forced) { fx.burst(old.mid, 24, 'vinculo', 2.5, { g: 0 }); snd('cambio'); old.u.uFlashC?.value.set(.6, 1, .95); await this.tw(.14, t => { old.flash = 1; old.dis = t; old.ty = 1.4; }); }
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
     this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
