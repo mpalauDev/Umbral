@@ -40,3 +40,16 @@ test('la compañera de un líder va siempre la última y no se repite su familia
   const Q = Object.fromEntries(['a', 'b', 'c', 'd', 'a2'].map((k, i) => [k, { tipos: ['roca'], raiz: k[0], rareza: 'comun', n: i }])), t = { total: q => -q.n }, L = equipoDe({ tipo: 'roca', equipo: 3, companera: 'a' }, Q, { a: 1, b: 1, c: 1, d: 1, a2: 1 }, t, () => true, x => x); assert.equal(L.length, 3); assert.equal(L.at(-1), 'a'); assert.ok(!L.includes('a2'));
   assert.deepEqual(equipoDe({ tipo: 'roca', equipo: 1, companera: 'a' }, Q, { a: 1 }, t, () => true, x => x), ['a']);
 });
+test('una expresión igual a los dos lados se queda como está', () => {
+  const f = creaGlosario(leeGlosario({ palabras: { bola: 'canica', bolas: 'bolas', 'Bola de fuego': 'Bola de fuego' } })); assert.equal(f('Bola de fuego: una bola, dos bolas'), 'Bola de fuego: una canica, dos bolas');
+});
+
+test('un campo opcional que ninguna fila lleva no avisa; uno mal escrito, sí', () => {
+  const base = { lideres: { lista: [{ id: 'lider_1', equipo: 3 }] } }, dice = q => { const A = []; const v = fundeSistema('gimnasios', base, { lideres: { lista: [{ id: 'lider_1', ...q }] } }, a => A.push(a)); return [v.lideres.lista[0], A.length]; };
+  assert.deepEqual(dice({ companera: 'bicho_095' }), [{ id: 'lider_1', equipo: 3, companera: 'bicho_095' }, 0]); assert.equal(dice({ companerra: 'bicho_095' })[1], 1);
+});
+
+test('un icono con el nombre del sistema vale también para una fila sin dibujo', () => {
+  const S = { bazar: { lista: [{ id: 'cristal_agua', tipo: 'agua' }, { id: 'cristal_fuego' }] } }, P = iconosDe(S, { bazar_cristal_agua: 'a.png', cristal_fuego: 'f.png' });
+  assert.deepEqual(P, { mod_bazar_cristal_agua: 'a.png' }); assert.equal(S.bazar.lista[0].icono, 'mod_bazar_cristal_agua'); assert.equal(S.bazar.lista[1].icono, undefined);
+});

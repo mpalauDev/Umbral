@@ -18,6 +18,8 @@ export const DE_CODIGO = { cofres: { lista: premios }, personajes: { lista: PERS
 export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
 const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
+// Campos que el juego entiende aunque ninguna de sus filas los lleve: escribirlos no avisa
+const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto', 'icono', 'color'] };
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
 export const REVISA = { entrenador: datos => revisaClases(datos.lista) };
 
@@ -51,7 +53,7 @@ function filas(L, M, avisa, ruta) {
   for (const m of M) {
     const r = `${ruta}.${m.id}`, i = N.findIndex(f => f.id === m.id), { quita, ...q } = m;
     if (quita === true) { if (i < 0) avisa(`${r} no existe: no hay nada que quitar`); else if (fija) avisa(`${r}: de esta lista no se puede quitar nada`); else N.splice(i, 1); continue; }
-    for (const k of Object.keys(q)) if (!claves.has(k) && !esNota(k) && !mala(k)) avisa(`${r}.${k}: ninguna otra fila lleva ese campo. Mira si está bien escrito`);
+    for (const k of Object.keys(q)) if (!claves.has(k) && !OPCIONALES[ruta]?.includes(k) && !esNota(k) && !mala(k)) avisa(`${r}.${k}: ninguna otra fila lleva ese campo. Mira si está bien escrito`);
     if (i >= 0) { N[i] = grupo(N[i], q, avisa, r, true); continue; }
     if (!ID.test(m.id)) { avisa(`${ruta}: el id "${textoSeguro(m.id).slice(0, 40)}" solo puede llevar minúsculas, números y guion bajo`); continue; } if (fija) { avisa(`${r}: a esta lista no se le pueden añadir filas`); continue; }
     const falta = siempre.filter(k => q[k] === undefined || q[k] === null), mal = Object.entries(q).filter(([k]) => k !== 'id' && !esNota(k)).map(([k, v]) => [k, pega(k, v, muestra(k))]).find(([, t]) => t);
@@ -80,8 +82,8 @@ export function cambiado(v, era) {
 }
 
 // ---------- iconos
-// iconos/<id>.png vale para cualquier fila con dibujo. Si dos sistemas usan el mismo id, iconos/<sistema>_<id>.png es solo para el suyo. Devuelve { nombre de icono: dirección } y se lo apunta a cada fila
+// iconos/<id>.png vale para cualquier fila con dibujo. Si dos sistemas usan el mismo id, iconos/<sistema>_<id>.png es solo para el suyo, y vale aunque la fila no lleve dibujo. Devuelve { nombre de icono: dirección } y se lo apunta a cada fila
 export function iconosDe(S, iconos) {
-  const P = {}; const mira = (n, v) => { if (Array.isArray(v)) v.forEach(q => mira(n, q)); else if (objeto(v)) { if (typeof v.id === 'string' && typeof v.icono === 'string') { const k = [`${n}_${v.id}`, v.id].find(k => Object.hasOwn(iconos, k)); if (k) { v.icono = 'mod_' + k; P[v.icono] = iconos[k]; } } Object.values(v).forEach(q => q && typeof q === 'object' && mira(n, q)); } };
+  const P = {}; const mira = (n, v) => { if (Array.isArray(v)) v.forEach(q => mira(n, q)); else if (objeto(v)) { if (typeof v.id === 'string') { const k = [`${n}_${v.id}`, ...(typeof v.icono === 'string' ? [v.id] : [])].find(k => Object.hasOwn(iconos, k)); if (k) { v.icono = 'mod_' + k; P[v.icono] = iconos[k]; } } Object.values(v).forEach(q => q && typeof q === 'object' && mira(n, q)); } };
   for (const [n, v] of Object.entries(S)) mira(n, v); for (const [k, u] of Object.entries(iconos)) if (k.startsWith('ui_')) P[k.slice(3)] = u; return P;
 }
