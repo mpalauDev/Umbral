@@ -103,7 +103,7 @@ export const Rarezas = {
   // En una sala sin peligro, una silueta de tu propia criatura te mira desde lejos. Si te acercas, no estaba
   visita(dt, s) {
     const z = this.rz, h = this.hero.position, a = z.sombra; if (a) { z.dura -= dt; if (a.off) { z.sombra = null; return; } a.tint = [0, 0, 0]; a.lit = 0; a.face(h.clone().sub(a.pos).dot(RIGHT)); if (z.dura < 0 || a.pos.distanceTo(h) < 2.8) { z.sombra = null; snd('fallo', { rate: .5, gain: .6 }); this.fx.burst(a.mid, 26, 'sombra', 1.6, { g: -1 }); this.tween(.35, t => { a.dis = t; }).then(() => a.dispose()); this.halla('visita'); } return; }
-    if (!(z.sorteo > 0) || (z.sorteo -= dt) > 0) return; if (!s || s.tipo === 'inicio' || this.foe || this.mata || z.baile || this.pv.hostil(s.id) && !this.clear || Math.random() > (z.dia.includes('martes') ? AZAR.visitaMartes : AZAR.visita)) return;
+    if (!(z.sorteo > 0) || (z.sorteo -= dt) > 0) return; if (!s || s.tipo === 'inicio' || this.foe || this.mata || s.oculta || z.baile || this.pv.hostil(s.id) && !this.clear || Math.random() > (z.dia.includes('martes') ? AZAR.visitaMartes : AZAR.visita)) return;
     for (let i = 0; i < 30; i++) { const x = this.rnd.r(-s.w, s.w), y = this.rnd.r(-s.h, s.h); if (Math.hypot(x - h.x, y - h.z) < 4.2 || !this.room.free(x, y, .6)) continue; const b = z.sombra = this.spawnAct(this.team[0].id); b.pos.set(x, 0, y); b.dis = 1; this.tween(.8, t => { if (z.sombra === b) b.dis = 1 - t; }); z.dura = 14; return; }
   },
   // Motes que cambian la figura. Va después de que cada actor se pinte, así que solo retoca lo que se ve
