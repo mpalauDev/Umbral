@@ -23,9 +23,9 @@
    "numero": 151, "plantas": 8, "cada": 2, "desde": 6, "salas": ["tesoro", "tienda", "hoguera", "altar"], "quieto": 3,
    "distancia": 3, "jefe": {"multVida": 1.7, "multAtaque": 0.85, "nivel": 1, "ivs": 6}, "ecos": {"multVida": 0.5, "multAtaque": 0.65}, "cuantosEcos": 2, "potencia": [0.3, 0.65], "movimientos": 4, "derrota": 0.35,
    "premio": {"ivs": 4, "extra": 0.1, "rangos": [
-    {"id": "medio", "nombre": "Medio", "color": "#8ce06a", "peso": 44, "desde": 0.35, "hasta": 0.65},
-    {"id": "bueno", "nombre": "Bueno", "color": "#6ab8ff", "peso": 35, "desde": 0.65, "hasta": 0.88},
-    {"id": "muy_bueno", "nombre": "Muy bueno", "color": "#d08aff", "peso": 20, "desde": 0.88, "hasta": 1},
+    {"id": "medio", "nombre": "Medio", "color": "#8ce06a", "peso": 69, "desde": 0.35, "hasta": 0.65},
+    {"id": "bueno", "nombre": "Bueno", "color": "#6ab8ff", "peso": 25, "desde": 0.65, "hasta": 0.88},
+    {"id": "muy_bueno", "nombre": "Muy bueno", "color": "#d08aff", "peso": 5, "desde": 0.88, "hasta": 1},
     {"id": "legendario", "nombre": "Legendario", "color": "#ffb84a", "peso": 1, "legendarios": true}
    ]}
   },
