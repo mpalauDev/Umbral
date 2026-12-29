@@ -4,11 +4,12 @@ import { abierta, dice, ofreceMejoras, puedeRenovar, renuevaMejoras, proxima, pi
 import { disponible, activa } from './rasgos.js';
 import { valeTalento, sumaMods, pasivas } from './talentos.js';
 import { pasiva } from './personajes.js';
+import { sumaOrigen } from './origen.js';
 import { snd } from '../audio/audio.js';
 
 export const Entrenador = {
   // Cuánto suman para un efecto el talento permanente, la pasiva del personaje y los premios de las misiones; 0 si nada. Las clases van aparte, en ponMejoras
-  entrena(efecto) { return this.run ? this.talento(efecto) + pasiva(this.run.entrenador, efecto) + this.favor('entrena:' + efecto) : 0; },
+  entrena(efecto) { return this.run ? this.talento(efecto) + pasiva(this.run.entrenador, efecto) + this.favor('entrena:' + efecto) + sumaOrigen(this.run.origen, efecto) : 0; },
   // Cuánto vale un talento de la Fragua (talentos.json)
   talento(efecto) { return valeTalento(this.D.talentos, this.meta.talentos, efecto); },
   // Lo conseguido entre todas las partidas, que es lo que abre mejoras nuevas
@@ -22,7 +23,7 @@ export const Entrenador = {
   ponMejoras() {
     const M = this.run.mods, K = this.D.entrenador, T = this.run.ent; for (const k in M) if (k.startsWith('entrenador.')) delete M[k];
     sumaMods(M, this.D.talentos, this.meta.talentos, K.combate); const P = pasivas(this.D.talentos, this.meta.talentos, this.D.estadosAlterados) ?? {}, R = reglasDe(K, T);
-    for (const [h, L] of Object.entries(pasivasDe(K, T))) P[h] = [...P[h] ?? [], ...L]; if (Object.keys(P).length) M['entrenador.pasivas'] = P; if (Object.keys(R).length) M['entrenador.clases'] = R; this.ponTrucos();
+    for (const G of [pasivasDe(K, T), this.ganchosOrigen()]) for (const [h, L] of Object.entries(G)) P[h] = [...P[h] ?? [], ...L]; if (Object.keys(P).length) M['entrenador.pasivas'] = P; if (Object.keys(R).length) M['entrenador.clases'] = R; this.ponTrucos();
   },
   // Parte de la vida que recupera todo el equipo al ganar a un entrenador
   curaVictoria(gana) { return gana ? (reglasDe(this.D.entrenador, this.run.ent).win_heal ?? []).reduce((s, e) => s + e.fraction, 0) : 0; },
