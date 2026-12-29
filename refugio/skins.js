@@ -1,5 +1,6 @@
 // Skins de la farolera. Cada una es una escultura completa sobre el mismo esqueleto:
 // se cambia solo la geometría, así que animaciones, choques y luz funcionan igual.
+import { armados } from './armas.js';
 import { portadores } from './portadores.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
@@ -23,6 +24,7 @@ function body(s, p) {
   if (p.face !== false) s.orb('head', [.095, 1.4, .305], [.034, .055, .03], p.eye || 0x1a1228, p.eyeE || 0, true).orb('head', [.108, 1.425, .33], [.013, .017, .012], 0xffffff, .7, true).orb('head', [.16, 1.335, .275], [.035, .018, .02], 0xf09080, 0, true);
   if (p.pin) s.orb('chest', [0, 1.05, .24], [.05, .05, .03], p.pin, .8, false);
   if (p.trim) s.spot([0, .52, .1], [.5, .06, .5], p.trim).spot([0, .2, -.34], [.4, .06, .4], p.trim);
+  if (p.arma) return;
   // vara y farol
   const pole = (a, b, r, c) => { const A = V(...a), B = V(...b), g = new THREE.CylinderGeometry(r, r, A.distanceTo(B), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), B.clone().sub(A).normalize())); g.translate(...A.add(B).multiplyScalar(.5).toArray()); s.geo('handR', g, c); };
   const w = p.wood || 0x70482e, m = p.metal || 0x3a2030, l = p.lamp || [0xffd45a, 0xfff6d0];
@@ -149,7 +151,7 @@ const MODELOS = [
     s.orb('hips',[.21,.66,.14],[.08,.1,.035],0xf0ca87,.25);
     for (let i=0;i<2;i++) box(s,'hips',.18+i*.06,.53,.2,.03,.16,.035,0xf0ca87);
   } },
-  ...portadores(body)
+  ...portadores(body), ...armados(body)
 ];
 export const TRAINER_SKINS = MODELOS.map(m => ({ ...m, nombre: PERSONAJES.find(p => p.id === m.id).nombre }));
 export const skinOf = id => TRAINER_SKINS.find(s => s.id === id) || SKINS.find(s => s.id === id) || SKINS[0];

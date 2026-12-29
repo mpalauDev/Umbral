@@ -8,7 +8,7 @@ import { puedeRenovar, renuevaMejoras, ofreceMejoras } from '../roguelike/leccio
 import { abre, montar, J, azar } from './util.js';
 
 const D = montar(await abre('umbral'));
-const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan'];
+const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael'];
 const grupo = id => ({run:{entrenador:id, planta:0, rasgos:{}},team:[]});
 const duelo = id => {
   const g = grupo(id), M = crearMotor(D, () => .5, ganchosRasgo(g));
@@ -17,7 +17,7 @@ const duelo = id => {
   g.team=[A]; nuevoCombate(g.run); return {g,M,A,B,campo:M.campo()};
 };
 
-test('siete aspectos y catorce entrenadores: las siete anteriores y ocho esculturas nuevas, mismo esqueleto', () => {
+test('siete aspectos y 25 entrenadores, mismo esqueleto', () => {
   assert.deepEqual(SKINS.slice(0,7).map(k=>k.id),['farolera','brasa','ala','torre','escarcha','polilla','umbral']);
   assert.deepEqual(TRAINER_SKINS.slice(6).map(k=>k.id),nombres);
   const h=hero(), base=h.geometry; const lamp={c:[]};
@@ -36,13 +36,14 @@ test('siete aspectos y catorce entrenadores: las siete anteriores y ocho escultu
   wear({hero:h,lamp},'farolera');assert.equal(h.geometry,base);
 });
 test('un rasgo por partida y cargas independientes de planta o combate; guardado compatible',()=>{
-  assert.equal(new Set(Object.values(RASGOS).map(q=>q.efecto)).size,8);
+  assert.equal(new Set(Object.values(RASGOS).map(q=>q.efecto)).size,19);
   assert.equal(disponible({planta:0},'salva'),null);
   for(const id of nombres){
     const r=grupo(id).run,q=rasgoDe(id); nuevoCombate(r);
+    if(q.ambito==='continuo') continue;
     assert.equal(disponible(r,q.efecto),q); assert.equal(consume(r,q.efecto),q); assert.equal(consume(r,q.efecto),null);
     const saved=JSON.parse(JSON.stringify(r));assert.equal(disponible(saved,q.efecto),null);
-    nuevoCombate(saved); if(q.ambito==='planta')assert.equal(disponible(saved,q.efecto),null);else assert.equal(disponible(saved,q.efecto),q);
+    nuevoCombate(saved); if(q.ambito==='partida'){saved.planta++;assert.equal(disponible(saved,q.efecto),null);continue;} if(q.ambito==='planta')assert.equal(disponible(saved,q.efecto),null);else assert.equal(disponible(saved,q.efecto),q);
     saved.planta++;assert.equal(disponible(saved,q.efecto),q);
   }
 });
@@ -106,7 +107,8 @@ test('cada misión reconoce el progreso previo, desbloquea gratis y conserva el 
     const { tipo, n } = p.pide;
     const m = {ceniza:999,hitos:{},marca:{}};
     const progreso = k => {
-      if (tipo==='especies') m.veces=Object.fromEntries(Array.from({length:k},(_,i)=>[i,1]));
+      if(tipo==='hurtos') {m.hitos.rivales=25;m.veces=Object.fromEntries(Array.from({length:Math.max(0,k-25)},(_,i)=>[i,1]));}
+      else if (tipo==='especies') m.veces=Object.fromEntries(Array.from({length:k},(_,i)=>[i,1]));
       else if(tipo==='planta') m.marca.planta=k;
       else m.hitos[tipo]=k;
     };
