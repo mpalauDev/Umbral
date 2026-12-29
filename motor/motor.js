@@ -110,7 +110,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // ¿Es crítico este golpe? Probabilidad base más lo que dé el entrenador. Un crítico no cuenta el ataque bajado de quien pega ni la defensa subida de quien recibe
   const esCritico = atq => { const p = K.criticoMinimo(atq, (C.criticoProb || 0) + de(atq, 'critico') + hab.suma(atq, 'crit_chance', 'add')); return p > 0 && rnd() < p; };
   // Un impacto sobre def: esquiva, muro, vida y carga. Devuelve {dano, absorbido, fallo}.
-  function impacto(atq, def, d, e, daCarga = true) {
+  function impacto(atq, def, d, e, daCarga = true, info) {
     const out = { dano: 0, absorbido: 0, fallo: false };
     if (truco(def, 'inmortal')) { out.inmortal = true; return out; }
     if (truco(atq, 'dano') && def.vida > 0) { out.dano = def.vida; def.vida = def.muro = 0; return out; } // ni inmunidades, ni muro, ni aguante
@@ -119,7 +119,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
       if (!def.esquiva.toda) def.esquiva = false; // la que dura toda la ronda se va en finRonda
       if (atq.jefe) d = Math.round(d * C.apagonContraJefe); else { out.fallo = true; return out; }
     }
-    d = rasgo?.dano?.(atq, def, d) ?? d;
+    d = rasgo?.dano?.(atq, def, d, info) ?? d;
     if (!e?.pierce_shield) { out.absorbido = Math.min(def.muro, d); def.muro -= out.absorbido; d -= out.absorbido; }
     if (d >= def.vida && def.vida > 1 && !def.aguantado && (hab.dispara(def, 'survive_ko', { target: atq }) || def.linaje?.aguanta && def.vida > def.vidaMax / 2 && !def.gastado?.brasa && ((def.gastado ??= {}).brasa = 1))) { d = def.vida - 1; def.aguantado = out.aguanta = true; }
     if (d >= def.vida && d > 0 && rasgo?.salva?.(atq, def)) { d = def.vida - 1; out.aguanta = true; }
@@ -140,7 +140,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
       if (e !== a.danos[0] && !pega(e, x)) continue;
       const n = veces(e.hits, atq); if (n > 1) ev.toques = n;
       for (let i = 0; i < n; i++) {
-        const critico = e.always_crit || esCritico(atq), r = impacto(atq, def, dano(atq, def, id, campo, { ...op, e, critico }), e, i === 0 && e === a.danos[0]);
+        const critico = e.always_crit || esCritico(atq), r = impacto(atq, def, dano(atq, def, id, campo, { ...op, e, critico }), e, i === 0 && e === a.danos[0], { critico, eficaz: eficaciaDe(atq, e, tipoDe(atq, a), def) > 1, evento: op.ev });
         if (critico && r.dano + r.absorbido > 0) ev.critico = true;
         ev.dano += r.dano; ev.absorbido += r.absorbido; ev.fallo ||= r.fallo; if (r.inmortal) ev.inmune = true;
         if (r.aguanta) { ev.aguanta = true; break; }
@@ -268,6 +268,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     else if (a.danos.length || a.fases.hit.length) {
       for (const q of blancos) ev.golpes.push(golpear(atq, q, id, campo, { ...op, ev, aliados, carga: potCarga, area: blancos.length > 1 ? C.multArea : 1 }));
       x.hecho = ev.golpes.reduce((q, g) => q + g.dano, 0); x.acierta = ev.golpes.some(g => !g.fallo && !g.inmune);
+      if (a.danos.length) rasgo?.finAtaque?.(atq, x.acierta);
       const otros = blancos.length === 1 ? salpica(atq, blancos[0], ev.golpes[0], id, campo, { rivales, ev, carga: potCarga }) : [], robado = x.hecho + otros.reduce((q, g) => q + g.dano, 0); ev.golpes.push(...otros);
       if (a.dano?.crash && ev.golpes.length && !x.acierta) resta(atq, a.dano.crash, ev);
       const caen = ev.golpes.filter(g => g.c.vida <= 0).length, porCaida = caen ? caen * hab.suma(atq, 'on_ko', 'charge') : 0, gana = PP ? 0 : Math.min(C.cargaMax - atq.carga, porCaida);

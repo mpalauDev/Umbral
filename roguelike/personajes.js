@@ -22,6 +22,17 @@ export const PERSONAJES = [
   portador('sylva', 'Sylva', 'Guardiana Ancestral', '#aafd69', 150, 'especies', 20, 'Consigue 20 especies distintas'),
   portador('astra', 'Astra', 'Cartógrafa Estelar', '#c17bff', 80, 'planta', 4, 'Llega a la planta 4'),
   portador('morvan', 'Morvan', 'Médico de las Sombras', '#99ec92', 160, 'combates', 50, 'Supera 50 combates'),
+  portador('rix', 'Rix', 'Ladrón del velo', '#61ff9a', 350, 'hurtos', 40, 'Vence a 25 entrenadores y consigue 15 especies'),
+  portador('bruna', 'Bruna', 'Herrera errante', '#ff9f28', 120, 'cofres', 20, 'Abre 20 cofres'),
+  portador('naia', 'Naia', 'Guía de almas', '#49ffed', 300, 'solitario', 3, 'Gana 3 combates con una sola criatura en pie'),
+  portador('taro', 'Taro', 'Tambor de guerra', '#ff7546', 180, 'invicto', 5, 'Gana 5 combates seguidos sin bajas en una partida'),
+  portador('luma', 'Luma', 'Alquimista', '#c7ff77', 100, 'curativos', 25, 'Usa 25 objetos curativos'),
+  portador('basal', 'Basal', 'Guardián de piedra', '#ff9517', 200, 'elites', 10, 'Vence a 10 entrenadores de élite'),
+  portador('sira', 'Sira', 'Tejedora del destino', '#ffd66a', 220, 'cambios', 30, 'Haz 30 sustituciones voluntarias'),
+  portador('duna', 'Duna', 'Mercader del desierto', '#ffc356', 150, 'compras', 15, 'Compra 15 artículos en tiendas'),
+  portador('nilo', 'Nilo', 'Pescador de charcas', '#29f8fb', 120, 'pescadas', 10, 'Captura 10 criaturas pescando'),
+  portador('iria', 'Iria', 'Erudita del velo', '#c078ff', 250, 'especies', 40, 'Consigue 40 especies distintas'),
+  portador('kael', 'Kael', 'Heraldo de sangre', '#ff6677', 500, 'historia', 1, 'Derrota al último jefe de la historia principal'),
 ];
 export const INICIAL = PERSONAJES[0].id;
 export const personajeDe = id => PERSONAJES.find(p => p.id === id);
@@ -32,7 +43,8 @@ export function progresoPersonaje(meta, tipo) {
     case 'especies': return Object.keys(meta.veces || {}).length;
     case 'planta': return Math.max(meta.marca?.planta || 0, meta.partida?.run ? meta.partida.run.planta + 1 : 0);
     case 'jefe': return meta.jefe ? 1 : 0;
-    default: return 0;
+    case 'hurtos': return Math.min(25, meta.hitos?.rivales || 0) + Math.min(15, progresoPersonaje(meta, 'especies'));
+    default: return meta.hitos?.[tipo] || 0;
   }
 }
 export function disponible(meta, id) {

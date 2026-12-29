@@ -1,5 +1,6 @@
 // Menú de la partida: un cuaderno con mochila, mapa, equipo, mejoras y Umbrario.
 // Uso: this.menu = new Menu(game). La interfaz con el juego está en LEEME.md.
+import { anotaCurativo } from '../roguelike/rasgos.js';
 import { pasivaDe } from '../roguelike/origen.js';
 import { icon, TC, TN } from './icons.js';
 import { noSirve, aplicar, sorteaObjeto, probRareza } from '../roguelike/objetos.js';
@@ -57,6 +58,7 @@ export class Menu {
     if (g.battle) { const cb = g.ui.cb; this.close(); return cb?.({ k: 'obj', id, c: o.todos ? null : T[0] }); } // en combate es la orden de esa criatura
     if (o.equipa) return this.equipa(id, T[0]);
     this.gasta(id); if (o.mapa) { g.revelaPlanta(); this.aviso = 'Ves la planta entera, con sus secretos'; snd('reliquia'); return this.ir('mapa'); } if (o.nivel || o.evoluciona) { this.close(); return g.creceCon(o, T[0]); }
+    anotaCurativo(g,o);
     const R = T.map(c => aplicar(o, c, g)); this.aviso = T.length > 1 ? `El equipo recupera ${R.reduce((s, r) => s + r.vida, 0)} de vida` : `${T[0].nombre} ${R[0].texto}`;
     snd(o.naturaleza ? 'potenciar' : 'curar'); g.ui.hud(); this.pinta();
   }
