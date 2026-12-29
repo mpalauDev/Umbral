@@ -1,3 +1,4 @@
+import { controles } from './controles.js';
 // Interfaz: DOM con fuente de píxel sobre el lienzo
 import { icon, TC, TN } from './icons.js';
 import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
@@ -154,7 +155,8 @@ export class UI {
   // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce"><button class="lnk" data-v="enc">Enciclopedia</button>${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="lnk" data-v="controles" data-k="c"><kbd>C</kbd> Controles</button><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce"><button class="lnk" data-v="enc">Enciclopedia</button>${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+      if (v === 'controles') { await controles(this); continue; }
       if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } if (v === 'enc') { await g.enciclopedia(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js

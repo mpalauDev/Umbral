@@ -48,3 +48,19 @@ test('exploración, menús, combate y desconexión con mando simulado', t => {
   g.battle=null;paso(12);assert.equal(g.palanca.y,-1);
   pads=[];leer(500);assert.equal(g.palanca,null);assert.equal(g.conMando,false);
 });
+
+import { controles } from '../interfaz/controles.js';
+
+test('la guía muestra ambas páginas y permite volver a ajustes', async () => {
+  const paginas = [];
+  await controles({modal: async html => {
+    paginas.push(html);
+    return paginas.length < 3 ? 'otra' : 'volver';
+  }});
+  assert.equal(paginas.length,3);
+  assert.match(paginas[0],/Saltar o esquivar.*Espacio/);
+  assert.match(paginas[0],/Golpear o interactuar.*E \/ J/);
+  assert.match(paginas[1],/Cambiar objetivo.*LB \/ RB.*L1 \/ R1/);
+  assert.equal(paginas[2],paginas[0]);
+  for (const html of paginas) assert.match(html,/data-k="Escape">Volver a ajustes/);
+});
