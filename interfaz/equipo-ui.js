@@ -6,8 +6,9 @@ import { deQuien, lazoDice } from './ui.js';
 import { STAT, cabeza, pestanas, hexagono, formaDe, fila, titulos, detalle, debilidades, barra } from './ficha-ui.js';
 import { familia } from './umbrario.js';
 import { bolsilloDiscos } from './discos-ui.js';
+import { clavesMochila, dibClave } from './claves-ui.js';
 
-export const RESUMEN = [['info', 'Info', 'ojo'], ['cifras', 'Estadísticas', 'sube'], ['ataques', 'Movimientos', 'combate'], ['futuro', 'Aprenderá', 'escalera']];
+export const RESUMEN = [['info', 'Info', 'ojo'], ['cifras', 'Estadísticas', 'sube'], ['ataques', 'Movimientos', 'combate'], ['rasgos', 'Rasgos', 'reliquia'], ['futuro', 'Aprenderá', 'escalera']];
 
 // ---------- equipo
 function placa(M, c, j, i) {
@@ -20,7 +21,7 @@ export function equipo(M) {
   if (!c) return [a, '<p class="vac">Todavía no llevas a nadie.</p>'];
   const O = T.map((q, j) => [q, j]).filter(([q, j]) => q.j === c.j && (i < 2 ? j > 1 : j < 2)), b = !O.length ? '' : g.battle ? '<p class="nt cb">En combate se cambia con el botón Criaturas.</p>' : `<div class="cb"><span>${icon('cambio', '#6b3a3a', 2)}${i < 2 ? `Cambiar a ${c.nombre} por` : `Sacar a ${c.nombre} en lugar de`}</span>${O.map(([q, j]) => `<button class="cj" data-a="cambia" data-v="${j}" style="--c:${TC[q.tipos[0]]}" aria-label="${q.nombre}"><span class="mini">${M.spr(q.id, 1)}</span>${q.nombre}</button>`).join('')}</div>`;
   const lz = `<div class="lzs"><h3>Lazos del equipo</h3>${g.lazos().map(q => `<p>${icon(q.variado ? 'reliquia' : q.tipo, q.variado ? '#c8743c' : TC[q.tipo], 2)}${lazoDice(q)}</p>`).join('') || '<p>Lleva dos criaturas del mismo tipo, o cuatro sin repetir ninguno, y todo el equipo pegará más fuerte.</p>'}</div>`;
-  const pie = `<div class="fp"><span class="nvl">${c.mote ? `${g.D.criaturas[c.id].nombre}, ` : ''}Nv ${c.nivel}</span>${M.vida(c)}</div>`, hoja = M.pagina, X = { info, cifras, ataques, futuro }[hoja](M, c, i);
+  const pie = `<div class="fp"><span class="nvl">${c.mote ? `${g.D.criaturas[c.id].nombre}, ` : ''}Nv ${c.nivel}</span>${M.vida(c)}</div>`, hoja = M.pagina, X = { info, cifras, ataques, rasgos, futuro }[hoja](M, c, i);
   return [`${a}${b}${lz}`, `${cabeza({ tipos: c.tipos, num: `N.º ${String(g.D.criaturas[c.id].num).padStart(3, '0')}`, nombre: deQuien(c) + c.nombre, pie, dib: M.spr(c.id, 2), paso: !M.movil && T.length > 1, volver: M.movil ? 'Equipo' : '' })}${pestanas('pagina', RESUMEN, hoja)}<div class="pgn" data-hoja="${hoja}">${X}</div>`];
 }
 const plana = N => !N?.sube || N.sube === N.baja;
@@ -41,7 +42,18 @@ function cifras(M, c) {
 }
 function ataques(M, c) {
   const g = M.g, D = g.D, max = g.prog.K.partida.ataquesMax, L = c.ataques.filter(a => a !== D.basico), s = L.includes(M.sel.mov) ? M.sel.mov : L[0]; M.sel.mov = s; const pp = a => D.ataques[a].pp ? g.M.ppQuedan(c, a) : undefined;
-  return `${titulos(false)}<div class="mls gr">${L.map(a => fila(g, a, c, { pp: pp(a), on: a === s })).join('')}${'<div class="mf hue">Hueco libre</div>'.repeat(Math.max(0, max - L.length))}</div>${s ? detalle(g, s, c, pp(s)) : ''}<p class="nt">Sin PP en ninguno, usa ${D.ataques[D.basico].nombre}. Los PP vuelven al cambiar de planta y al descansar.</p>`;
+  return `${titulos(false)}<div class="mls gr">${L.map(a => fila(g, a, c, { pp: pp(a), on: a === s })).join('')}${'<div class="mf hue">Hueco libre</div>'.repeat(Math.max(0, max - L.length))}</div>${s ? detalle(g, s, c, pp(s)) : ''}${otros(M, c, s, L.length < max)}<p class="nt">Sin PP en ninguno, usa ${D.ataques[D.basico].nombre}. Los PP vuelven al cambiar de planta y al descansar.</p>`;
+}
+// Los que sabe y no lleva puestos: entran en lugar del marcado, o en un hueco libre
+function otros(M, c, s, libre) {
+  const g = M.g, O = g.prog.sabe(c); if (!O.length) return ''; const D = g.D;
+  return `<h3>También sabe</h3><p class="nt">${g.battle ? 'En combate no se pueden cambiar.' : libre ? 'Tiene un hueco libre.' : `Entra en lugar de ${D.ataques[s].nombre}. Marca otro arriba para quitar ese.`}</p><div class="mls gr">${O.map(a => fila(g, a, c, { pp: D.ataques[a].pp ? c.guardados?.[a] ?? D.ataques[a].pp : undefined, ex: `<span class="ex"><button class="mj" data-a="ajusta" data-v="ataque:${a}" ${g.battle ? 'disabled' : ''}>Poner</button></span>` })).join('')}</div>`;
+}
+// Su habilidad y su naturaleza, y las que puedes ponerle en su lugar
+function rasgos(M, c) {
+  const g = M.g, D = g.D, H = g.prog.habDe(c), N = g.natuDe(c), nada = !!g.battle;
+  const carta = (t, v, nombre, texto) => { const on = c[t] === v; return `<div class="rg ${on ? 'on' : ''}"><div><b>${nombre}</b><p>${texto}</p></div>${on ? '<em class="mx">Puesta</em>' : `<button class="mj" data-a="ajusta" data-v="${t}:${v}" ${nada ? 'disabled' : ''}>Poner</button>`}</div>`; };
+  return `<h3>Habilidad</h3>${H.map(h => carta('habilidad', h, D.habilidades[h].nombre, D.habilidades[h].texto)).join('') || '<p class="nt">No tiene ninguna.</p>'}${H.length > 1 ? '' : '<p class="nt">Se desbloquean más en su ficha, con caramelos.</p>'}<h3>Naturaleza</h3><div class="nts">${N.map(n => { const q = D.naturalezas[n]; return carta('naturaleza', n, q.nombre, plana(q) ? 'Sin cambios' : `<span class="up">▲ ${STAT[q.sube]}</span> <span class="dn">▼ ${STAT[q.baja]}</span>`); }).join('')}</div><p class="nt">${nada ? 'En combate no se pueden cambiar.' : 'Cada una de su familia que captures trae una naturaleza, y te la quedas para siempre.'}</p>`;
 }
 function futuro(M, c) {
   const g = M.g, D = g.D, L = g.prog.aprende(c.id, true), s = L.some(a => a.ataque === M.sel.mov) ? M.sel.mov : (L.find(a => a.nivel > c.nivel) ?? L[0])?.ataque, sig = L.find(a => a.nivel > c.nivel)?.nivel, e = D.criaturas[c.id].evoluciones ?? []; M.sel.mov = s;
@@ -53,13 +65,13 @@ function futuro(M, c) {
 export const BOLSILLOS = [['objetos', 'Objetos', 'unguento'], ['equipar', 'Para equipar', 'mejoras'], ['bolas', 'Bolas', 'bola_1'], ['discos', 'Discos', 'disco'], ['clave', 'Clave', 'bola_1']];
 export function mochila(M) {
   const g = M.g, r = g.run, L = Object.keys(M.bolsa).map(id => M.def(id)).filter(o => o && M.quedan(o.id) > 0).sort((a, b) => g.D.objetos.indexOf(a) - g.D.objetos.indexOf(b)).map(o => ({ ...o, n: M.quedan(o.id) }));
-  const B = { objetos: L.filter(o => !o.equipa), equipar: L.filter(o => o.equipa), bolas: g.D.bolas.filter((o, i) => !i || r.bolas[o.id] > 0).map(o => ({ ...o, n: r.bolas[o.id] || 0, texto: `${o.texto}. Se captura a uno por combate. Las más sencillas también abren los sellos de luz.` })), clave: [{ id: 'llave', nombre: 'Llave', n: r.llaves, texto: 'Abre los cofres de hierro y las cámaras selladas. Las sueltan los rivales de élite y algunas vasijas, y las venden en la tienda.' }, { id: 'ceniza', nombre: 'Ceniza', n: r.ceniza, texto: `Lo que recoges en esta partida. Al terminar se suma a lo que tienes guardado (${g.meta.ceniza}) y sirve para comprar mejoras permanentes.` }] };
-  const k = M.bolsillo, H = B[k] ?? [], s = H.find(o => o.id === M.sel.mochila) || H[0]; if (k !== 'discos') M.sel.mochila = s?.id ?? null; const dib = (o, z) => o.id === 'llave' ? `<span class="art" style="--s:${z}">${icon('llave', '#ffd45a', z * 1.4)}</span>` : arte(M.dib(o), z);
+  const B = { objetos: L.filter(o => !o.equipa), equipar: L.filter(o => o.equipa), bolas: g.D.bolas.filter((o, i) => !i || r.bolas[o.id] > 0).map(o => ({ ...o, n: r.bolas[o.id] || 0, texto: `${o.texto}. Se captura a uno por combate. Las más sencillas también abren los sellos de luz.` })), clave: [{ id: 'llave', nombre: 'Llave', n: r.llaves, texto: 'Abre los cofres de hierro y las cámaras selladas. Las sueltan los rivales de élite y algunas vasijas, y las venden en la tienda.' }, { id: 'ceniza', nombre: 'Ceniza', n: r.ceniza, texto: `Lo que recoges en esta partida. Al terminar se suma a lo que tienes guardado (${g.meta.ceniza}) y sirve para comprar mejoras permanentes.` }, ...clavesMochila(M)] };
+  const k = M.bolsillo, H = B[k] ?? [], s = H.find(o => o.id === M.sel.mochila) || H[0]; if (k !== 'discos') M.sel.mochila = s?.id ?? null; const dib = (o, z) => o.ic ? dibClave(o, z) : o.id === 'llave' ? `<span class="art" style="--s:${z}">${icon('llave', '#ffd45a', z * 1.4)}</span>` : arte(M.dib(o), z);
   const vacio = { objetos: 'No llevas objetos. Mira en los cofres y rompe vasijas.', equipar: 'No llevas nada para equipar. Cada criatura puede llevar uno puesto.' }[k];
   const pes = `<div class="bks" role="tablist">${BOLSILLOS.map(([q, n, d]) => `<button role="tab" data-a="bolsillo" data-v="${q}" aria-selected="${q === k}" class="${q === k ? 'on' : ''}">${d === 'disco' ? `<span class="art">${icon('disco', '#8af0dc', 3)}</span>` : arte(d, 2)}<span>${n}</span></button>`).join('')}</div>`; if (k === 'discos') return bolsilloDiscos(M, pes);
-  const a = `${pes}<div class="obs">${H.map(o => `<button class="oj ${o === s ? 'on' : ''}" data-a="mochila" data-v="${o.id}">${dib(o, 2)}<b${M.rareza(o) ? ` class="ojrz" style="--rz:${M.rareza(o).color}"` : ''}>${o.nombre}</b><i>×${o.n}</i></button>`).join('') || `<p class="vac">${vacio}</p>`}</div>`;
+  const a = `${pes}<div class="obs">${H.map(o => `<button class="oj ${o === s ? 'on' : ''}" data-a="mochila" data-v="${o.id}">${dib(o, 2)}<b${M.rareza(o) ? ` class="ojrz" style="--rz:${M.rareza(o).color}"` : ''}>${o.nombre}</b><i>${o.ic ? '' : `×${o.n}`}</i></button>`).join('') || `<p class="vac">${vacio}</p>`}</div>`;
   if (!s) return [a, ''];
-  const def = M.def(s.id), rz = M.rareza(def), av = M.aviso ? `<p class="av">${M.aviso}</p>` : '', ico = `<div class="obd">${M.movil ? '<button class="vuelve" data-a="fuera">◀ Mochila</button>' : ''}<div class="vt">${dib(s, M.movil ? 5 : 7)}</div><div><h2>${s.nombre}</h2><small>Tienes ${s.n}${rz ? ` <b class="rza" style="--rz:${rz.color}">${rz.nombre}</b> Sale el ${rz.prob.toLocaleString('es', { maximumFractionDigits: 1 })}% de las veces que toca equipable` : ''}</small><p>${s.texto}</p></div></div>`; if (!def) return [a, ico + av];
+  const def = M.def(s.id), rz = M.rareza(def), av = M.aviso ? `<p class="av">${M.aviso}</p>` : '', ico = `<div class="obd">${M.movil ? '<button class="vuelve" data-a="fuera">◀ Mochila</button>' : ''}<div class="vt">${dib(s, M.movil ? 5 : 7)}</div><div><h2>${s.nombre}</h2><small>${s.pie ?? `Tienes ${s.n}`}${rz ? ` <b class="rza" style="--rz:${rz.color}">${rz.nombre}</b> Sale el ${rz.prob.toLocaleString('es', { maximumFractionDigits: 1 })}% de las veces que toca equipable` : ''}</small><p>${s.texto}</p></div></div>`; if (!def) return [a, ico + av];
   if (def.mapa) { const no = M.pega(def, g.team[0]); return [a, `${ico}${av}<button class="bt" data-a="usar" data-v="0" ${no ? 'disabled' : ''}>${no || 'Desplegar'}</button>`]; }
   const todos = !!def.todos, nadie = todos && g.team.every(c => M.pega(def, c));
   const quien = g.team.map((c, i) => { const no = M.pega(def, c), n = g.D.naturalezas?.[c.naturaleza], t = todos ? 'div' : 'button'; return `<${t} class="us" ${todos ? '' : `data-a="usar" data-v="${i}" ${no ? 'disabled' : ''}`} style="--c:${TC[c.tipos[0]]}"><span class="mini">${M.spr(c.id, 1)}</span><b>${deQuien(c)}${c.nombre}</b><span class="uv">${def.naturaleza ? n?.nombre || 'Neutra' : def.equipa ? c.objeto ? `Lleva ${M.def(c.objeto)?.nombre}` : 'No lleva nada' : M.vida(c)}</span>${todos ? '' : `<em>${no || (def.equipa ? c.objeto ? 'Cambiar' : 'Equipar' : 'Usar')}</em>`}</${t}>`; }).join('');

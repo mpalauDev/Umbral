@@ -64,11 +64,13 @@ export class Actor {
     this.u = this.m.material.uniforms; game.gfx.scene.add(this.m); this.sh = game.fx.quad(7, { p: this.pos, s: this.rs, flat: 1, d: 1e9, ramp: 'polvo', order: -1 });
     this.light = { p: new THREE.Vector3(), c: AURA[id] || [1, .8, .5], r: this.big ? 7 : 3.8, i: 0, pri: 2 }; game.gfx.lights.push(this.light);
   }
-  medir() { const M = this.md = medidas(this.id), e = this.esc = M.escala || 1; this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.fija ? 1.95 : M.alto * U * 1.155) * e; this.fly = this.def.vuela ? M.quieto === false ? .06 : .16 : 0; }
+  medir() { const M = this.md = medidas(this.id), e = this.esc = (M.escala || 1) * (this.crece || 1); this.w = M.ancho * U * e; this.rs = this.big ? 1.75 : Math.max(.5, this.w * .36); this.h = (M.fija ? 1.95 : M.alto * U * 1.155) * e; this.fly = this.def.vuela ? M.quieto === false ? .06 : .16 : 0; }
   get mid() { return this.pos.clone().setY(this.alza + this.y + this.fly + this.h * (this.big ? .44 : .487)); }
   get top() { return this.pos.clone().setY(this.alza + this.y + this.fly + this.h); }
   viste() { if (this.off) return; this.medir(); const s = sheets[this.id], n = sprite(s, 0); this.m.geometry.dispose(); this.m.geometry = n.geometry; n.material.dispose(); this.hojaDe(s); }
   hojaDe(s) { if (this.hj === s) return; if (this.hj && (this.hj.fw !== s.fw || this.hj.h !== s.h || this.hj.foot !== s.foot)) { this.m.geometry.dispose(); this.m.geometry = sprite(s, 0).geometry; } this.u.tC.value = s.tC; this.u.tN.value = s.tN; this.u.uFrames.value = s.frames; this.hj = s; }
+  // Más grande o más pequeña de lo suyo, para los cambios que solo duran un combate
+  agranda(k) { this.crece = k; this.medir(); }
   face(d) { this.flip = d > 0 ? 1 : 0; }              // +1 mira a la derecha de la pantalla
   squash(x, y) { this.sx = x; this.sy = y; }
   hit(power = 1) { this.flash = this.big ? .45 : this.md.celda > 64 ? .8 : 1; this.wob = .28 * power; this.squash(1.25, .75); this.hitp = 1; this.hurt = .42; }

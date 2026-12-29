@@ -48,6 +48,7 @@ import { Linaje, deLinaje } from '../roguelike/linaje.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
 import { Discos } from '../roguelike/discos.js';
+import { repasaClaves } from '../roguelike/claves.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
 import { Eleccion } from '../roguelike/eleccion.js';
@@ -84,7 +85,7 @@ class Game {
     let n = 0; const all = [...Object.keys(D.partidaDemo.starters).map(i => () => necesita([i])), ...Object.keys(T).map(i => () => loadTrainer(i, T[i].dibujo))]; await Promise.all(all.map(async f => { await f(); bar(.2 + .5 * ++n / all.length); }));
     await new Promise(r => setTimeout(r, 20)); this.hero = hero(); this.gfx.scene.add(this.hero); bar(.85); await new Promise(r => setTimeout(r, 20));
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
-    this.prog = new Progreso(D, this.meta);
+    this.prog = new Progreso(D, this.meta); this.prog.extra = id => this.discosDe(id); if (repasaClaves(D, this.meta).length) this.save();
     if (!this.meta.entrenador) { this.meta.skinAnterior = this.meta.skin; actualizaEntrenadores(this.meta); seleccionaEntrenador(this.meta, this.meta.entrenador); this.save(); } wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); preparaRarezas(this); this.input(); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
     this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
   }
@@ -94,7 +95,8 @@ class Game {
   // Lo que ya es tuyo de una especie: si la has capturado alguna vez y cuántas veces
   tengo(id) { const b = this.prog.base(id); return this.meta.seen.includes(b) || !!this.meta.starters?.includes(b); }
   veces(id) { return this.meta.veces?.[this.prog.base(id)] || 0; }
-  // Habilidades del personaje: se consiguen al vencer jefes y se conservan entre partidas (roguelike/dones.json)
+  // Objetos clave: se consiguen al vencer jefes o con misiones y se conservan entre partidas (roguelike/dones.json)
+  nombreDon(efecto) { return this.D.dones?.find(d => d.efecto === efecto)?.nombre ?? 'un objeto clave'; }
   don(efecto) { return this.D.dones?.find(d => d.efecto === efecto && this.meta.dones?.includes(d.id)) ?? null; }
   save() { try { localStorage.setItem(this.clave, JSON.stringify(this.meta)); } catch { /* */ } }
   music(m) { this.pendingMusic = m; Au.music(m); }

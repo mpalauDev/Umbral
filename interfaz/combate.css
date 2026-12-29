@@ -27,3 +27,5 @@
 @media(prefers-reduced-motion:reduce){.quien,.fcb,.plate.cae,.plate.cae .hp{animation:none}}
 .eqc{display:grid;grid-template-rows:1fr auto;gap:4px}.eqc .dat{background:#2c1b3c;color:#8af0dc;font-size:18px;line-height:1;padding:6px;min-height:30px}.eqc .dat:hover{background:#3a2550}.bt.eqp{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 @media(max-width:700px){.bt.eqp{grid-template-columns:1fr 1fr}.eqc .at.pk img{width:40px;height:40px}}
+/* Botones de las mecánicas de los objetos clave: se marcan y se usan con el movimiento que elijas */
+.who:has(.clv){flex-wrap:wrap;row-gap:6px}.aim.clv{color:var(--c);display:inline-flex;align-items:center;gap:7px;border-bottom:3px solid color-mix(in srgb,var(--c) 45%,#1e1229)}.aim.clv.on{background:var(--c);color:#1e1229;border-bottom-color:#fff3d6}.aim.clv.on .ic{filter:brightness(.25)}

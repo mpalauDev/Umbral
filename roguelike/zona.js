@@ -12,7 +12,6 @@ import { snd } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ROMANO = ['I', 'II', 'III', 'IV'], llano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Qué habilidad pide cada sitio y qué se lee si aún no la tienes
-const PIDE = { trepa: 'necesitas saber trepar', cascada: 'necesitas saber remontar cascadas', gancho: 'necesitas un gancho', buceo: 'necesitas saber bucear', cana: 'necesitas una caña' };
 
 export const Zona = {
   // ---------- al entrar
@@ -35,10 +34,10 @@ export const Zona = {
     this.puntos = L;
   },
   // Lo que se lee sobre algo que se usa. don: el efecto que hace falta, si pide alguno
-  cartel(ic, nombre, texto, don = '') { return cerca => { const si = !don || !!this.don(don); return `${icon(ic, si ? '#ffe0a0' : '#a898b8', 2)}<b>${nombre}</b>${cerca || !si ? `<span>${si ? texto : PIDE[don]}</span>` : ''}`; }; },
+  cartel(ic, nombre, texto, don = '') { return cerca => { const si = !don || !!this.don(don); return `${icon(ic, si ? '#ffe0a0' : '#a898b8', 2)}<b>${nombre}</b>${cerca || !si ? `<span>${si ? texto : `te falta: ${this.nombreDon(don)}`}</span>` : ''}`; }; },
   no(t) { snd('ui_error'); this.ui.float(this.hero.position.clone().setY(this.hero.position.y + 2.3), t, '#ffb0a0'); },
   // Un movimiento especial: mientras dura no se controla al personaje
-  async cruza(don, f) { if (don && !this.don(don)) return this.no(`Aún ${PIDE[don]}`.replace('necesitas', 'no puedes: necesitas')); if (this.mode !== 'explore') return; this.mode = 'trans'; this.heroSpd = 0; this.destino = this.dash = null; this.sinEtiquetas(); const R = this.run; await f(); if (this.run !== R) return; this.caida = 0; this.intocable = Math.max(this.intocable || 0, .5); this.mode = 'explore'; },
+  async cruza(don, f) { if (don && !this.don(don)) return this.no(`Aún no puedes. Te falta: ${this.nombreDon(don)}`); if (this.mode !== 'explore') return; this.mode = 'trans'; this.heroSpd = 0; this.destino = this.dash = null; this.sinEtiquetas(); const R = this.run; await f(); if (this.run !== R) return; this.caida = 0; this.intocable = Math.max(this.intocable || 0, .5); this.mode = 'explore'; },
 
   // Entrar por primera vez, o volver. Los enemigos que queden sin vencer están donde estaban
   entraZona(s, r, nueva) {

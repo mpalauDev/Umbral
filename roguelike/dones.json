@@ -1,19 +1,22 @@
 {
- "nota": "Habilidades del personaje. Las de planta_1 a gimnasio_8 las desbloquea la medalla de su líder (gimnasios.json); las demás, vencer al jefe de la planta con ese id. Se conservan entre partidas. efecto: rompe_rocas abre a golpes los pasos con rocas y las rejas que solo se abren desde el otro lado; velocidad multiplica lo rápido que caminas por 'valor'; revela dibuja en el mapa todas las salas del piso, sin decir qué hay en ellas; quema_zarzas abre los pasos con zarzas; llave_por_planta da 'valor' llaves al empezar cada planta; abre_sellos abre los sellos de luz sin gastar bola; hoguera_doble deja usar cada hoguera dos veces; ceniza_mas da un 'valor' % más de ceniza; surf, gancho, cana, trepa, cascada y buceo abren caminos de las zonas (roguelike/zona.js). Las que no llevan planta ya no se enseñan: las conserva quien las tuviera.",
+ "nota": "Objetos clave: los lleva siempre el personaje, de una partida a otra. Los de planta_1 a gimnasio_8 los da la primera medalla de su líder (gimnasios.json); los que llevan otra planta, vencer a su jefe; los que llevan mision, cumplirla (misiones.json). Un mod cambia nombre, texto e icono sin tocar el id ni el efecto. efecto: rompe_rocas abre a golpes los pasos con rocas y las rejas que solo se abren desde el otro lado; velocidad multiplica lo rápido que caminas por 'valor'; revela dibuja en el mapa todas las salas del piso, sin decir qué hay en ellas; quema_zarzas abre los pasos con zarzas; llave_por_planta da 'valor' llaves al empezar cada planta; abre_sellos abre los sellos de luz sin gastar bola; hoguera_doble deja usar cada hoguera dos veces; ceniza_mas da un 'valor' % más de ceniza; surf, gancho, cana, trepa, cascada y buceo abren caminos de las zonas (roguelike/zona.js). albor, fulgor y coloso abren las mecánicas de combate de claves.json. Los que no llevan planta ni mision ya no se dan: los conserva quien los tuviera.",
  "lista": [
-  {"id": "rompemuros", "nombre": "Rompemuros", "texto": "Abres a golpes los pasos bloqueados con rocas y las rejas de los atajos", "planta": "planta_1", "efecto": "rompe_rocas", "icono": "piedra"},
-  {"id": "zancada", "nombre": "Zancada", "texto": "Caminas un 35% más deprisa por toda la mazmorra", "efecto": "velocidad", "valor": 1.35, "icono": "cambio"},
-  {"id": "vista_de_cueva", "nombre": "Vista de cueva", "texto": "Al llegar a una planta ves la forma de todo el mapa, aunque no qué hay en cada sala", "efecto": "revela", "icono": "ojo"},
-  {"id": "quemazarzas", "nombre": "Quemazarzas", "texto": "Prendes las zarzas que cierran algunos atajos", "planta": "gimnasio_4", "efecto": "quema_zarzas", "icono": "fuego"},
-  {"id": "manojo", "nombre": "Manojo de llaves", "texto": "Empiezas cada planta con una llave más", "planta": "gimnasio_5", "efecto": "llave_por_planta", "valor": 1, "icono": "llave"},
-  {"id": "voz_de_luz", "nombre": "Voz de luz", "texto": "Los sellos se abren ante ti sin gastar una bola", "planta": "gimnasio_6", "efecto": "abre_sellos", "icono": "luz"},
-  {"id": "buen_fuego", "nombre": "Buen fuego", "texto": "Cada hoguera te da para dos cosas en vez de una", "efecto": "hoguera_doble", "icono": "hoguera", "planta": "gimnasio_7"},
-  {"id": "cosecha", "nombre": "Buena cosecha", "texto": "Ganas un 20% más de ceniza en todas las partidas", "efecto": "ceniza_mas", "valor": 20, "icono": "ceniza"},
-  {"id": "tabla", "nombre": "Cruzar el agua", "texto": "Vas por el agua de las zonas sobre una tabla", "planta": "gimnasio_2", "efecto": "surf", "icono": "agua"},
-  {"id": "gancho", "nombre": "Gancho", "texto": "Te enganchas a los postes y te lleva volando hasta ellos", "planta": "gimnasio_3", "efecto": "gancho", "icono": "diana"},
+  {"id": "rompemuros", "nombre": "Mazo rompemuros", "texto": "Abre a golpes los pasos bloqueados con rocas y las rejas de los atajos", "planta": "planta_1", "efecto": "rompe_rocas", "icono": "piedra"},
+  {"id": "zancada", "nombre": "Botas de zancada", "texto": "Caminas un 35% más deprisa por toda la mazmorra", "efecto": "velocidad", "valor": 1.35, "icono": "cambio"},
+  {"id": "vista_de_cueva", "nombre": "Catalejo de cueva", "texto": "Al llegar a una planta ves la forma de todo el mapa, aunque no qué hay en cada sala", "efecto": "revela", "icono": "ojo"},
+  {"id": "quemazarzas", "nombre": "Yesquero quemazarzas", "texto": "Prende las zarzas que cierran algunos atajos", "planta": "gimnasio_4", "efecto": "quema_zarzas", "icono": "fuego"},
+  {"id": "manojo", "nombre": "Manojo de llaves", "texto": "Empiezas cada planta con una llave más", "mision": "manojo", "efecto": "llave_por_planta", "valor": 1, "icono": "llave"},
+  {"id": "voz_de_luz", "nombre": "Campanilla de luz", "texto": "Los sellos se abren ante ti sin gastar una bola", "planta": "gimnasio_6", "efecto": "abre_sellos", "icono": "luz"},
+  {"id": "buen_fuego", "nombre": "Fuelle de hoguera", "texto": "Cada hoguera te da para dos cosas en vez de una", "efecto": "hoguera_doble", "icono": "hoguera", "mision": "fuelle"},
+  {"id": "cosecha", "nombre": "Cedazo de ceniza", "texto": "Ganas un 20% más de ceniza en todas las partidas", "efecto": "ceniza_mas", "valor": 20, "icono": "ceniza"},
+  {"id": "tabla", "nombre": "Tabla de agua", "texto": "Cruzas sobre ella el agua de las zonas", "planta": "gimnasio_2", "efecto": "surf", "icono": "agua"},
+  {"id": "gancho", "nombre": "Gancho", "texto": "Se engancha a los postes y te lleva volando hasta ellos", "planta": "gimnasio_3", "efecto": "gancho", "icono": "diana"},
   {"id": "cana", "mision": "cana", "nombre": "Caña de pescar", "texto": "Pescas donde el agua se mueve: salen criaturas y cosas perdidas", "efecto": "cana", "icono": "agua"},
-  {"id": "trepar", "nombre": "Trepar", "texto": "Subes por las paredes con agarres", "planta": "gimnasio_8", "efecto": "trepa", "icono": "roca"},
-  {"id": "remontar", "nombre": "Remontar cascadas", "texto": "Subes por las cascadas hasta el agua de arriba", "planta": "planta_3", "efecto": "cascada", "icono": "agua"},
-  {"id": "bucear", "nombre": "Bucear", "texto": "Te sumerges donde el agua es honda y sales por el otro lado", "planta": "planta_4", "efecto": "buceo", "icono": "agua"}
+  {"id": "trepar", "nombre": "Guantes de trepar", "texto": "Subes por las paredes con agarres", "planta": "gimnasio_8", "efecto": "trepa", "icono": "roca"},
+  {"id": "remontar", "nombre": "Botas de cascada", "texto": "Subes por las cascadas hasta el agua de arriba", "planta": "planta_3", "efecto": "cascada", "icono": "agua"},
+  {"id": "bucear", "nombre": "Escafandra", "texto": "Te sumerges donde el agua es honda y sales por el otro lado", "planta": "planta_4", "efecto": "buceo", "icono": "agua"},
+  {"id": "brazalete_albor", "nombre": "Brazalete de albor", "texto": "Una vez por combate, una criatura que tenga su piedra de albor despierta su otra forma hasta que acaba", "planta": "gimnasio_5", "efecto": "albor", "icono": "luz"},
+  {"id": "cinto_coloso", "nombre": "Cinto del coloso", "texto": "Una vez por combate, una criatura se hace enorme durante tres rondas: más vida y más fuerza", "planta": "gimnasio_7", "efecto": "coloso", "icono": "jefe"},
+  {"id": "pulsera_fulgor", "nombre": "Pulsera de fulgor", "texto": "Una vez por combate, un movimiento del tipo de uno de tus cristales pega con todo y no falla", "mision": "fulgor", "efecto": "fulgor", "icono": "diana"}
  ]
 }

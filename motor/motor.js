@@ -8,6 +8,7 @@ import { crearEstados } from './estados.js';
 import { ACCIONES, crearHabilidades } from './habilidades.js';
 import { EFECTOS, FUENTES } from './efectos.js';
 import { crearIA } from './ia.js';
+import { danoDespierto, aciertaDespierto } from './despertar.js';
 
 const CLASES = { fisico: 'physical', especial: 'special', estado: 'status' };
 export function crearMotor(D, rnd = Math.random, rasgo = null) {
@@ -25,7 +26,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // PP: usos de cada movimiento. Lo gastado dura de un combate a otro hasta descansar (descansa). Con C.usaPP a falso vale el sistema antiguo de carga, que solo usan las pruebas de compatibilidad
   const PP = C.usaPP !== false, ppDe = (ids, quedan) => Object.fromEntries(ids.filter(a => D.ataques[a]?.pp).map(a => [a, Math.min(D.ataques[a].pp, quedan?.[a] ?? D.ataques[a].pp)]));
   const ppQuedan = (c, a) => D.ataques[a].pp ? c.pp?.[a] ?? D.ataques[a].pp : Infinity;
-  const descansa = c => { c.pp = ppDe(c.ataques); return c; };
+  const descansa = c => { delete c.guardados; c.pp = ppDe(c.ataques); return c; };
   // Suma n PP a cada movimiento, sin pasar de su máximo. Devuelve cuánto ha subido el que más
   const daPP = (c, n) => { let mas = 0; c.pp ??= {}; for (const a of c.ataques) if (D.ataques[a]?.pp) { const v = Math.min(D.ataques[a].pp, ppQuedan(c, a) + n); mas = Math.max(mas, v - ppQuedan(c, a)); c.pp[a] = v; } return mas; };
   // Quita n PP a un movimiento (el último que ha usado, o el que le quede con más). Devuelve cuántos
@@ -90,6 +91,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     if (atq.tipos.includes(tipo)) p *= (C.multPropio ?? 1) * (1 + de(atq, 'propio')); // un ataque del tipo de quien lo usa pega más
     if (m > 1) p *= 1 + de(atq, 'eficaz'); p *= 1 - de(def, 'aguante'); if (critico) p *= (C.criticoMult ?? 1) * (1 + de(atq, 'critico_dano'));
     if (atq.mods) p *= 1 + (atq.mods['lazo.' + tipo] || 0) + (atq.mods['lazo.*'] || 0); // lo que suma el equipo entero (roguelike/lances.js)
+    p *= danoDespierto(atq, tipo); // objetos clave (despertar.js)
     p = hab.multiplica(p, def, 'damage_taken', { target: atq, campo, mov }, false, azar);
     // Con qué característica pega y contra cuál: lo normal es la de su clase, pero un golpe puede usar otra, o la del rival
     const esp = a.categoria === 'especial', de1 = e?.attack_from, q = de1 === 'target' ? def : atq, B = esp && e?.defend_with !== 'defense' ? 'dfe' : 'def';
@@ -117,7 +119,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     return out;
   }
   // La precisión solo se tira si el movimiento la trae: null es que nunca falla
-  const acierta = (atq, def, a, campo) => truco(atq, 'acierto') || !!a.dano?.sure_when && cumple(a.dano.sure_when, { self: atq, target: def, campo }) || a.precision === null || a.precision === undefined || rnd() * 100 < a.precision * etapa(atq, 'precision') * estados.mult(atq, 'accuracy') * hab.stat(atq, 'precision', { target: def }) / (etapa(def, 'evasion') * estados.mult(def, 'evasion') * hab.stat(def, 'evasion', { target: atq }));
+  const acierta = (atq, def, a, campo) => truco(atq, 'acierto') || aciertaDespierto(atq, tipoDe(atq, a)) || !!a.dano?.sure_when && cumple(a.dano.sure_when, { self: atq, target: def, campo }) || a.precision === null || a.precision === undefined || rnd() * 100 < a.precision * etapa(atq, 'precision') * estados.mult(atq, 'accuracy') * hab.stat(atq, 'precision', { target: def }) / (etapa(def, 'evasion') * estados.mult(def, 'evasion') * hab.stat(def, 'evasion', { target: atq }));
   const veces = (h, c) => { if (!Array.isArray(h)) return h ?? 1; const L = hab.activos(c, 'max_hits'), a = L.length ? Math.min(h[1], Math.max(h[0], ...L.map(e => e.at_least ?? h[1]))) : h[0]; return a + Math.floor(rnd() * (h[1] - a + 1)); };
 
   // Un movimiento contra un objetivo: daño, respuesta y efectos de fase "hit"
