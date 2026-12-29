@@ -1,7 +1,7 @@
 {
  "nota": "Mecánicas de combate que abren los objetos clave (dones.json: el que lleva ese efecto). Reglas en motor/despertar.js. Cada una se usa una vez por combate y cada criatura solo puede usar una. clase: 'forma' dura hasta el final del combate y pide una pieza de bazar.json de esa criatura; 'unico' es un solo movimiento que hace daño y pide un cristal de su tipo; 'grande' dura 'rondas' y no pide nada. dano: por cuánto multiplica lo que pega. vida: por cuánto multiplica la vida mientras dura. seguro: no falla. escala: tamaño del dibujo. verbo: lo que dice el botón. grito: lo que se lee al usarla. Un mod puede cambiar cualquier campo y añadir otra fila, si también añade su objeto clave con ese id como efecto.",
  "lista": [
-  {"id": "albor", "nombre": "Albor", "verbo": "Albor", "clase": "forma", "grito": "¡Despierta su albor!", "texto": "Cambia de forma hasta que acaba el combate", "escala": 1.18, "color": "#ffe08a", "icono": "luz"},
+  {"id": "cenit", "nombre": "Cénit", "verbo": "Cénit", "clase": "forma", "grito": "¡Alcanza su cénit!", "texto": "Cambia de forma hasta que acaba el combate", "escala": 1.18, "color": "#ffe08a", "icono": "luz"},
   {"id": "fulgor", "nombre": "Fulgor", "verbo": "Fulgor", "clase": "unico", "grito": "¡Fulgor!", "texto": "Su próximo movimiento del tipo de un cristal pega mucho más y no falla", "dano": 1.8, "seguro": true, "color": "#8af0dc", "icono": "diana"},
   {"id": "coloso", "nombre": "Coloso", "verbo": "Coloso", "clase": "grande", "grito": "¡Se hace enorme!", "texto": "Tres rondas con más vida y más fuerza", "rondas": 3, "vida": 1.5, "dano": 1.25, "escala": 1.7, "color": "#ff7a9a", "icono": "jefe"}
  ]

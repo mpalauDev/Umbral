@@ -7,7 +7,7 @@
    {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 3, "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "tabla"},
    {"id": "lider_3", "planta": "gimnasio_3", "tipo": "electrico", "equipo": 3, "medalla": {"nombre": "Medalla Filamento", "icono": "electrico", "color": "#ffd93a"}, "don": "gancho"},
    {"id": "lider_4", "planta": "gimnasio_4", "tipo": "planta", "equipo": 4, "medalla": {"nombre": "Medalla Hinojo", "icono": "planta", "color": "#7ad85a"}, "don": "quemazarzas"},
-   {"id": "lider_5", "planta": "gimnasio_5", "tipo": "veneno", "equipo": 4, "medalla": {"nombre": "Medalla Ponzoña", "icono": "veneno", "color": "#c070e0"}, "don": "brazalete_albor"},
+   {"id": "lider_5", "planta": "gimnasio_5", "tipo": "veneno", "equipo": 4, "medalla": {"nombre": "Medalla Ponzoña", "icono": "veneno", "color": "#c070e0"}, "don": "brazalete_cenit"},
    {"id": "lider_6", "planta": "gimnasio_6", "tipo": "psiquico", "equipo": 4, "medalla": {"nombre": "Medalla Duermevela", "icono": "psiquico", "color": "#ff7ab0"}, "don": "voz_de_luz"},
    {"id": "lider_7", "planta": "gimnasio_7", "tipo": "fuego", "equipo": 5, "medalla": {"nombre": "Medalla Yesca", "icono": "fuego", "color": "#ff8a3c"}, "don": "cinto_coloso"},
    {"id": "lider_8", "planta": "gimnasio_8", "tipo": "tierra", "equipo": 5, "medalla": {"nombre": "Medalla Barbecho", "icono": "tierra", "color": "#e0b060"}, "don": "trepar"}
