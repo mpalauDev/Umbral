@@ -15,7 +15,8 @@
    "golpes": 5, "cansado": 1.6, "embestida": 9.5, "talla": 0.6
   },
   "legendarios": {
-   "nota": "Qué criaturas son legendarias, por su número. Una está desbloqueada si la has capturado alguna vez o si su especie raíz está en meta.legendarios, que es donde la apuntará lo que las desbloquee (legendarioAbierto, en roguelike/camara.js). Hoy solo lo mira la máquina de cápsulas.",
+   "nota": "Qué criaturas son legendarias, por su número. Una está desbloqueada si la has capturado alguna vez o si su especie raíz está en meta.legendarios, que es donde la apuntará lo que las desbloquee (legendarioAbierto, en roguelike/camara.js). Las que no lo están no salen ni en la máquina de cápsulas ni en la hierba. salvaje: con las que sí lo están, en qué parte de los encuentros en la hierba sale una (0.0025 es uno de cada 400).",
+   "salvaje": 0.0025,
    "numeros": [144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 716, 717, 718, 719, 720, 721, 772, 773, 785, 786, 787, 788, 789, 790, 791, 792, 800, 801, 802, 807, 808, 809, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 905, 1001, 1002, 1003, 1004, 1007, 1008, 1014, 1015, 1016, 1017, 1024, 1025]
   },
   "origen": {
@@ -28,6 +29,16 @@
     {"id": "muy_bueno", "nombre": "Muy bueno", "color": "#d08aff", "peso": 5, "desde": 0.88, "hasta": 1},
     {"id": "legendario", "nombre": "Legendario", "color": "#ffb84a", "peso": 1, "legendarios": true}
    ]}
+  },
+  "aves": {
+   "nota": "OJO, DESTRIPA: las tres salas de las aves (roguelike/aves.js). plantas: en cuántas de las primeras pueden salir. salas: la grieta de cada una aparece desde la planta 'desde', contando desde 0, y espera en las siguientes si se te pasa; numero: la criatura que hay dentro y que se desbloquea; tipos: los que salen más en su máquina. preferencia: cuántas veces más. La máquina usa los rangos de piso.origen.premio. ivs: genes perfectos; extra: parte de vida y ataque de más. armonia: lo que lleva la tercera si se han hecho en orden.",
+   "plantas": 8,
+   "salas": {
+    "hielo": {"desde": 1, "numero": 144, "tipos": ["hielo", "agua", "volador"]},
+    "rayo": {"desde": 3, "numero": 145, "tipos": ["electrico", "acero", "volador"]},
+    "fuego": {"desde": 5, "numero": 146, "tipos": ["fuego", "lucha", "volador"]}
+   },
+   "preferencia": 4, "ivs": 4, "extra": 0.1, "armonia": {"ivs": 6, "extra": 0.2}
   },
   "guarida": {
    "nota": "Sala de bandidos con una criatura enjaulada. prob: en cuántas plantas sale; cerradura: peso de que la cierre una llave, frente a 1 de cada barrera de la planta. nivel: niveles de más de la criatura; extra: parte de vida y ataque de más; ivs: genes perfectos; rara: cuántas veces más sale una rara.",

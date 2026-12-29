@@ -66,5 +66,6 @@ export function premios(K, C, mias, num, legendarios, abierto) {
   return K.rangos.map(r => { const ids = r.legendarios ? leg : T.slice(Math.floor(T.length * r.desde), Math.ceil(T.length * r.hasta)), nuevas = ids.filter(id => !mias.includes(C[id].raiz ?? id)); return { ...r, ids: nuevas.length || r.legendarios ? nuevas : ids }; }).filter(r => r.ids.length);
 }
 // Primero el rango y luego la criatura. R: lo que da premios()
-export function sorteaPremio(R, rnd) { const r = R[+sortea(R.map((_, i) => i), R.map(r => r.peso), rnd)]; return { rango: r, id: r.ids[Math.floor(rnd() * r.ids.length)] }; }
+// prefiere(id): cuántas veces más sale dentro de su rango
+export function sorteaPremio(R, rnd, prefiere = () => 1) { const r = R[+sortea(R.map((_, i) => i), R.map(r => r.peso), rnd)]; return { rango: r, id: sortea(r.ids, Object.fromEntries(r.ids.map(id => [id, prefiere(id)])), rnd) }; }
 export const sorteaPasiva = rnd => PASIVAS[Math.floor(rnd() * PASIVAS.length)].id;

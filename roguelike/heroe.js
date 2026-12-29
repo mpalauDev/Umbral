@@ -31,7 +31,7 @@ export const Heroe = {
 
   // ---------- esquiva: un salto corto en la dirección en que andas. Mientras dura no te tocan, y cruza un foso de una loseta
   esquiva() {
-    const K = this.D.piso.heroe.esquiva; if (this.mode !== 'explore' || !this.pv || this.dash || this.descanso > 0) return; const r = this.hero.rotation.y, d = this.rumbo?.lengthSq() ? this.rumbo.clone() : V(Math.sin(r), 0, Math.cos(r));
+    const K = this.D.piso.heroe.esquiva; if (this.mode !== 'explore' || !this.pv || this.dash || this.descanso > 0 || this.room.pasea) return; const r = this.hero.rotation.y, d = this.rumbo?.lengthSq() ? this.rumbo.clone() : V(Math.sin(r), 0, Math.cos(r));
     this.dash = { d, t: K.dura, D: K.dura, v: K.largo / K.dura, y: this.hero.position.y }; this.descanso = K.dura + K.espera; this.hero.rotation.y = Math.atan2(d.x, d.z); snd('fallo', { rate: 1.5, gain: .55 }); this.fx.dust(this.hero.position, 8, 1.8); this.ruido = K.ruido;
   },
 
@@ -46,12 +46,13 @@ export const Heroe = {
   // Mueve al personaje. d: dirección o null; s: velocidad. Se llama en cada fotograma de explorar
   mueve(d, s, dt) {
     const h = this.hero.position, r = this.room, Q = r.zona, D = this.dash; this.intocable = Math.max(0, (this.intocable || 0) - dt); this.descanso = Math.max(0, (this.descanso || 0) - dt); this.hero.visible = !(this.intocable > 0) || Math.sin(this.intocable * 40) > -.3; this.rumbo = d ? d.clone() : null; if (r.zona) r.nada = !!this.don('surf');
+    if (r.pasea) { this.dash = null; return r.pasea(d, dt); } // la sala mueve al personaje a su manera
     const plat = Q && !D && h.y < .1 && Q.alto(h.x, h.z) === null ? Q.enPlat(h.x, h.z, 1.2) : null; if (plat) { h.x += plat.dx; h.z += plat.dz; this.rastro = [h.clone()]; } this.encima = plat;
     if (D) {
       D.t -= dt; const n = 4; for (let k = 0; k < n; k++) { const v = D.d.clone().multiplyScalar(D.v * dt / n); if (Q) this.anda(v, true); else { h.addScaledVector(v, 1); r.move(h, .32); } } if (!D.golpe && Math.random() < .8) this.fx.p(h.x, h.y + .7, h.z, { l: .25, s: 5, s2: 1, ramp: 'luz' });
-      if (Q && D.y !== undefined) h.y = Math.max(D.y, this.suelo() ?? D.y) + Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .55; else if (!Q) h.y = D.golpe ? 0 : Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .4; if (D.t > 0) return; this.dash = null; this.fx.dust(h, 5, 1.2); if (Q) this.aterrizaEn();
+      if (Q && D.y !== undefined) h.y = Math.max(D.y, this.suelo() ?? D.y) + Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .55; else if (!Q) h.y = (r.alza || 0) + (D.golpe ? 0 : 1) * Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .4; if (D.t > 0) return; this.dash = null; this.fx.dust(h, 5, 1.2); if (Q) this.aterrizaEn();
     } else if (d) { if (Q) this.anda(d.clone().multiplyScalar(s * dt)); else { h.addScaledVector(d, s * dt); r.move(h, .32); } }
-    if (!Q) { h.y = damp(h.y, 0, 18, dt); if (h.y < .01) h.y = 0; this.tabla(false); return; }
+    if (!Q) { const y = r.alza || 0; h.y = damp(h.y, y, 18, dt); if (Math.abs(h.y - y) < .01) h.y = y; this.tabla(false); return; }
     // Peso: se baja al suelo que toque. Sin suelo debajo, te caes
     const y = this.suelo(); if (y === null) { this.caida = (this.caida || 0) + dt * 22; h.y -= this.caida * dt; if (h.y < -3.2) { this.caida = 0; return this.dana('Te has caído al vacío'); } return; }
     if (h.y > y + .02) { this.caida = (this.caida || 0) + dt * 22; h.y = Math.max(y, h.y - this.caida * dt); if (h.y === y && this.caida > 4) { this.fx.dust(h, 8, 1.6); snd('paso', { gain: .7 }); } } else { h.y = h.y < y - 1 ? y : damp(h.y, y, 24, dt); this.caida = 0; }

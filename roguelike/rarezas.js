@@ -20,6 +20,7 @@ export const RAREZAS = [
   { id: 'bajadas', nombre: 'Cliente habitual', pista: 'Baja muchas veces. El Refugio te lo reconocerá.' },
   { id: 'consola', nombre: 'Detrás del decorado', pista: 'Hay una nota para quien mira por detrás del juego.' },
   { id: 'camara', nombre: 'La cámara del código cero', pista: 'Camino de las ocho medallas hay muros que suenan a hueco. Quédate quieto y escucha.' },
+  { id: 'clima', nombre: 'La armonía del clima', pista: 'Tres grietas respiran: una, frío; otra, chispas; otra, fuego. Cuéntalas en orden.' },
   { id: 'nieve', nombre: 'Nieva bajo tierra', pista: 'Ven a verlo en Navidad.', fecha: 1 },
   { id: 'inocentes', nombre: '¡Inocente!', pista: 'Hay un día al año en que no hay que fiarse de nadie.', fecha: 1 },
   { id: 'difuntos', nombre: 'Noche de difuntos', pista: 'Cuando se encienden las calabazas.', fecha: 1 },
