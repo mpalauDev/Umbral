@@ -19,6 +19,7 @@ export const RAREZAS = [
   { id: 'fiesta', nombre: 'La sala que no existe', pista: 'Tras algunos muros huecos no hay tesoro. Hay ambiente.' },
   { id: 'bajadas', nombre: 'Cliente habitual', pista: 'Baja muchas veces. El Refugio te lo reconocerá.' },
   { id: 'consola', nombre: 'Detrás del decorado', pista: 'Hay una nota para quien mira por detrás del juego.' },
+  { id: 'camara', nombre: 'La cámara del código cero', pista: 'Camino de las ocho medallas hay muros que suenan a hueco. Quédate quieto y escucha.' },
   { id: 'nieve', nombre: 'Nieva bajo tierra', pista: 'Ven a verlo en Navidad.', fecha: 1 },
   { id: 'inocentes', nombre: '¡Inocente!', pista: 'Hay un día al año en que no hay que fiarse de nadie.', fecha: 1 },
   { id: 'difuntos', nombre: 'Noche de difuntos', pista: 'Cuando se encienden las calabazas.', fecha: 1 },
