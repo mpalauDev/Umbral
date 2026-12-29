@@ -190,6 +190,16 @@ LO DEMÁS, en iconos/
   partida_b_bolas.png  Dos bolas
   partida_b_ceniza.png  Puñado de ceniza
   partida_b_cura.png  Trago largo
+  partida_p_nivel_1.png  Entrenamiento
+  partida_p_nivel_2.png  Entrenamiento duro
+  partida_p_nivel_3.png  Entrenamiento maestro
+  partida_p_bolas_1.png  Bolsa de bolas
+  partida_p_bolas_2.png  Bolas buenas
+  partida_p_bolas_3.png  Bolas de primera
+  partida_p_bolas_4.png  Bola única
+  partida_p_llave.png  Llave
+  partida_p_llaves.png  Manojo de llaves
+  partida_p_mapa.png  Plano de la planta
   partida_hierba.png  Hierba alta
   partida_seca.png  Hierba seca
   partida_umbria.png  Hierba umbría

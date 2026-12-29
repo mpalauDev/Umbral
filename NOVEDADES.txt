@@ -1,3 +1,10 @@
+UMBRAL · Lo que dan los entrenadores
+
+Los entrenadores ya no dan reliquias: esas mejoras quedan para los cofres y los jefes. Al vencer a uno eliges una carta entre tres. Una siempre sube de nivel a la criatura que quieras, 1, 2 o 3 niveles. Las otras pueden ser bolas de captura de varias clases, llaves o, muy pocas veces, el plano de la planta, que enseña todas sus salas en el mapa.
+
+Los rivales de élite dan lo mismo, pero lo bueno sale más a menudo, y siguen soltando su llave.
+
+
 UMBRAL · Iniciales con naturaleza
 
 Tu inicial sale ahora con una naturaleza al azar, y esa queda desbloqueada en el momento para su especie. Si ya has elegido una en el Umbrario, sale con ella.

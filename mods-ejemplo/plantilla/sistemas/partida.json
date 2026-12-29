@@ -54,12 +54,28 @@
   },
   "atajos": {"nota": "Pasos cerrados de más en cada planta: cuántos y qué los abre. sello: bolas que cuesta abrir uno si no tienes la habilidad", "cuantos": 2, "sello": 1},
   "botin": {
-   "nota": "Lo que se puede elegir al vencer a un entrenador, junto a una reliquia, o en vez de reliquias cuando ya no quedan",
+   "nota": "Provisiones que completan las tres cartas cuando ya no quedan reliquias para elegir. Lo que dan los entrenadores está en premios",
    "lista": [
     {"id": "b_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "llaves": 1},
     {"id": "b_bolas", "nombre": "Dos bolas", "texto": "Para capturar, o para abrir sellos", "icono": "bola", "bolas": 2},
     {"id": "b_ceniza", "nombre": "Puñado de ceniza", "texto": "+18 de ceniza", "icono": "ceniza", "ceniza": 18},
     {"id": "b_cura", "nombre": "Trago largo", "texto": "Cura un 50% a todo tu equipo", "icono": "hoguera", "cura": 0.5}
+   ]
+  },
+  "premios": {
+   "nota": "Lo que da un entrenador al vencerle: se elige una carta entre 'opciones', y una siempre es de nivel. peso: [entrenador, rival de élite]. grupo: de un mismo grupo solo sale una. rareza: el color, de las de objetos.json. nivel: cuántos sube la criatura que elijas. bolas: cuántas, y calidad: cuál, contando desde 1 y de peor a mejor (no sale antes de su from_floor). mapa: enseña todas las salas de la planta menos las secretas.",
+   "opciones": 3,
+   "lista": [
+    {"id": "p_nivel_1", "nombre": "Entrenamiento", "texto": "Una criatura sube 1 nivel", "icono": "sube", "rareza": "comun", "grupo": "nivel", "peso": [64, 34], "nivel": 1},
+    {"id": "p_nivel_2", "nombre": "Entrenamiento duro", "texto": "Una criatura sube 2 niveles", "icono": "sube", "rareza": "raro", "grupo": "nivel", "peso": [28, 42], "nivel": 2},
+    {"id": "p_nivel_3", "nombre": "Entrenamiento maestro", "texto": "Una criatura sube 3 niveles", "icono": "sube", "rareza": "epico", "grupo": "nivel", "peso": [8, 24], "nivel": 3},
+    {"id": "p_bolas_1", "nombre": "Bolsa de bolas", "texto": "3 bolas de las más sencillas", "icono": "bola", "rareza": "comun", "peso": [26, 6], "bolas": 3, "calidad": 1},
+    {"id": "p_bolas_2", "nombre": "Bolas buenas", "texto": "2 bolas de la segunda clase", "icono": "bola", "rareza": "poco_comun", "peso": [20, 16], "bolas": 2, "calidad": 2},
+    {"id": "p_bolas_3", "nombre": "Bolas de primera", "texto": "2 bolas de la tercera clase", "icono": "bola", "rareza": "raro", "peso": [10, 20], "bolas": 2, "calidad": 3},
+    {"id": "p_bolas_4", "nombre": "Bola única", "texto": "1 bola de la cuarta clase, la mejor", "icono": "bola", "rareza": "legendario", "peso": [1, 3], "bolas": 1, "calidad": 4},
+    {"id": "p_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "rareza": "poco_comun", "grupo": "llave", "peso": [24, 14], "llaves": 1},
+    {"id": "p_llaves", "nombre": "Manojo de llaves", "texto": "2 llaves para cofres de hierro y cámaras selladas", "icono": "llave", "rareza": "raro", "grupo": "llave", "peso": [6, 14], "llaves": 2},
+    {"id": "p_mapa", "nombre": "Plano de la planta", "texto": "El mapa enseña todas las salas de esta planta", "icono": "ojo", "rareza": "epico", "peso": [3, 7], "mapa": true}
    ]
   },
   "bajada": {"nota": "Empezar en otro mundo desde el Refugio: todo lo que cuenta por planta saltada, hasta tope plantas. nivelPorPlanta: nivel de más. reliquias, mechas y mejoras de entrenador: las que eliges al salir, redondeando hacia arriba. faroles: de más, en total", "tope": 5, "nivelPorPlanta": 7, "bolas": 2, "reliquias": 0.8, "mechas": 0.4, "mejoras": 0.6},
