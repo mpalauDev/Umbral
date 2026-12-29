@@ -43,3 +43,8 @@ test('la compañera de un líder va siempre la última y no se repite su familia
 test('una expresión igual a los dos lados se queda como está', () => {
   const f = creaGlosario(leeGlosario({ palabras: { bola: 'canica', bolas: 'bolas', 'Bola de fuego': 'Bola de fuego' } })); assert.equal(f('Bola de fuego: una bola, dos bolas'), 'Bola de fuego: una canica, dos bolas');
 });
+
+test('un campo opcional que ninguna fila lleva no avisa; uno mal escrito, sí', () => {
+  const base = { lideres: { lista: [{ id: 'lider_1', equipo: 3 }] } }, dice = q => { const A = []; const v = fundeSistema('gimnasios', base, { lideres: { lista: [{ id: 'lider_1', ...q }] } }, a => A.push(a)); return [v.lideres.lista[0], A.length]; };
+  assert.deepEqual(dice({ companera: 'bicho_095' }), [{ id: 'lider_1', equipo: 3, companera: 'bicho_095' }, 0]); assert.equal(dice({ companerra: 'bicho_095' })[1], 1);
+});

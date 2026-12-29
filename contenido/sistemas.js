@@ -17,6 +17,8 @@ export const DE_CODIGO = { cofres: { lista: premios }, personajes: { lista: PERS
 export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
 const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
+// Campos que el juego entiende aunque ninguna de sus filas los lleve: escribirlos no avisa
+const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto'] };
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
 export const REVISA = {};
 
@@ -50,7 +52,7 @@ function filas(L, M, avisa, ruta) {
   for (const m of M) {
     const r = `${ruta}.${m.id}`, i = N.findIndex(f => f.id === m.id), { quita, ...q } = m;
     if (quita === true) { if (i < 0) avisa(`${r} no existe: no hay nada que quitar`); else if (fija) avisa(`${r}: de esta lista no se puede quitar nada`); else N.splice(i, 1); continue; }
-    for (const k of Object.keys(q)) if (!claves.has(k) && !esNota(k) && !mala(k)) avisa(`${r}.${k}: ninguna otra fila lleva ese campo. Mira si está bien escrito`);
+    for (const k of Object.keys(q)) if (!claves.has(k) && !OPCIONALES[ruta]?.includes(k) && !esNota(k) && !mala(k)) avisa(`${r}.${k}: ninguna otra fila lleva ese campo. Mira si está bien escrito`);
     if (i >= 0) { N[i] = grupo(N[i], q, avisa, r, true); continue; }
     if (!ID.test(m.id)) { avisa(`${ruta}: el id "${textoSeguro(m.id).slice(0, 40)}" solo puede llevar minúsculas, números y guion bajo`); continue; } if (fija) { avisa(`${r}: a esta lista no se le pueden añadir filas`); continue; }
     const falta = siempre.filter(k => q[k] === undefined || q[k] === null), mal = Object.entries(q).filter(([k]) => k !== 'id' && !esNota(k)).map(([k, v]) => [k, pega(k, v, muestra(k))]).find(([, t]) => t);
