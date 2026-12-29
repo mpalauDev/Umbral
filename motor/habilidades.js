@@ -3,7 +3,7 @@
 //   stat                                { stat, multiply }    una característica, también accuracy y evasion
 //   status_immunity                     { status: [...] }     status: "all" protege de todos
 //   type_immunity                       { type }              no le afecta ese tipo; con heal_fraction, además se cura
-//   stat_drop_immunity, secondary_immunity   {}               no le bajan características / solo recibe el daño de los golpes
+//   stat_drop_immunity, secondary_immunity   {}               no le bajan características (con own, tampoco sus propios movimientos) / solo recibe el daño de los golpes
 //   survive_ko                          {}                    aguanta con 1 de vida un golpe que lo derrotaría
 //   contact_damage                      { fraction }          daño a quien le pega de cerca
 //   contact_status, hit_status          { status }            estado para quien le pega de cerca / para quien recibe su golpe

@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { alEmpezar, deEntrenador, deFragua, deCaramelos, mejora } from '../roguelike/metas.js';
-import { J } from './util.js';
-const K = J('roguelike/entrenador.json'), C = (combates, planta = 1, especies = 0, partidas = 0, criticos = 0) => ({ combates, planta, especies, partidas, criticos });
+// Las clases de la base están abiertas desde el principio, pero un mod puede cerrar alguna con "pide"
+const cerradas = [['a', 'combates', 10], ['b', 'planta', 2], ['c', 'partidas', 3], ['d', 'especies', 10]].map(([id, que, n]) => ({ id, nombre: id, icono: 'ojo', pide: { que, n } })), K = { lista: cerradas }, C = (combates, planta = 1, especies = 0, partidas = 0, criticos = 0) => ({ combates, planta, especies, partidas, criticos });
 
 test('metas: solo salen las mejoras de entrenador que avanzan, y las conseguidas van al final', () => {
   assert.deepEqual(deEntrenador(K, C(4), C(4)), []);

@@ -212,17 +212,13 @@ LO DEMÁS, en iconos/
   dones_brazalete_cenit.png  Brazalete del cénit
   dones_cinto_coloso.png  Cinto del coloso
   dones_pulsera_fulgor.png  Pulsera de fulgor
-  entrenador_aliento.png  Aliento
-  entrenador_escuela_propia.png  Escuela propia
-  entrenador_ojo_critico.png  Ojo crítico
-  entrenador_buena_maestra.png  Buenas lecciones
-  entrenador_piel_dura.png  Piel dura
-  entrenador_primeros_auxilios.png  Primeros auxilios
-  entrenador_voz_de_mando.png  Voz de mando
-  entrenador_donde_duele.png  Donde duele
-  entrenador_tabla_aprendida.png  Tabla aprendida
-  entrenador_bolsillos_dulces.png  Bolsillos dulces
-  entrenador_buen_brazo.png  Buen brazo
+  entrenador_agilidad.png  Agilidad
+  entrenador_elemental.png  Elemental
+  entrenador_bufos.png  Bufos
+  entrenador_area.png  Daño en área
+  entrenador_chupavidas.png  Chupavidas
+  entrenador_precision.png  Precisión
+  entrenador_clima.png  Clima
   talentos_brasa.png  Brasa
   talentos_coraza.png  Coraza
   talentos_senda.png  Senda

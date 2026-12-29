@@ -29,8 +29,8 @@ export const EFECTOS = {
   // Estadísticas, precisión y evasión: por etapas (stages, de -6 a 6) o por una parte de su valor de base (fraction, con tope limit)
   modify_stat: { params: ['stat', 'stages', 'fraction', 'limit'], pide: ['stat'], ia: 0, usa: () => .3,
     aplica(x, e, c) {
-      const k = CAMPO[e.stat], menos = (e.stages ?? e.fraction) < 0; if (!k || menos && c !== x.atq && x.m.hab.tiene(c, 'stat_drop_immunity')) return;
-      if (e.stages) { const d = sumaEtapa(c, k, e.stages); x.ev.efectos.push({ c, tipo: 'etapa', stat: e.stat, valor: d }); if (d < 0) x.m.reacciona(c, 'on_drop', { campo: x.campo }, x.ev); return; }
+      const k = CAMPO[e.stat], menos = (e.stages ?? e.fraction) < 0; if (!k || menos && (c !== x.atq && x.m.hab.tiene(c, 'stat_drop_immunity') || x.m.firme(c))) return;
+      if (e.stages) { const d = sumaEtapa(c, k, x.m.niveles(c, e.stages)); x.ev.efectos.push({ c, tipo: 'etapa', stat: e.stat, valor: d }); if (d < 0) x.m.reacciona(c, 'on_drop', { campo: x.campo }, x.ev); return; }
       const b = c.base[k], q = Math.abs(e.fraction); c[k] = e.fraction < 0 ? Math.max(b * (e.limit ?? .5), c[k] - b * q) : Math.min(b * (e.limit ?? 2), c[k] + b * q);
     } },
 

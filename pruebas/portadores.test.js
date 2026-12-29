@@ -82,7 +82,7 @@ test('renovar lecciones es útil solo con alternativas y prioriza opciones no of
   const K=J('roguelike/entrenador.json'), t={}, c={combates:100,criticos:100,especies:100,planta:10,partidas:100};
   const L=ofreceMejoras(K,t,c,azar(1));assert.ok(puedeRenovar(K,t,c,L));
   assert.ok(renuevaMejoras(K,t,c,azar(2),L).every(m=>!L.some(x=>x.id===m.id)));
-  const inicial=ofreceMejoras(K,t,{},azar(1));assert.equal(puedeRenovar(K,t,{},inicial),false);
+  const justas={agilidad:1,bufos:2,clima:4}, L3=ofreceMejoras(K,justas,c,azar(1));assert.equal(puedeRenovar(K,justas,c,L3),false);
 });
 
 import { PERSONAJES, compraEntrenador, seleccionaEntrenador, actualizaEntrenadores, disponible as abierto } from '../roguelike/personajes.js';

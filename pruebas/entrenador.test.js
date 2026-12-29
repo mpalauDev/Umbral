@@ -1,10 +1,9 @@
-// Mejoras de entrenador, ventaja por tipo propio y golpes críticos
+// Lo que suman los talentos al combate, ventaja por tipo propio y golpes críticos
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMotor } from '../motor/motor.js';
-import { abierta, vale, dice, modsEntrenador, ofreceMejoras, proxima } from '../roguelike/lecciones.js';
-import { abre, montar, azar, J } from './util.js';
-const K = J('roguelike/entrenador.json'), D = montar(await abre('umbral')), cero = {}, todo = { combates: 1e3, criticos: 1e3, especies: 1e3, planta: 6, partidas: 1e3 };
+import { abre, montar, azar } from './util.js';
+const D = montar(await abre('umbral'));
 
 // Un movimiento de daño fijo, físico, contra alguien neutro a su tipo, en una criatura de ese tipo y en otra que no lo es
 const ficha = (id, tipos) => ({ ...D.criaturas[Object.keys(D.criaturas)[0]], id, tipos, tipoGolpe: 'normal' });
@@ -26,15 +25,4 @@ test('crítico: sale 1 de cada 24 veces, y la mejora suma 10 puntos', () => {
 test('las demás mejoras de combate: daño muy eficaz, aguante y velocidad', () => {
   const e = duelo('lucha', 'planta').dano(); cerca(duelo('lucha', 'planta', { mods: { 'entrenador.eficaz': .08 } }).dano() / e, 1.08); cerca(duelo('lucha', 'planta', { defMods: { 'entrenador.aguante': .15 } }).dano() / e, .85);
   const d = duelo('fuego', 'normal', { defMods: { 'entrenador.velocidad': .08 } }); assert.equal(d.M.ordenar([{ c: d.A, ataque: D.basico }, { c: d.B, ataque: D.basico }])[0].c, d.B);
-});
-test('mejoras: al principio solo hay tres, se abren con el progreso y no pasan del máximo', () => {
-  assert.deepEqual(ofreceMejoras(K, {}, cero, azar(1)).map(m => m.efecto).sort(), ['critico', 'propio', 'regenera']);
-  assert.ok(K.lista.every(m => abierta(m, todo))); assert.equal(proxima(K, todo), null); assert.equal(proxima(K, { combates: 9 }).pide.que, 'combates');
-  for (let s = 1; s < 40; s++) { const L = ofreceMejoras(K, { aliento: K.max }, todo, azar(s)); assert.equal(new Set(L).size, 3); assert.ok(!L.some(m => m.id === 'aliento')); }
-  assert.equal(ofreceMejoras(K, Object.fromEntries(K.lista.map(m => [m.id, K.max])), todo, azar(1)).length, 0);
-});
-test('mejoras: datos completos y lo que lee el motor', () => {
-  for (const m of K.lista) { assert.equal(m.valores.length, K.max, m.id); assert.ok(!/undefined|\{v\}/.test(dice(m, K.max)), m.id); assert.ok(m.icono && m.color, m.id); }
-  assert.equal(new Set(K.lista.map(m => m.efecto)).size, K.lista.length); assert.ok(K.combate.every(e => K.lista.some(m => m.efecto === e)));
-  assert.deepEqual(modsEntrenador(K, { ojo_critico: 2, aliento: 1 }), { 'entrenador.critico': .2 }); assert.equal(vale(K, { aliento: 1 }, 'regenera'), 3); assert.equal(vale(K, undefined, 'regenera'), 0);
 });

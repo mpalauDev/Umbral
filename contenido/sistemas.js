@@ -4,6 +4,7 @@
 import { premios } from '../roguelike/cofres.js';
 import { PERSONAJES } from '../roguelike/personajes.js';
 import { RASGOS } from '../roguelike/rasgos.js';
+import { revisaClases } from '../roguelike/lecciones.js';
 
 // nombre: ruta sin .json
 export const SISTEMAS = {
@@ -18,7 +19,7 @@ export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
 const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
-export const REVISA = {};
+export const REVISA = { entrenador: datos => revisaClases(datos.lista) };
 
 const objeto = v => !!v && typeof v === 'object' && !Array.isArray(v), clase = v => v === null ? 'null' : Array.isArray(v) ? 'lista' : typeof v, J = JSON.stringify;
 const DICE = { lista: 'una lista [ … ]', object: 'un grupo { … }', string: 'un texto', number: 'un número', boolean: 'true o false' };

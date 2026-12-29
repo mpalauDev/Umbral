@@ -61,6 +61,7 @@
    "cura": 0.4,
    "usos": 1
   },
+  "ritmo": {"nota": "Cuántos combates de cada clase hay por planta, además del líder, el rival de élite y los entrenadores de las zonas. entrenadores: salas de entrenador en el camino obligado, de 0 a 3; algunas llevan dos o tres (grupos, en gimnasios.json). zonasConHierba: en cuántas de las tres zonas pueden salir salvajes; aparte, siempre hay una sala de captura al empezar la planta.", "entrenadores": 2, "zonasConHierba": 1},
   "salas": {
    "captura": 3,
    "entrenador": 3,
