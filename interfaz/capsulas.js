@@ -6,17 +6,17 @@ import { fullPortrait } from '../criaturas/actor.js';
 import * as S from '../audio/premios.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), azar = (a, b) => a + Math.random() * (b - a), tope = v => Math.max(0, Math.min(1, v));
-const TONOS = ['#ff8ac8', '#8ad8ff', '#ffd86a', '#b89aff', '#8ae8a8', '#ff9a6a'], TINTA = '#160c1e';
+const ROSA = '#ff8ac8', TINTA = '#160c1e';
 // Bola de cápsula: media de color, media clara y la raya en medio. giro en radianes
 function bola(x, cx, cy, r, c, giro = 0, abre = 0) {
   for (const [q, k] of [[c, 0], ['#f6f0ff', 1]]) { x.save(); x.translate(Math.round(cx), Math.round(cy)); x.rotate(giro); x.translate(0, (k ? 1 : -1) * abre); x.fillStyle = TINTA; x.beginPath(); x.arc(0, 0, r + 1, k ? 0 : Math.PI, k ? Math.PI : Math.PI * 2); x.fill(); x.fillStyle = q; x.beginPath(); x.arc(0, 0, r, k ? 0 : Math.PI, k ? Math.PI : Math.PI * 2); x.fill(); if (!k) { x.fillStyle = '#ffffffb0'; x.fillRect(-r * .5, -r * .7, Math.max(1, r * .3), Math.max(1, r * .22)); } x.fillStyle = TINTA; x.fillRect(-r, k ? 0 : -1, r * 2, 1); x.restore(); }
 }
-// c: la criatura; pasiva: { nombre, texto, icono, color }
-export async function escenaCapsulas(g, { c, pasiva }) {
-  const fija = quieto(), tiembla = g.gfx.sacude ?? 1, D = g.D.criaturas[c.id], ct = TC[c.tipos[0]] || '#8af0dc';
+// c: la criatura; rango: el suyo, { nombre, color }; rangos: los que podían salir, de los que son las bolas de dentro; pasiva: { nombre, texto, icono, color }
+export async function escenaCapsulas(g, { c, rango, rangos, pasiva }) {
+  const fija = quieto(), tiembla = g.gfx.sacude ?? 1, D = g.D.criaturas[c.id];
   const e = pon('gacha', `<canvas></canvas><h2>¡Elige una cápsula!</h2><div class="pr"></div><p class="sg"></p>`), cv = e.querySelector('canvas'), x = cv.getContext('2d'), H2 = e.querySelector('h2'), pr = e.querySelector('.pr'), sg = e.querySelector('.sg'); document.body.append(e); g.ui.tip('');
-  let W = 0, H = 0, vivo = true, veloz = 1, t = 0, fase = 'reposo', tf = 0, gira = 0, golpe = 0, blanco = 0, tono = TONOS[0], mira = null, n = 0;
-  const B = Array.from({ length: 19 }, (_, i) => ({ x: azar(-20, 20), y: azar(-10, 18), vx: 0, vy: 0, c: TONOS[i % 6], g: azar(0, 6) })), esc2 = () => Math.max(1, Math.min(2.5, Math.floor((H - 34) / 118 * 4) / 4)), base = () => [W / 2 | 0, H - 13 - 50 * esc2() | 0]; // que quepa entre el título y el aviso de abajo
+  let W = 0, H = 0, vivo = true, veloz = 1, t = 0, fase = 'reposo', tf = 0, gira = 0, golpe = 0, blanco = 0, tono = ROSA, mira = null, n = 0;
+  const B = Array.from({ length: 19 }, (_, i) => ({ x: azar(-20, 20), y: azar(-10, 18), vx: 0, vy: 0, c: i % 5 ? rangos[i % rangos.length].color : ROSA, g: azar(0, 6) })), esc2 = () => Math.max(1, Math.min(2.5, Math.floor((H - 34) / 118 * 4) / 4)), base = () => [W / 2 | 0, H - 13 - 50 * esc2() | 0]; // que quepa entre el título y el aviso de abajo
   const mueve = dt => { const fuerza = fase === 'gira' ? 1 : 0; for (const b of B) { b.vy += 160 * dt; if (fuerza) { b.vx += azar(-900, 900) * dt; b.vy += azar(-1300, 500) * dt; } b.x += b.vx * dt; b.y += b.vy * dt; b.g += b.vx * dt * .1; b.vx *= Math.exp(-2 * dt); const r = Math.hypot(b.x, b.y); if (r > 24) { const nx = b.x / r, ny = b.y / r, v = b.vx * nx + b.vy * ny; b.x = nx * 24; b.y = ny * 24; if (v > 0) { b.vx -= nx * v * 1.4; b.vy -= ny * v * 1.4; } } } for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d < 11) { const k = (11 - d) / d / 2; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } } };
   const maquina = s => {
     const [cx, cy] = base(), q = fase === 'gira' ? azar(-1.5, 1.5) * tiembla : 0; x.save(); x.translate(Math.round(cx + q), Math.round(cy)); x.scale(s, s); const r = (c, X, Y, w, h) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
@@ -38,13 +38,13 @@ export async function escenaCapsulas(g, { c, pasiva }) {
   };
   let antes = performance.now(); const cuadro = ya => { if (!vivo) return; const dt = Math.min(.05, Math.max(.001, (ya - antes) / 1000)); antes = ya; t += dt; tf += dt * veloz; pinta(dt); mira?.(); requestAnimationFrame(cuadro); }; requestAnimationFrame(cuadro);
   const hasta = (f, d) => new Promise(ok => { fase = f; tf = 0; mira = () => { if (tf >= d) { mira = null; ok(); } }; }), toque = (ms = 0) => new Promise(r => { const q = alTocar(g.ui, () => { q(); r(); }, 350); if (ms) setTimeout(() => { q(); r(); }, ms); });
-  const saca = async (tonos, html, color, gala) => {
+  const saca = async (bola, html, color, gala) => {
     n++; H2.textContent = n > 1 ? '¡Y otra más!' : 'Una máquina de cápsulas'; sg.textContent = 'Toca para girar la manivela'; pr.innerHTML = ''; e.classList.remove('sale'); fase = 'reposo'; await toque(); sg.textContent = ''; H2.textContent = '';
-    if (!fija) { tono = tonos[0]; veloz = 1; const q = alTocar(g.ui, () => { veloz = 3; }, 400); S.ruleta?.(1); await hasta('gira', 1.05); S.caeCofre(); await hasta('cae', .95); S.carga(1.7); let k = 0; const p = hasta('tiembla', 1.9), paso = setInterval(() => { const i = Math.min(tonos.length - 1, Math.floor(tf / 1.9 * tonos.length)); if (i > k) { k = i; tono = tonos[i]; S.escalon(i); golpe = .5; } }, 30); await p; clearInterval(paso); tono = color; blanco = 1; golpe = 1; S.abreCofre(3, false); await hasta('abre', .32); q(); }
-    tono = color; fase = 'premio'; tf = 0; pr.innerHTML = html; pr.style.setProperty('--c', color); e.classList.add('sale'); S.fanfarria(gala); const R = pr.getBoundingClientRect(), p = [R.left + R.width / 2, R.top + R.height * .35]; confeti(...p, 170, [color, '#ffe08a', '#ffffff', '#ff9ad8'], { fuerza: 1.4 }); late(pr, 'late'); sg.textContent = 'Toca para seguir'; await espera(fija ? 0 : 500); await toque(12000);
+    if (!fija) { tono = bola; veloz = 1; const q = alTocar(g.ui, () => { veloz = 3; }, 400); S.ruleta?.(1); await hasta('gira', 1.05); S.caeCofre(); await hasta('cae', .95); S.carga(1.7); let k = 0; const p = hasta('tiembla', 1.9), paso = setInterval(() => { const i = Math.min(3, Math.floor(tf / 1.9 * 4)); if (i > k) { k = i; S.escalon(i); golpe = .5; } }, 30); await p; clearInterval(paso); blanco = 1; golpe = 1; S.abreCofre(3, false); await hasta('abre', .32); q(); }
+    tono = bola; fase = 'premio'; tf = 0; pr.innerHTML = html; pr.style.setProperty('--c', color); e.classList.add('sale'); S.fanfarria(gala); const R = pr.getBoundingClientRect(), p = [R.left + R.width / 2, R.top + R.height * .35]; confeti(...p, 170, [color, '#ffe08a', '#ffffff', '#ff9ad8'], { fuerza: 1.4 }); late(pr, 'late'); sg.textContent = 'Toca para seguir'; await espera(fija ? 0 : 500); await toque(12000);
   };
   const finas = Object.values(c.ivs || {}).filter(v => v >= g.D.genes.ivMax).length;
-  await saca(['#f6f0ff', '#8ad8ff', '#ffd86a', ct], `<img src="${fullPortrait(c.id)}" alt=""><b>${esc(D.nombre)}</b><p>${c.tipos.map(k => `<span style="--t:${TC[k]}">${icon(k, TC[k], 2)}${esc(TN[k])}</span>`).join('')}</p><p>Nivel ${c.nivel}, con ${finas} genes perfectos</p>`, ct, true);
-  await saca(['#f6f0ff', '#b89aff', pasiva.color], `<i>${icon(pasiva.icono, pasiva.color, 8)}</i><small>Pasiva para esta partida</small><b>${pasiva.nombre}</b><p>${pasiva.texto}</p>`, pasiva.color, true);
+  await saca(rango.color, `<img src="${fullPortrait(c.id)}" alt=""><small class="rg">${esc(rango.nombre)}</small><b>${esc(D.nombre)}</b><p>${c.tipos.map(k => `<span style="--t:${TC[k]}">${icon(k, TC[k], 2)}${esc(TN[k])}</span>`).join('')}</p><p>Nivel ${c.nivel}, con ${finas} genes perfectos</p>`, rango.color, true);
+  await saca(ROSA, `<i>${icon(pasiva.icono, pasiva.color, 8)}</i><small>Pasiva para esta partida</small><b>${pasiva.nombre}</b><p>${pasiva.texto}</p>`, pasiva.color, true);
   vivo = false; e.classList.add('out'); await espera(260); e.remove();
 }
