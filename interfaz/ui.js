@@ -1,3 +1,4 @@
+import { controles } from './controles.js';
 // Interfaz: DOM con fuente de píxel sobre el lienzo
 import { icon, TC, TN } from './icons.js';
 import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
@@ -154,7 +155,8 @@ export class UI {
   // partida: true en la partida, 'refugio' en el Refugio y nada en el título
   async ajustes(partida) {
     const g = this.g, m = g.meta;
-    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce"><button class="lnk" data-v="enc">Enciclopedia</button>${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+    for (;;) { const espera = this.modal(`<h2>Ajustes</h2>${barras(g)}<div class="aj"><span>Sacudidas de cámara</span><button class="an2" data-v="sac">${m.quieto ? 'No' : 'Sí'}</button></div><button class="lnk" data-v="controles" data-k="c"><kbd>C</kbd> Controles</button><button class="go" data-v="ok" data-k="Escape" data-enter>Listo</button><div class="r2 ce"><button class="lnk" data-v="enc">Enciclopedia</button>${partida ? '<button class="lnk" data-v="titulo">Salir al título</button>' + (partida === 'refugio' ? '' : '<button class="lnk mal" data-v="deja">Abandonar la partida</button>') : '<button class="lnk" data-v="intro">Ver la historia</button>'}</div>`, 0, 'ajus'); conecta([...document.querySelectorAll('.ajus')].pop(), g); const v = await espera;
+      if (v === 'controles') { await controles(this); continue; }
       if (v === 'sac') { m.quieto = !m.quieto; g.gfx.sacude = m.quieto ? 0 : 1; g.save(); continue; } if (v === 'enc') { await g.enciclopedia(); continue; } return v; }
   }
   // Escena de la primera vez que te cruzas con una especie salvaje. Se salta con un toque o una tecla. La de la captura, en festejos.js
@@ -184,7 +186,15 @@ export class UI {
   // Mejora de entrenador: L trae cada una con lo que haría al elegirla. pista: cómo se desbloquea la siguiente
   lecciones(L, titulo, pista, baraja = false) { return this.modal(`<h2>${titulo}</h2><p>Es tuya, no de una criatura: vale para todo tu equipo hasta que acabe la partida. Los niveles se suman.</p><div class="cards mechas">${L.map((m, i) => `<button class="card" style="--c:${m.color}" data-v="${m.id}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd><i class="hal">${icon(m.icono, m.color, 6)}</i><b>${m.nombre}</b><em>${Array.from({ length: m.max }, (_, k) => `<u class="${k < m.tengo ? 'si' : k === m.tengo ? 'ya' : ''}"></u>`).join('')}</em><small class="nv">${m.tengo ? `Sube a nivel ${m.tengo + 1}` : `Clase nueva: ${m.texto.toLowerCase()}`}</small><span>${m.dice}</span></button>`).join('')}</div>${baraja ? '<button class="lnk" data-v="baraja_rasgo" data-k="r">Segunda oportunidad · renovar clases (R)</button>' : ''}${pista ? `<p class="nt2">${pista}</p>` : ''}`, 0, 'mch'); }
   don(d) { return this.modal(`<h2>Consigues: ${d.nombre}</h2><div class="cards"><div class="card">${icon(d.icono, '#ffd45a', 6)}<b>${d.nombre}</b><span>${d.texto}</span></div></div><p>Es un objeto clave. Lo llevas siempre contigo, en todas las partidas.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`); }
-  tip(t) { const e = $('#tip'); if (this._tip === t) return; this._tip = t; e.innerHTML = t || ''; e.hidden = !t; }
+  tip(t) {
+    const mando = !!this.g.conMando;
+    if (this._tip === t && this._mando === mando) return;
+    this._tip = t; this._mando = mando;
+    const e = $('#tip'), teclas = { E:'A / ✕', Espacio:'B / ○', WASD:'Stick', Mayús:'LT / L2' };
+    e.innerHTML = t || '';
+    if (mando) for (const k of e.querySelectorAll('kbd')) k.textContent = teclas[k.textContent] ?? k.textContent;
+    e.hidden = !t;
+  }
   // Con go se puede tocar, y si lo que señala cae fuera de la pantalla se queda en el borde con una flecha
   doorTag(i, v, html, go) { let e = (this.dt ||= [])[i]; if (!e) { e = this.dt[i] = E('div', 'door'); this.root.append(e); } e.hidden = !html; if (html) { if (e._h !== html) { e.innerHTML = html; e._h = html; } const p = this.g.gfx.project(v), w = e.offsetWidth / 2 + 10; e.onclick = go || null; e.classList.toggle('ir', !!go); let [x, y] = enBorde(e, p, w, 96, go); if (go) for (let j = 0; j < i; j++) { const o = this.dt[j]; if (o && !o.hidden && o._p && Math.abs(o._p[0] - x) < o._p[2] + w && Math.abs(o._p[1] - y) < 50) y = o._p[1] + 50; } e._p = [x, y, w]; e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; } }
   // Un disco recién comprado. van y hay: cuántos llevas y cuántos existen. ya: alguien del equipo lo puede aprender ahora

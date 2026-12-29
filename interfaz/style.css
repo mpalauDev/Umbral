@@ -106,3 +106,5 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
 @media(max-width:700px){.lm>li{grid-template-columns:1fr}}
 /* Elegir en qué evoluciona */
 .tt .edi{display:block;margin:2px 0 8px;font-size:19px;letter-spacing:.06em;color:#8af0dc}
+
+.mando-foco { outline: 3px solid #ffe083 !important; outline-offset: 3px; }

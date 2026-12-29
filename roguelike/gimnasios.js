@@ -26,7 +26,7 @@ export const Gimnasios = {
   // Se elige al generar la planta: quién la guarda y con qué equipo
   ponLider(piso) {
     const l = this.lider, s = piso.salas.find(q => q.tipo === 'jefe'); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
-    return s.equipo = equipoDe(l, this.censo, this.pesosSalvajes(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice()));
+    return s.equipo = equipoDe(l, this.censo, this.pesosPlanta(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice()));
   },
   rivales_lider(s, r) {
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), duro = this.dureza() * (1 + this.riesgo('vida_jefe') / 100);

@@ -1,8 +1,6 @@
-UMBRAL · Ordenar el equipo y teclas nuevas
+UMBRAL · Ordenar el equipo
 
 En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
-
-Espacio y E se han cambiado: ahora Espacio esquiva y salta huecos, y E golpea, abre y usa lo que tienes delante, igual que en el Refugio.
 
 
 UMBRAL · Lo que dan los entrenadores

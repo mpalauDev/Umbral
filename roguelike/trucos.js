@@ -1,6 +1,7 @@
 // Modo trucos: ayudas para probar el juego. Se abre con el botón «···» (interfaz/trucos-ui.js) y nada cuenta hasta que se enciende algo.
 // Son métodos de Game (se añaden a su prototipo en game.js). Lo encendido vive en meta.trucos y dura entre partidas.
 // El motor los lee en criatura.mods como truco.<id>: solo los lleva tu equipo, porque sus criaturas comparten run.mods.
+import { SALAS, ORDEN } from './aves.js';
 export const TRUCOS = [
   { id: 'dano', nombre: 'Daño infinito', texto: 'Todo golpe tuyo que acierte derriba' },
   { id: 'inmortal', nombre: 'Inmortal', texto: 'Tu equipo no pierde vida' },
@@ -27,7 +28,7 @@ export const Trucos = {
   // ¿Se puede usar ahora una acción? Solo andando por la mazmorra o mientras eliges órdenes, para no cortar nada a medias
   puedeTruco(id) {
     if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
-    return id === 'ganar' ? lucha : id === 'camara' ? anda && !this.enCamara && !!this.guardiana && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
+    return id === 'ganar' ? lucha : id === 'camara' || id.startsWith('ave_') ? anda && !this.enCamara && !!(id === 'camara' ? this.guardiana : this.aveDe(id.slice(4))) && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
   },
   haceTruco(id) {
     if (!this.puedeTruco(id)) return false; this.run.trucos = 1; const p = this.hero.position;
@@ -37,6 +38,7 @@ export const Trucos = {
     if (id === 'bolas') this.daBolas(BOLAS, p);
     if (id === 'mapa') this.revelaPlanta();
     if (id === 'camara') { this.run.origen.fin = ''; this.entraCamara(); return true; }
+    if (id.startsWith('ave_')) { const o = this.run.aves, k = id.slice(4); o.hechas = o.hechas.filter(q => q !== k); o.perdidas = (o.perdidas ?? []).filter(q => q !== k); o.armonia = false; this.entraAve(k); return true; }
     this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
   }
 };
@@ -46,5 +48,6 @@ export const ACCIONES = [
   { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
   { id: 'bolas', nombre: `+${BOLAS} bolas` },
   { id: 'mapa', nombre: 'Ver el mapa entero' },
-  { id: 'camara', nombre: 'Ir a la sala sin nombre' }
+  { id: 'camara', nombre: 'Ir a la sala sin nombre' },
+  ...ORDEN.map(id => ({ id: 'ave_' + id, nombre: `Ir a la sala ${'I'.repeat(SALAS[id].cifra)}` }))
 ];

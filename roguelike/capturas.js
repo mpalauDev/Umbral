@@ -23,8 +23,8 @@ export const Capturas = {
   },
   // Los dos salvajes de un sitio de esa clase, a la medida de tu pareja
   grupoSitio(s, clase, { marca = '', rara = false, anteriores } = {}) {
-    const R = this.run, entre = R.first && !clase.tipos ? R.sts.flatMap(id => this.D.partidaDemo.starters[id]?.primera ?? []) : [], pesos = pesosSitio(this.pesosSalvajes(), this.censo, clase, { planta: this.planta, K: this.D.captura, tramo: this.tramo });
-    const grupo = encuentro(this, { prof: s.prof, anteriores }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca, rara, entre, pesos });
+    const R = this.run, entre = R.first && !clase.tipos ? R.sts.flatMap(id => this.D.partidaDemo.starters[id]?.primera ?? []) : [], pesos = pesosSitio(this.pesosSalvajes(), Object.fromEntries(Object.entries(this.censo).filter(([, q]) => !this.legendarias.has(q.num))), clase, { planta: this.planta, K: this.D.captura, tramo: this.tramo });
+    const grupo = encuentro(this, { prof: s.prof, anteriores }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca, rara, entre, pesos, legendaria: clase.forma === 'hierba' ? this.legendariaSalvaje() : null });
     if (clase.forma === 'pesca') for (const c of grupo) c.pescada = true;
     return grupo;
   },
