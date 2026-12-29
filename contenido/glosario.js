@@ -7,10 +7,10 @@ export const PALABRAS = {
   'linaje': 'linaje', 'hoguera': 'hoguera', 'hogueras': 'hogueras', 'altar': 'altar', 'altares': 'altares', 'vasija': 'vasija', 'vasijas': 'vasijas', 'augurio': 'augurio', 'augurios': 'augurios', 'montacargas': 'montacargas', 'hierba alta': 'hierba alta', 'Umbral': 'Umbral'
 };
 const TOPE = 400, LARGO = 300;
-// Devuelve { palabra: cambio }, sin lo que se queda igual
+// Devuelve { palabra: cambio }, sin las del juego que se quedan igual. Una expresión del mod escrita igual a los dos lados sí cuenta: protege un nombre de los demás cambios
 export function leeGlosario(o, avisa = () => { }) {
   const P = o?.palabras, G = {}; if (P === undefined) return G; if (!P || typeof P !== 'object' || Array.isArray(P)) { avisa('glosario.json: "palabras" tiene que ser un grupo { "palabra": "cambio" }'); return G; }
-  for (const [k, v] of Object.entries(P)) { const q = k.trim(); if (k === '__proto__') continue; if (Object.keys(G).length >= TOPE) { avisa(`glosario.json: solo se usan las ${TOPE} primeras palabras`); break; } if (q.length < 2 || q.length > LARGO || typeof v !== 'string' || !v.trim() || v.length > LARGO) avisa(`glosario.json: "${q.slice(0, 40)}" no se usa. Hace falta un texto, de 2 a ${LARGO} letras`); else if (v !== q) G[q] = v; } return G;
+  for (const [k, v] of Object.entries(P)) { const q = k.trim(); if (k === '__proto__') continue; if (Object.keys(G).length >= TOPE) { avisa(`glosario.json: solo se usan las ${TOPE} primeras palabras`); break; } if (q.length < 2 || q.length > LARGO || typeof v !== 'string' || !v.trim() || v.length > LARGO) avisa(`glosario.json: "${q.slice(0, 40)}" no se usa. Hace falta un texto, de 2 a ${LARGO} letras`); else if (v !== q || !Object.hasOwn(PALABRAS, q)) G[q] = v; } return G;
 }
 const mayus = t => t.replace(/\p{L}/u, c => c.toUpperCase()), gritado = t => t.length > 1 && t === t.toUpperCase() && t !== t.toLowerCase();
 // Una función que cambia un texto. Gana la expresión más larga y cada trozo se cambia una sola vez. Una palabra en minúsculas vale también con mayúscula; una que la lleva (Umbral) solo vale así o toda en mayúsculas

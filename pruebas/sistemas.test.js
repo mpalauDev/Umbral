@@ -40,3 +40,6 @@ test('la compañera de un líder va siempre la última y no se repite su familia
   const Q = Object.fromEntries(['a', 'b', 'c', 'd', 'a2'].map((k, i) => [k, { tipos: ['roca'], raiz: k[0], rareza: 'comun', n: i }])), t = { total: q => -q.n }, L = equipoDe({ tipo: 'roca', equipo: 3, companera: 'a' }, Q, { a: 1, b: 1, c: 1, d: 1, a2: 1 }, t, () => true, x => x); assert.equal(L.length, 3); assert.equal(L.at(-1), 'a'); assert.ok(!L.includes('a2'));
   assert.deepEqual(equipoDe({ tipo: 'roca', equipo: 1, companera: 'a' }, Q, { a: 1 }, t, () => true, x => x), ['a']);
 });
+test('una expresión igual a los dos lados se queda como está', () => {
+  const f = creaGlosario(leeGlosario({ palabras: { bola: 'canica', bolas: 'bolas', 'Bola de fuego': 'Bola de fuego' } })); assert.equal(f('Bola de fuego: una bola, dos bolas'), 'Bola de fuego: una canica, dos bolas');
+});

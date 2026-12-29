@@ -329,7 +329,7 @@ Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma f
 ```json glosario.json
 { "palabras": { "el Umbrario": "la libreta", "Umbrario": "libreta", "bola": "canica", "bolas": "canicas" } }
 ```
-Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego.
+Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego. Para que un nombre no cambie, ponlo igual a los dos lados: `"Bola de fuego": "Bola de fuego"`.
 
 ## sprites/N.json
 `pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.
