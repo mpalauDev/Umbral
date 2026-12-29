@@ -24,6 +24,7 @@ import { icon, PROPIOS, registraTipos } from '../interfaz/icons.js';
 import { POR_DEFECTO } from '../contenido/cargador.js';
 import { UI, textos, deQuien } from '../interfaz/ui.js';
 import { cargarDatos } from './datos.js';
+import { ponGlosario } from '../interfaz/glosario.js';
 import { migra } from '../contenido/mods.js';
 import { arte, dibujoDe, registraArte } from '../interfaz/menu-arte.js';
 import { panelMods, avisoMods } from '../interfaz/mods-ui.js';
@@ -78,7 +79,7 @@ class Game {
   async boot() {
     const bar = k => { $('#ld i').style.width = k * 100 + '%'; };
     this.gfx = new Gfx($('#c')); this.fx = new Fx(this.gfx); addEventListener('resize', () => this.gfx.resize());
-    const { D, fichas: T, mejoras: R, mods, antiguos, iconos, catalogo } = await cargarDatos(); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); if (iconos[D.bolas[0]?.id]) PROPIOS.bola = iconos[D.bolas[0].id]; registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
+    const { D, fichas: T, mejoras: R, mods, antiguos, iconos, propios, glosario, catalogo } = await cargarDatos(); ponGlosario(glosario); Object.assign(PROPIOS, propios); this.T = T; this.mods = mods; this.catalogo = catalogo; registraArte(iconos); if (iconos[D.bolas[0]?.id]) PROPIOS.bola = iconos[D.bolas[0].id]; registraTipos(D.tipos); for (const [t, q] of Object.entries(D.tipos)) registraRampa(t, q.color);
     // Cada catálogo tiene su partida guardada; la de siempre sigue donde estaba
     this.clave = catalogo.id === POR_DEFECTO ? 'umbral' : 'umbral:' + catalogo.id; this.leeMeta(); this.cambiaNombres(antiguos); if ([reubica(this.meta, D.plantas), arbolAlDia(D.talentos, this.meta)].some(Boolean)) this.save(); registra(D, catalogo.recursos, `paquetes/${catalogo.id}/`, this.meta.variantes); registraAnimaciones(catalogo.recursos, D); textos(D); bar(.2);
     this.D = D; this.R = [...R.reliquias.lista, ...premios].filter(r => D.combate.timerActivo || !r.requiereTimer); this.P = R.permanentes; this.M = crearMotor(D, Math.random, ganchosRasgo(this)); this.ids = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && !D.criaturas[i].previa);
@@ -183,6 +184,7 @@ class Game {
     { const menos = (1 - this.mecha('vida_rival') / 100) * (duro && this.has('vela_de_vigilia') ? .88 : 1), mas = duro ? this.mecha('pp_dura') : 0, facil = segunda ? 100 : this.punteria().puntos; for (const c of T) { if (menos < 1) c.vida = Math.max(1, Math.round(c.vida * menos)); if (facil) c.facil = facil; } if (mas) for (const c of this.team) this.M.daPP(c, mas); }
     this.preparaEquipo(T); if (tr) this.aparta(tr, true);
     if (!tr && !boss && this.nuevas?.length) { await necesita(this.nuevas); await this.ui.primera(this.nuevas.map(id => ({ id }))); } this.nuevas = null;
+    this.acompana?.dispose(); this.acompana = null;
     if (tr) { tr.pose('manda'); this.foes = T.slice(0, 2).map((c, i) => { const a = this.spawnAct(c.id); a.pos.copy(tr.pos).addScaledVector(RIGHT, i ? .5 : -.5); a.squash(.5, 1.6); a.flash = 1; return a; }); snd('cambio'); }
     const b = this.battle = new Battle(this, { aliadas: this.team.slice(0, 2).map((c, i) => ({ c, act: this.allies[i] })), rivales: T.slice(0, 2).map((c, i) => ({ c, act: this.foes[i] })), reserva: T.slice(2), entrenador: tr && { act: tr, nombre: info.nombre, entrada: info.entrada, derrota: info.derrota, lider: !!lider }, ambush }), r = await b.start(); this.battle = null; if (segunda && r.why !== 'lose' && !r.caught.length) { r.caught.push(T[0]); this.ui.banner(T[0].nombre, 'Se rinde y quiere ir contigo', T[0].tipos[0], true); await this.wait(1.2); } // la primera sala siempre te da compañía
     this.ordena(); for (const c of this.team) if (c.formaBase) { this.M.cambiarForma(c, c.formaBase); nombra(this.D, c); } this.lastRes = r; const R = this.run, enteras = duro && this.team.every(c => c.vida > 0); for (const c of this.team) if (c.marca) this.setLevel(c, c.nivel); R.first = segunda && r.why === 'lose'; Au.setDark(false);

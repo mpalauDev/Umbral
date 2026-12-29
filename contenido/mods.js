@@ -3,6 +3,8 @@
 import { ARCHIVOS, TABLAS, VERSION_ESQUEMA, tablasDe } from './esquema.js';
 import { valida, validaJuego, hayErrores } from './validador.js';
 import { malaRuta, sobra, TOPES } from './zip.js';
+import { NOMBRES, cambiado } from './sistemas.js';
+import { leeGlosario } from './glosario.js';
 // Lo que se edita desde el juego va a esta carpeta, que siempre queda la última
 export const PROPIO = 'mis_fichas';
 // Tablas en las que un mod sustituye todas las filas de un mismo dueño. En las demás se funde fila a fila por "id"
@@ -12,17 +14,18 @@ const TEXTOS = { trainers: { nombre: 1, oficio: 1, descripcion: 1, entrada: 1, d
 
 // ---------- leer
 // fuente: { nombre, rutas: [...], pesa(ruta), lee(ruta) -> Uint8Array, url(ruta) -> dirección para pintarlo }
-// Devuelve { fuente, id, nombre, version, manifest, json, sprites: { N: { gif, accion, meta } }, iconos, entrenadores: { id: { base, accion } }, errores: [texto], avisos: [texto] }
+// original/ (lo trae la plantilla): cómo venían los datos. Lo que un archivo del mod lleve igual que ahí no cuenta como cambio.
+// Devuelve { fuente, id, nombre, version, manifest, json, sistemas: { nombre: json }, glosario: { palabra: cambio }, sprites: { N: { gif, accion, meta } }, iconos, entrenadores: { id: { base, accion } }, errores: [texto], avisos: [texto] }
 export async function leeMod(fuente) {
-  const m = { fuente: fuente.nombre, id: null, nombre: fuente.nombre, version: '', manifest: null, json: {}, sprites: {}, iconos: {}, entrenadores: {}, errores: [], avisos: [] }, mal = t => { m.errores.push(t); };
+  const m = { fuente: fuente.nombre, id: null, nombre: fuente.nombre, version: '', manifest: null, json: {}, sistemas: {}, glosario: {}, sprites: {}, iconos: {}, entrenadores: {}, errores: [], avisos: [] }, mal = t => { m.errores.push(t); };
   let R = fuente.rutas.filter(r => !sobra(r)); for (const r of R) { const q = malaRuta(r); if (q) { mal(`La ruta "${r}" ${q}`); return m; } } if (R.length > TOPES.archivos) { mal(`Trae ${R.length} archivos y el máximo es ${TOPES.archivos}`); return m; }
   // Si todo está dentro de otra carpeta (pasa al descomprimir), se mira ahí
   let pre = ''; for (let i = 0; i < 3 && !R.some(r => r.toLowerCase() === pre.toLowerCase() + 'manifest.json'); i++) { const t = new Set(R.map(r => r.slice(pre.length).split('/')[0])); if (t.size !== 1 || !R.every(r => r.slice(pre.length).includes('/'))) break; pre += [...t][0] + '/'; }
   const mapa = new Map(), raros = []; for (const r of R) {
-    const c = r.slice(pre.length).toLowerCase(), s = c.match(/^sprites\/0*(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^(?:iconos|entrenadores)\/([a-z0-9_]+)\.(png|gif)$/), a = c.match(/^([a-z_]+)\.json$/);
-    if (s && !(s[2] && s[3] === 'json')) mapa.set(`sprites/${s[1]}${s[2] ?? ''}.${s[3]}`, r); else if (i) mapa.set(c, r); else if (a && ['manifest', 'game', 'settings', 'trainers', 'relics', ...ARCHIVOS].includes(a[1])) mapa.set(c, r); else if (!/\.(md|txt)$/.test(c)) raros.push(r.slice(pre.length));
+    const c = r.slice(pre.length).toLowerCase(), s = c.match(/^sprites\/0*(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^(?:iconos|entrenadores)\/([a-z0-9_]+)\.(png|gif)$/), a = c.match(/^(?:original\/)?([a-z_]+)\.json$/), y = c.match(/^(?:original\/)?sistemas\/([a-z_]+)\.json$/);
+    if (s && !(s[2] && s[3] === 'json')) mapa.set(`sprites/${s[1]}${s[2] ?? ''}.${s[3]}`, r); else if (i) mapa.set(c, r); else if (a && ['manifest', 'game', 'settings', 'trainers', 'relics', 'glosario', ...ARCHIVOS].includes(a[1]) || y && NOMBRES.includes(y[1])) mapa.set(c, r); else if (!/\.(md|txt)$/.test(c)) raros.push(r.slice(pre.length));
   }
-  if (raros.length) m.avisos.push(`No se usa${raros.length > 1 ? 'n' : ''} ${raros.slice(0, 4).join(', ')}${raros.length > 4 ? ` y ${raros.length - 4} más` : ''}: un mod solo lleva sus JSON, sprites/N.gif, iconos/objeto.png y entrenadores/id.png`);
+  if (raros.length) m.avisos.push(`No se usa${raros.length > 1 ? 'n' : ''} ${raros.slice(0, 4).join(', ')}${raros.length > 4 ? ` y ${raros.length - 4} más` : ''}: un mod solo lleva sus JSON, sprites/N.gif, sistemas/nombre.json, iconos/objeto.png y entrenadores/id.png`);
   const lee = async c => {
     const r = mapa.get(c); if (!r) return undefined; if (fuente.pesa(r) > TOPES.json) { mal(`${c} pesa más de ${TOPES.json / 1e6} MB`); return undefined; }
     try { const o = JSON.parse(new TextDecoder().decode(await fuente.lee(r)).replace(/^\uFEFF/, '')); if (!objeto(o)) throw new Error('tiene que empezar por { y acabar en }'); return o; } catch (e) { mal(`${c} no se puede leer: ${explica(e.message)}`); return undefined; }
@@ -32,8 +35,11 @@ export async function leeMod(fuente) {
   if (M.schema_version !== VERSION_ESQUEMA) mal(`"schema_version" es ${J(M.schema_version) ?? 'ninguna'} y este juego lee la ${VERSION_ESQUEMA}`); if (M.game === true) mal('"game" es true: eso es un catálogo completo, no un mod. Pon "game": false');
   if (M.former_ids !== undefined && !(objeto(M.former_ids) && Object.values(M.former_ids).every(v => typeof v === 'string'))) mal('"former_ids" tiene que ser { "id_antiguo": "id_nuevo" }');
   if (typeof M.id === 'string') m.id = M.id; if (typeof M.name === 'string') m.nombre = M.name.slice(0, 80); if (typeof M.version === 'string') m.version = M.version.slice(0, 20); if (m.errores.length) return m;
-  await Promise.all([...ARCHIVOS, 'game', 'settings', 'trainers', 'relics'].map(async a => { const o = await lee(a + '.json'); if (o) m.json[a] = o; }));
+  await Promise.all([...[...ARCHIVOS, 'game', 'settings', 'trainers', 'relics', 'glosario'].map(async a => { const o = await lee(a + '.json'); if (o) m.json[a] = o; }), ...NOMBRES.map(async n => { const o = await lee(`sistemas/${n}.json`); if (o) m.sistemas[n] = o; })]);
   for (const a of ARCHIVOS) for (const [k, v] of Object.entries(m.json[a] ?? {})) { if (['schema_version', 'note', 'empty', 'own_levels'].includes(k)) continue; if (!tablasDe(a).includes(k)) m.avisos.push(`"${k}" no es una tabla de ${a}.json y no se usa`); else if (!Array.isArray(v) || !v.every(objeto)) mal(`"${k}", en ${a}.json, tiene que ser una lista de filas { … }`); }
+  if (m.errores.length) return m;
+  const antes = async c => mapa.has('original/' + c) ? await lee('original/' + c) : undefined; await Promise.all([...Object.keys(m.json).map(async a => { const o = await antes(a + '.json'); if (!o) return; const q = ARCHIVOS.includes(a) ? soloCambios(a, m.json[a], o) : cambiado(m.json[a], o); if (q) m.json[a] = q; else delete m.json[a]; }), ...Object.keys(m.sistemas).map(async n => { const o = await antes(`sistemas/${n}.json`); if (!o) return; const q = cambiado(m.sistemas[n], o); if (q) m.sistemas[n] = q; else delete m.sistemas[n]; })]);
+  if (m.json.glosario) { m.glosario = leeGlosario(m.json.glosario, t => m.avisos.push(t)); delete m.json.glosario; }
   const S = n => m.sprites[n] ??= {}; await Promise.all([...mapa].map(async ([c, r]) => {
     const s = c.match(/^sprites\/(\d+)(_accion)?\.(gif|json)$/), i = c.match(/^iconos\/(.+)\.(png|gif)$/), t = c.match(/^entrenadores\/(.+?)(_accion)?\.(png|gif)$/); if (t) { if (fuente.pesa(r) > 1e6) m.avisos.push(`${c} pesa más de 1 MB y no se usa`); else (m.entrenadores[t[1]] ??= {})[t[2] ? 'accion' : 'base'] = r; return; } if (i) { if (fuente.pesa(r) > 1e6) m.avisos.push(`${c} pesa más de 1 MB y no se usa`); else m.iconos[i[1]] = r; return; } if (!s) return;
     if (s[3] === 'json') { const o = await lee(c); if (o) S(s[1]).meta = delDibujo(o, t => m.avisos.push(`${c}: ${t}`)); } else if (fuente.pesa(r) > TOPES.gif) m.avisos.push(`${c} pesa más de ${TOPES.gif / 1e6} MB: se verá el marcador`); else S(s[1])[s[2] ? 'accion' : 'gif'] = r;
@@ -47,6 +53,18 @@ const RAMPAS = /^[a-z_]{1,20}$/, num = (a, b) => v => Number.isFinite(v) && v >=
   cara: v => Array.isArray(v) && v.length === 2 && v.every(num(0, 1024)), luz: v => Array.isArray(v) && v.length === 3 && v.every(num(0, 4)), glow: v => Array.isArray(v) && v.length < 20 && v.every(q => objeto(q) && num(0, 1)(q.v) && [q.above, q.below].every(o => o === undefined || objeto(o) && Object.entries(o).every(([k, n]) => 'rgbxy'.includes(k) && Number.isFinite(n))))
 };
 export function delDibujo(o, avisa = () => { }) { const s = {}; for (const [k, v] of Object.entries(o)) { if (k === 'note') continue; if (!AJUSTE[k]) avisa(`"${k}" no se usa`); else if (!AJUSTE[k](v)) avisa(`"${k}" no vale`); else s[k] = v; } return s; }
+
+// Las filas de una tabla del mod que no están igual en original/. En las que van por dueño, si cambia una fila cuentan todas las suyas
+export function soloCambios(archivo, v, era) {
+  const N = { ...v }, igual = (a, b) => J(a) === J(b); for (const t of tablasDe(archivo)) {
+    const F = v[t], E = era[t]; if (!Array.isArray(F) || !Array.isArray(E) || t === 'evolution_conditions') continue; const k = DUENO[t];
+    if (k) {
+      const por = L => { const m = new Map(); for (const r of L) m.has(r[k]) ? m.get(r[k]).push(r) : m.set(r[k], [r]); return m; }, a = por(E), pide = (o, L) => t !== 'evolutions' ? [] : (o.evolution_conditions ?? []).filter(c => L.some(e => e.id === c.evolution_id));
+      N[t] = [...por(F)].flatMap(([d, L]) => igual(L, a.get(d)) && igual(pide(v, L), pide(era, L)) ? [] : L); if (t === 'evolutions' && Array.isArray(v.evolution_conditions)) N.evolution_conditions = pide(v, N[t]); continue;
+    }
+    const a = new Map(E.map(r => [r.id, r])); N[t] = F.flatMap(r => { const o = a.get(r.id); if (!o) return [r]; if (igual(r, o)) return []; return [t === 'assets' || t === 'type_effectiveness' ? r : { id: r.id, ...Object.fromEntries(Object.entries(r).filter(([c, q]) => !igual(q, o[c]))) }]; });
+  } return N;
+}
 
 // ---------- juntar
 const nuevoId = (usados, id) => { let q = id, n = 2; while (usados.has(q)) q = `${id}~${n++}`; usados.add(q); return q; };
@@ -86,9 +104,9 @@ export function alDia(T, json, niveles = {}) {
 }
 const masNueva = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
 // Pone los mods sobre el paquete p, en orden: el último manda. El que no vale se queda fuera entero y se dice por qué.
-// reglas: { combate, genes, captura, progreso }. Devuelve { p, reglas, textos, iconos, entrenadores, mods: [{ id, nombre, fuente, vale, errores, avisos }], antiguos }
+// reglas: { combate, genes, captura, progreso }. Devuelve { p, reglas, textos, iconos, entrenadores, sistemas: [{ sistemas, avisa }] (para aplicaSistemas), glosario, mods: [{ id, nombre, fuente, vale, errores, avisos }], antiguos }
 export function aplicaMods(p, mods, reglas) {
-  const out = [], vistos = new Set(), capas = [], textos = { trainers: Object.create(null), relics: Object.create(null) }, iconos = {}, entrenadores = Object.create(null), antiguos = {}; let R = reglas;
+  const out = [], vistos = new Set(), capas = [], textos = { trainers: Object.create(null), relics: Object.create(null) }, iconos = {}, entrenadores = Object.create(null), antiguos = {}, sistemas = [], glosario = {}; let R = reglas;
   for (const m of mods) {
     const e = { id: m.id, nombre: m.nombre, version: m.version, fuente: m.fuente, errores: [...m.errores], avisos: [...m.avisos], vale: false }; out.push(e); if (e.errores.length) continue;
     const otro = mods.find(q => q !== m && q.id === m.id && !q.errores.length && masNueva(q.version, m.version)); if (otro) { e.errores.push(`Tienes una versión más nueva, la ${otro.version}, y se usa esa. Esta la puedes quitar`); continue; }
@@ -101,7 +119,7 @@ export function aplicaMods(p, mods, reglas) {
       // Un nombre de base que cambia de número o dos criaturas con el mismo número: se explica mejor aquí que en el validador
       const n0 = new Map(p.tablas.creatures.map(c => [c.number, c.id])); for (const c of m.json.creatures?.creatures ?? []) { const d = n0.get(c.number); if (d && c.id !== d && !p.tablas.creatures.some(q => q.id === c.id)) e.errores.push(`"${c.id}" lleva el número ${c.number}, que es de "${d}". Para cambiar esa criatura usa "id": "${d}"; para añadir otra, pon un número libre`); if (e.errores.length > 5) break; } if (e.errores.length) continue;
       const L = valida({ manifest: p.manifest, tablas: T }, { reglas: nr }); if (!hayErrores(L)) L.push(...validaJuego(juego, T)); const F = L.filter(a => a.nivel === 'error'); if (F.length) { e.errores.push(...F.slice(0, 12).map(cuenta), ...(F.length > 12 ? [`…y ${F.length - 12} errores más`] : [])); continue; }
-      p = { ...p, tablas: T, juego }; R = nr; vistos.add(m.id); capas.push(m); e.vale = true; Object.assign(antiguos, m.manifest.former_ids ?? {});
+      p = { ...p, tablas: T, juego }; R = nr; vistos.add(m.id); capas.push(m); e.vale = true; Object.assign(antiguos, m.manifest.former_ids ?? {}); Object.assign(glosario, m.glosario); if (Object.keys(m.sistemas ?? {}).length) sistemas.push({ sistemas: m.sistemas, avisa });
       for (const [q, C] of Object.entries(TEXTOS)) for (const [id, o] of Object.entries(m.json[q] ?? {})) if (objeto(o)) for (const [k, v] of Object.entries(o)) if (C[k] && typeof v === 'string') (textos[q][id] ??= {})[k] = v.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); else avisa(`${q}.json: "${k}" de "${id}" no se usa`);
       for (const [id, r] of Object.entries(m.iconos)) iconos[id] = m.url(r);
       for (const [id, q] of Object.entries(m.entrenadores ?? {})) { if (!q.base) { e.avisos.push(`entrenadores/${id}_accion.png no se usa sin entrenadores/${id}.png`); continue; } entrenadores[id] = { base: m.url(q.base), accion: q.accion ? m.url(q.accion) : null }; }
@@ -115,7 +133,7 @@ export function aplicaMods(p, mods, reglas) {
     if (d.accion) for (const [role, frames] of [['attack', [0, 1]], ['hurt', [2, 3]]]) nuevas.push({ id: `mod.${n}.${role}`, role, path: d.accion, creature_id: id, frames });
   }
   if (nuevas.length || fuera.size) A = [...A.filter(a => !(a.role === 'placeholder' && fuera.has('#')) && !(a.creature_id && fuera.has(a.creature_id))), ...nuevas]; p = { ...p, tablas: { ...p.tablas, assets: A } };
-  return { p, reglas: R, textos, iconos, entrenadores, mods: out, antiguos };
+  return { p, reglas: R, textos, iconos, entrenadores, sistemas, glosario, mods: out, antiguos };
 }
 // Partida guardada cuando un mod cambia los id: { antiguo: nuevo }. Vale repetirla: solo toca lo que siga con el nombre antiguo
 export function migra(meta, antiguos) {
