@@ -97,7 +97,9 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Zonas (las salas grandes con trampas, alturas y puzles): los mapas, letra a letra | `roguelike/zonas-mapas.js`; la leyenda está al principio. Después, `node --test pruebas/zonas.test.js`, que comprueba que se pueden resolver | código |
 | Reglas del terreno de una zona: alturas, qué se alcanza con cada habilidad | `roguelike/terreno.js` | escenario |
 | Cómo se dibuja y se mueve cada pieza de una zona: plataformas, fuego, pinchos, bloques, agua | `escenario/zona.js` | `salas.js` |
-| Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos y guardias: qué ven y oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
+| Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos: qué oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
+| Puestos (salas de entrenador que se cruzan peleando, dando un rodeo o con un atajo): los mapas, hacia dónde mira cada uno y qué habilidad las salta (`paso`) | `roguelike/puestos-mapas.js`; la leyenda está al principio. Cuántas salen, `piso.ritmo.puestos` en `partida.json`. Después, `node --test pruebas/puestos.test.js`, que comprueba que cada sala cumple su `paso` | código |
+| Entrenadores que te ven en línea recta: alcance, cada cuánto se giran, qué les tapa la vista, cómo se te acercan | Números: `piso.zona.vista` en `partida.json`. Idioma de las miradas y qué las corta: `roguelike/miradas.js`. En la partida: `roguelike/vigias.js`. La franja del suelo: `franjaVista` en `escenario/zona.js` | |
 | Corazones del personaje, esquiva, caídas, ir despacio | `roguelike/heroe.js`; números, `piso.heroe` en `partida.json` | |
 | Guardián que pelea el personaje solo | `roguelike/guardian.js`; números, `piso.guardian` en `partida.json` | |
 | Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |

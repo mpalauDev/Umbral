@@ -44,19 +44,21 @@ export const Gimnasios = {
   // ---------- salas con varios entrenadores
   // Reparte los entrenadores y el rival de élite de la planta (rivales.js). s.trs lleva todos los de una sala; s.tr, el que da la cara
   ponEntrenadores(piso) {
-    const E = piso.salas.filter(s => s.tipo === 'entrenador').sort((a, b) => a.orden - b.orden); repartirRivales(piso.salas, this.D.entrenadores.lista, this.run.rivales ||= [], this.rnd, gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)));
+    const E = piso.salas.filter(s => s.tipo === 'entrenador').sort((a, b) => a.orden - b.orden), caben = s => s.mapa.join('').replace(/[^dgkl]/g, '').length; repartirRivales(piso.salas, this.D.entrenadores.lista, this.run.rivales ||= [], this.rnd, { ...gruposDe(this.D.gimnasios, E.map(s => s.id), this.recorrido.i, rng(piso.semilla + 71)), ...Object.fromEntries(E.filter(s => s.mapa).map(s => [s.id, caben(s)])) }); for (const s of E) if (s.mapa) s.rivales = s.trs; // en un puesto, los que dibuje su mapa
     // En las zonas hay tantos como dibuje el mapa; en la guarida, dos o tres bandidos
-    const Z = piso.salas.filter(s => s.tipo === 'zona' || s.tipo === 'guarida').sort((a, b) => a.orden - b.orden).map(s => ({ s, id: s.id, orden: s.orden, tipo: 'entrenador', n: s.mapa ? s.mapa.join('').replace(/[^dg]/g, '').length : 2 + (s.semilla % 5 < 2) })).filter(q => q.n); repartirRivales(Z, this.D.entrenadores.lista, this.run.rivales, this.rnd, Object.fromEntries(Z.map(q => [q.id, q.n]))); for (const { s, trs } of Z) if (s.mapa) s.rivales = trs; else { s.trs = trs; s.tr = trs[0]; }
+    const Z = piso.salas.filter(s => s.tipo === 'zona' || s.tipo === 'guarida').sort((a, b) => a.orden - b.orden).map(s => ({ s, id: s.id, orden: s.orden, tipo: 'entrenador', n: s.mapa ? caben(s) : 2 + (s.semilla % 5 < 2) })).filter(q => q.n); repartirRivales(Z, this.D.entrenadores.lista, this.run.rivales, this.rnd, Object.fromEntries(Z.map(q => [q.id, q.n]))); for (const { s, trs } of Z) if (s.mapa) s.rivales = trs; else { s.trs = trs; s.tr = trs[0]; }
   },
+  // Lo que lleva cada uno cuando son varios
+  equipoGrupo(tr) { const K = this.D.gimnasios.grupos, lv = this.nivelSala(), n = K.equipo + this.riesgo('rivales'), ids = this.rnd.shuffle(aTono(this.caben(this.D.entrenadores.lista[tr].criaturas), this.censo, this.tramo, n)).slice(0, n), T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque * this.brio(), entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); return T; },
   rivales_grupo(s, r) {
-    const K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(), h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];
+    const h = this.hero.position, ya = []; s.vencidos ||= []; s.grupo = [];
     for (const t of s.trs) {
-      if (s.vencidos.includes(t)) continue; const n = K.equipo + this.riesgo('rivales'), ids = this.rnd.shuffle(aTono(this.caben(L[t].criaturas), this.censo, this.tramo, n)).slice(0, n);
-      const T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque * this.brio(), entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(T.map(c => c.id)); this.foeT = T; this.visto();
+      if (s.vencidos.includes(t)) continue; const T = this.equipoGrupo(t); this.foeT = T; this.visto();
       // Cada uno por su lado: lejos de ti y de los demás, para que elijas a quién te enfrentas primero
       let p = this.enfrente(r, 2.4), m = -1e9; for (let k = 0; k < 90; k++) { const x = this.rnd.r(-s.w, s.w), z = this.rnd.r(-s.h, s.h); if (!r.free(x, z, .8)) continue; const d = Math.min(7, Math.hypot(x - h.x, z - h.z)) + Math.min(5, ...ya.map(q => Math.hypot(q.x - x, q.z - z))) * 1.4 - Math.hypot(x, z) * .25; if (d > m) { m = d; p = V(x, 0, z); } } ya.push(p);
       const act = new Trainer(this, t); this.actors.add(act); act.pos.copy(p); this.aparece(act); act.face(h.clone().sub(p).dot(RIGHT)); s.grupo.push({ tr: t, act, T });
     }
+    if (s.tipo === 'entrenador') this.ponVigiasSala(s, r, s.grupo.slice());
     this.foe = this.tr = null; this.eligeRival(); snd('puerta', { gain: .6 }); if (s.grupo.length > 1 && s.tipo !== 'guarida') this.ensenaAviso('grupo', 'Aquí hay varios entrenadores. Se pelea con uno cada vez y tú eliges el orden. El último suelta lo bueno.');
   },
   // El rival es siempre el que tengas más cerca. Quien ya te ha visto no cede el turno
@@ -69,7 +71,7 @@ export const Gimnasios = {
   // Se ha vencido al entrenador de este combate. Devuelve cuántos quedan en la sala
   vence(act) { const s = this.sala; if (!s?.grupo) return 0; const q = s.grupo.find(q => q.act === act); s.grupo = s.grupo.filter(o => o !== q); if (q) s.vencidos.push(q.tr); return s.grupo.length; },
   // Un respiro entre combates: no vienen a por ti hasta que te alejes o te acerques mucho
-  sigueGrupo() { const n = this.sala.grupo.length; for (const q of this.sala.grupo) { q.act.calma = true; q.act.alert = 0; } this.aparta(null, false); this.mode = 'explore'; this.ui.tip(n === 1 ? `Queda ${this.T[this.sala.grupo[0].tr].nombre}. Acércate cuando estés listo` : `Quedan ${n} entrenadores. Acércate a uno cuando estés listo`); },
+  sigueGrupo() { const n = this.sala.grupo.length; for (const q of this.sala.grupo) { q.act.calma = true; q.act.alert = 0; } this.calma = 2.2; this.aparta(null, false); this.mode = 'explore'; this.ui.tip(n === 1 ? `Queda ${this.T[this.sala.grupo[0].tr].nombre}. Acércate cuando estés listo` : `Quedan ${n} entrenadores. Acércate a uno cuando estés listo`); },
 
   // ---------- hierba alta
   // La suerte de una sala, siempre la misma para esa sala. Con un rastro raro, el primer hueco es de una criatura rara

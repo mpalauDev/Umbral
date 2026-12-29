@@ -15,12 +15,12 @@ const junto = (T, ve, [i, j]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]
 test('zonas: rectangulares, con letras conocidas y un solo mecanismo', () => {
   assert.equal(new Set(ZONAS.map(z => z.nombre)).size, ZONAS.length);
   for (const z of ZONAS) {
-    const T = crea(z), w = T.w; assert.ok(z.filas.every(l => l.length === w) && z.alturas.every(l => l.length === w), z.nombre + ': filas de distinto largo'); assert.ok(z.filas.every(l => /^[-#,._~bC/HTZzGX^%P:V*Q1234$yRBhdg;Ooafjrs]+$/.test(l)), z.nombre);
+    const T = crea(z), w = T.w; assert.ok(z.filas.every(l => l.length === w) && z.alturas.every(l => l.length === w), z.nombre + ': filas de distinto largo'); assert.ok(z.filas.every(l => /^[-#,._~bC/HTZzGX^%P:V*Q1234$yRBhdgkl;Ooafjrs]+$/.test(l)), z.nombre);
     const V = T.busca('V').length, L = T.busca('*').length, A = T.busca('1234').length; assert.equal([V, L, A].filter(Boolean).length, 1, z.nombre + ': un mecanismo'); if (L) assert.ok(T.busca('Q').length >= L, z.nombre); if (A) assert.equal(new Set(T.busca('1234').map(q => T.t(...q))).size, A, z.nombre);
-    const n = T.busca('dg').length + !!T.busca('h').length; // de las hierbas solo se pelea en una
+    const n = T.busca('dgkl').length + !!T.busca('h').length; // de las hierbas solo se pelea en una
      assert.ok(n >= 1 && n <= 3, `${z.nombre}: de uno a tres combates`); assert.ok(T.busca('b').length % 2 === 0);
     for (const [i, j] of T.busca('/HTC')) assert.ok(T.sube(i, j), `${z.nombre}: ${T.t(i, j)} en ${i},${j} no lleva a ningún sitio`);
-    for (const [i, j] of T.busca('hdg;')) assert.equal(T.n(i, j), 0, z.nombre + ': los combates, a ras de suelo');
+    for (const [i, j] of T.busca('hdgkl;')) assert.equal(T.n(i, j), 0, z.nombre + ': los combates, a ras de suelo');
   }
 });
 test('zonas: desde cualquier puerta se llega al mecanismo y a todas las demás puertas, sin habilidades', () => {
@@ -36,7 +36,7 @@ test('zonas: las losas se pueden tapar todas, y con las habilidades se llega a c
 });
 test('zonas: cada combate tiene sitio', () => {
   // El claro de 5x5 puede estar algo desplazado respecto al enemigo
-  for (const z of ZONAS) { const T = crea(z), libre = (i, j) => T.suelo(i, j) && T.n(i, j) === 0 && !MACIZO.includes(T.t(i, j)) && !'/HT'.includes(T.t(i, j)); for (const [i, j] of T.busca('hdg')) { let ok = false; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { let n = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (!libre(i + a + x, j + b + y)) n++; ok ||= n <= 1; } assert.ok(ok, `${z.nombre}: el combate de ${i},${j} no cabe`); } }
+  for (const z of ZONAS) { const T = crea(z), libre = (i, j) => T.suelo(i, j) && T.n(i, j) === 0 && !MACIZO.includes(T.t(i, j)) && !'/HT'.includes(T.t(i, j)); for (const [i, j] of T.busca('hdgkl')) { let ok = false; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { let n = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (!libre(i + a + x, j + b + y)) n++; ok ||= n <= 1; } assert.ok(ok, `${z.nombre}: el combate de ${i},${j} no cabe`); } }
 });
 test('pisos: tres zonas distintas por planta, el guardián solo cuando toca, y se colocan sin atascarse', () => {
   let peor = 0; for (const [f, F] of FLUJOS.entries()) for (let s = 1; s <= 6; s++) for (const guardian of [true, false]) {
@@ -54,7 +54,7 @@ test('habilidades: cada una que piden las zonas se aprende de alguien, y las pla
   for (const id of ['zancada', 'vista_de_cueva', 'cosecha']) assert.ok(D.some(d => d.id === id), `${id}: la conserva quien ya la tenía`);
 });
 test('partida: dos archivos que añaden métodos al juego no usan el mismo nombre', async () => {
-  const { readFileSync } = await import('node:fs'), de = {}, M = ['roguelike/mazmorra.js', 'roguelike/heroe.js', 'roguelike/zona.js', 'roguelike/capturas.js', 'roguelike/guardian.js', 'roguelike/guarida.js', 'interfaz/rarezas.js', 'roguelike/vasijas.js', 'roguelike/guia.js', 'roguelike/linaje.js'];
+  const { readFileSync } = await import('node:fs'), de = {}, M = ['roguelike/mazmorra.js', 'roguelike/heroe.js', 'roguelike/zona.js', 'roguelike/vigias.js', 'roguelike/gimnasios.js', 'roguelike/capturas.js', 'roguelike/guardian.js', 'roguelike/guarida.js', 'interfaz/rarezas.js', 'roguelike/vasijas.js', 'roguelike/guia.js', 'roguelike/linaje.js'];
   for (const f of M) for (const [, n] of readFileSync(new URL('../' + f, import.meta.url), 'utf8').matchAll(/^  (?:async )?([a-zA-Z_]+)\(/gm)) if (!['constructor'].includes(n)) (de[n] ||= new Set()).add(f);
   assert.deepEqual(Object.entries(de).filter(([, s]) => s.size > 1).map(([n, s]) => n + ': ' + [...s]), []);
 });
