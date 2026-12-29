@@ -83,6 +83,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Volumen: las barras y el panel del botón «Sonido» | `interfaz/volumen.js`; estilos en `interfaz/partida.css` | `audio/umbral-audio.js` |
 | Escena de primera vez vista; pantalla de bajada entre plantas | `primera` y `bajada` en `interfaz/ui.js`, `interfaz/partida.css` | |
 | Puertas y paso de una sala a otra | `escenario/piso-vivo.js` | |
+| Cuántos combates de entrenador y cuántas zonas con salvajes hay por planta | `piso.ritmo` en `roguelike/partida.json`: `entrenadores` (0 a 3 salas obligatorias) y `zonasConHierba`. Dónde se colocan: `conPeleas` en `roguelike/pisos.js` | |
 | Cómo se generan los pisos | `roguelike/pisos.js` | escenario |
 | Formas de sala dibujadas a mano | `roguelike/plantillas.js` | |
 | Zonas (las salas grandes con trampas, alturas y puzles): los mapas, letra a letra | `roguelike/zonas-mapas.js`; la leyenda está al principio. Después, `node --test pruebas/zonas.test.js`, que comprueba que se pueden resolver | código |
@@ -110,7 +111,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Ficha de una criatura en combate: estados, subidas, datos ocultos con «?», tu versión mejorada | `interfaz/combate-ui.js` | motor |
 | Pausa con zoom y rótulo antes de cada ataque | `presenta` en `combate/battle.js`; duración y zoom, en `combate/ajustes.json` | |
 | PP: gastar, devolver, descansar | `daPP`, `quitaPP` y `descansa` en `motor/motor.js`. Se recuperan al llegar a una planta y al descansar en la hoguera | |
-| Mejoras de entrenador: cuáles, cuánto dan y cómo se desbloquean | `roguelike/entrenador.json`. Reglas: `roguelike/lecciones.js`; en la partida, `roguelike/entrenador.js`. Un efecto se consulta con `entrena(efecto)` o, en el motor, con `de(c, efecto)` | |
+| Clases de entrenador: cuáles, qué da cada nivel, cuántas se combinan (`maxClases`) y cuántas se ofrecen | `roguelike/entrenador.json` (su `nota` explica cada campo). Reglas: `roguelike/lecciones.js` (`revisaClases` dice qué está mal escrito); en la partida, `roguelike/entrenador.js`. Pruebas: `pruebas/clases.test.js` | |
+| Qué hace un nivel de clase en combate | Un efecto lleva `hook` (los mismos ganchos que las habilidades, `motor/habilidades.js`) o `rule` (reglas solo de clases, `REGLAS` en `motor/clases.js`). Una regla nueva se añade ahí y se usa en `motor/motor.js` | |
 | Qué salas se saben y cuáles salen con «?»; puerta que se cierra al entrar | `sabe` y `planoEntero` en `nucleo/game.js`; `escenario/piso-vivo.js`; `cierraPaso` en `roguelike/mazmorra.js` | |
 | Récords del Refugio: las diez mejores partidas | `roguelike/records.js` (reglas), `refugio/records.js` (pantalla) | |
 | Rarezas (los secretos escondidos): cuáles hay, pistas y textos / cuándo saltan y qué enseñan. **Destripan el juego: no se lo cuentes a quien quiera descubrirlos** | `roguelike/rarezas.js` / `interfaz/rarezas.js` y `.css` (`pasaRarezas`, al final de cada `step` de `nucleo/game.js`); la lista de encontradas sale en `refugio/records.js` | |

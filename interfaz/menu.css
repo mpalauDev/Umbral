@@ -89,6 +89,7 @@
 #menu .me>div{flex:1}
 #menu .me b{font-weight:400;font-size:24px;line-height:1}
 #menu .me p{line-height:1.12;font-size:19px}
+#menu .me:has(.nsi,.nno){align-items:flex-start}#menu .me .nsi,#menu .me .nno{font-size:17px;line-height:1}#menu .me .nno{opacity:.7}#menu .me .nsi b,#menu .me .nno b{font-size:17px}
 #menu .me.lk>.art:first-child{filter:brightness(0);opacity:.45}
 #menu .me.lk>div{color:var(--in2)}
 #menu .pr{display:flex;gap:4px;align-items:center;font-size:24px}

@@ -8,7 +8,6 @@ import { GANCHOS, REACCIONA, ACCIONES } from '../motor/habilidades.js';
 import { revisaCondicion } from '../motor/condiciones.js';
 import { crearMotor } from '../motor/motor.js';
 import { abierta, elegidas, mundoDe, pisado, todas } from '../roguelike/iniciales.js';
-import { modsEntrenador } from '../roguelike/lecciones.js';
 import { Crecer } from '../roguelike/crecer.js';
 import { encuentro } from '../roguelike/equilibrio.js';
 import { validaJuego } from '../contenido/validador.js';
@@ -24,7 +23,7 @@ test('árbol: datos completos y sin huecos', () => {
   assert.equal(new Set(K.lista.map(t => t.id)).size, K.lista.length); assert.equal(new Set(K.lista.map(t => t.nombre)).size, K.lista.length); assert.equal(new Set(K.lista.map(t => [t.rama, t.x, t.y].join())).size, K.lista.length, 'dos en el mismo sitio');
   for (const r of K.ramas) { const L = K.lista.filter(t => t.rama === r.id); assert.ok(L.length >= 20); assert.equal(L.filter(t => !t.tras).length, 1, 'una sola raíz'); assert.equal(L.filter(t => t.cima).length, 3); assert.ok(L.filter(t => t.tras?.length > 1).length >= 5, 'los caminos se cruzan'); }
   // Todo efecto que se consulta por su nombre lo tiene que leer alguien
-  const codigo = ['nucleo/game.js', 'combate/battle.js', ...['mazmorra', 'encuentros', 'gimnasios', 'farol', 'crecer', 'eleccion', 'entrenador', 'heroe', 'zona'].map(f => `roguelike/${f}.js`)].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n'), leido = e => E.lista.some(m => m.efecto === e) || codigo.includes(`talento('${e}')`) || codigo.includes(`T('${e}')`);
+  const codigo = ['nucleo/game.js', 'combate/battle.js', ...['mazmorra', 'encuentros', 'gimnasios', 'farol', 'crecer', 'eleccion', 'entrenador', 'heroe', 'zona'].map(f => `roguelike/${f}.js`)].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n'), leido = e => E.combate.includes(e) || codigo.includes(`entrena('${e}')`) || codigo.includes(`talento('${e}')`) || codigo.includes(`T('${e}')`);
   for (const t of K.lista) {
     const max = t.costes.length; assert.ok(t.icono && t.x >= 0 && t.x < 7 && t.y >= 0, t.id); assert.ok(t.efecto || t.da || t.pasivas || t.mundo, t.id); for (const e of [t.efecto, ...Object.keys(t.da ?? {})].filter(Boolean)) assert.ok(leido(e), `${t.id}: nadie lee ${e}`);
     if (t.valores) assert.equal(t.valores.length, max, t.id); if (t.textos) assert.equal(t.textos.length, max, t.id); for (const id of t.tras ?? []) { const p = T(id); assert.ok(p && p.rama === t.rama && p.y < t.y, `${t.id} tras ${id}`); }
@@ -47,7 +46,7 @@ test('árbol: las mejoras de un nivel de antes se conservan', () => {
 });
 test('árbol: una partida guardada rara no rompe nada', () => { for (const v of [undefined, null, {}, { colmillo: 'x' }, { colmillo: -3 }]) assert.equal(valeTalento(K, v, 'ataque'), 0); assert.equal(valeTalento(K, { colmillo: 99 }, 'ataque'), T('colmillo').valores.at(-1)); assert.equal(pasivas(K, { nada: 1 }), null); });
 test('árbol: el motor recibe lo de la partida y lo permanente sumado', () => {
-  assert.deepEqual(sumaMods({}, K, {}, E.combate), {}); const m = sumaMods(modsEntrenador(E, { ojo_critico: 2 }), K, { instinto: 1, letal: 1, pellejo: 3, colmillo: 5 }, E.combate);
+  assert.deepEqual(sumaMods({}, K, {}, E.combate), {}); const m = sumaMods({ 'entrenador.critico': .2 }, K, { instinto: 1, letal: 1, pellejo: 3, colmillo: 5 }, E.combate);
   assert.ok(Math.abs(m['entrenador.critico'] - (.2 + (T('instinto').valores[0] + T('letal').da.critico) / 100)) < 1e-9); assert.equal(m['entrenador.aguante'], T('pellejo').valores[2] / 100); assert.ok(!('entrenador.ataque' in m));
 });
 test('árbol: las pasivas funcionan en combate, y solo en tu equipo', () => {

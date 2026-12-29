@@ -123,7 +123,7 @@ export class Battle {
     if (ev.absorbido) { const w = this.walls.get(d); fx.burst(p.clone().addScaledVector(RIGHT, -side * .8), 16, 'piedra', 3.5, { s: 4 }); ui.dmg(d.act.top.addScaledVector(RIGHT, -side * .6), `Muro ${ev.absorbido}`, '#c4c8dc'); if (w) w.shake = 1; snd('muro'); if (!d.c.muro) this.dropWall(d); }
     if (ev.inmune) { fx.burst(p, 10, 'polvo', 1.6, { g: 1 }); ui.dmg(d.act.top, 'No afecta', '#a8a0c0'); snd('fallo', { rate: .8 }); return; }
     if (!ev.dano) return; this.baja(d); if (ev.critico) { if (d.l) G.anota('criticos'); power *= 1.3; }
-    const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = this.M.mult(type, d.c.tipos);
+    const big = clamp(ev.dano / d.c.vidaMax * 3.2, .35, 1.6) * power, eff = ev.eficacia ?? this.M.mult(type, d.c.tipos);
     d.act.hit(big); fx.star(p, .9 + big * .55, rp); fx.burst(p, 14 + big * 22 | 0, rp, 3 + big * 2.5); fx.ring(d.act.pos, 1.1 + big, rp, .4); fx.light(p, hex(RAMP[rp][2]), 7, 2.6, .28); gfx.kick.x += side * .12 * big; gfx.shake = Math.max(gfx.shake, .1 + .2 * big); if (big > .7) { gfx.ab = 1.6; gfx.shock = { t: 0, p, a: 3 + big * 3 }; } G.stop(.045 + .05 * big);
     if (ev.critico) { ui.float(d.act.top.addScaledVector(UP, .7), '¡Golpe crítico!', '#ff5a4a'); fx.star(p, 2.2, 'luz', .35); gfx.flash = Math.max(gfx.flash, .22); gfx.flashC = [1, .9, .7]; snd('critico', { rate: .75 }); } ui.dmg(d.act.top, ev.dano, ev.critico ? '#ff8a5a' : eff > 1.05 ? '#ffe08a' : eff < .95 ? '#a8a0c0' : '#ffffff', big); if (eff > 1.05) ui.float(d.act.top.addScaledVector(UP, .35), eff >= 3.9 ? '¡Devastador! ×4' : '¡Muy eficaz!', TC[type]); else if (eff < .95) ui.float(d.act.top.addScaledVector(UP, .35), eff < .3 ? 'Casi no afecta' : 'Poco eficaz', '#a8a0c0'); snd(eff > 1.05 ? 'critico' : 'golpe', { rate: .9 + Math.random() * .25 }); const home = d.home; this.tw(.26, t => { d.act.pos.copy(home).addScaledVector(RIGHT, side * .34 * big * Math.sin(Math.min(1, t * 1.2) * Math.PI)); }).then(() => d.act.pos.copy(home));
   }
@@ -136,11 +136,11 @@ export class Battle {
     act.wind = 0; fuera(); document.body.classList.remove('pausa');
   }
   async anim(x, ev, pre, dark) {
-    const at = g => this.L[g.lado]?.[g.hueco], G = (ev.golpes || []).filter(g => at(g)), y = G.length ? at(G[0]) : this.L[1 - x.l].find(Boolean) || x, many = G.length > 1;
+    const at = g => this.L[g.lado]?.[g.hueco], G = (ev.golpes || []).filter(g => at(g)), N = G.filter(g => !g.salpica), y = G.length ? at(G[0]) : this.L[1 - x.l].find(Boolean) || x, many = N.length > 1;
     if (ev.pierde) { this.ui.float(x.act.top, ev.efectos?.some(e => e.tipo === 'retroceso') ? `${this.M.estados.def(ev.pierde).name}: se golpea a sí misma` : `${this.M.estados.def(ev.pierde).name}: pierde el turno`, this.M.estados.def(ev.pierde).display.color); x.act.squash(1.15, .85); if (ev.efectos?.length) await this.efectos(x, ev, [], at, 'normal'); return this.wait(.35); }
     await this.presenta(x, ev.ataque);
     if (ev.copiado) { snd(sfx(ev.ataque)); this.fx.ring(x.act.pos, 1.6, 'sombra'); await this.wait(.16); }
-    const { fx, gfx, ui } = this, id = ev.copiado || ev.ataque, D = this.G.D.ataques[id], ty = this.type(x, id), rp = RAMP[ty] ? ty : rampOf(ty), s = x.s, act = x.act, home = x.home, avg = f => G.length ? G.reduce((v, g) => v.add(f(at(g))), V(0, 0, 0)).multiplyScalar(1 / G.length) : f(y).clone(), tgt = avg(u => u.home), R = RIGHT, hit = (pw = 1) => { for (const g of G) this.impact(at(g), g, ty, many ? pw * .85 : pw); };
+    const { fx, gfx, ui } = this, id = ev.copiado || ev.ataque, D = this.G.D.ataques[id], ty = this.type(x, id), rp = RAMP[ty] ? ty : rampOf(ty), s = x.s, act = x.act, home = x.home, avg = f => N.length ? N.reduce((v, g) => v.add(f(at(g))), V(0, 0, 0)).multiplyScalar(1 / N.length) : f(y).clone(), tgt = avg(u => u.home), R = RIGHT, hit = (pw = 1) => { for (const g of G) this.impact(at(g), g, ty, many ? pw * .85 : pw); };
     if (ev.copiado) ui.call(x, D.nombre, ty); const mid = () => avg(u => u.act.mid), from = () => act.mid.addScaledVector(R, s * (act.big ? 1.1 : Math.max(.7, act.w * .4))).addScaledVector(UP, act.big ? 1.4 : -.05), ghost = c => act.ghost(RAMP[rp][2], .7);
     const near = tgt.clone().addScaledVector(R, -s * Math.max(1.25, (act.w + y.act.w) * .42)); this.cam = this.camHome().addScaledVector(R, s * .35); this.zk = 1;
     const back = async () => { const p = act.pos.clone(); await this.tw(.17, t => { act.pos.lerpVectors(p, home, easeOut(t)); act.y = Math.sin(t * Math.PI) * .55; act.shear = 0; act.rot = 0; }); act.y = 0; act.pos.copy(home); act.squash(1.14, .88); fx.dust(home, 4); };
@@ -177,7 +177,7 @@ export class Battle {
   }
   campo(L, x) { for (const k of L || []) { const d = this.M.estados.def(k); if (d.display.fx !== 'dark') this.ui.float(this.center.clone().setY(3), d.display.applied || d.name, d.display.color || '#ffe08a'); else if (!this.dark) this.setDark(true, x); } }
   // Lo que hacen la habilidad y el objeto de quien acaba de salir al campo
-  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad], T = ev.efectos.filter(e => e.trampa); for (const e of T) this.ui.float(u.act.top.addScaledVector(UP, .4), e.trampa, '#dcb468'); if (h && (ev.campo || T.length < ev.efectos.length) && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); for (const r of ev.relevos ?? []) { const q = this.L[r.lado]?.[r.hueco]; if (q) await this.relevo(q, r.azar); } }
+  async llega(u) { const ev = this.M.llegada(this.b, u.c); this.campo(ev.campo, u); if (!ev.efectos.length && !ev.campo) return; const h = this.G.D.habilidades[u.c.habilidad], T = ev.efectos.filter(e => e.trampa); for (const e of T) this.ui.float(u.act.top.addScaledVector(UP, .4), e.trampa, '#dcb468'); if (h && (ev.campo || ev.efectos.some(e => !e.trampa && !e.clase)) && !ev.efectos.some(e => e.tipo === 'objeto')) this.ui.float(u.act.top, h.nombre, '#ffe08a'); if (ev.efectos.length) await this.efectos(u, ev, [], g => this.L[g.lado]?.[g.hueco], 'luz'); for (const r of ev.relevos ?? []) { const q = this.L[r.lado]?.[r.hueco]; if (q) await this.relevo(q, r.azar); } }
   // Lo que deja un ataque además del daño: curas, ánimo, PP, provocación, retroceso, freno y debilidad
   async efectos(x, ev, G, at, rp) {
     const { fx, ui } = this;
@@ -238,7 +238,7 @@ export class Battle {
   async objeto({ id, c }) {
     const { G, fx, ui } = this, o = G.menu.def(id), L = (c ? [c] : G.team).filter(x => !noSirve(o, x, G)); if (!L.length) return;
     if (!conservaCurativo(G, o)) G.menu.gasta(id); G.heroCast = 1; ui.float(this.ph.clone().setY(2.3), o.nombre, '#c9ec74'); await this.wait(.2); G.heroCast = 0; snd(o.carga || o.anima ? 'potenciar' : 'curar');
-    for (const x of L) { const r = aplicar(o, x, G), u = this.A.find(q => q.c === x), rp = o.anima || o.carga ? 'luz' : 'planta'; if (!u) { ui.float(this.ph.clone().setY(1.9), `${x.nombre} ${r.texto}`, '#c9ec74'); continue; } fx.rise(u.act.pos, u.act.w * .5, rp, 26); fx.ring(u.act.pos, 1.4, rp, .5); u.act.squash(.85, 1.2); if (r.vida) ui.dmg(u.act.top, `+${r.vida}`, '#9cf07c'); else ui.float(u.act.top, r.texto, '#ffe08a'); }
+    for (const x of L) { const r = aplicar(o, x, G), u = this.A.find(q => q.c === x), rp = o.anima || o.carga ? 'luz' : 'planta'; if (!u) { ui.float(this.ph.clone().setY(1.9), `${x.nombre} ${r.texto}`, '#c9ec74'); continue; } fx.rise(u.act.pos, u.act.w * .5, rp, 26); fx.ring(u.act.pos, 1.4, rp, .5); u.act.squash(.85, 1.2); if (r.vida) { ui.dmg(u.act.top, `+${r.vida}`, '#9cf07c'); const q = this.M.comparteCura(this.b, x, r.vida), w = q && this.L[q.lado][q.hueco]; if (w) { fx.rise(w.act.pos, w.act.w * .5, 'planta', 14); ui.dmg(w.act.top, `+${q.valor}`, '#9cf07c'); } } else ui.float(u.act.top, r.texto, '#ffe08a'); }
     ui.refresh(this); await this.wait(.45);
   }
   // Una criatura se retira y sale otra; u puede ser un hueco recién vaciado

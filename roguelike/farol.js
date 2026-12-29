@@ -1,6 +1,7 @@
 // Lo que el personaje gana y gasta durante la partida: mechas, llaves, ceniza, bolas de captura, barreras de los atajos, botín, y guardar la partida entre plantas.
 // Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en poderes.json y partida.json; las reglas de las mechas, en mechas.js.
 import { alDia, cuantas, quedan, sorteaBola } from './bolas.js';
+import { alDia as clasesAlDia } from './lecciones.js';
 import { mechaDe, prendidas, nivelReal, valorDe, textoDe, ofrece } from './mechas.js';
 import { skinOf, wear } from '../refugio/skins.js';
 import { pasiva } from './personajes.js';
@@ -77,7 +78,7 @@ export const Farol = {
   // La partida a medias, si sigue valiendo con los mods de ahora
   get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && (q.team?.length || q.run.elige) && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
   async continuar() {
-    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...alDia(this.D.bolas, q.run), car: {} }; this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); wear(this, this.run.skin || this.meta.skinAnterior || 'farolera'); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
+    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...alDia(this.D.bolas, q.run), car: {} }; { const n = clasesAlDia(this.D.entrenador, this.run); if (n) this.run.salida = { mejoras: n + (this.run.salida?.mejoras || 0), reliquias: this.run.salida?.reliquias || 0, mechas: this.run.salida?.mechas || 0 }; } this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); wear(this, this.run.skin || this.meta.skinAnterior || 'farolera'); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
   },
   // Empezar una partida nueva con otra a medias: la ceniza que llevaba no se pierde
   cierraAMedias() { const q = this.meta.partida; if (!q) return; this.meta.ceniza += q.run?.ceniza || 0; delete this.meta.partida; this.save(); }
