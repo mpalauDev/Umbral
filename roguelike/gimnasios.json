@@ -1,7 +1,7 @@
 {
  "nota": "Líderes de gimnasio, medallas, salas con varios entrenadores y suerte de las salas salvajes. Un mod cambia líderes y medallas con \"gyms\" en su game.json, sus textos con trainers.json y sus dibujos con entrenadores/<id>.png (MODS.md).",
  "lideres": {
-  "nota": "planta: el id de plantas.json donde espera. tipo: el de su equipo, que se saca de las criaturas de la planta. criaturas (opcional): su equipo exacto; el último es el as y sale el último. equipo: cuántas lleva. medalla: la que entrega. don: la habilidad de dones.json que desbloquea la primera vez. Nombre y frases, en entrenadores/fichas.json.",
+  "nota": "planta: el id de plantas.json donde espera. tipo: el de su equipo, que se saca de las criaturas de la planta. companera (opcional): la criatura que lleva siempre, la última, y que espera a su lado. criaturas (opcional): su equipo exacto; el último es el as y sale el último. equipo: cuántas lleva. medalla: la que entrega. don: la habilidad de dones.json que desbloquea la primera vez. Nombre y frases, en entrenadores/fichas.json.",
   "lista": [
    {"id": "lider_1", "planta": "planta_1", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Berrocal", "icono": "roca", "color": "#c8a878"}, "don": "rompemuros"},
    {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 3, "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "tabla"},

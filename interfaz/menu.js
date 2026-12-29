@@ -25,7 +25,7 @@ const INK = '#3a1a2c', pc = (a, b) => Math.max(0, Math.min(100, a / b * 100));
 export class Menu {
   constructor(g) {
     this.g = g; this.sec = 'mochila'; this.sel = { mochila: null, mapa: null, equipo: 0, mejoras: null, umbrario: null, tipo: Object.keys(g.D.tipos).includes('fuego') ? 'fuego' : Object.keys(g.D.tipos)[0] }; this.vista = 'criaturas'; this.hoja = 'datos'; this.pagina = 'info'; this.bolsillo = 'objetos'; this.dex = dexNuevo(); this.dentro = false; this.on = false; this.hub = false; this.obj = { max: 9, probabilidadPorSala: {} };
-    this.listo = fetch('roguelike/objetos.json').then(r => r.json()).then(o => { this.obj = o; }).catch(() => { });
+    this.obj = g.D.reglasObjetos; this.listo = Promise.resolve();
     const d = this.dock = document.createElement('div'); d.id = 'dock'; d.innerHTML = SEC.map(([k, n, t]) => `<button data-s="${k}" aria-label="${n}" title="${n}">${arte(k, 2)}<kbd>${t.toUpperCase()}</kbd></button>`).join(''); document.body.append(d);
     d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.open(b.dataset.s); });
     const b = document.createElement('button'); b.id = 'mn'; b.textContent = 'Menú'; b.onclick = () => { b.blur(); this.g.run ? this.open() : this.g.ajustes(); }; document.querySelector('#sys')?.prepend(b);
