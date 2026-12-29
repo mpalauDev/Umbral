@@ -19,7 +19,7 @@ export const Guardian = {
     if (G.est === 'duerme') { this.despiertaGuardian(G); return true; } if (G.est !== 'cansado') { this.fx.burst(c, 10, 'piedra', 2.4); snd('muro', { gain: .6 }); this.ui.float(c.clone().setY(3.2), 'Aún no: espera a que se canse', '#c8b8e0'); return true; }
     G.vida--; G.o.hit = 1; this.stop(.09); this.gfx.shake = .3; this.fx.star(c, 1.8, 'luz', .25); this.fx.burst(c, 40, 'luz', 4, { up: 1 }); snd('golpe'); this.pintaGuardian(G); if (G.vida <= 0) { this.caeGuardian(this.sala, G); return true; } this.ponGuardian(G, 'sacude', .55); return true;
   },
-  despiertaGuardian(G) { const c = G.m.position; snd('entrada_jefe', { gain: .7 }); this.gfx.shake = .4; this.fx.ring(c, 4, 'fuego'); this.fx.dust(c, 30, 3); this.ponGuardian(G, 'ruge', 1.1); this.pintaGuardian(G); this.ui.tip(matchMedia('(pointer:coarse)').matches ? 'Esquiva sus ataques. Cuando se canse, dale' : '<kbd>E</kbd> esquiva sus ataques. Cuando se canse, dale con <kbd>Espacio</kbd>'); },
+  despiertaGuardian(G) { const c = G.m.position; snd('entrada_jefe', { gain: .7 }); this.gfx.shake = .4; this.fx.ring(c, 4, 'fuego'); this.fx.dust(c, 30, 3); this.ponGuardian(G, 'ruge', 1.1); this.pintaGuardian(G); this.ui.tip(matchMedia('(pointer:coarse)').matches ? 'Esquiva sus ataques. Cuando se canse, dale' : '<kbd>Espacio</kbd> esquiva sus ataques. Cuando se canse, dale con <kbd>E</kbd>'); },
   pintaGuardian(G) { const n = this.D.piso.guardian.golpes; this.ui.float(G.m.position.clone().setY(3.6), Array.from({ length: n }, (_, i) => i < G.vida ? '◆' : '◇').join(' '), '#ff8a5a'); },
   ponGuardian(G, est, t) { G.est = est; G.t = G.T = t; },
   duermeGuardian(G) { G.vida = this.D.piso.guardian.golpes; G.avisos = []; G.m.position.copy(G.casa); this.ponGuardian(G, 'duerme', 0); },

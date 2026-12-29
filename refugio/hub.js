@@ -134,7 +134,7 @@ export async function enterHub(g) {
     snd('escaleras'); room.off(); done(true);
   }
 
-  // entrar en acción: E, Enter, Espacio cerca de algo o el botón del móvil
+  // entrar en acción: E o Enter cerca de algo o el botón del móvil
   const act = document.querySelector('#act'), actT = act.textContent, onKey = e => { if (e.key.toLowerCase() === 'p' && !e.repeat && g.mode === 'explore' && !g.ui.key) return ponDos(!m.dos); if (e.key.toLowerCase() === 'l' && !e.repeat && g.mode === 'explore' && !g.ui.key) return void verTodo(); if (e.repeat || g.mode !== 'explore' || g.ui.key || !near || near.k === 'door') return; const k = e.key.toLowerCase(); if (k === 'e' || k === 'enter') { e.preventDefault(); e.stopImmediatePropagation(); near.go(); } }; addEventListener('keydown', onKey, true);
   g.swipe = () => { if (g.mode === 'explore' && near && (near.k !== 'door' || coarse())) near.go(); else Object.getPrototypeOf(g).swipe.call(g); };
   let cam = null, walkTo = null, idle = [...TRAINER_SKINS, ...SKINS].map(s => s.id), it = 0;
