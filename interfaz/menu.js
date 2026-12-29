@@ -1,5 +1,6 @@
 // Menú de la partida: un cuaderno con mochila, mapa, equipo, mejoras y Umbrario.
 // Uso: this.menu = new Menu(game). La interfaz con el juego está en LEEME.md.
+import { arrastre } from './arrastre.js';
 import { icon, TC, TN } from './icons.js';
 import { noSirve, aplicar, sorteaObjeto, probRareza } from '../roguelike/objetos.js';
 import { cumple } from '../motor/condiciones.js';
@@ -74,7 +75,7 @@ export class Menu {
     const e = this.el = document.createElement('div'); e.id = 'menu'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Menú');
     e.innerHTML = `<div class="mk"><nav>${this.secs.map(([k, n, t, c]) => `<button data-a="sec" data-v="${k}" style="--c:${c}">${arte(k, 2)}<span>${n}</span></button>`).join('')}</nav><div class="lb"><canvas class="bg"></canvas><div class="sc"><section class="pg" id="p1"></section><section class="pg" id="p2"></section></div></div><footer><span class="tc">${this.hub ? '' : '<kbd>Q</kbd><kbd>E</kbd> cambiar de sección'}</span>${this.hub ? '<button data-a="mute"></button>' : '<button data-a="ajustes">Ajustes</button><button data-a="mute"></button>'}<button data-a="x">Cerrar <kbd>Esc</kbd></button></footer></div>`;
     e.addEventListener('click', v => { if (v.target === e) return this.close(); const b = v.target.closest('[data-a]'); if (b && !b.disabled) this.act(b.dataset.a, b.dataset.v, v); });
-    e.addEventListener('pointerdown', () => { this.tec = false; });
+    e.addEventListener('pointerdown', () => { this.tec = false; }); if (!this.hub) arrastre(this, e);
     // El buscador del Umbrario: sus teclas no llegan al juego, salvo Escape, que sale de él
     e.addEventListener('keydown', v => { if (!v.target.matches('[data-f]')) return; if (['Escape', 'Enter', 'ArrowDown', 'Tab'].includes(v.key)) { v.preventDefault(); this.tec = true; const b = e.querySelector('.dxl .on') || e.querySelector('.dxl button'); b ? b.focus({ preventScroll: true }) : v.target.blur(); } v.stopPropagation(); });
     e.addEventListener('input', v => { if (v.target.matches('[data-f]')) { this.dex.q = v.target.value; repasa(this); } });

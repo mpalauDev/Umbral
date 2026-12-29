@@ -10,6 +10,8 @@ import { clavesMochila, dibClave } from './claves-ui.js';
 
 export const RESUMEN = [['info', 'Info', 'ojo'], ['cifras', 'Estadísticas', 'sube'], ['ataques', 'Movimientos', 'combate'], ['rasgos', 'Rasgos', 'reliquia'], ['futuro', 'Aprenderá', 'escalera']];
 
+const tactil = () => matchMedia('(pointer:coarse)').matches;
+
 // ---------- equipo
 function placa(M, c, j, i) {
   const o = c.objeto && M.def(c.objeto), ko = c.vida <= 0; return `<button class="cr ${j === i ? 'on' : ''} ${ko ? 'ko' : ''}" data-a="equipo" data-v="${j}" style="--c:${TC[c.tipos[0]]}"><span class="sp2">${M.spr(c.id, 1)}${o ? `<i class="ob2" title="Lleva ${o.nombre}">${arte(M.dib(o), 1.5)}</i>` : ''}</span><span class="in"><b>${deQuien(c)}${c.nombre}</b><small><em>Nv ${c.nivel}</em>${ko ? '<em class="deb">Debilitada</em>' : c.tipos.map(t => icon(t, TC[t], 1.5)).join('')}</small>${M.vida(c)}</span></button>`;
@@ -20,9 +22,10 @@ export function equipo(M) {
   const a = g.run.dos ? [0, 1].map(j => { const L = g.suyas(j); return grupo(`${deQuien({ j }, 1)} ${L[0].nombre} sale a combatir`, L, K); }).join('') : grupo('Salen a combatir', T.slice(0, 2), 2) + grupo('En reserva', T.slice(2), K - 2);
   if (!c) return [a, '<p class="vac">Todavía no llevas a nadie.</p>'];
   const O = T.map((q, j) => [q, j]).filter(([q, j]) => q.j === c.j && (i < 2 ? j > 1 : j < 2)), b = !O.length ? '' : g.battle ? '<p class="nt cb">En combate se cambia con el botón Criaturas.</p>' : `<div class="cb"><span>${icon('cambio', '#6b3a3a', 2)}${i < 2 ? `Cambiar a ${c.nombre} por` : `Sacar a ${c.nombre} en lugar de`}</span>${O.map(([q, j]) => `<button class="cj" data-a="cambia" data-v="${j}" style="--c:${TC[q.tipos[0]]}" aria-label="${q.nombre}"><span class="mini">${M.spr(q.id, 1)}</span>${q.nombre}</button>`).join('')}</div>`;
+  const ar = T.length > 1 && !g.battle ? `<p class="nt ar">${tactil() ? 'Mantén pulsada una criatura y arrástrala sobre otra' : 'Arrastra una criatura sobre otra'} para cambiarlas de sitio.</p>` : '';
   const lz = `<div class="lzs"><h3>Lazos del equipo</h3>${g.lazos().map(q => `<p>${icon(q.variado ? 'reliquia' : q.tipo, q.variado ? '#c8743c' : TC[q.tipo], 2)}${lazoDice(q)}</p>`).join('') || '<p>Lleva dos criaturas del mismo tipo, o cuatro sin repetir ninguno, y todo el equipo pegará más fuerte.</p>'}</div>`;
   const pie = `<div class="fp"><span class="nvl">${c.mote ? `${g.D.criaturas[c.id].nombre}, ` : ''}Nv ${c.nivel}</span>${M.vida(c)}</div>`, hoja = M.pagina, X = { info, cifras, ataques, rasgos, futuro }[hoja](M, c, i);
-  return [`${a}${b}${lz}`, `${cabeza({ tipos: c.tipos, num: `N.º ${String(g.D.criaturas[c.id].orden).padStart(3, '0')}`, nombre: deQuien(c) + c.nombre, pie, dib: M.spr(c.id, 2), paso: !M.movil && T.length > 1, volver: M.movil ? 'Equipo' : '' })}${pestanas('pagina', RESUMEN, hoja)}<div class="pgn" data-hoja="${hoja}">${X}</div>`];
+  return [`${a}${ar}${b}${lz}`, `${cabeza({ tipos: c.tipos, num: `N.º ${String(g.D.criaturas[c.id].orden).padStart(3, '0')}`, nombre: deQuien(c) + c.nombre, pie, dib: M.spr(c.id, 2), paso: !M.movil && T.length > 1, volver: M.movil ? 'Equipo' : '' })}${pestanas('pagina', RESUMEN, hoja)}<div class="pgn" data-hoja="${hoja}">${X}</div>`];
 }
 const plana = N => !N?.sube || N.sube === N.baja;
 function info(M, c, i) {

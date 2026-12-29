@@ -131,6 +131,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Editor de fichas | `editor/editor.js` y `fichas.css`; cómo se abre en el juego, `editor/en-juego.js`; dónde guarda, `editor/guardar.js` (lo del juego base va a un mod); lo que puede escribir, `servidor.ps1` | |
 | Menú: el cuaderno, sus secciones, teclas, mapa y mejoras | `interfaz/menu.js`, `interfaz/menu.css`; dibujos y fondos en `interfaz/menu-arte.js` | |
 | Umbrario: lista, buscador, filtros y ficha de especie con sus caramelos | `interfaz/umbrario.js`, `interfaz/ficha-ui.css` | |
+| Arrastrar en Equipo para cambiar el orden | `interfaz/arrastre.js`; el cambio, `cambia` en `interfaz/menu.js` | |
 | Pantallas de equipo y mochila | `interfaz/equipo-ui.js`, `interfaz/ficha-ui.css`; qué hace usar o equipar, `usar` y `equipa` en `interfaz/menu.js` | |
 | Piezas que comparten las fichas: cabecera, pestañas, hexágono, fila y detalle de un movimiento, qué hace dicho con palabras (`efectos`) | `interfaz/ficha-ui.js`, `interfaz/ficha-ui.css` | |
 | Detalle de un movimiento al pasar el ratón en combate; elegir cuál olvida | `masDetalle` y `aprender` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
