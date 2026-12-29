@@ -18,7 +18,7 @@ export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
 const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
 // Campos que el juego entiende aunque ninguna de sus filas los lleve: escribirlos no avisa
-const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto'] };
+const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto', 'icono', 'color'] };
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
 export const REVISA = {};
 
@@ -81,8 +81,8 @@ export function cambiado(v, era) {
 }
 
 // ---------- iconos
-// iconos/<id>.png vale para cualquier fila con dibujo. Si dos sistemas usan el mismo id, iconos/<sistema>_<id>.png es solo para el suyo. Devuelve { nombre de icono: dirección } y se lo apunta a cada fila
+// iconos/<id>.png vale para cualquier fila con dibujo. Si dos sistemas usan el mismo id, iconos/<sistema>_<id>.png es solo para el suyo, y vale aunque la fila no lleve dibujo. Devuelve { nombre de icono: dirección } y se lo apunta a cada fila
 export function iconosDe(S, iconos) {
-  const P = {}; const mira = (n, v) => { if (Array.isArray(v)) v.forEach(q => mira(n, q)); else if (objeto(v)) { if (typeof v.id === 'string' && typeof v.icono === 'string') { const k = [`${n}_${v.id}`, v.id].find(k => Object.hasOwn(iconos, k)); if (k) { v.icono = 'mod_' + k; P[v.icono] = iconos[k]; } } Object.values(v).forEach(q => q && typeof q === 'object' && mira(n, q)); } };
+  const P = {}; const mira = (n, v) => { if (Array.isArray(v)) v.forEach(q => mira(n, q)); else if (objeto(v)) { if (typeof v.id === 'string') { const k = [`${n}_${v.id}`, ...(typeof v.icono === 'string' ? [v.id] : [])].find(k => Object.hasOwn(iconos, k)); if (k) { v.icono = 'mod_' + k; P[v.icono] = iconos[k]; } } Object.values(v).forEach(q => q && typeof q === 'object' && mira(n, q)); } };
   for (const [n, v] of Object.entries(S)) mira(n, v); for (const [k, u] of Object.entries(iconos)) if (k.startsWith('ui_')) P[k.slice(3)] = u; return P;
 }

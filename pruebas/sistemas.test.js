@@ -48,3 +48,8 @@ test('un campo opcional que ninguna fila lleva no avisa; uno mal escrito, sí', 
   const base = { lideres: { lista: [{ id: 'lider_1', equipo: 3 }] } }, dice = q => { const A = []; const v = fundeSistema('gimnasios', base, { lideres: { lista: [{ id: 'lider_1', ...q }] } }, a => A.push(a)); return [v.lideres.lista[0], A.length]; };
   assert.deepEqual(dice({ companera: 'bicho_095' }), [{ id: 'lider_1', equipo: 3, companera: 'bicho_095' }, 0]); assert.equal(dice({ companerra: 'bicho_095' })[1], 1);
 });
+
+test('un icono con el nombre del sistema vale también para una fila sin dibujo', () => {
+  const S = { bazar: { lista: [{ id: 'cristal_agua', tipo: 'agua' }, { id: 'cristal_fuego' }] } }, P = iconosDe(S, { bazar_cristal_agua: 'a.png', cristal_fuego: 'f.png' });
+  assert.deepEqual(P, { mod_bazar_cristal_agua: 'a.png' }); assert.equal(S.bazar.lista[0].icono, 'mod_bazar_cristal_agua'); assert.equal(S.bazar.lista[1].icono, undefined);
+});
