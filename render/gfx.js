@@ -135,18 +135,20 @@ void main(){ vec2 q=position.xy; q.x*=uXf.x; q.y*=uXf.y; q.x+=uXf.z*q.y; q.y-=.9
  vec4 w=modelMatrix*vec4(0.,0.,0.,1.); w.xyz+=R*q.x+vec3(0.,q.y*${(1 / Math.cos(PITCH)).toFixed(5)},0.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const SFRAG = `
 precision highp float; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
-in vec2 vU; in vec3 vW; uniform sampler2D tC,tN; uniform float uTime,uId,uFlash,uDis,uFrame,uFlip,uLit,uFrames; uniform vec3 uFlashC,uTint;
+in vec2 vU; in vec3 vW; uniform sampler2D tC,tN; uniform float uTime,uId,uFlash,uDis,uFrame,uFlip,uLit; uniform vec2 uFrames; uniform vec3 uFlashC,uTint;
 ${NOISE}
-void main(){ vec2 u=vU; if(uFlip>.5)u.x=1.-u.x; vec2 t=vec2((u.x+uFrame)/uFrames,u.y); ivec2 sz=textureSize(tC,0); ivec2 ip=ivec2(t*vec2(sz)); vec4 c=texelFetch(tC,ip,0); if(c.a<.5)discard; vec4 n=texelFetch(tN,ip,0);
+void main(){ vec2 u=vU; if(uFlip>.5)u.x=1.-u.x; float fila=floor((uFrame+.5)/uFrames.x); vec2 t=(u+vec2(uFrame-fila*uFrames.x,fila))/uFrames; ivec2 sz=textureSize(tC,0); ivec2 ip=ivec2(t*vec2(sz)); vec4 c=texelFetch(tC,ip,0); if(c.a<.5)discard; vec4 n=texelFetch(tN,ip,0);
  vec3 k=n.xyz*2.-1.; if(uFlip>.5)k.x=-k.x; vec3 V=vec3(${VIEW.toArray().map(v => v.toFixed(5)).join(',')}),R=vec3(${Math.SQRT1_2},0.,${-Math.SQRT1_2}),Y=cross(V,R);
  vec3 N=normalize(R*k.x+Y*k.y+V*k.z); float em=n.a*uLit; vec3 a=c.rgb*uTint;
  if(uDis>0.){float q=vn(vec2(ip)/5.)*.65+h21(vec2(ip))*.35; if(q<uDis)discard; if(q<uDis+.12){a=uFlashC;em=1.;}}
  a=mix(a,uFlashC,uFlash); em=max(em,uFlash*.9);
  o0=vec4(a,em); o1=vec4(N*.5+.5,uId/255.); }`;
 // liso: el relieve sale solo de la silueta. Para dibujos con mucho detalle fino, donde el del brillo mete ruido en la luz
+// Los fotogramas se reparten en filas: una tira larga pasa del ancho de textura que admiten muchas tarjetas, y el dibujo sale como un cuadro negro
+const ANCHO = 4096;
 export function sheet(img, frames, glow, liso) {
   const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, w, h).data, fw = w / frames, H = new Float32Array(w * h), out = new Uint8Array(w * h * 4), col = new Uint8Array(w * h * 4);
+  const d = x.getImageData(0, 0, w, h).data, fw = w / frames, cols = Math.min(frames, Math.max(1, Math.floor(ANCHO / fw))), filas = Math.ceil(frames / cols), W = cols * fw, H = new Float32Array(w * h), out = new Uint8Array(W * filas * h * 4), col = new Uint8Array(W * filas * h * 4);
   const A = (i, j, f) => i >= f * fw && i < (f + 1) * fw && j >= 0 && j < h && d[(j * w + i) * 4 + 3] > 127;
   const Y = new Uint8Array(w * h); // distancia vertical al borde de la silueta, hasta 9
   for (let i = 0; i < w; i++) { let n = 0; for (let j = 0; j < h; j++) { n = d[(j * w + i) * 4 + 3] > 127 ? Math.min(9, n + 1) : 0; Y[j * w + i] = n; } n = 0; for (let j = h - 1; j >= 0; j--) { n = d[(j * w + i) * 4 + 3] > 127 ? Math.min(9, n + 1) : 0; if (n < Y[j * w + i]) Y[j * w + i] = n; } }
@@ -154,13 +156,13 @@ export function sheet(img, frames, glow, liso) {
   const B = new Float32Array(w * h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = H[clamp(j + b, 0, h - 1) * w + clamp(i + a, 0, w - 1)]; s += q; n++; } B[j * w + i] = s / n; }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const g = (a, b) => B[clamp(j + b, 0, h - 1) * w + clamp(i + a, 0, w - 1)], o = (j * w + i) * 4, k = ((h - 1 - j) * w + i) * 4;
+    const g = (a, b) => B[clamp(j + b, 0, h - 1) * w + clamp(i + a, 0, w - 1)], o = (j * w + i) * 4, f = i / fw | 0, fila = f / cols | 0, k = ((fila * h + h - 1 - j) * W + i - fila * W) * 4;
     let nx = (g(-1, 0) - g(1, 0)) * .55, ny = (g(0, 1) - g(0, -1)) * .55; const l = Math.hypot(nx, ny, 1);
     out[k] = (nx / l * .5 + .5) * 255; out[k + 1] = (ny / l * .5 + .5) * 255; out[k + 2] = (1 / l * .5 + .5) * 255; out[k + 3] = glow(d[o], d[o + 1], d[o + 2], i % fw, j) * 255;
     for (let q = 0; q < 4; q++) col[k + q] = d[o + q];
   }
-  const tx = a => { const t = new THREE.DataTexture(a, w, h, THREE.RGBAFormat); t.needsUpdate = true; return t; };
-  return { tC: tx(col), tN: tx(out), frames, fw, h, foot: 3 }; // foot: filas vacías por debajo de los pies
+  const tx = a => { const t = new THREE.DataTexture(a, W, filas * h, THREE.RGBAFormat); t.needsUpdate = true; return t; };
+  return { tC: tx(col), tN: tx(out), frames: new THREE.Vector2(cols, filas), fw, h, foot: 3 }; // foot: filas vacías por debajo de los pies
 }
 export function sprite(sh, id) {
   const g = new THREE.PlaneGeometry(sh.fw * U, sh.h * U, 1, 1); g.translate(0, (sh.h / 2 - sh.foot) * U, 0);

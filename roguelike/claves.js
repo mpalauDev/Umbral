@@ -4,10 +4,10 @@ export const tengoClave = (D, meta, efecto) => (D.dones ?? []).some(d => d.efect
 // Mecánicas que ya puedes usar, en su orden
 export const mecanicas = (D, meta) => (D.claves?.lista ?? []).filter(k => tengoClave(D, meta, k.id));
 export const misPiezas = (D, meta) => (D.bazar?.lista ?? []).filter(p => meta.piezas?.includes(p.id));
-// Con qué puede usar la criatura c la mecánica k: { pieza, tipos }, o null si le falta algo
+// Con qué puede usar la criatura c la mecánica k: { pieza, tipos }, o null si le falta algo. Con dos piedras para la misma criatura vale la última que compraste
 export function conQue(D, meta, k, c) {
   const P = misPiezas(D, meta).filter(p => p.para === k.id);
-  if (k.clase === 'forma') { const pieza = P.find(p => p.criatura === c.id); return pieza ? { pieza, tipos: [] } : null; }
+  if (k.clase === 'forma') { const de = i => meta.piezas.indexOf(i.id), pieza = P.filter(p => p.criatura === c.id).sort((a, b) => de(b) - de(a))[0]; return pieza ? { pieza, tipos: [] } : null; }
   if (k.clase === 'unico') { const mios = new Set(c.ataques.map(a => D.ataques[a]).filter(a => a && a.categoria !== 'estado').map(a => a.tipo === 'propio' ? c.tipoGolpe : a.tipo)), tipos = [...new Set(P.map(p => p.tipo).filter(t => mios.has(t)))]; return tipos.length ? { pieza: null, tipos } : null; }
   return { pieza: null, tipos: [] };
 }

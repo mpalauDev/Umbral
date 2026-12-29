@@ -113,7 +113,7 @@ Las criaturas de la base son `bicho_001` a `bicho_1025`, y las formas alternativ
 
 **Formas alternativas.** Son criaturas como las demás, con su ficha, su dibujo (`sprites/10091.gif`) y sus evoluciones, y dos campos más en `creatures`:
 - `variant_of`: el `id` de su especie. La forma cuenta con el número de ella: sale en las mismas plantas y va detrás en el Umbrario.
-- `appears`: `wild` sale salvaje como cualquiera (lo normal si no pones nada); `rival` solo la llevan los entrenadores; `never` no sale por sí sola ni está en el Umbrario, pero vale como `aspecto` de una pieza del Bazar.
+- `appears`: `wild` sale salvaje como cualquiera (lo normal si no pones nada); `rival` solo la llevan los entrenadores, y sale salvaje solo en las zonas donde le pongas peso (`creature_encounters`); `never` no sale por sí sola ni está en el Umbrario, pero vale como `aspecto` de una pieza del Bazar.
 
 Las 326 de la base son copias de su especie con `never`. Para que una salga basta con darle `name` y `"appears": "wild"`. De qué especie es cada una se ve en `paquetes/umbral/creatures.json`.
 
