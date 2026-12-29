@@ -4,16 +4,16 @@
 //   / rampa   H escalera de mano   T pared para trepar   Z y z principio y final de una tirolina   G poste para el gancho
 //   X fuego que da vueltas   ^ pinchos   % suelo que se cae   P plataforma, que va y vuelve por los : que la siguen
 //   V palanca   * losa y Q bloque que se empuja   1 2 3 4 antorchas   $ cofre   y orilla para pescar   R rocas   B zarzas
-//   h hierba alta (varias por zona: solo se pelea en una)   d rival dormido   g rival de guardia, que recorre los ;   O o f j a r s, lo mismo que en plantillas.js
+//   h hierba alta (varias por zona: solo se pelea en una)   d rival dormido   g rival de guardia, que recorre los ;   k y l rivales que vigilan sin moverse: hacia dónde, en miradas (miradas.js)   O o f j a r s, lo mismo que en plantillas.js
 // alturas: un número por loseta (0 si falta); cada piso son 1,5 unidades. La rampa y las escaleras llevan la altura de abajo.
 // Lo alto va siempre al fondo, y donde hay un enemigo hace falta sitio para el combate: 5x5 losetas despejadas a su alrededor.
 // pruebas/zonas.test.js comprueba que cada una se puede resolver desde cualquier puerta sin ninguna habilidad.
-const Z = (nombre, mapa, alturas = '') => { const L = t => t.trim().split('\n').map(l => l.trim()); return { nombre, filas: L(mapa), alturas: alturas ? L(alturas) : [] }; };
+export const Z = (nombre, mapa, alturas = '', miradas = undefined) => { const L = t => t.trim().split('\n').map(l => l.trim()); return { nombre, filas: L(mapa), alturas: alturas ? L(alturas) : [], ...(miradas ? { miradas } : {}) }; };
 export const ZONAS = [
   Z('Ronda de fuego', `
     .###############.
     #################
-    ##h##_______##d##
+    ##h##_______##k##
     #####_#####_#####
     #####_^###^_#####
     ##X##_##V##_#####
@@ -23,12 +23,12 @@ export const ZONAS = [
     ###h#########h###
     ########^########
     #################
-    .###############.`),
+    .###############.`, '', { k: 'SO:4' }),
   Z('Muelle partido', `
     .###############.
     #################
     ##O###########O##
-    ####;;;;g;;;;####
+    #o##;;;;g;;;;##o#
     #################
     #################
     #################
@@ -59,9 +59,9 @@ export const ZONAS = [
   Z('Losas hundidas', `
     .###############.
     #################
-    ##h############d#
+    ##h##############
     #################
-    #################
+    ########k########
     #################
     ####,,,,,,,,,####
     ####,Q,,*,,Q,####
@@ -69,7 +69,7 @@ export const ZONAS = [
     ####,,,*,X,,,####
     ###h#########h###
     ########^########
-    .###############.`),
+    .###############.`, '', { k: 'OSES:5' }),
   Z('Acantilado', `
     .,,,,,,,_,,,,,,,.
     ,,V,,Z,,_,^,,,,,,
@@ -82,7 +82,7 @@ export const ZONAS = [
     ######z#####g####
     ############;####
     ###h########;####
-    ######X##########
+    ######X#####o####
     .###############.`, `
     .2222211.1111111.
     22222211.11111111
@@ -106,7 +106,7 @@ export const ZONAS = [
   Z('Pasarelas', `
     .###############.
     #################
-    ##;;;;;;g;;;;;;##
+    #o;;;;;;g;;;;;;o#
     #################
     ####h#######h####
     #################
@@ -125,7 +125,7 @@ export const ZONAS = [
     ####CCCC#####/###
     ####~~~~#########
     ####~~~~y########
-    ##########;;g;;##
+    #o########;;g;;o#
     #################
     #################
     B#######h#####h##
@@ -142,7 +142,7 @@ export const ZONAS = [
     ##d#####r#####d##
     #################
     #################
-    #####;;;g;;;#####
+    #o###;;;g;;;###o#
     #################
     #################
     #################
@@ -157,7 +157,7 @@ export const ZONAS = [
     ##~~~########h###
     ##~b~############
     ##~~~############
-    ###y######;g;;;##
+    #o#y######;g;;;o#
     ####h############
     #################
     ___P______%%_____
@@ -175,7 +175,7 @@ export const ZONAS = [
     ,,,,,,,_______,,,
     ##/#######^######
     #################
-    ##h##########d###
+    ##h##########k###
     #################
     #################
     ###h###X####h####
@@ -184,5 +184,5 @@ export const ZONAS = [
     .111111.......11.
     11111111.....1111
     1111111.......111
-    00000000000000000`)
+    00000000000000000`, { k: 'OS:3' })
 ];

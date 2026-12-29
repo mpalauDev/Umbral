@@ -7,8 +7,8 @@
    "esquiva": {"dura": 0.26, "largo": 3.7, "espera": 0.55, "ruido": 4}
   },
   "zona": {
-   "nota": "Rivales a los que se puede evitar en las zonas. vista: hasta dónde ve un guardia y medio ángulo de su cono, en grados. ruido: a qué distancia despiertas a quien duerme según cómo andes. ronda: velocidad del guardia.",
-   "vista": {"largo": 5.6, "angulo": 30}, "ruido": {"despacio": 0.9, "andando": 2.6}, "ronda": 1.5
+   "nota": "Entrenadores que te ven en línea recta y rivales dormidos. vista: a cuántas losetas ven, cada cuántos segundos se giran, cuánto antes avisa la franja del suelo y la mitad de su ancho (una loseta mide 2). ruido: a qué distancia despiertas a quien duerme según cómo andes. ronda: velocidad del que camina.",
+   "vista": {"casillas": 6, "giro": 1.9, "aviso": 0.5, "ancho": 0.86}, "ruido": {"despacio": 0.9, "andando": 2.6}, "ronda": 2
   },
   "guardian": {
    "nota": "Sala opcional del guardián, que sale en una de cada dos plantas y pelea contigo sin criaturas. golpes: los que aguanta; cansado: segundos en que se le puede pegar; embestida: su velocidad; talla: tamaño del dibujo.",
@@ -61,7 +61,7 @@
    "cura": 0.4,
    "usos": 1
   },
-  "ritmo": {"nota": "Cuántos combates de cada clase hay por planta, además del líder, el rival de élite y los entrenadores de las zonas. entrenadores: salas de entrenador en el camino obligado, de 0 a 3; algunas llevan dos o tres (grupos, en gimnasios.json). zonasConHierba: en cuántas de las tres zonas pueden salir salvajes; aparte, siempre hay una sala de captura al empezar la planta.", "entrenadores": 2, "zonasConHierba": 1},
+  "ritmo": {"nota": "Cuántos combates de cada clase hay por planta, además del líder, el rival de élite y los entrenadores de las zonas. entrenadores: salas de entrenador en el camino obligado, de 0 a 3; algunas llevan dos o tres (grupos, en gimnasios.json). puestos: probabilidad de que cada una de esas salas sea un puesto, donde la mirada del entrenador corta el paso y a veces hay cómo esquivarlo. zonasConHierba: en cuántas de las tres zonas pueden salir salvajes; aparte, siempre hay una sala de captura al empezar la planta.", "entrenadores": 2, "puestos": [1, 0.5], "zonasConHierba": 1},
   "salas": {
    "captura": 3,
    "entrenador": 3,

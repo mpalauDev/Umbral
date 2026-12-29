@@ -6,7 +6,7 @@ export const MACIZO = 'XGOoafjrs1234V$RBQ';   // no se puede estar encima
 const VECINOS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export class Terreno {
-  constructor({ mapa, alturas = [], ci, cj }) { Object.assign(this, { mapa, alturas, ci, cj, w: mapa[0].length, h: mapa.length }); }
+  constructor({ mapa, alturas = [], miradas = {}, ci, cj }) { Object.assign(this, { mapa, alturas, miradas, ci, cj, w: mapa[0].length, h: mapa.length }); }
   t(i, j) { return this.mapa[j]?.[i] ?? '.'; }
   n(i, j) { return +(this.alturas[j]?.[i] ?? 0) || 0; }
   loseta(x, z) { return [Math.round(x / 2) + this.ci, Math.round(z / 2) + this.cj]; }
@@ -25,16 +25,17 @@ export class Terreno {
   // Recorrido en línea recta de una plataforma o un guardia: las losetas de los dos extremos
   tramo(i, j, letra) { for (const eje of [[1, 0], [0, 1]]) { const va = s => { let k = 0; while (this.t(i + eje[0] * s * (k + 1), j + eje[1] * s * (k + 1)) === letra) k++; return k; }, a = va(-1), b = va(1); if (a + b) return [[i - eje[0] * a, j - eje[1] * a], [i + eje[0] * b, j + eje[1] * b]]; } return [[i, j], [i, j]]; }
   // A qué losetas se llega desde [i, j]. sabe: { surf, trepa, gancho, cascada, buceo, rocas, zarzas }. Los bloques y las antorchas cuentan como un muro
-  alcanza(desde, sabe = {}) {
+  // vedada(i, j): losetas prohibidas, porque alguien las mira (miradas.js)
+  alcanza(desde, sabe = {}, vedada = () => false) {
     const K = (i, j) => `${i},${j}`, ve = new Set(), cola = [], pisa = (i, j) => { const t = this.t(i, j); return this.suelo(i, j) ? !MACIZO.includes(t) || t === 'R' && !!sabe.rocas || t === 'B' && !!sabe.zarzas : t === '%' || t === 'P' || t === ':' || AGUA.includes(t) && !!sabe.surf; };
-    const pon = (i, j) => { if (pisa(i, j) && !ve.has(K(i, j))) { ve.add(K(i, j)); cola.push([i, j]); } }; pon(...desde);
+    const pon = (i, j) => { if (pisa(i, j) && !vedada(i, j) && !ve.has(K(i, j))) { ve.add(K(i, j)); cola.push([i, j]); } }; pon(...desde);
     while (cola.length) {
       const [i, j] = cola.shift(), t = this.t(i, j), n = this.n(i, j), d = '/HTC'.includes(t) ? this.sube(i, j) : null;
       for (const [a, b] of VECINOS) {
         const u = this.t(i + a, j + b), m = this.n(i + a, j + b), agua = AGUA.includes(t) || AGUA.includes(u); if (m < n && !VACIO.includes(u) || m === n) pon(i + a, j + b);
         if (d && d[0] === a && d[1] === b && (t === '/' || t === 'H' || t === 'T' && sabe.trepa || t === 'C' && sabe.cascada)) pon(i + a, j + b);
         // un salto cruza un foso de una loseta
-        if (!agua && this.suelo(i, j) && VACIO.includes(u) && this.suelo(i + 2 * a, j + 2 * b) && this.n(i + 2 * a, j + 2 * b) <= n) pon(i + 2 * a, j + 2 * b);
+        if (!agua && this.suelo(i, j) && VACIO.includes(u) && !vedada(i + a, j + b) && this.suelo(i + 2 * a, j + 2 * b) && this.n(i + 2 * a, j + 2 * b) <= n) pon(i + 2 * a, j + 2 * b);
       }
       if (t === 'Z') for (const q of this.busca('z')) pon(...q);
       if (t === 'b' && sabe.buceo) for (const q of this.busca('b')) pon(...q);

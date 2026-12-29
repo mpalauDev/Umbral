@@ -1,9 +1,9 @@
-// Las zonas durante la partida: trampas que hacen daño, mecanismos que abren las rejas, sitios que piden una habilidad, y rivales dormidos o de guardia a los que se puede evitar.
+// Las zonas durante la partida: trampas que hacen daño, mecanismos que abren las rejas, sitios que piden una habilidad, y rivales dormidos o de guardia a los que se puede evitar (cómo miran, en vigias.js).
 // Son métodos de Game (se añaden a su prototipo en game.js). Los mapas, en zonas-mapas.js; las piezas y cómo se mueven, en escenario/zona.js; los números, en 'zona' de partida.json.
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK, UP } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
-import { conoVista, LARGO, COLOR_FUEGO } from '../escenario/zona.js';
+import { LARGO, COLOR_FUEGO } from '../escenario/zona.js';
 import { PISO, AGUA, MACIZO, GANCHO } from './terreno.js';
 import { icon } from '../interfaz/icons.js';
 import { rng, clamp, angDiff, easeOut } from '../nucleo/util.js';
@@ -27,7 +27,7 @@ export const Zona = {
     }) });
     { const B = T.busca('b'); if (B.length > 1) B.forEach((q, k) => { const o = B[1 - k]; L.push({ p: c(...q), y: 1.8, cerca: 1.3, lejos: 4, html: this.cartel('agua', 'Aquí es hondo', 'bucea', 'buceo'), go: () => this.cruza('buceo', async () => { const h = this.hero.position, a = h.clone(), b = c(...o); snd('curar', { rate: .7 }); this.fx.burst(a, 30, 'vinculo', 2.5, { up: 2 }); await this.tween(.3, t => { h.y = a.y - 2 * t; }); await this.wait(.35); h.copy(b).setY(b.y - 2); await this.tween(.3, t => { h.y = b.y - 2 + 1.8 * t; }); this.fx.burst(b, 30, 'vinculo', 2.5, { up: 2 }); }) }); }); }
     for (const [i, j] of T.busca('y')) { const u = { p: c(i, j), y: 1.9, cerca: 1.4, lejos: 5, html: this.cartel('agua', 'Algo se mueve en el agua', 'pesca', 'cana'), go: () => this.pesca(s, r, u, i, j) }; L.push(u); }
-    if (Q.palanca) { const q = Q.palanca, u = { p: V(q.x, q.y, q.z), y: 2.3, cerca: 1.9, lejos: 6, html: this.cartel('cerradura', 'Palanca', 'tira de ella'), go: async () => { this.puntos.splice(this.puntos.indexOf(u), 1); this.mode = 'trans'; this.heroSpd = 0; snd('puerta'); await this.tween(.35, t => Q.tira(t)); this.mode = 'explore'; this.resuelve(s, r); } }; L.push(u); }
+    if (Q.palanca) { const q = Q.palanca, u = { p: V(q.x, q.y, q.z), y: 2.3, cerca: 1.9, lejos: 6, vale: () => !s.resuelta, html: this.cartel('cerradura', 'Palanca', 'tira de ella'), go: async () => { this.puntos.splice(this.puntos.indexOf(u), 1); this.mode = 'trans'; this.heroSpd = 0; snd('puerta'); await this.tween(.35, t => Q.tira(t)); this.mode = 'explore'; this.resuelve(s, r); } }; L.push(u); }
     if (Q.antorchas.length) { s.marcas = rng(s.semilla + 3).shuffle(Q.antorchas.map(a => a.n)); s.prende = []; for (const a of Q.antorchas) L.push({ p: V(a.x, a.y, a.z), y: 2.4, cerca: 1.8, lejos: 2.6, vale: () => !a.on, html: () => `${icon('fuego', '#' + COLOR_FUEGO[a.n].toString(16).padStart(6, '0'), 2)}<b>Pebetero</b><span>marca ${ROMANO[s.marcas.indexOf(a.n)]}</span>`, go: () => this.prende(s, r, a) }); }
     for (const q of Q.estorbos) { const u = { p: V(q.x, q.y, q.z), y: 1.9, cerca: 2, lejos: 3.6, html: () => { const p = this.puedeAbrir(q.tipo); return `${icon(q.tipo === 'rocas' ? 'piedra' : 'planta', '#e8d8c0', 2)}<b>${q.tipo === 'rocas' ? 'Rocas' : 'Zarzas'}</b><span>${p.ok ? q.tipo === 'rocas' ? 'rómpelas' : 'préndelas' : q.tipo === 'rocas' ? 'te falta una habilidad' : 'necesitas fuego que las queme'}</span>`; }, go: () => { if (!this.abreBarrera(q.tipo)) return this.no(q.tipo === 'rocas' ? 'Aún no sabes romper rocas' : 'Aún no sabes quemar zarzas'); q.on = q.m.visible = false; this.puntos.splice(this.puntos.indexOf(u), 1); this.sinEtiquetas(); this.fx.burst(u.p.clone().setY(u.p.y + .6), 50, q.tipo === 'rocas' ? 'piedra' : 'fuego', 3.5, { up: 2 }); snd(q.tipo === 'rocas' ? 'golpe' : 'llamarada'); this.gfx.shake = .15; } }; L.push(u); }
     for (const q of Q.cofres) { const K = this.D.piso.cofres.hierro, u = { p: V(q.x, q.y, q.z), y: 1.9, cerca: 1.95, lejos: 6, html: this.cartel('cofre', 'Cofre escondido', 'ábrelo'), go: () => { this.puntos.splice(this.puntos.indexOf(u), 1); this.sinEtiquetas(); return this.openChest(q.c, q.l, { ...K, nombre: 'Cofre escondido' }, 'hierro'); } }; L.push(u); }
@@ -41,9 +41,10 @@ export const Zona = {
 
   // Entrar por primera vez, o volver. Los enemigos que queden sin vencer están donde estaban
   entraZona(s, r, nueva) {
-    const h = this.hero.position; this.rastro = [h.clone()]; this.seguro = V(h.x, 0, h.z); this.calma = 1; this.sosp = 0; this.dash = null; this.empuje = 0; r.tick = dt => this.tickZona(s, r, dt); this.rivales_zona(s, r); if (!nueva || s.resuelta) return;
-    const Q = r.zona, clase = Q.palanca ? 'palanca' : Q.losas.length ? 'losas' : 'antorchas', dedo = matchMedia('(pointer:coarse)').matches; this.panea(s, r, clase).then(() => {
-      this.ui.tip({ palanca: 'Llega hasta la palanca para abrir las rejas. No hace falta pelear con nadie', losas: 'Empuja los bloques hasta las losas que brillan. Golpea un bloque para devolverlo a su sitio', antorchas: 'Prende los pebeteros en el orden en que chispean' }[clase]); const t = this.ui._tip; this.wait(9).then(() => { if (this.ui._tip !== t) return; const ya = this.run?.sabeTeclas; if (this.run) this.run.sabeTeclas = 1; this.ui.tip(dedo || ya ? '' : '<kbd>E</kbd> esquiva y salta huecos, <kbd>Mayús</kbd> va despacio y sin ruido'); this.wait(7).then(() => { if (this.ui._tip?.includes('Mayús')) this.ui.tip(''); }); });
+    const h = this.hero.position; this.rastro = [h.clone()]; this.seguro = V(h.x, 0, h.z); this.calma = 1; this.sosp = 0; this.dash = null; this.empuje = 0; r.tick = dt => this.tickZona(s, r, dt); const avisos = () => this.meta.avisos?.length || 0, n0 = avisos(); this.rivales_zona(s, r); const lee = avisos() > n0 ? 6.5 : 0; if (s.resuelta) r.zona.tira(1); if (!nueva || s.resuelta) return;
+    const Q = r.zona, clase = Q.palanca ? 'palanca' : Q.losas.length ? 'losas' : 'antorchas', dedo = matchMedia('(pointer:coarse)').matches; this.panea(s, r, clase).then(() => this.wait(lee)).then(() => {
+      if (this.sala !== s || s.resuelta) return; // lee: si acaba de salir un aviso nuevo, primero se lee ese
+      this.ui.tip(s.pista ? `${s.pista}. La palanca abre las rejas` : { palanca: 'Llega hasta la palanca para abrir las rejas. No hace falta pelear con nadie', losas: 'Empuja los bloques hasta las losas que brillan. Golpea un bloque para devolverlo a su sitio', antorchas: 'Prende los pebeteros en el orden en que chispean' }[clase]); const t = this.ui._tip; this.wait(9).then(() => { if (this.ui._tip !== t) return; const ya = this.run?.sabeTeclas; if (this.run) this.run.sabeTeclas = 1; this.ui.tip(dedo || ya ? '' : '<kbd>E</kbd> esquiva y salta huecos, <kbd>Mayús</kbd> va despacio y sin ruido'); this.wait(7).then(() => { if (this.ui._tip?.includes('Mayús')) this.ui.tip(''); }); });
     });
   },
   // La cámara enseña lo que hay que resolver y vuelve
@@ -66,7 +67,7 @@ export const Zona = {
     if ((this.empuje += dt) < .3) return; this.empuje = -.12; if (!this.cabeBloque(r, i + e[0], j + e[1], T.n(i, j))) { snd('muro', { gain: .4 }); return; } b.i += e[0]; b.j += e[1]; snd('derrumbe', { gain: .5 }); this.fx.dust(b.m.position, 10, 1.4); this.miraLosas(s, r);
   },
   cabeBloque(r, i, j, n) { const T = r.terreno, t = T.t(i, j), Q = r.zona, [x, z] = T.centro(i, j); return T.suelo(i, j) && T.n(i, j) === n && !'/HTy^'.includes(t) && (!MACIZO.includes(t) || t === 'Q') && !Q.tapa(i, j) && Math.abs(x) < 99 && r.fuera(x, z) < -.7 && !this.enemigosZona().some(q => Math.hypot(q.act.pos.x - x, q.act.pos.z - z) < 1.3); },
-  miraLosas(s, r) { const Q = r.zona; let n = 0; for (const l of Q.losas) { const on = Q.bloques.some(b => b.i === l.i && b.j === l.j); if (on && !l.on) { snd('reliquia', { gain: .6 }); this.fx.ring(V(l.x, 0, l.z), 2, 'luz'); } l.on = on; n += on; } if (n === Q.losas.length) this.resuelve(s, r); },
+  miraLosas(s, r) { const Q = r.zona; if (!Q.losas.length) return; let n = 0; for (const l of Q.losas) { const on = Q.bloques.some(b => b.i === l.i && b.j === l.j); if (on && !l.on) { snd('reliquia', { gain: .6 }); this.fx.ring(V(l.x, 0, l.z), 2, 'luz'); } l.on = on; n += on; } if (n === Q.losas.length) this.resuelve(s, r); },
   // Un golpe de farol en una zona. Devuelve si ha dado a algo
   golpeaZona(p) {
     const s = this.sala, r = this.room, Q = r.zona, T = r.terreno, h = this.hero.position, E = this.enemigosZona().find(q => llano(q.act.pos, p) < 1.5 && h.y < .8); if (E) { this.ataca(E); return true; }
@@ -87,38 +88,36 @@ export const Zona = {
   // ---------- rivales a los que se puede evitar
   enemigosZona() { return this.room?.zona && this.sala?.enemigos || []; },
   rivales_zona(s, r) {
-    const T = r.terreno, K = this.D.gimnasios.grupos, L = this.D.entrenadores.lista, lv = this.nivelSala(); for (const q of s.enemigos || []) { q.cono?.parent?.remove(q.cono); q.cono?.geometry.dispose(); if (!q.act.off) q.act.dispose(); } s.vencidos ||= []; s.enemigos = []; s.grupo = s.enemigos; this.foe = this.tr = null;
-    const E = T.busca('dg').map(([i, j], k) => ({ i, j, tr: s.rivales?.[k], duerme: T.t(i, j) === 'd' })).filter(q => q.tr && !s.vencidos.includes(q.tr)); for (const q of E) {
-      const n = K.equipo + this.riesgo('rivales'), ids = this.rnd.shuffle(aTono(this.caben(L[q.tr].criaturas), this.censo, this.tramo, n)).slice(0, n); q.T = ids.map(i => this.mk(this.formaAqui(i, lv), lv, { multVida: K.multVida * this.dureza(), multAtaque: K.multAtaque * this.brio(), entrenador: true, ...this.M.tirarGenes(0, false) })); necesita(q.T.map(c => c.id));
-      const [x, z] = T.centro(q.i, q.j); q.act = new Trainer(this, q.tr); this.actors.add(q.act); q.act.pos.set(x, 0, z); this.aparece(q.act); q.sosp = 0; if (q.duerme) { q.dir = V(-1, 0, 1).normalize(); } else { const [a, b] = T.tramo(q.i, q.j, ';').map(u => T.centro(...u)); q.ruta = [V(a[0], 0, a[1]), V(b[0], 0, b[1])]; q.va = 1; q.dir = q.ruta[1].clone().sub(q.ruta[0]).normalize(); if (!q.dir.lengthSq()) q.dir = V(0, 0, 1); q.ang = Math.atan2(q.dir.x, q.dir.z); q.para = 0; const k = this.D.piso.zona.vista; q.cono = conoVista(r, k.largo, k.angulo * Math.PI / 180); } s.enemigos.push(q);
+    const T = r.terreno; for (const q of s.enemigos || []) { this.quitaVigia(q); if (!q.act.off) q.act.dispose(); } s.vencidos ||= []; s.enemigos = []; s.grupo = s.enemigos; this.foe = this.tr = null;
+    const E = T.busca('dgkl').map(([i, j], k) => ({ i, j, tr: s.rivales?.[k], duerme: T.t(i, j) === 'd', mirada: T.miradas[T.t(i, j)] })).filter(q => q.tr && !s.vencidos.includes(q.tr)); for (const q of E) {
+      q.T = s.tipo === 'entrenador' && s.rivales.length === 1 ? this.equipoSolo(s, q.tr) : this.equipoGrupo(q.tr);
+      const [x, z] = T.centro(q.i, q.j); q.act = new Trainer(this, q.tr); this.actors.add(q.act); q.act.pos.set(x, 0, z); this.aparece(q.act); q.sosp = 0; if (q.duerme) q.dir = V(-1, 0, 1).normalize(); else if (q.mirada) this.ponVigia(q, r, q.mirada); else { const [a, b] = T.tramo(q.i, q.j, ';').map(u => T.centro(...u)); q.ruta = [V(a[0], 0, a[1]), V(b[0], 0, b[1])]; q.va = 1; q.dir = q.ruta[1].clone().sub(q.ruta[0]).normalize(); if (!q.dir.lengthSq()) q.dir = V(0, 0, 1); q.para = 0; this.ponVigia(q, r); } s.enemigos.push(q);
     }
     const H = s.sinHierba || s.sinSalvajes ? [] : T.busca('h'); if (H.length) this.ponSitios(s, r, H.map(q => T.centro(...q))); // varias hierbas donde elegir; en cuanto se pelea en una, las demás se vacían (capturas.js)
-    s.grupo = s.enemigos; if (E.length && !this.run.zonaRival) { this.run.zonaRival = 1; this.ensenaAviso('sigilo', E.some(q => q.duerme) ? 'Alguien duerme ahí. Si te acercas despacio no se despierta, y un golpe por sorpresa te da ventaja. También puedes pasar de largo.' : 'Un guardia hace la ronda. Si no te ve, puedes pasar de largo o atacarle por la espalda.'); }
+    s.grupo = s.enemigos; if (E.some(q => !q.duerme)) this.ensenaMirada(); else if (E.length) this.ensenaAviso('sigilo', 'Alguien duerme ahí. Si te acercas despacio no se despierta, y un golpe por sorpresa te da ventaja. También puedes pasar de largo.');
   },
-  // ¿Hay algo macizo entre dos puntos?
-  tapado(r, a, b) { const n = Math.ceil(llano(a, b) / .5), T = r.terreno; for (let k = 1; k < n; k++) { const x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n, [i, j] = T.loseta(x, z); if (T.n(i, j) > 0 || r.zona.tapa(i, j) || 'XGOoafV1234'.includes(T.t(i, j)) && Math.hypot(...T.centro(i, j).map((c, q) => c - (q ? z : x))) < .7) return true; } return false; },
-  // Ronda, sospecha y despertar. d: dirección en que anda el personaje; sp: a qué ritmo (menos de .6 es ir despacio)
+  // Rondas, miradas y despertar. d: dirección en que anda el personaje; sp: a qué ritmo (menos de .6 es ir despacio)
   vigila(dt, d, sp) {
     const s = this.sala, r = this.room, K = this.D.piso.zona, h = this.hero.position, k = 1 - this.talento('sigilo') / 100; this.calma = Math.max(0, (this.calma || 0) - dt); const despacio = !d || sp < .6, ruido = Math.max(d ? despacio ? K.ruido.despacio : K.ruido.andando : 0, this.ruido || 0) * k; this.ruido = Math.max(0, (this.ruido || 0) - dt * 12);
     for (const q of this.enemigosZona()) {
       const a = q.act; if (q.alerta) { a.face(h.clone().sub(a.pos).dot(RIGHT)); if ((q.alerta -= dt) <= 0) { q.alerta = 0; return this.reta(q, false); } continue; }
-      if (q.ruta && this.mode === 'explore') { if (q.para > 0) q.para -= dt; else if (!q.sosp || q.sosp < .15) { const m = q.ruta[q.va].clone().sub(a.pos), l = m.length(), v = K.ronda * dt; if (l < v || !l) { q.va = 1 - q.va; q.para = 1.1; } else { m.normalize(); a.pos.addScaledVector(m, v); q.dir.copy(m); a.run = 1; } } q.ang += angDiff(q.ang, Math.atan2(q.dir.x, q.dir.z)) * (1 - Math.exp(-5 * dt)); a.face(Math.sin(q.ang) * RIGHT.x + Math.cos(q.ang) * RIGHT.z); }
+      if (q.ruta) { const m = q.ruta[q.va].clone().sub(a.pos), l = m.length(), v = K.ronda * dt; if (q.para > 0) { if ((q.para -= dt) <= 0) { q.va = 1 - q.va; q.dir = q.ruta[q.va].clone().sub(q.ruta[1 - q.va]).normalize(); this.encara(q); } } else if (l <= v) { a.pos.copy(q.ruta[q.va]); q.para = 1.1; a.y = 0; } else { a.pos.addScaledVector(m.normalize(), v); a.y = Math.abs(Math.sin(this.time * 7)) * .1; } }
+      if (q.vigia) { if (this.vigilaUno(q, r, dt)) { this.pilla(q); return true; } continue; }
       const l = llano(a.pos, h), cerca = h.y < .9 && !this.calma; let sube = 0;
-      if (cerca && q.duerme) { if (l < ruido) sube = l < 1 ? 2.2 : 1.1; }
-      else if (cerca) { const ve = l < K.vista.largo && Math.abs(angDiff(q.ang, Math.atan2(h.x - a.pos.x, h.z - a.pos.z))) < K.vista.angulo * Math.PI / 180 && !this.tapado(r, a.pos, h); if (ve) sube = (2.9 - 2 * l / K.vista.largo) * (despacio ? .6 : 1) * k; else if (l < ruido * .75) { sube = .9; if (q.ruta) { const m = V(h.x - a.pos.x, 0, h.z - a.pos.z); if (m.lengthSq() > .01 && q.sosp > .5) q.dir.copy(m.normalize()); } } }
+      if (cerca && l < ruido) sube = l < 1 ? 2.2 : 1.1;
       q.sosp = clamp(q.sosp + (sube || -.7) * dt); if (q.sosp >= 1) { q.alerta = .45; q.sosp = 1; a.squash(.85, 1.2); this.fx.star(a.top.addScaledVector(UP, .2), .7, 'luz', .3); this.ui.float(a.top, '!', '#ffe08a'); snd('encuentro', { gain: .7 }); }
     }
   },
   pintaEnemigo(q, dt, oculto) {
-    if (q.cono) { q.cono.visible = !oculto && !q.act.off; q.cono.position.set(q.act.pos.x, .05, q.act.pos.z); q.cono.rotation.y = q.ang; q.cono.material.uniforms.uFlash.value = clamp(q.sosp * 1.2); } if (oculto || q.act.off) return;
-    q.zz = (q.zz || 0) - dt; if (q.zz > 0) return; if (q.duerme && !q.alerta) { q.zz = q.sosp > .25 ? .5 : 1.5; this.ui.float(q.act.top, q.sosp > .25 ? '?' : 'z', q.sosp > .25 ? '#ffd45a' : '#b8c8f0'); } else if (!q.duerme && q.sosp > .3 && !q.alerta) { q.zz = .5; this.ui.float(q.act.top, '?', '#ffd45a'); }
+    if (q.vigia) return this.pintaVigia(q, oculto); if (oculto || q.act.off) return;
+    q.zz = (q.zz || 0) - dt; if (q.zz > 0) return; if (q.duerme && !q.alerta) { q.zz = q.sosp > .25 ? .5 : 1.5; this.ui.float(q.act.top, q.sosp > .25 ? '?' : 'z', q.sosp > .25 ? '#ffd45a' : '#b8c8f0'); }
   },
   // Golpe de farol a un rival. Si no te ha visto, cuenta como emboscada
-  ataca(q) { const h = this.hero.position, a = q.act, detras = q.duerme || Math.abs(angDiff(q.ang, Math.atan2(h.x - a.pos.x, h.z - a.pos.z))) > 1.35, sorpresa = !q.alerta && q.sosp < .95 && detras; a.hit(1); this.fx.star(a.mid, 1.4, 'luz'); if (sorpresa) snd('critico'); return this.reta(q, sorpresa); },
+  ataca(q) { const a = q.act, detras = q.duerme || this.deEspaldas(q), sorpresa = !q.alerta && q.sosp < .95 && detras; a.hit(1); this.fx.star(a.mid, 1.4, 'luz'); if (sorpresa) snd('critico'); return this.reta(q, sorpresa); },
   reta(q, sorpresa) { if (this.mode !== 'explore') return; this.hero.visible = true; this.intocable = 0; this.foe = this.tr = q.act; this.foeT = q.T; this.room.spec.tr = this.sala.tr = q.tr; this.visto(); return this.fight(sorpresa); },
   // Fin de un combate dentro de una zona: el vencido se va, los demás vuelven a lo suyo
   sigueZona() {
-    const s = this.sala, h = this.hero.position; for (const a of [...this.actors]) if (a.trainer && !s.enemigos.some(q => q.act === a)) { this.fx.dust(a.pos, 14, 2); this.tween(.35, t => { a.dis = t; }).then(() => a.dispose()); } for (const q of s.enemigos) if (!s.grupo.includes(q) && q.cono) { q.cono.parent?.remove(q.cono); q.cono.geometry.dispose(); q.cono = null; } s.enemigos = s.grupo; for (const q of s.enemigos) { q.sosp = 0; q.alerta = 0; } this.aparta(null, false); this.foe = this.tr = null; this.foeT = this.foeT || null; this.calma = 2.2; this.posa(this.antes || h.clone()); this.antes = null; this.mode = 'explore';
+    const s = this.sala, h = this.hero.position; for (const a of [...this.actors]) if (a.trainer && !s.enemigos.some(q => q.act === a)) { this.fx.dust(a.pos, 14, 2); this.tween(.35, t => { a.dis = t; }).then(() => a.dispose()); } for (const q of s.enemigos) if (!s.grupo.includes(q)) this.quitaVigia(q); s.enemigos = s.grupo; if (s.tipo === 'entrenador' && !s.enemigos.length && !s.resuelta) { s.resuelta = true; this.room.zona.tira(1); } for (const q of s.enemigos) { q.sosp = 0; q.alerta = 0; } this.aparta(null, false); this.foe = this.tr = null; this.foeT = this.foeT || null; this.calma = 2.2; this.posa(this.antes || h.clone()); this.antes = null; this.mode = 'explore';
   },
 
   // ---------- pescar
