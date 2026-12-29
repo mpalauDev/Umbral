@@ -8,7 +8,8 @@ import { crearMotor } from '../motor/motor.js';
 import { GANCHOS } from '../motor/habilidades.js';
 import { encuentro } from '../roguelike/equilibrio.js';
 import { premios, sorteaPremio } from '../roguelike/origen.js';
-import { SALAS, ORDEN, PASIVAS, HIELO, RUMBOS, RAYO, FUEGO, nuevo, pasivasAves, ganchosAves, tocan, enArmonia, saleHielo, patina, nuevoRayo, abiertosRayo, teDa, teQuema, chorro, bordeDe, MARGEN } from '../roguelike/aves.js';
+import { avance } from '../roguelike/talentos.js';
+import { SALAS, ORDEN, PASIVAS, HIELO, RUMBOS, RAYO, FUEGO, PASOS, MARGEN, nuevo, pasivasAves, ganchosAves, tocan, enArmonia, saleHielo, patina, nuevoRayo, abiertosRayo, sueloRayo, pisaBoton, arranca, cuarto, botonRayo, generadorRayo, teDa, isla, nuevoFuego, cruza, cortado, sueloFuego, chorrosDe, teQuema, chorro, bordeDe, mide } from '../roguelike/aves.js';
 
 const PISO = J('roguelike/partida.json').piso, K = PISO.aves, RUINAS = J('escenario/estilos/ruinas.json'), D = montar(await abre('umbral')), C = D.criaturas, de = (...hechas) => ({ hechas, armonia: enArmonia(hechas) });
 const ave = id => Object.keys(C).find(i => C[i].num === K.salas[id].numero && !C[i].formaDe), LEG = PISO.legendarios.numeros;
@@ -19,43 +20,69 @@ test('aves: cada sala tiene su criatura, su ambiente y su sitio entre las ocho m
   assert.ok(enArmonia(o.hechas), 'quien no se salta ninguna las hace en orden'); assert.deepEqual(tocan(K, nuevo(), 7, true), ORDEN, 'las que se te pasan esperan'); assert.deepEqual(tocan(K, nuevo(), 7, false), []); assert.deepEqual(tocan(undefined, nuevo(), 3, true), []); assert.deepEqual(tocan(K, nuevo(), 8, true), []);
 });
 
-test('aves: los tres laberintos de hielo tienen una sola solución corta, piden empujar el bloque y nunca dejan atascado', () => {
-  const clave = e => [e.x, e.y, e.bx, e.by].join();
-  for (const M of HIELO) {
-    const ini = saleHielo(M), E = new Map([[clave(ini), { e: ini, d: 0, n: 1 }]]), Q = [ini], atras = new Map(); let gana = 0, meta = Infinity, sinBloque = false; const buenas = [];
-    while (Q.length) {
-      const e = Q.shift(), k = clave(e), A = E.get(k);
-      for (const r of Object.values(RUMBOS)) {
-        const q = patina(M, e, r); if (!q) continue; if (q.llega) { buenas.push(k); if (A.d + 1 < meta) { meta = A.d + 1; gana = A.n; } else if (A.d + 1 === meta) gana += A.n; if (q.bx === ini.bx && q.by === ini.by) sinBloque = true; continue; } if (q.sale) { buenas.push(k); continue; }
-        const c = clave(q); (atras.get(c) ?? atras.set(c, []).get(c)).push(k); const B = E.get(c); if (!B) { E.set(c, { e: { x: q.x, y: q.y, bx: q.bx, by: q.by }, d: A.d + 1, n: A.n }); Q.push(E.get(c).e); } else if (B.d === A.d + 1) B.n += A.n;
-      }
+// Recorre todos los estados de una sala. vecinos(e): lista de estados, 'gana' o 'sale' (la que te devuelve al principio). Devuelve lo que cuesta la salida más corta, cuántas hay así de cortas y desde cuántos estados ya no se puede salir
+function recorre(ini, clave, vecinos) {
+  const E = new Map([[clave(ini), { d: 0, n: 1 }]]), Q = [ini], atras = new Map(), buenas = new Set(); let meta = Infinity, cuantas = 0;
+  for (let i = 0; i < Q.length; i++) {
+    const k = clave(Q[i]), A = E.get(k); for (const q of vecinos(Q[i])) {
+      if (q === 'gana') { buenas.add(k); if (A.d + 1 < meta) { meta = A.d + 1; cuantas = A.n; } else if (A.d + 1 === meta) cuantas += A.n; continue; } if (q === 'sale') { buenas.add(k); continue; }
+      const c = clave(q), B = E.get(c); (atras.get(c) ?? atras.set(c, []).get(c)).push(k); if (!B) { E.set(c, { d: A.d + 1, n: A.n }); Q.push(q); } else if (B.d === A.d + 1) B.n += A.n;
     }
-    assert.ok(meta >= 6 && meta <= 12, `${meta} movimientos`); assert.equal(gana, 1, 'una sola solución más corta'); assert.equal(sinBloque, false, 'sin mover el bloque no se llega');
-    const vale = new Set(buenas), P = [...vale]; while (P.length) for (const a of atras.get(P.pop()) ?? []) if (!vale.has(a)) { vale.add(a); P.push(a); } for (const k of E.keys()) assert.ok(vale.has(k), `atascado en ${k}`);
   }
+  const P = [...buenas]; while (P.length) for (const a of atras.get(P.pop()) ?? []) if (!buenas.has(a)) { buenas.add(a); P.push(a); } return { meta, cuantas, atascos: E.size - buenas.size };
+}
+test('aves: los laberintos de hielo tienen una sola solución corta, piden dejar el bloque en la losa y nunca dejan atascado', () => {
+  assert.equal(HIELO.length, 3); for (const M of HIELO) {
+    let sinLosa = false; const vecinos = (sin = false) => e => Object.values(RUMBOS).flatMap(r => { const q = patina(M, e, r); if (!q) return []; if (q.llega) { if (!q.abierta) sinLosa = true; return ['gana']; } return [q.sale ? 'sale' : sin ? { ...q, abierta: false } : q]; }), clave = e => [e.x, e.y, e.bx, e.by, e.abierta].join();
+    const m = recorre(saleHielo(M), clave, vecinos()); assert.ok(m.meta >= 16 && m.meta <= 24, `${m.meta} movimientos`); assert.equal(m.cuantas, 1); assert.equal(m.atascos, 0); assert.equal(sinLosa, false, 'con la verja cerrada no se llega'); assert.equal(recorre(saleHielo(M), clave, vecinos(true)).meta, Infinity);
+  }
+  // Pasar por encima de la losa no abre: hay que pararse
+  const pasa = patina(['.BX..#', '#####P'], { x: 0, y: 0, bx: 1, by: 0, abierta: false }, [1, 0]), para = patina(['.B.X#', '####P'], { x: 0, y: 0, bx: 1, by: 0, abierta: false }, [1, 0]); assert.equal(pasa.abierta, false); assert.equal(para.abierta, true); assert.equal(para.abre, true);
 });
 
-const dentro = (L, u, v) => bordeDe(L)(u, v) <= -MARGEN + .01;
-test('aves: los interruptores solo se resuelven en su orden y nunca te encierran', () => {
-  const e = nuevoRayo(); assert.deepEqual(abiertosRayo(e), { A: false, B: false, C: false }); e.polo = 1; assert.deepEqual(abiertosRayo(e), { A: true, B: false, C: false }); e.A = true; assert.equal(abiertosRayo(e).B, false, 'con el arco encendido no se pasa'); e.polo = 0; assert.deepEqual(abiertosRayo(e), { A: false, B: true, C: false }); e.B = true; assert.equal(abiertosRayo(e).C, true);
-  // Lo que se pisa, con los tramos abiertos: buscando a pasos cortos desde la entrada
-  const llega = (s, [mu, mv]) => { const ab = abiertosRayo(s), f = bordeDe([...Object.values(RAYO.suelo), ...Object.keys(RAYO.arcos).filter(k => ab[k]).map(k => RAYO.arcos[k])]), p = .2, V = new Set(), Q = [RAYO.inicio.map(x => Math.round(x / p))]; while (Q.length) { const [a, b] = Q.pop(), k = a + ',' + b; if (V.has(k) || f(a * p, b * p) > -MARGEN) continue; V.add(k); if (Math.hypot(a * p - mu, b * p - mv) < 1.1) return true; Q.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } return false; }, G = RAYO.generadores;
-  assert.equal(llega(nuevoRayo(), G.A), false); for (const b of RAYO.botones) assert.ok(llega(nuevoRayo(), b)); assert.ok(llega({ polo: 1, A: false, B: false }, G.A)); assert.equal(llega({ polo: 0, A: false, B: false }, G.B), false); assert.ok(llega({ polo: 0, A: true, B: false }, G.B)); assert.equal(llega({ polo: 0, A: true, B: false }, RAYO.ave), false); assert.ok(llega({ polo: 0, A: true, B: true }, RAYO.ave));
+const pisable = (L, u, v) => bordeDe(L)(u, v) <= -MARGEN + .01;
+// ¿Se llega andando de P a Q por ese suelo?
+const llega = (L, P, Q, cerca = .25) => { const p = .2, V = new Set(), C = [P.map(x => Math.round(x / p))]; while (C.length) { const [a, b] = C.pop(), k = a + ',' + b; if (V.has(k) || !pisable(L, a * p, b * p)) continue; V.add(k); if (Math.hypot(a * p - Q[0], b * p - Q[1]) < cerca) return true; C.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } return false; };
+test('aves: los interruptores tienen una sola solución corta, siempre hay salida y lo que se ve es lo que se pisa', () => {
+  assert.equal(RAYO.planos.length, 3); for (const P of RAYO.planos) {
+    assert.equal(P.arcos.length, PASOS.length); assert.ok(P.A !== 1 && P.B !== 1 && P.A !== P.B); const clave = e => [e.i, e.a, e.o, e.A, e.B].join();
+    // Una chispa te devuelve al principio con todo como estaba: tampoco así se queda uno encerrado, ni sirve de gran atajo
+    const vecinos = chispa => e => { const L = [], ab = abiertosRayo(P, e); PASOS.forEach(([a, b], k) => { if (ab[k] && (a === e.i || b === e.i)) L.push({ ...e, i: a === e.i ? b : a }); }); if (P.botones[e.i]) L.push(pisaBoton(e, P.botones[e.i])); for (const g of ['A', 'B']) if (P[g] === e.i) L.push(arranca(e, g)); if (e.i === 4 && ab[PASOS.length]) L.push('gana'); if (chispa) L.push({ ...e, i: 1 }); return L; };
+    const ini = { ...nuevoRayo(), i: 1 }, m = recorre(ini, clave, vecinos(false)), z = recorre(ini, clave, vecinos(true)); assert.ok(m.meta >= 18 && m.meta <= 26, `${m.meta} pasos`); assert.equal(m.cuantas, 1); assert.equal(m.atascos + z.atascos, 0); assert.ok(z.meta >= 18, `${z.meta} con chispas`);
+    for (const e of [nuevoRayo(), { ...nuevoRayo(), a: true }, { ...nuevoRayo(), o: true }, { a: true, o: true, A: true, B: true }]) { const ab = abiertosRayo(P, e), L = sueloRayo(ab); PASOS.forEach(([a, b], k) => { const solo = sueloRayo(ab.map((_, j) => j === k && ab[k])); assert.equal(llega(solo, cuarto(a), cuarto(b)), ab[k], `paso ${k}`); }); assert.equal(llega(L, cuarto(4), RAYO.ave), ab[PASOS.length]); }
+    for (const i of Object.keys(P.botones)) assert.ok(llega(sueloRayo([]), cuarto(+i), botonRayo(+i))); for (const g of ['A', 'B']) assert.ok(llega(sueloRayo([]), cuarto(P[g]), generadorRayo(P[g]), 1.2));
+  }
+  assert.equal(arranca(nuevoRayo(), 'B').B, false, 'el segundo no arranca sin el primero'); assert.deepEqual(arranca(nuevoRayo(), 'A'), { a: true, o: false, A: true, B: false });
+});
+test('aves: en el cráter siempre hay un camino, los braseros piden su orden y sin camino se sabe', () => {
+  assert.equal(FUEGO.planos.length, 3); for (const P of FUEGO.planos) {
+    for (const [a, b, n, c] of P.puentes) { assert.ok(a < b && (b - a === 4 || b - a === 1 && a % 4 < 3)); assert.ok(n >= 1 && n <= 3 && c >= 0 && c <= 3); } assert.ok(!P.braseros.includes(P.inicio));
+    const m = recorre(nuevoFuego(P), e => [e.en, e.van, ...e.quedan].join(), e => e.van === 3 && e.en === P.nido ? ['gana'] : cortado(P, e) ? ['sale'] : Array.from({ length: 12 }, (_, i) => cruza(P, e, i)).filter(Boolean)); assert.ok(m.meta >= 12 && m.meta <= 20, `${m.meta} puentes`); assert.ok(m.cuantas <= 2); assert.equal(m.atascos, 0, 'o llegas, o te quedas sin camino y vuelve a empezar');
+    const e = nuevoFuego(P), L = sueloFuego(P, e); for (const [a, b] of P.puentes) assert.ok(llega(L, isla(a), isla(b))); assert.equal(llega(L, isla(P.nido), FUEGO.ave), false); assert.ok(llega(sueloFuego(P, { ...e, van: 3 }), isla(P.nido), [isla(P.nido)[0], 5.2])); assert.equal(llega(sueloFuego(P, { ...e, quedan: e.quedan.map(() => 0) }), isla(5), isla(6)), false, 'hundido no se pasa');
+    // En las islas nunca quema, y todos los chorros se pueden cruzar
+    const C = chorrosDe(P), da = (u, v, t) => teQuema(C, u, v, t); for (let i = 0; i < 12; i++) for (const [x, y] of [[0, 0], [.45, 0], [-.45, 0], [0, .45], [0, -.45]]) for (let t = 0; t < 3; t += .05) assert.equal(da(isla(i)[0] + x, isla(i)[1] + y, t), null);
+    for (const [a, b, , c] of P.puentes) if (c) for (const vel of [4.7, 3.6]) assert.ok(espera(da, isla(a), isla(b), vel) < 3, `${a}-${b} a ${vel}`); for (const c of C) { assert.equal(chorro(c, (c.n - 1) * FUEGO.tiempo), 'fuego'); assert.equal(chorro(c, (c.n - 1) * FUEGO.tiempo - .1), 'aviso', 'avisa antes de salir'); }
+  }
+  const P = FUEGO.planos[0], fuera = cruza(P, { ...nuevoFuego(P), en: 1 }, 0); assert.equal(fuera.van, 0, 'el segundo no prende antes que el primero');
 });
 // Desde cualquier momento, ¿cuánto hay que esperar como mucho para cruzar de P a Q sin que te toque nada, saliendo hasta 0,1 s tarde?
-const espera = (toca, P, Q, vel) => {
+function espera(toca, P, Q, vel) {
   const l = Math.hypot(Q[0] - P[0], Q[1] - P[1]), pasa = t => { for (let x = 0; x <= l; x += .05) if (toca(P[0] + (Q[0] - P[0]) * x / l, P[1] + (Q[1] - P[1]) * x / l, t + x / vel)) return false; return true; }; let peor = 0, va = 0;
   for (let t = 0; t < 14; t += .05) { if ([0, .05, .1].every(d => pasa(t + d))) va = 0; else peor = Math.max(peor, va += .05); } return peor;
-};
-test('aves: las chispas y el fuego siempre dejan pasar, también andando más despacio', () => {
-  for (const vel of [4.7, 3.6]) {
-    for (const c of RAYO.cables) { const u = (c.de + c.a) / 2; assert.ok(espera(teDa, [u, c.v - .8], [u, c.v + .8], vel) < 2.5, `cable ${c.v} a ${vel}`); }
-    // De un sitio seguro al siguiente: por delante de cada chorro hay dónde esperar
-    const L = [[0, -6.15], [-3.85, -6.15], [-5.15, -4.15], [-5.15, -.7], [-5.15, 2.9], [-5.15, 5.3], [-4.1, 5.55], [0, 5.55], [4.2, 5.55], [5.15, 2.9], [5.15, -.7]];
-    for (let i = 1; i < L.length; i++) { const P = L[i - 1], Q = L[i], codo = P[0] !== Q[0] && P[1] !== Q[1]; for (let t = 0; t < 3; t += .05) assert.equal(teQuema(...Q, t), null, `en ${Q} se puede esperar`); assert.ok(espera(teQuema, P, Q, vel) < 3 || codo, `de ${P} a ${Q} a ${vel}`); }
-  }
-  for (const c of FUEGO.chorros) { assert.ok(dentro(Object.values(FUEGO.suelo), c.u, c.v)); assert.equal(chorro(c, (c.n - 1) * FUEGO.tiempo), 'fuego'); assert.equal(chorro(c, (c.n - 1) * FUEGO.tiempo - .1), 'aviso', 'avisa antes de salir'); }
-  for (const p of [FUEGO.inicio, ...FUEGO.islas]) for (let t = 0; t < 3; t += .05) assert.equal(teQuema(...p, t), null, 'donde te devuelve no quema'); for (let t = 0; t < 5; t += .05) assert.equal(teDa(...RAYO.inicio, t), false);
+}
+test('aves: las chispas siempre dejan pasar, también andando más despacio, y en medio de cada cuarto no llegan', () => {
+  for (const vel of [4.7, 3.6]) for (const c of RAYO.cables) for (const x of [-4.35, 0, 4.35]) if (x >= c.de && x <= c.a) assert.ok(espera(teDa, [x, c.v - .8], [x, c.v + .8], vel) < 2.5, `cable ${c.v} a ${vel}`);
+  for (let i = 0; i < 9; i++) for (let t = 0; t < 6; t += .05) { const [u, v] = cuarto(i), y = i > 5 ? v - 1 : v; for (const d of [-.6, 0, .6]) assert.equal(teDa(u + d, y, t), false); if (i !== 7) assert.equal(teDa(...botonRayo(i), t), false); }
+});
+
+test('aves: el ave se mide contra tu equipo', () => {
+  const Q = K.combate, c = (vida, da, recibe) => ({ vida, vidaMax: vida, da, recibe }), ave = { vida: 200 }, dos = [c(100, 20, 25), c(100, 20, 25)], m = mide(Q, ave, dos);
+  // Las rondas que aguantas tú, contra las que tarda en caer
+  const R = Q.rondas[0] + Q.rondas[1] * 2; assert.ok(Math.abs(200 / (25 * m.ataque) - R) < 1e-9); assert.ok(m.vida * 200 / 40 > R * .9);
+  const fuerte = mide(Q, ave, dos.map(x => ({ ...x, vida: 200, vidaMax: 200, da: 40 }))); assert.ok(Math.abs(fuerte.vida / m.vida - 2) < 1e-9 && Math.abs(fuerte.ataque / m.ataque - 2) < 1e-9, 'si llegas el doble de fuerte, ella también');
+  assert.ok(mide(Q, ave, dos, 1).vida > mide(Q, ave, dos, .5).vida && mide(Q, ave, dos, .5).vida > m.vida, 'las mejoras cuentan'); assert.ok(mide(Q, ave, [dos[0]]).vida < m.vida / 2, 'con una sola criatura afloja'); assert.ok(mide(Q, ave, [...dos, ...dos]).vida > m.vida); assert.ok(mide(Q, ave, dos.map(x => ({ ...x, vida: 10 }))).ataque < m.ataque, 'si llegas herido pega menos');
+  assert.deepEqual(mide(Q, ave, []), { vida: 1, ataque: 1 }); assert.deepEqual(mide(Q, ave, [c(100, 0, 0)]), { vida: 1, ataque: 1 }); const T = J('roguelike/talentos.json'); assert.equal(avance(T, {}), 0); const todo = Object.fromEntries(T.lista.map(t => [t.id, 99])); assert.equal(avance(T, todo), 1); const uno = T.lista[0]; assert.ok(avance(T, { [uno.id]: 1 }) > 0 && avance(T, { [uno.id]: 1 }) < .1);
+  assert.ok(Q.derrota > 0 && Q.derrota < 1); const o = { ...nuevo(), perdidas: ['hielo'] }; assert.deepEqual(tocan(K, o, 7, true), ['rayo', 'fuego'], 'la que te gana no vuelve en esta partida'); assert.ok(tocan(K, { hechas: [], armonia: false }, 7, true).includes('hielo'), 'las partidas de antes no tienen perdidas');
 });
 
 test('aves: las pasivas duran lo que la partida, y en orden mejoran', () => {
