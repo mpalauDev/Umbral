@@ -1,0 +1,22 @@
+{
+ "nota": "Linaje: la progresión permanente de cada familia (una criatura y todas sus evoluciones), además de los caramelos. Cada desafío se cumple una vez por familia, entre todas las partidas, y da caramelos y un don. que: la cuenta que mira (combates, remates, eficaces, criticos, intactas, niveles, nivel, lideres, evolucion o final; las suma roguelike/linaje.js). si: 'evoluciona', solo familias con evolución; 'unica', solo las que no evolucionan. don.efectos: vida, ataque, critico, eficaz, velocidad, experiencia y cura, en %; precoz, niveles antes a los que evoluciona; aguanta, resiste un golpe mortal por combate. rangos: con 'de' desafíos cumplidos, hasta qué IV se puede subir con caramelos y cuántos dones se llevan a la vez.",
+ "rangos": [
+  {"de": 0, "iv": 10, "huecos": 1},
+  {"de": 2, "iv": 15, "huecos": 1},
+  {"de": 4, "iv": 20, "huecos": 2},
+  {"de": 6, "iv": 25, "huecos": 2},
+  {"de": 9, "iv": 31, "huecos": 3}
+ ],
+ "desafios": [
+  {"id": "codo_con_codo", "nombre": "Codo con codo", "icono": "combate", "que": "combates", "n": 25, "texto": "Gana {n} combates peleando", "caramelos": 10, "don": {"nombre": "Piel curtida", "texto": "Un 10% más de vida", "efectos": {"vida": 10}}},
+  {"id": "golpe_de_gracia", "nombre": "Golpe de gracia", "icono": "diana", "que": "remates", "n": 40, "texto": "Derrota a {n} rivales con sus golpes", "caramelos": 15, "don": {"nombre": "Zarpa", "texto": "Un 8% más de ataque y ataque especial", "efectos": {"ataque": 8}}},
+  {"id": "cambio_de_piel", "nombre": "Cambio de piel", "icono": "sube", "que": "evolucion", "n": 1, "si": "evoluciona", "texto": "Alcanza su última forma en una partida", "caramelos": 15, "don": {"nombre": "Sangre temprana", "texto": "Evoluciona 2 niveles antes", "efectos": {"precoz": 2}}},
+  {"id": "edad_adulta", "nombre": "Edad adulta", "icono": "sube", "que": "nivel", "n": 15, "si": "unica", "texto": "Llega al nivel {n} en una partida", "caramelos": 15, "don": {"nombre": "Talla única", "texto": "Un 5% más de vida y de los dos ataques", "efectos": {"vida": 5, "ataque": 5}}},
+  {"id": "donde_mas_duele", "nombre": "Donde más duele", "icono": "ojo", "que": "eficaces", "n": 40, "texto": "Da {n} golpes muy eficaces", "caramelos": 15, "don": {"nombre": "Olfato", "texto": "Sus golpes muy eficaces hacen un 12% más de daño", "efectos": {"eficaz": 12}}},
+  {"id": "buen_pulso", "nombre": "Buen pulso", "icono": "elite", "que": "criticos", "n": 20, "texto": "Da {n} golpes críticos", "caramelos": 15, "don": {"nombre": "Filo", "texto": "Un 10% más de probabilidad de golpe crítico", "efectos": {"critico": 10}}},
+  {"id": "ni_un_rasguno", "nombre": "Ni un rasguño", "icono": "escudo", "que": "intactas", "n": 12, "texto": "Gana {n} combates peleando sin que le hagan daño", "caramelos": 20, "don": {"nombre": "Reflejos", "texto": "Un 12% más de velocidad al decidir quién actúa antes", "efectos": {"velocidad": 12}}},
+  {"id": "buena_escuela", "nombre": "Buena escuela", "icono": "reliquia", "que": "niveles", "n": 50, "texto": "Sube {n} niveles entre todas tus partidas", "caramelos": 20, "don": {"nombre": "Aprende rápido", "texto": "Gana un 25% más de experiencia", "efectos": {"experiencia": 25}}},
+  {"id": "rompemedallas", "nombre": "Rompemedallas", "icono": "jefe", "que": "lideres", "n": 5, "texto": "Vence a {n} líderes o jefes peleando", "caramelos": 25, "don": {"nombre": "Segundo aliento", "texto": "Recupera un 6% de su vida tras cada combate", "efectos": {"cura": 6}}},
+  {"id": "hasta_el_final", "nombre": "Hasta el final", "icono": "bola", "que": "final", "n": 1, "texto": "Termina una partida con ella en el equipo", "caramelos": 40, "don": {"nombre": "Última brasa", "texto": "Una vez por combate, con más de media vida, aguanta con 1 un golpe que la derrotaría", "efectos": {"aguanta": 1}}}
+ ]
+}

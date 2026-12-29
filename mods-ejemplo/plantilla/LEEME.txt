@@ -1,0 +1,55 @@
+PLANTILLA DE MOD DE UMBRAL
+
+Aquí está todo lo que un mod puede cambiar, tal como viene en el juego.
+
+CÓMO SE USA
+1. Copia esta carpeta y ponle el nombre de tu mod, por ejemplo mi_mod. Sin espacios.
+2. Abre manifest.json y cambia "id" y "name".
+3. Abre el archivo de lo que quieras cambiar, cambia lo que hay a la derecha de los dos puntos y guarda.
+4. Comprime la carpeta en un .zip y déjalo en la carpeta mods del juego. También vale la carpeta sin comprimir.
+5. Vuelve a abrir el juego. En el título, "Mods" dice si algo no está bien y dónde.
+
+Solo cuenta lo que cambies. Lo demás sigue siendo lo del juego, también cuando el juego se actualice.
+La carpeta original es la copia con la que se compara: no la toques ni la borres.
+Los "id" no se cambian nunca: son el nombre interno de cada cosa.
+
+QUÉ HAY EN CADA ARCHIVO
+  glosario.json             Las palabras del juego: Umbrario, Refugio, bola, ceniza, medalla...
+  creatures.json            Criaturas: nombre, descripción, tipos, características, dónde salen
+  learnsets.json            Qué movimientos aprende cada una y cuándo
+  evolutions.json           Evoluciones
+  moves.json                Movimientos y estados
+  abilities.json            Habilidades y quién las tiene
+  items.json                Objetos, objetos para equipar y bolas de captura
+  natures.json, types.json  Naturalezas; tipos y su tabla
+  assets.json               Qué animación lleva cada movimiento
+  game.json                 Iniciales, jefes, equipos de los rivales y líderes de gimnasio
+  settings.json             Números del combate, la captura y la experiencia
+  trainers.json             Nombre y frases de rivales, líderes, profesor y vecinos
+  sistemas/entrenador.json  Mejoras de entrenador que se eligen en la partida
+  sistemas/personajes.json  Personajes que se pueden llevar y su pasiva
+  sistemas/talentos.json    Árbol de habilidades permanente
+  sistemas/dones.json       Habilidades para moverse por el mapa: romper rocas, cruzar el agua...
+  sistemas/gimnasios.json   Líderes, medallas, salas con varios entrenadores, suerte de la hierba
+  sistemas/mejoras.json     Reliquias
+  sistemas/cofres.json      Mejoras de los cofres
+  sistemas/poderes.json     Mechas
+  sistemas/misiones.json    Misiones secundarias y quién las da
+  sistemas/encuentros.json  Encuentros con tratos
+  sistemas/mundos.json      Mundos: nombres, historia, carteles y lo que dice el profesor
+  sistemas/plantas.json     Plantas: nombre, ambiente, qué números salen
+  sistemas/partida.json     Tienda, precios, cofres, vasijas, cuántas salas de cada clase, dificultad
+  sistemas/equipos.json     Cuántas criaturas lleva cada rival
+  sistemas/discos.json      Discos de movimiento
+  sistemas/objetos.json     Rarezas y con qué probabilidad sale cada una
+  sistemas/linaje.json      Desafíos de cada familia
+  sistemas/marcas.json, sistemas/lazos.json, sistemas/riesgos.json
+                            Criaturas marcadas; ventajas de equipo; augurios y dificultad
+DIBUJOS.txt dice cómo se llama cada dibujo que puedes poner.
+
+AÑADIR Y QUITAR
+  Una fila nueva: copia una entera, cámbiale el "id" y ponla en la lista. Entre fila y fila va una coma.
+  Quitar una fila de sistemas: añádele "quita": true. Borrarla del archivo no la quita.
+  Vaciar un campo: ponle null.
+
+Si algo falla, casi siempre es una coma o unas comillas. La guía entera es MODS.md, en la carpeta del juego.

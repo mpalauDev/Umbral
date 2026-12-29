@@ -1,0 +1,136 @@
+{
+ "piso": {
+  "nivelRival": "combates ganados + 1",
+  "heroe": {
+   "nota": "Tu personaje. corazones: los que tiene, para toda la partida; hoguera: los que devuelve descansar; porPlanta: los que se recuperan al bajar; intocable: segundos sin daño tras un golpe. esquiva: segundos que dura, distancia (una loseta mide 2), segundos hasta la siguiente y a qué distancia se oye.",
+   "corazones": 5, "hoguera": 2, "porPlanta": 1, "intocable": 1.2,
+   "esquiva": {"dura": 0.26, "largo": 3.7, "espera": 0.55, "ruido": 4}
+  },
+  "zona": {
+   "nota": "Rivales a los que se puede evitar en las zonas. vista: hasta dónde ve un guardia y medio ángulo de su cono, en grados. ruido: a qué distancia despiertas a quien duerme según cómo andes. ronda: velocidad del guardia.",
+   "vista": {"largo": 5.6, "angulo": 30}, "ruido": {"despacio": 0.9, "andando": 2.6}, "ronda": 1.5
+  },
+  "guardian": {
+   "nota": "Sala opcional del guardián, que sale en una de cada dos plantas y pelea contigo sin criaturas. golpes: los que aguanta; cansado: segundos en que se le puede pegar; embestida: su velocidad; talla: tamaño del dibujo.",
+   "golpes": 5, "cansado": 1.6, "embestida": 9.5, "talla": 0.6
+  },
+  "guarida": {
+   "nota": "Sala de bandidos con una criatura enjaulada. prob: en cuántas plantas sale; cerradura: peso de que la cierre una llave, frente a 1 de cada barrera de la planta. nivel: niveles de más de la criatura; extra: parte de vida y ataque de más; ivs: genes perfectos; rara: cuántas veces más sale una rara.",
+   "prob": 0.6, "cerradura": 2, "nivel": 1, "extra": 0.15, "ivs": 3, "rara": 4
+  },
+  "tienda": {
+   "corazon": 14,
+   "nota": "Se paga con la ceniza de la partida, una vez por pedestal. lote: cuántas bolas sencillas van juntas; el precio de cada bola está en items.json. rebaja: en cada tienda, una cosa al azar cuesta esa parte menos.",
+   "lote": 3,
+   "llave": 12,
+   "mecha": 25,
+   "curarEquipo": {"precio": 15, "cura": 0.4},
+   "reliquia": {"precio": 20, "opciones": 3},
+   "rebaja": 0.4
+  },
+  "secreta": {
+   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso. alijo: provisiones; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
+   "alijo": {"peso": 5, "bolas": 1, "llaves": 1, "ceniza": 10},
+   "santuario": {"peso": 2},
+   "trato": {"peso": 3, "vida": 0.25}
+  },
+  "cofres": {
+   "nota": "En las cámaras del tesoro. El primero de cada planta es siempre de madera; los demás se sortean por peso. llaves: las que pide. vida: parte de la vida actual del equipo que te cuesta. Dentro: bolas, ceniza, objeto, y reliquia o mecha si llevan 1. El dorado está siempre en la cámara sellada.",
+   "madera": {"nombre": "Cofre", "peso": 3, "bolas": 1, "ceniza": 5, "objeto": true, "reliquia": 1},
+   "hierro": {"nombre": "Cofre de hierro", "peso": 4, "llaves": 1, "bolas": 1, "ceniza": 15, "objeto": true, "reliquia": 1, "mecha": 1},
+   "maldito": {"nombre": "Cofre maldito", "peso": 3, "vida": 0.2, "ceniza": 20, "mecha": 1},
+   "dorado": {"nombre": "Cofre dorado", "peso": 0, "bolas": 2, "ceniza": 25, "objeto": true, "reliquia": 1, "mecha": 1}
+  },
+  "llaves": {"nota": "salida: con cuántas empiezas. vasijas: probabilidad por sala de que una vasija guarde una. capitan: las que suelta", "salida": 0, "vasijas": 0.12, "capitan": 1},
+  "vasijas": {
+   "nota": "Vasijas, cajas y barriles que se rompen a golpes. porSala: cuántos hay en cada sala, entre el primero y el segundo. pocion, bola y objeto: probabilidad de cada uno al romperlo; de esos salen como mucho maxPorSala en cada sala. ceniza: probabilidad de que suelte una si no ha salido nada de lo anterior. Qué poción u objeto, por su peso pots en items.json; qué bola, por found. Las llaves van aparte, en llaves.",
+   "porSala": [4, 6], "pocion": 0.09, "bola": 0.06, "objeto": 0.03, "ceniza": 0.4, "maxPorSala": 2
+  },
+  "atajos": {"nota": "Pasos cerrados de más en cada planta: cuántos y qué los abre. sello: bolas que cuesta abrir uno si no tienes la habilidad", "cuantos": 2, "sello": 1},
+  "botin": {
+   "nota": "Lo que se puede elegir al vencer a un entrenador, junto a una reliquia, o en vez de reliquias cuando ya no quedan",
+   "lista": [
+    {"id": "b_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "llaves": 1},
+    {"id": "b_bolas", "nombre": "Dos bolas", "texto": "Para capturar, o para abrir sellos", "icono": "bola", "bolas": 2},
+    {"id": "b_ceniza", "nombre": "Puñado de ceniza", "texto": "+18 de ceniza", "icono": "ceniza", "ceniza": 18},
+    {"id": "b_cura", "nombre": "Trago largo", "texto": "Cura un 50% a todo tu equipo", "icono": "hoguera", "cura": 0.5}
+   ]
+  },
+  "bajada": {"nota": "Empezar en otro mundo desde el Refugio: todo lo que cuenta por planta saltada, hasta tope plantas. nivelPorPlanta: nivel de más. reliquias, mechas y mejoras de entrenador: las que eliges al salir, redondeando hacia arriba. faroles: de más, en total", "tope": 5, "nivelPorPlanta": 7, "bolas": 2, "reliquias": 0.8, "mechas": 0.4, "mejoras": 0.6},
+  "hoguera": {
+   "cura": 0.4,
+   "usos": 1
+  },
+  "salas": {
+   "captura": 3,
+   "entrenador": 3,
+   "capitan": 1,
+   "altar": 1,
+   "boveda": 1,
+   "tesoro": 2,
+   "tienda": 1,
+   "hoguera": 1,
+   "jefe": 1
+  },
+  "captura": {
+   "reliquia": false,
+   "subeNivel": true,
+   "opcional": false,
+   "sitios": {
+    "nota": "Sitios donde probar suerte en una sala de captura; al pelear en uno, los demás se vacían. hierbas: cuántas, de a. forma: hierba se pisa; agua se pisa con la habilidad de su efecto (don); pesca se usa desde la orilla. prob: con qué probabilidad sale en la sala. tipos: solo salen criaturas de esos tipos; sin: de esos no. raras: por cuánto se multiplica el peso de las raras. En las zonas, las hierbas van donde diga su mapa (letra h).",
+    "hierbas": [2, 3],
+    "clases": [
+     {"id": "hierba", "forma": "hierba", "nombre": "Hierba alta", "pista": "sale de todo", "icono": "planta", "tinte": "#a8dc5c", "radio": 1.25, "sin": ["agua"]},
+     {"id": "seca", "forma": "hierba", "nombre": "Hierba seca", "icono": "planta", "tinte": "#f0c050", "color": "#d8a040", "radio": 1.25, "tipos": ["fuego", "tierra", "roca", "electrico", "lucha"]},
+     {"id": "umbria", "forma": "hierba", "nombre": "Hierba umbría", "icono": "planta", "tinte": "#b8a0f8", "color": "#7058c0", "radio": 1.25, "tipos": ["bicho", "veneno", "fantasma", "siniestro", "psiquico"]},
+     {"id": "charca", "forma": "agua", "nombre": "Charca", "icono": "agua", "tinte": "#78c8ff", "radio": 1.45, "don": "surf", "prob": 0.55, "tipos": ["agua"]},
+     {"id": "pesca", "forma": "pesca", "nombre": "Punto de pesca", "icono": "agua", "tinte": "#8af0dc", "radio": 1.45, "don": "cana", "prob": 0.55, "tipos": ["agua"], "raras": 3}
+    ]
+   }
+  }
+ },
+ "partidaDemo": {
+  "salas": [
+   "combate",
+   "combate",
+   "tesoro",
+   "combate",
+   "hoguera",
+   "elite",
+   "combate",
+   "hoguera",
+   "jefe"
+  ],
+  "primera": {
+   "multVida": 0.55,
+   "multAtaque": 0.6
+  },
+  "salvaje": {
+   "multVida": 0.7,
+   "multAtaque": 0.8
+  },
+  "enemigos": {"crece": {"vida": 0.3, "ataque": 0.15}, "eliteDesde": 2, "nota": "crece: por cada planta ya superada en la partida, cuánto suben la vida y el ataque de todos los rivales, en tanto por uno de los de la primera; un catálogo o un mod lo cambia con rival_growth en su game.json. eliteDesde: desde qué planta de la partida lleva también las suyas de más el rival de élite. Criaturas de más de un entrenador según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. entrenador: criaturas por encima de su equipo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada una de más. Los salvajes son siempre dos.", "entrenador": [[0, 0], [0.6, 1]], "vidaPorExtra": 0.9},
+  "sinCaidas": 15,
+  "curaTrasCombate": 0.2,
+  "vidaAlRevivir": 0.25,
+  "curaHoguera": 0.4,
+  "nivelPorCombate": 1,
+  "elite": {
+   "nivelExtra": 1,
+   "multVida": 1.2,
+   "multAtaque": 0.95
+  },
+  "startersElegidos": 2,
+  "notaPrimera": "Primera sala de captura: un salvaje de la lista de cada inicial (first_encounters en game.json del catálogo), distintos y que no tengas. Después, dos al azar que no tengas.",
+  "jefes": {
+   "multAtaque": 1.1,
+   "tope": 1.3,
+   "nivelExtra": 0,
+   "escoltaMult": {
+    "multVida": 0.65,
+    "multAtaque": 0.85
+   },
+   "nota": "En cada partida toca uno al azar. La primera de la escolta sale con el jefe; la segunda entra cuando cae la primera. Se crean con extra.entrenador = true. Se gana al derrotar a los tres. Quiénes son, en bosses de game.json. tope: la vida y el mejor ataque de un jefe, antes de multVida y multAtaque, no pasan de tantas veces la media de los salvajes de su planta."
+  }
+ }
+}

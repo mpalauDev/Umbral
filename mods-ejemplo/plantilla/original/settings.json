@@ -1,0 +1,100 @@
+{
+  "combate": {
+    "timerActivo": false,
+    "timerSeg": 3,
+    "timerElite": 2.5,
+    "timerJefe": 2.5,
+    "timerRelajado": 6,
+    "reflejoSeg": 1,
+    "reflejoBonus": 0.1,
+    "pausaAtaque": 0.55,
+    "zoomAtaque": 1.4,
+    "usaPP": true,
+    "cargaFija": 3,
+    "varianza": 0.05,
+    "multDano": 0.75,
+    "escalaPotencia": 1,
+    "multPropio": 1.5,
+    "criticoProb": 0.0417,
+    "criticoMult": 1.5,
+    "nivelBonus": 0.06,
+    "quemaduraTurnos": 3,
+    "quemaduraPct": 0.05,
+    "oscuridadRondas": 2,
+    "muroRondas": 2,
+    "apagonContraJefe": 0.5,
+    "venenoPct": [0.03,0.05,0.07],
+    "bloqueoRondas": 2,
+    "copiaCargas": 2,
+    "multArea": 0.75,
+    "iaDespiste": 0.25,
+    "enCampo": 2,
+    "animoRondas": 2,
+    "multAnimo": 1.3,
+    "frenoRondas": 2,
+    "multFreno": 0.5,
+    "debilRondas": 2,
+    "multDebilitado": 1.25,
+    "fatiga": 0.6
+  },
+  "genes": {
+    "ivMax": 31,
+    "equivale": {
+      "vida": 1.7,
+      "ataque": 8,
+      "defensa": 9,
+      "ataqueEsp": 8,
+      "defensaEsp": 9,
+      "velocidad": 12
+    },
+    "naturalezaPct": 0.1,
+    "ivsPerfectosElite": 3
+  },
+  "captura": {
+    "bolasIniciales": {
+      "bola_1": 5
+    },
+    "base": {
+      "comun": 5,
+      "rara": 3
+    },
+    "porPuntoDeVida": {
+      "comun": 0.35,
+      "rara": 0.2
+    },
+    "bonusEstado": 10,
+    "tope": 90,
+    "vidaAlUnirse": 0.5,
+    "equipoMax": 6,
+    "equipoPorJugador": 3,
+    "bonusRepetida": 0.15,
+    "pesoSalvaje": {
+      "comun": 3,
+      "rara": 1
+    }
+  },
+  "progreso": {
+    "partida": {
+      "expNivel": 100,
+      "expCombate": 100,
+      "razonMax": 2,
+      "margen": {
+        "base": 3,
+        "parte": 0.2
+      },
+      "reserva": 0.6,
+      "capitan": 1.5,
+      "huida": 0.5,
+      "ataquesMax": 4,
+      "nivelObjeto": 30
+    },
+    "caramelos": {
+      "captura": 5,
+      "derrota": 1,
+      "nivel": 1
+    },
+    "iv": {
+      "max": 31
+    }
+  }
+}

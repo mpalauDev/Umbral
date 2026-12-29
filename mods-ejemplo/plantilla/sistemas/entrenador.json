@@ -1,0 +1,19 @@
+{
+ "nota": "Mejoras de entrenador: son de quien lleva el farol, no de sus criaturas, y valen para todo el equipo. Duran una partida: se elige 1 de 'opciones' al empezar y otra al llegar a cada planta nueva. Repetir una la sube, hasta 'max' niveles; valores[n - 1] es lo que vale a nivel n y texto lleva {v} donde va el valor. Sin 'pide' están abiertas desde el principio; con 'pide', se desbloquean para siempre al llegar a 'n' en esa cuenta (que: combates, criticos, especies, planta o partidas; ver cuenta() en entrenador.js). Un efecto en 'combate' lo lee el motor como mods['entrenador.<efecto>'], en tanto por uno; los demás se consultan con entrena(efecto).",
+ "max": 3,
+ "opciones": 3,
+ "combate": ["propio", "critico", "critico_dano", "eficaz", "aguante", "velocidad"],
+ "lista": [
+  {"id": "aliento", "nombre": "Aliento", "icono": "hoguera", "color": "#9cf07c", "efecto": "regenera", "texto": "Al acabar cualquier combate, todas tus criaturas recuperan un {v}% de su vida", "valores": [3, 6, 9]},
+  {"id": "escuela_propia", "nombre": "Escuela propia", "icono": "reliquia", "color": "#ffb35c", "efecto": "propio", "texto": "Los ataques del mismo tipo que la criatura que los usa hacen un {v}% más de daño", "valores": [10, 20, 30]},
+  {"id": "ojo_critico", "nombre": "Ojo crítico", "icono": "diana", "color": "#ff7a5a", "efecto": "critico", "texto": "Tus criaturas tienen un {v}% más de probabilidad de golpe crítico", "valores": [10, 20, 30]},
+  {"id": "buena_maestra", "nombre": "Buenas lecciones", "icono": "sube", "color": "#7ab8ff", "efecto": "experiencia", "texto": "Tu equipo gana un {v}% más de experiencia al terminar cada combate", "valores": [15, 30, 45], "pide": {"que": "combates", "n": 10}},
+  {"id": "piel_dura", "nombre": "Piel dura", "icono": "escudo", "color": "#c4c8dc", "efecto": "aguante", "texto": "Tus criaturas reciben un {v}% menos de daño de los ataques", "valores": [5, 10, 15], "pide": {"que": "planta", "n": 2}},
+  {"id": "primeros_auxilios", "nombre": "Primeros auxilios", "icono": "luz", "color": "#ffe08a", "efecto": "revive", "texto": "Las debilitadas se levantan tras el combate con un {v}% más de vida", "valores": [15, 30, 45], "pide": {"que": "partidas", "n": 3}},
+  {"id": "voz_de_mando", "nombre": "Voz de mando", "icono": "cambio", "color": "#98e4e8", "efecto": "velocidad", "texto": "Tus criaturas son un {v}% más rápidas al decidir quién actúa antes", "valores": [8, 16, 24], "pide": {"que": "especies", "n": 10}},
+  {"id": "donde_duele", "nombre": "Donde duele", "icono": "elite", "color": "#ff9ac0", "efecto": "critico_dano", "texto": "Tus golpes críticos hacen un {v}% más de daño", "valores": [15, 30, 45], "pide": {"que": "criticos", "n": 25}},
+  {"id": "tabla_aprendida", "nombre": "Tabla aprendida", "icono": "ojo", "color": "#e0a0ff", "efecto": "eficaz", "texto": "Los ataques muy eficaces de tu equipo hacen un {v}% más de daño", "valores": [8, 16, 24], "pide": {"que": "planta", "n": 3}},
+  {"id": "bolsillos_dulces", "nombre": "Bolsillos dulces", "icono": "caramelo", "color": "#ff9ac0", "efecto": "caramelos", "texto": "Consigues un {v}% más de caramelos", "valores": [25, 50, 75], "pide": {"que": "especies", "n": 20}},
+  {"id": "buen_brazo", "nombre": "Buen brazo", "icono": "bola", "color": "#ff7a6a", "efecto": "captura", "texto": "Tus bolas tienen {v} puntos más de probabilidad de capturar", "valores": [4, 8, 12], "pide": {"que": "especies", "n": 5}}
+ ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "natures": [
+    {"id": "fuerte", "name": "Neutra"},
+    {"id": "osada", "name": "Terca", "raises": "defense", "lowers": "attack"},
+    {"id": "modesta", "name": "Reflexiva", "raises": "sp_attack", "lowers": "attack"},
+    {"id": "serena", "name": "Sosegada", "raises": "sp_defense", "lowers": "attack"},
+    {"id": "miedosa", "name": "Esquiva", "raises": "speed", "lowers": "attack"},
+    {"id": "hurana", "name": "Bruta", "raises": "attack", "lowers": "defense"},
+    {"id": "docil", "name": "Llana"},
+    {"id": "afable", "name": "Soñadora", "raises": "sp_attack", "lowers": "defense"},
+    {"id": "amable", "name": "Paciente", "raises": "sp_defense", "lowers": "defense"},
+    {"id": "activa", "name": "Nerviosa", "raises": "speed", "lowers": "defense"},
+    {"id": "firme", "name": "Tenaz", "raises": "attack", "lowers": "sp_attack"},
+    {"id": "agitada", "name": "Recia", "raises": "defense", "lowers": "sp_attack"},
+    {"id": "timida", "name": "Discreta"},
+    {"id": "cauta", "name": "Precavida", "raises": "sp_defense", "lowers": "sp_attack"},
+    {"id": "alocada", "name": "Impulsiva", "raises": "sp_attack", "lowers": "sp_defense"},
+    {"id": "alegre", "name": "Juguetona", "raises": "speed", "lowers": "sp_attack"},
+    {"id": "picara", "name": "Traviesa", "raises": "attack", "lowers": "sp_defense"},
+    {"id": "floja", "name": "Despistada", "raises": "defense", "lowers": "sp_defense"},
+    {"id": "rara", "name": "Peculiar"},
+    {"id": "ingenua", "name": "Inquieta", "raises": "speed", "lowers": "sp_defense"},
+    {"id": "audaz", "name": "Temeraria", "raises": "attack", "lowers": "speed"},
+    {"id": "placida", "name": "Pausada", "raises": "defense", "lowers": "speed"},
+    {"id": "mansa", "name": "Meditabunda", "raises": "sp_attack", "lowers": "speed"},
+    {"id": "grosera", "name": "Rezongona", "raises": "sp_defense", "lowers": "speed"},
+    {"id": "seria", "name": "Formal"}
+  ]
+}
