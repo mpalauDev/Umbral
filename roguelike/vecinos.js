@@ -112,7 +112,7 @@ export const Vecinos = {
     if (preso) { this.ui.tip(`${E.rotulo}. Vence a quien lo retiene`); v.grito = .8; } this.puntoVecino(v, !preso);
   },
   async criasDe(v) {
-    const W = this.pesosSalvajes(), r = rng(v.s.semilla + 77), T = v.m.escena === 'persigue' && misionDe(this.D.misiones, v.m.id).cria, L = Object.keys(W).filter(id => !T || this.D.criaturas[id].tipos.includes(T)), todas = L.length ? L : T ? Object.keys(this.censo).filter(id => this.D.criaturas[id].tipos.includes(T) && this.D.criaturas[id].rareza !== 'jefe') : Object.keys(W), ids = r.shuffle(todas).slice(0, v.E.crias); await necesita(ids);
+    const W = this.pesosSalvajes(), r = rng(v.s.semilla + 77), T = v.m.escena === 'persigue' && misionDe(this.D.misiones, v.m.id).cria, L = Object.keys(W).filter(id => !T || this.D.criaturas[id].tipos.includes(T)), todas = L.length ? L : T ? Object.keys(this.censo).filter(id => this.D.criaturas[id].tipos.includes(T) && this.D.criaturas[id].sale !== 'nunca' && this.D.criaturas[id].rareza !== 'jefe') : Object.keys(W), ids = r.shuffle(todas).slice(0, v.E.crias); await necesita(ids);
     if (this.vecino !== v || v.act.off) return; v.crias = ids.map((id, i) => { const a = this.spawnAct(id); a.pos.copy(v.c).addScaledVector(RIGHT, (i - 1) * .9); a.lit = .5; this.aparece(a); return a; });
   },
   puntoVecino(v, on) {

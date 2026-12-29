@@ -1,11 +1,13 @@
-// Genera las 1000 criaturas del juego base. Las 151 primeras salen de base-151.json, con nombre, características y movimientos propios;
-// las demás son genéricas ("Bicho 152" a "Bicho 1000") y con la misma semilla sale siempre lo mismo.
+// Genera las criaturas del juego base: 1025 especies y, detrás, un hueco por cada forma alternativa. Las 151 primeras salen de base-151.json, con nombre, características y movimientos propios;
+// las demás son genéricas ("Bicho 152" a "Bicho 1025") y con la misma semilla sale siempre lo mismo.
 // Escribe creatures.json, learnsets.json, evolutions.json, game.json, assets.json (solo las animaciones y el marcador) y la parte de abilities.json
 // que dice qué habilidad tiene cada una. No toca movimientos, tipos, habilidades, naturalezas ni objetos.
+// Las formas alternativas (formas-base.json) van del número 10001 en adelante: son copias de su especie, sin dibujo, que no salen en la partida (appears: never)
+// hasta que un mod las rellena. Añadir números al final no cambia los anteriores.
 // Uso: node herramientas/generar-base.mjs [cuántas] [semilla]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { vacias, escribeArchivo, tablasDe } from '../contenido/esquema.js';
-const N = +(process.argv[2] ?? 1000), S = +(process.argv[3] ?? 2026), B = new URL('../paquetes/umbral/', import.meta.url), L = f => JSON.parse(readFileSync(new URL(f + '.json', B), 'utf8'));
+const N = +(process.argv[2] ?? 1025), S = +(process.argv[3] ?? 2026), B = new URL('../paquetes/umbral/', import.meta.url), L = f => JSON.parse(readFileSync(new URL(f + '.json', B), 'utf8'));
 const rnd = (s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(S);
 const ent = (a, b) => a + Math.floor(rnd() * (b - a + 1)), uno = A => A[Math.floor(rnd() * A.length)];
 export const idDe = n => 'bicho_' + String(n).padStart(3, '0');
@@ -37,6 +39,13 @@ for (const f of F.criaturas.filter(f => f.n <= N)) {
   cambia('learnsets', [...f.nivel.map(([m, n]) => ({ id: `${id}.${m}`, move_id: m, acquisition_method: 'level_up', acquisition_level: n })), ...f.compra.map(([m, n, points]) => ({ id: `${id}.${m}.unlock`, move_id: m, acquisition_method: 'species_unlock', acquisition_level: n, additional_conditions: { points } })), ...f.puede.map(m => ({ id: `${id}.${m}.puede`, move_id: m, acquisition_method: 'learnable' }))]);
   for (const a of (f.evoluciona ?? []).filter(a => a <= N)) { const v = `${id}.${idDe(a)}`, pide = F.evoluciones[`${f.n}>${a}`], kind = typeof pide === 'number' ? 'level' : 'item'; X.evolutions.push({ id: v, from_creature_id: id, to_creature_id: idDe(a) }); X.evolution_conditions.push({ id: `${v}.${kind}`, evolution_id: v, kind, value: pide }); }
 }
+// Un hueco por forma alternativa: la especie de la que es forma cada número, desde el primero
+const FO = JSON.parse(readFileSync(new URL('formas-base.json', import.meta.url), 'utf8')), van = {};
+FO.especies.forEach((n, i) => {
+  if (n > N) return; const de = idDe(n), id = idDe(FO.primera + i), c = X.creatures[n - 1], k = van[n] = (van[n] ?? 0) + 1;
+  X.creatures.push({ id, number: FO.primera + i, name: `${c.name}, forma ${k}`, description: `Forma alternativa del número ${n}`, rarity: c.rarity === 'jefe' ? 'jefe' : 'comun', basic_type_id: c.basic_type_id, ...(c.floats ? { floats: true } : {}), variant_of: de, appears: 'never' });
+  for (const t of ['creature_stats', 'creature_types', 'creature_abilities', 'learnsets']) X[t].push(...X[t].filter(r => r.creature_id === de).map(r => ({ ...r, id: r.id.replace(de, id), creature_id: id })));
+});
 X.abilities = H; X.assets = R.filter(a => ['placeholder', 'move_animation'].includes(a.role) && !SUYOS.has(a.move_id)); X.assets.push(...Object.entries(F.animaciones).map(([m, meta]) => ({ id: 'move.' + m, role: 'move_animation', move_id: m, meta })));
 if (N >= 150) X.assets.unshift({ id: 'bicho_150.idle', role: 'idle', creature_id: idDe(150), path: '/criaturas/sprites/150.gif', meta: { pies: 184, alto: 182, ancho: 176, cara: [84, 46], aura: '#6ff0d0' } }), X.assets.push(...[['attack', [0, 1]], ['hurt', [2, 3]]].map(([role, frames]) => ({ id: 'bicho_150.' + role, role, creature_id: idDe(150), path: '/criaturas/sprites/150_accion.gif', frames })));
 for (const a of ['creatures', 'learnsets', 'abilities', 'evolutions', 'assets']) writeFileSync(new URL(a + '.json', B), escribeArchivo(a, Object.fromEntries(tablasDe(a).map(t => [t, X[t]]))));
@@ -52,4 +61,4 @@ const juego = {
   trainers: Object.fromEntries(Object.entries(TEMAS).map(([t, L]) => [t, de(L)])), starting_items: ['unguento', 'unguento'], rival_growth: { life: .25, attack: .1 }, evolution_levels: F.evoluciones
 };
 writeFileSync(new URL('game.json', B), '{\n' + Object.entries(juego).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
-console.log(`${N} criaturas, ${X.learnsets.length} movimientos aprendidos`);
+console.log(`${X.creatures.length} criaturas, ${X.learnsets.length} movimientos aprendidos`);

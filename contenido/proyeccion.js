@@ -1,6 +1,6 @@
 // De tablas a los objetos con los que trabajan el motor y la interfaz (game.D). Aquí se unen las relaciones una sola vez, al cargar.
 import { deVersion } from '../motor/aprendizaje.js';
-import { caramelos, LUGARES } from './esquema.js';
+import { caramelos, LUGARES, SALE } from './esquema.js';
 import { porGancho } from '../motor/habilidades.js';
 const STAT = { vida: 'hp', ataque: 'attack', defensa: 'defense', ataqueEsp: 'sp_attack', defensaEsp: 'sp_defense', velocidad: 'speed' };
 const CATEGORIA = { physical: 'fisico', special: 'especial', status: 'estado' }, ALCANCE = { opponent: 'uno', all_opponents: 'area', random_opponent: 'azar', self: 'propio', all_allies: 'aliadas' };
@@ -53,8 +53,9 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
     if (!padre) o.desbloquea = { ataques: o.aprendizaje.filter(f => f.acquisition_method === 'species_unlock').map(f => ({ ataque: f.move_id, nivel: f.acquisition_level, caramelos: caramelos(f.additional_conditions) })), habilidades: (A ?? []).filter(a => a.slot === 'unlock').map(a => ({ id: a.ability_id, caramelos: caramelos(a) })) };
     return o;
   };
-  const criaturas = {}, formas = [];
-  for (const c of T.creatures.filter(c => c.status !== 'draft').sort((a, b) => a.number - b.number)) criaturas[c.id] = { ...cuerpo(c.id), num: c.number, nombre: seguro(c.name), descripcion: seguro(c.description ?? ''), rareza: c.rarity ?? 'comun', tipoGolpe: c.basic_type_id, vuela: !!c.floats, peso: c.weight, ...(c.flees_at_round ? { huyeEnRonda: c.flees_at_round } : {}), rasgos: c.traits ?? [], captura: { base: c.capture_rate, baja: c.capture_rate_low, ultima: c.last_light_rate }, zonas: Object.fromEntries((zo.get(c.id) ?? []).map(z => [z.zone_id, z.weight])), evoluciones: [], evolucion: null };
+  // orden: el número con el que cuenta una criatura. El de una forma alternativa (variant_of) es el de su especie: sale en las mismas plantas y va detrás de ella en el Umbrario
+  const criaturas = {}, formas = [], ordenDe = c => num.get(c.variant_of) ?? c.number;
+  for (const c of T.creatures.filter(c => c.status !== 'draft').sort((a, b) => ordenDe(a) - ordenDe(b) || a.number - b.number)) criaturas[c.id] = { ...cuerpo(c.id), num: c.number, orden: ordenDe(c), ...(c.variant_of ? { varianteDe: c.variant_of } : {}), sale: SALE[c.appears ?? 'wild'], nombre: seguro(c.name), descripcion: seguro(c.description ?? ''), rareza: c.rarity ?? 'comun', tipoGolpe: c.basic_type_id, vuela: !!c.floats, peso: c.weight, ...(c.flees_at_round ? { huyeEnRonda: c.flees_at_round } : {}), rasgos: c.traits ?? [], captura: { base: c.capture_rate, baja: c.capture_rate_low, ultima: c.last_light_rate }, zonas: Object.fromEntries((zo.get(c.id) ?? []).map(z => [z.zone_id, z.weight])), evoluciones: [], evolucion: null };
   // Evoluciones: siguiente es la primera salida, que es la que enseña la interfaz; raiz, la primera forma de la familia
   for (const [de, L] of ev) if (criaturas[de]) for (const e of L.sort((a, b) => (a.order ?? 1) - (b.order ?? 1))) {
     if (!criaturas[e.to_creature_id]) continue; const q = criaturas[de], condiciones = (co.get(e.id) ?? []).map(({ kind, value }) => ({ kind, value })), dato = k => condiciones.find(c => c.kind === k)?.value;
@@ -69,7 +70,7 @@ export function proyecta({ manifest, tablas: T }, version = manifest.default_con
 
 // Quién sale en la partida. Lo que el paquete no diga en game.json se deduce de sus criaturas
 export function repartoDe(juego, D) {
-  const J = juego ?? {}, K = Object.keys(D.criaturas), R = r => K.filter(k => D.criaturas[k].rareza === r), libres = K.filter(k => D.criaturas[k].rareza !== 'jefe' && !D.criaturas[k].previa), fuerza = k => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, q) => s + D.criaturas[k][q], 0);
+  const J = juego ?? {}, K = Object.keys(D.criaturas), R = r => K.filter(k => D.criaturas[k].rareza === r), libres = K.filter(k => D.criaturas[k].rareza !== 'jefe' && !D.criaturas[k].previa && !D.criaturas[k].varianteDe), fuerza = k => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, q) => s + D.criaturas[k][q], 0);
   const iniciales = J.starters ?? [...new Set([...R('inicial'), ...libres])].slice(0, 3), escolta = k => libres.filter(q => q !== k).slice(0, 2), jefes = R('jefe').length ? R('jefe') : [...K].sort((a, b) => fuerza(b) - fuerza(a)).slice(0, 1);
   // Las que se abren al llegar a cada mundo, sin repetir. Un mod que cambie "starters" puede haber usado alguna de la base
   const ya = new Set(iniciales), luego = Object.fromEntries(Object.entries(J.later_starters ?? {}).map(([m, L]) => [m, L.filter(i => D.criaturas[i] && !ya.has(i) && ya.add(i))]).filter(([, L]) => L.length));

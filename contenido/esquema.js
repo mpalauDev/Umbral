@@ -10,8 +10,10 @@ export const LUGARES = { treasure: 'tesoro', trainer: 'entrenador', pots: 'vasij
 export const RAREZAS = ['comun', 'poco_comun', 'raro', 'epico', 'legendario'];
 // Precio en caramelos de un desbloqueo. Las filas de antes pedían además un nivel de especie (species_level): se cobra multiplicado
 export const caramelos = f => (f.points ?? 1) * (f.species_level || 1);
+// Cómo aparece una criatura por el mapa (creatures.appears) y su nombre en el juego (criatura.sale)
+export const SALE = { wild: 'salvaje', rival: 'rival', never: 'nunca' };
 export const TABLAS = {
-  creatures: { entidad: 'Creature', archivo: 'creatures', col: { id, number: { ...ent, ob: 1 }, status: { t: 'texto', en: ['ready', 'draft'], def: 'ready' }, name: txt, description: txt, rarity: { ...txt, def: 'comun' }, basic_type_id: fk('types'), floats: { t: 'bool' }, flees_at_round: ent, traits: json, capture_rate: pct, capture_rate_low: pct, last_light_rate: pct, weight: { ...num, min: 0 } } },
+  creatures: { entidad: 'Creature', archivo: 'creatures', col: { id, number: { ...ent, ob: 1 }, status: { t: 'texto', en: ['ready', 'draft'], def: 'ready' }, name: txt, description: txt, rarity: { ...txt, def: 'comun' }, basic_type_id: fk('types'), floats: { t: 'bool' }, flees_at_round: ent, traits: json, capture_rate: pct, capture_rate_low: pct, last_light_rate: pct, weight: { ...num, min: 0 }, variant_of: fk('creatures'), appears: { ...txt, en: Object.keys(SALE), def: 'wild' } } },
   creature_stats: { entidad: 'CreatureStats', archivo: 'creatures', col: { id, creature_id: fk('creatures', 1), form_id: fk('creature_forms'), hp: { ...num, min: 1, ob: 1 }, attack: { ...num, min: 1, ob: 1 }, defense: { ...num, min: 1, ob: 1 }, sp_attack: { ...num, min: 1, ob: 1 }, sp_defense: { ...num, min: 1, ob: 1 }, speed: { ...num, min: 1, ob: 1 } }, unica: ['creature_id', 'form_id'] },
   creature_types: { entidad: 'CreatureTypes', archivo: 'creatures', col: { id, creature_id: fk('creatures', 1), form_id: fk('creature_forms'), type_id: fk('types', 1), slot: { ...ent, def: 1 } }, unica: ['creature_id', 'form_id', 'type_id'] },
   creature_forms: { entidad: 'CreatureForm', archivo: 'creatures', opcional: 1, col: { id, creature_id: fk('creatures', 1), name: { ...txt, ob: 1 }, description: txt } },
