@@ -11,7 +11,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #top{position:fixed;left:14px;right:14px;top:12px;display:flex;gap:14px;align-items:flex-start;pointer-events:none;transition:opacity .2s}
 #path{display:flex;gap:3px}#path span{width:30px;height:30px;display:grid;place-items:center;background:#1e1229cc}#path .on{background:#c85a2c}#path .ok{background:#1e122966}
 #bag{white-space:nowrap;display:flex;gap:12px;font-size:24px;line-height:30px;text-shadow:0 2px 0 #0c0612}#bag span{display:flex;gap:5px;align-items:center}
-#rel{display:flex;gap:4px;flex-wrap:wrap;flex:1}#rel span{pointer-events:auto}
+#rel{display:flex;gap:4px;flex-wrap:wrap;flex:1}#rel span{pointer-events:auto}#top [data-g]{pointer-events:auto;cursor:help}
+/* Globo que explica un icono de arriba */
+.glb{position:fixed;z-index:9;width:max-content;max-width:min(340px,calc(100vw - 20px));background:#1e1229f5;padding:8px 13px 10px;border-top:5px solid var(--c);box-shadow:0 0 0 3px #0c0612;pointer-events:none;line-height:1.1;animation:up .1s both}.glb b{display:block;font-weight:400;font-size:23px;color:var(--c)}.glb p{margin:3px 0 0;font-size:20px;color:#fff3e0}.glb p:empty{display:none}@media(prefers-reduced-motion:reduce){.glb{animation:none}}
 #sys{display:flex;gap:10px;pointer-events:auto}#sys button{font-size:17px;line-height:30px;padding:0 9px;background:#1e1229cc;color:#d8c8e8}#sys button:hover{background:var(--ln)}
 #team{position:fixed;left:14px;bottom:14px;display:flex;gap:9px;transition:transform .25s}.mb{width:62px;background:#1e1229cc;padding:4px 4px 6px}.mb.on{background:#5a3a70}.mb.ko{filter:grayscale(1) brightness(.5)}.mb img{width:54px;height:54px;image-rendering:pixelated;display:block}
 .hp{position:relative;height:10px;background:#0c0612;overflow:hidden}.hp u,.hp s{position:absolute;left:0;top:2px;bottom:2px;background:#8ddc5c;transition:width .18s steps(6)}.hp s{background:#ff6a5a;transition:width .5s .22s steps(12)}.hp u.md{background:#ffc84a}.hp u.lo{background:#ff5a4a}
@@ -87,7 +89,7 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
 /* Rivales: marca de ya atrapado, objeto que lleva y elección de blanco */
 .ya{display:inline-block;margin-left:7px;vertical-align:-2px}.ya.no{font-size:15px;color:#1b1022;background:#ffd45a;padding:0 6px;vertical-align:3px;line-height:17px}.lv{display:inline-flex;margin-left:2px}.lv .art{width:18px;height:18px;image-rendering:pixelated}
 .plate.blanco{outline:3px dashed #ffb35c;outline-offset:3px;animation:bla .7s steps(2) infinite}.plate.blanco.sel{outline:4px solid #ff9a4a;animation:none}@keyframes bla{50%{outline-color:#ff9a4a55}}
-.pv{white-space:nowrap;margin-right:9px}.pv img{width:22px;height:22px;image-rendering:pixelated;vertical-align:-5px;margin-right:4px;background:#1e1229}.bt.bl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.5fr)}.who b{font-weight:400;color:#ffb35c}
+.bt.bl{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.5fr)}.who b{font-weight:400;color:#ffb35c}
 .tipc{position:absolute;left:0;right:0;top:-44px;text-align:center;font-size:21px;color:#ffe08a;text-shadow:0 2px 0 #120a1a;animation:up .15s both}
 /* Planta en la que estás */
 #path{align-items:center;gap:10px;background:#1e1229cc;padding:4px 12px;height:34px}#path:empty{display:none}#path b{font-weight:400;font-size:23px;white-space:nowrap;color:#ffe08a}#path small{font-size:18px;color:#d8c8e8;white-space:nowrap}#path i{display:flex;gap:4px}#path u{width:11px;height:11px;background:#3c2a50;transform:rotate(45deg)}#path u.on{background:#ffb838;box-shadow:0 0 0 2px #0c0612}#path u.ok{background:#8af0dc}

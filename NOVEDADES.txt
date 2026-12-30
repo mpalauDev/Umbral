@@ -3,6 +3,18 @@ UMBRAL · Salas secretas con premio
 Las salas secretas ya no parecen vacías. Antes, en la mitad de ellas el premio se te daba solo al entrar y no quedaba nada a la vista. Ahora siempre hay algo dentro: una enfermera que levanta a una criatura caída, un cofre, un objeto de mochila, uno de revivir, uno bueno para equipar (como mucho, uno por partida), provisiones, un altar de mechas o un trato. Nunca sale lo mismo en dos secretas seguidas.
 
 La enfermera ayuda una sola vez. Si nadie ha caído puede curar un poco al equipo, o esperarte en su sala por si luego hace falta.
+UMBRAL · Menos números en pantalla
+
+Al elegir un ataque ya no se ve cuánto daño hará ni si es eficaz. La eficacia sale al elegir a qué rival va; el daño, nunca antes del golpe.
+
+Al pasar el ratón por los iconos de arriba se lee qué es cada mejora y qué hace. En el móvil, tócalos.
+
+Los pebeteros ya no dicen su número. Cada uno tiene su nota, que suena al acercarte: se prenden del más grave al más agudo.
+
+
+UMBRAL · Evoluciones con objeto, más tarde
+
+Las criaturas que evolucionaban con una piedra lo hacían nada más comprarla, aunque fueran de nivel muy bajo. Ahora ninguna necesita piedra: evolucionan por nivel, unos 15 niveles después de su evolución anterior, o al 30 si es la primera. Si hay varias formas posibles, llegan todas al mismo nivel y eliges cuál. Las tiendas ya no venden piedras de evolución, salvo que un mod las pida.
 
 
 UMBRAL · Lo que dan los entrenadores
@@ -236,7 +248,7 @@ El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar 
 
 El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movimientos y los que aprenderá, y bolsillos para los objetos. En el móvil, lista y ficha son dos pantallas.
 
-En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
+En combate, al pasar el ratón por un movimiento se ven sus datos, y lo que hace. Al aprender uno nuevo se compara con los que ya sabe.
 
 El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
 
