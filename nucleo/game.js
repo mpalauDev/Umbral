@@ -46,7 +46,7 @@ import { escenaCofre } from '../interfaz/cofre.js';
 import { escenaBotin, escenaMuerte } from '../interfaz/caida.js';
 import { alEmpezar, deCaramelos, deEntrenador, deFragua, mejora } from '../roguelike/metas.js';
 import { panelVolumen, nivelSonido } from '../interfaz/volumen.js';
-import { enterHub } from '../refugio/hub.js';
+import { enRefugio } from '../refugio/fuera.js';
 import { wear } from '../refugio/skins.js';
 import { actualizaEntrenadores, pasiva, seleccionaEntrenador } from '../roguelike/personajes.js';
 import { Menu } from '../interfaz/menu.js';
@@ -147,7 +147,7 @@ class Game {
     if (ok !== 'si') { this.mode = 'explore'; return; } if (v === 'deja') return this.over(false); await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.vacia(); this.salir(); this.title();
   }
   vacia() { const e = $('#cora'); e.innerHTML = ''; e._k = ''; this.pintaCorazones(); $('#path').innerHTML = $('#team').innerHTML = $('#bag').innerHTML = $('#rel').innerHTML = ''; this.ui?.globo(null); }
-  async toHub() { this.run = null; if (await this.ofreceContinuar()) return; if (!await enterHub(this)) { this.vacia(); return this.title(); } this.newRun(this.salida || 0, this.encargo || {}); }
+  async toHub() { this.run = null; if (await this.ofreceContinuar()) return; if (!await enRefugio(this)) { this.vacia(); return this.title(); } this.newRun(this.salida || 0, this.encargo || {}); }
   pintaSonido() { $('#mu').textContent = nivelSonido(this) === 'no' ? 'Sin sonido' : 'Sonido'; }
   toggleMute() { this.meta.mute = !this.meta.mute; Au.mute(this.meta.mute); this.save(); this.pintaSonido(); }
 
@@ -191,8 +191,8 @@ class Game {
   get planta() { return this.D.plantas[this.run?.planta || 0]; }
   level() { return 1 + (this.run.ventaja || 0) + this.run.wins * this.D.partidaDemo.nivelPorCombate; }
   // Antes de bajar se pone nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir. Devuelve false si se echa atrás
-  async pideNombres(n) {
-    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton: 'Bajar', volver: 'Aún no, volver al Refugio' }); if (!t) return false; L.push(t); }
+  async pideNombres(n, volver = 'Aún no, volver al Refugio', boton = 'Bajar') {
+    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton, volver }); if (!t) return false; L.push(t); }
     this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return true;
   }
   // Toda criatura capturada que se queda en el equipo recibe un nombre
