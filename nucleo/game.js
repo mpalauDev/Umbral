@@ -60,7 +60,8 @@ import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
 import { Discos } from '../roguelike/discos.js';
 import { Premios } from '../roguelike/premios.js';
-import { repasaClaves } from '../roguelike/claves.js';
+import { repasaClaves, tengoClave } from '../roguelike/claves.js';
+import { hallaPieza, piezasUtiles, sorteaPieza } from '../roguelike/bazar.js';
 import { Encuentros } from '../roguelike/encuentros.js';
 import { Gimnasios } from '../roguelike/gimnasios.js';
 import { Eleccion } from '../roguelike/eleccion.js';
@@ -238,9 +239,11 @@ class Game {
   async openChest(c, l, K, clase) {
     this.anota('cofres'); this.suceso('cofre', { clase }); this.mode = 'choice'; const p = c.g.position, ui = this.ui; ui.hasModal = true; snd('cofre'); await this.tween(.3, t => { c.lid.rotation.x = -.35 * Math.abs(Math.sin(t * 9.4)); l.base = 1.2 + 2.5 * t; });
     // Se reparte antes de la escena, que solo lo enseña: aunque se salte, ya es tuyo
+    const qp = this.rnd() < (K.pieza || 0) ? sorteaPieza(piezasUtiles(this.D, this.meta, this.team, id => this.prog.base(id)), this.rnd) : null, pz = qp && hallaPieza(this.D, this.meta, this.run, qp); if (pz) this.save();
     const bolas = this.daBolas(K.bolas) || {}, ceniza = K.ceniza ? this.gana(K.ceniza) : 0, ob = K.objeto && this.item('tesoro'), dib = o => arte(dibujoDe(o), 4), B = this.D.bolas.map(b => ui.dibBola(b.id, 4)), T = this.D.objetos.filter(o => o.pesos.tesoro > 0).map(dib);
-    const L = [...Object.entries(bolas).map(([id, n]) => ({ nombre: `${n} × ${this.bola(id).nombre}`, dib: ui.dibBola(id, 4), color: '#8af0dc' })), ceniza && { nombre: `+${ceniza} de ceniza`, dib: icon('ceniza', '#ffc94a', 5), color: '#ffc94a' }, ob && { nombre: this.menu.def(ob).nombre, dib: dib(this.menu.def(ob)), color: this.menu.rareza(this.menu.def(ob))?.color ?? '#c9ec74', pie: this.menu.rareza(this.menu.def(ob))?.nombre }, K.reliquia && { nombre: 'Reliquia', dib: icon('reliquia', '#ffd45a', 5), color: '#ffd45a', elige: true }, K.mecha && { nombre: 'Mecha', dib: icon('mecha', '#ff9a5a', 5), color: '#ff9a5a', elige: true }, quedanPremios(this).length && { nombre: 'Mejora', dib: icon('luz', '#ff9ad8', 5), color: '#ff9ad8', elige: true }].filter(Boolean);
+    const L = [...Object.entries(bolas).map(([id, n]) => ({ nombre: `${n} × ${this.bola(id).nombre}`, dib: ui.dibBola(id, 4), color: '#8af0dc' })), ceniza && { nombre: `+${ceniza} de ceniza`, dib: icon('ceniza', '#ffc94a', 5), color: '#ffc94a' }, ob && { nombre: this.menu.def(ob).nombre, dib: dib(this.menu.def(ob)), color: this.menu.rareza(this.menu.def(ob))?.color ?? '#c9ec74', pie: this.menu.rareza(this.menu.def(ob))?.nombre }, pz && { nombre: pz.nombre, dib: icon(pz.icono, pz.color, 5), color: pz.color, pie: 'Tuya para siempre' }, K.reliquia && { nombre: 'Reliquia', dib: icon('reliquia', '#ffd45a', 5), color: '#ffd45a', elige: true }, K.mecha && { nombre: 'Mecha', dib: icon('mecha', '#ff9a5a', 5), color: '#ff9a5a', elige: true }, quedanPremios(this).length && { nombre: 'Mejora', dib: icon('luz', '#ff9ad8', 5), color: '#ff9ad8', elige: true }].filter(Boolean);
     Au.callaMusica(); const luz = await escenaCofre(this, { clase, nombre: K.nombre, premios: L, adornos: [...B, ...T, icon('ceniza', '#ffc94a', 5), icon('llave', '#ffd45a', 5), icon('reliquia', '#ffd45a', 5), icon('mecha', '#ff9a5a', 5), icon('luz', '#ff9ad8', 5)] }); c.lid.rotation.x = -1.9; ui.hasModal = false;
+    if (pz) await ui.pieza(pz, this.D.claves.lista.find(k => k.id === pz.para), tengoClave(this.D, this.meta, pz.para) ? null : this.D.dones.find(d => d.efecto === pz.para));
     if (K.reliquia) await this.relic('Reliquia del cofre: elige una'); if (K.mecha) await this.eligeMecha('Y dentro, una mecha encendida'); await premioCofre(this); luz.cierra(); Au.vuelveMusica(); this.fx.burst(p.clone().setY(.8), 70, 'luz', 4, { up: 3, l: 1 }); this.open();
   }
   async rest(p) { this.mode = 'choice'; for (let i = 0; i < 3; i++) { this.fx.ring(p, 2 + i, 'fuego', .5); this.fx.flame(p.clone().setY(.4), .8, 30, 'fuego', 1.6); await this.wait(.16); } this.cura(this.curaFuego()); this.daCorazones(this.D.piso.heroe.hoguera, this.hero.position); for (const c of this.team) this.M.descansa(c); this.gana(this.P.ganancia.porSalaSuperada); await this.wait(.4); this.open(); }

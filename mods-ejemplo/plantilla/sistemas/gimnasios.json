@@ -17,7 +17,7 @@
  },
  "medallas": {
   "nota": "Ceniza que da una medalla que ya tenías: base más porPlanta por cada planta anterior.",
-  "base": 40, "porPlanta": 10
+  "base": 24, "porPlanta": 6
  },
  "grupos": {
   "nota": "Salas de entrenador con varios. En cada planta hay al menos minimo; las demás salas lo son con probabilidad prob. tres: probabilidad de que sean tres, desde la planta tresDesde. equipo y mult: lo que lleva cada uno. La recompensa buena la suelta el último.",

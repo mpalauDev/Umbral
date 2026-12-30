@@ -2,6 +2,31 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "revivir_caro",
+   "fecha": "2026-12-30",
+   "titulo": "Revivir cuesta, y los cofres sorprenden",
+   "novedad": "Revivir cuesta, y los cofres sorprenden",
+   "fuerte": false,
+   "foto": "pieza",
+   "resumen": "Hay menos ceniza, levantar a una criatura es una decisión, dos clases dejan de ganar solas y algún cofre guarda algo que es para siempre.",
+   "bloques": [
+    {"h":"Revivir, posible pero caro"},
+    "Un objeto de revivir costaba 14 de ceniza, menos que una reliquia. Ahora cuesta 80, y cada uno que compras en la partida sube el siguiente la mitad más: 80, 120, 160. Tampoco le toca nunca la rebaja de la tienda.",
+    {"h":"Menos ceniza"},
+    "Había tanta que comprar no era elegir. Lo que da cada cosa ha bajado alrededor de un 40%.",
+    {"tabla":[["De dónde","Antes","Ahora"],["Un combate","5","3"],["Un entrenador, además","5","3"],["Un rival de élite, además","15","9"],["Un jefe o un líder, además","30","18"],["Un combate difícil sin caídas","15","8"],["Una especie nueva","15","8"],["Un cofre dorado","25","15"]]},
+    "A cambio, los rivales crecen un poco menos de una planta a otra, para que la partida siga siendo igual de posible.",
+    {"h":"Lo que guarda un cofre"},
+    "El objeto de revivir salía demasiado, y siempre si llevabas a alguien debilitado. Ahora está entre las tres mejoras en uno de cada siete cofres, más o menos.",
+    "Y hay una novedad: entre un 4% y un 10% de las veces, según el cofre, dentro hay además una **piedra de cénit** o un **cristal** del Bazar. Siempre es uno que le sirve a tu equipo.",
+    {"foto":"pieza","pie":"Un cristal recién salido de un cofre."},
+    {"tarjetas":[{"t":"Piedra de cénit","x":"Una criatura cambia de forma y es más fuerte hasta que acaba el combate.","color":"#ffe08a"},{"t":"Cristal","x":"Un movimiento de su tipo hace ×1,8 de daño y no falla.","color":"#8af0dc"}]},
+    "Las dos se usan una vez por combate y son tuyas para siempre. En la partida en la que las encuentras funcionan ya, aunque no tengas el objeto clave que piden.",
+    {"h":"Dos clases más tranquilas"},
+    {"tabla":[["Clase","Antes","Ahora"],["Precisión, golpes críticos","25% y luego 50% asegurado","8% más y luego 16% más"],["Daño en área, al segundo rival","10% y luego 20%","5% y luego 10%"],["Daño en área, ataques a los dos","50% más y luego el doble","25% más y luego 50% más"]]}
+   ]
+  },
+  {
    "id": "historial",
    "fecha": "2026-12-30",
    "titulo": "El historial, contado con fotos",
