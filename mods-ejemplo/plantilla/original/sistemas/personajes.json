@@ -16,7 +16,7 @@
     { "id":"morvan","nombre":"Morvan","titulo":"Médico de las Sombras","color":"#99ec92","coste":160,"pide":{"tipo":"combates","n":50,"texto":"Supera 50 combates"},"pasiva":"Toxina espectral","texto":"El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).","efecto":"residual","valor":0.5 },
     { "id":"rix","nombre":"Rix","titulo":"Ladrón del velo","color":"#61ff9a","coste":350,"pide":{"tipo":"hurtos","n":40,"texto":"Vence a 25 entrenadores y consigue 15 especies"},"pasiva":"Hurto espectral","texto":"Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.","efecto":"hurto","valor":1 },
     { "id":"bruna","nombre":"Bruna","titulo":"Herrera errante","color":"#ff9f28","coste":120,"pide":{"tipo":"cofres","n":20,"texto":"Abre 20 cofres"},"pasiva":"Cerrajera maestra","texto":"Abre el primer cofre con cerradura de cada planta sin gastar llave.","efecto":"cerrajera","valor":1 },
-    { "id":"naia","nombre":"Naia","titulo":"Guía de almas","color":"#49ffed","coste":300,"pide":{"tipo":"solitario","n":3,"texto":"Gana 3 combates con una sola criatura en pie"},"pasiva":"Regreso del más allá","texto":"Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.","efecto":"regreso","valor":0.25 },
+    { "id":"naia","nombre":"Naia","titulo":"Guía de almas","color":"#49ffed","coste":300,"pide":{"tipo":"solitario","n":3,"texto":"Gana 3 combates con una sola criatura en pie"},"pasiva":"Regreso del más allá","texto":"Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda. En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS.","efecto":"regreso","valor":0.25 },
     { "id":"taro","nombre":"Taro","titulo":"Tambor de guerra","color":"#ff7546","coste":180,"pide":{"tipo":"invicto","n":5,"texto":"Gana 5 combates seguidos sin bajas en una partida"},"pasiva":"Ritmo de guerra","texto":"Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.","efecto":"ritmo","valor":0.15 },
     { "id":"luma","nombre":"Luma","titulo":"Alquimista","color":"#c7ff77","coste":100,"pide":{"tipo":"curativos","n":25,"texto":"Usa 25 objetos curativos"},"pasiva":"Alquimia avanzada","texto":"Los objetos de curación restauran un 20% más de vida.","efecto":"alquimia","valor":0.2 },
     { "id":"basal","nombre":"Basal","titulo":"Guardián de piedra","color":"#ff9517","coste":200,"pide":{"tipo":"elites","n":10,"texto":"Vence a 10 entrenadores de élite"},"pasiva":"Fortaleza ancestral","texto":"Reduce un 20% el primer golpe recibido por el equipo en cada combate.","efecto":"fortaleza","valor":0.2 },
@@ -24,7 +24,9 @@
     { "id":"duna","nombre":"Duna","titulo":"Mercader del desierto","color":"#ffc356","coste":150,"pide":{"tipo":"compras","n":15,"texto":"Compra 15 artículos en tiendas"},"pasiva":"Maestra del regateo","texto":"Los precios de las tiendas de la mazmorra bajan un 10%.","efecto":"descuento","valor":0.1 },
     { "id":"nilo","nombre":"Nilo","titulo":"Pescador de charcas","color":"#29f8fb","coste":120,"pide":{"tipo":"pescadas","n":10,"texto":"Captura 10 criaturas pescando"},"pasiva":"Captura experta","texto":"Recupera la primera bola que falle en cada planta.","efecto":"devolucion","valor":1 },
     { "id":"iria","nombre":"Iria","titulo":"Erudita del velo","color":"#c078ff","coste":250,"pide":{"tipo":"especies","n":40,"texto":"Consigue 40 especies distintas"},"pasiva":"Punto débil","texto":"El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.","efecto":"debil","valor":0.1 },
-    { "id":"kael","nombre":"Kael","titulo":"Heraldo de sangre","color":"#ff6677","coste":500,"pide":{"tipo":"historia","n":1,"texto":"Derrota al último jefe de la historia principal"},"pasiva":"Venganza sangrienta","texto":"Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.","efecto":"venganza","valor":0.15 }
+    { "id":"kael","nombre":"Kael","titulo":"Heraldo de sangre","color":"#ff6677","coste":500,"pide":{"tipo":"historia","n":1,"texto":"Derrota al último jefe de la historia principal"},"pasiva":"Venganza sangrienta","texto":"Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.","efecto":"venganza","valor":0.15 },
+    { "id":"onix","nombre":"Ónix","titulo":"Corona negra","color":"#ffc94a","coste":0,"pide":{"tipo":"duro:region_1","n":1,"texto":"Completa Albor en Hardcore"},"pasiva":"Corona de obsidiana","texto":"El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño.","efecto":"apertura","valor":0.2 },
+    { "id":"hanae","nombre":"Hanae","titulo":"Última farolera","color":"#ff7a6a","coste":0,"pide":{"tipo":"duro:region_2","n":1,"texto":"Completa Akari en Hardcore"},"pasiva":"El último farol","texto":"Si solo te queda una criatura en pie, hace un 25% más de daño.","efecto":"ultima","valor":0.25 }
   ],
   "rasgos": {
     "vesper_eclipse": {
@@ -92,7 +94,12 @@
       "efecto": "regreso",
       "ambito": "partida",
       "valor": 0.25,
-      "texto": "Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda."
+      "texto": "Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.",
+      "duro": {
+        "nombre": "Último aliento",
+        "efecto": "salva",
+        "texto": "En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS."
+      }
     },
     "taro": {
       "nombre": "Ritmo de guerra",
@@ -149,6 +156,20 @@
       "ambito": "continuo",
       "valor": 0.15,
       "texto": "Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula."
+    },
+    "onix": {
+      "nombre": "Corona de obsidiana",
+      "efecto": "apertura",
+      "ambito": "combate",
+      "valor": 0.2,
+      "texto": "El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño."
+    },
+    "hanae": {
+      "nombre": "El último farol",
+      "efecto": "ultima",
+      "ambito": "continuo",
+      "valor": 0.25,
+      "texto": "Si solo te queda una criatura en pie, hace un 25% más de daño."
     },
     "morvan": {
       "nombre": "Toxina espectral",

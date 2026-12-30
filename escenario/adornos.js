@@ -6,13 +6,14 @@ import { hex, TAU } from '../nucleo/util.js';
 import { creaPaso } from './paso.js';
 import { col, merge, at } from './world.js';
 import { caja, tubo, bola, cono, cupula, PARED as MUEBLES, SUELO as OBJETOS } from './muebles.js';
+import { PARED as PARED_AKARI, SUELO as SUELO_AKARI } from './oriental.js';
 
 const PI2 = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Cada adorno de pared se dibuja mirando a +z, con la espalda en z = 0; luego se gira y se lleva a su sitio.
 // Devuelve { M: piezas mates, G: piezas que brillan, luz?: [altura, color, radio, fuerza], ancho: la mitad, fondo }
 export const PARED = {
-  ...MUEBLES,
+  ...MUEBLES, ...PARED_AKARI,
   barca(R) {
     const c = R.pick([0x4c7a9c, 0xb8503c, 0xe0c890]), M = [caja(3, .1, .12, 0, .78, .8, 0x6a4a34), tubo(.045, .045, 2.7, 1.1, 1.3, .3, 0x8a6a48, 0, 6, 0, .16), caja(.34, .6, .06, 1.32, 2.55, .3, 0x8a6a48, 0, 0, 0, .16)];
     for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, w = Math.sqrt(1 - u * u * .92) * .62; M.push(caja(.36, .1, w * 2, u * 1.35, .28, .8, c), caja(.36, .55, .1, u * 1.35, .4 + Math.abs(u) * .12, .8 + w, i % 2 ? c : 0xe8dcc0), caja(.36, .55, .1, u * 1.35, .4 + Math.abs(u) * .12, .8 - w, c)); }
@@ -80,7 +81,7 @@ export const PARED = {
 };
 // Sueltos por el suelo. n: cuántos por cada 100 unidades de superficie; choca: radio de los que estorban
 export const SUELO = {
-  ...OBJETOS,
+  ...OBJETOS, ...SUELO_AKARI,
   flores: { n: 9, pon(R, th, x, z) { const M = [], G = [], c = R.pick([0xff7a9a, 0xffd45a, 0xffffff, 0xb890ff, 0xff9a5a]); for (let i = 0, n = 2 + R.i(4); i < n; i++) { const a = x + R.r(-.35, .35), b = z + R.r(-.35, .35), h = R.r(.2, .36); M.push(tubo(.014, .018, h, a, h / 2, b, 0x3c7a38, 0, 4)); G.push(col(at(new THREE.OctahedronGeometry(R.r(.07, .11)), a, h, b, R() * 3), c, .22), bola(.03, a, h + .06, b, 0xffe89a, .4)); } return { M, G }; } },
   tocones: { n: 1.3, choca: .4, pon(R, th, x, z) { const h = R.r(.3, .6), M = [tubo(.34, .42, h, x, h / 2, z, 0x6a4a34, 0, 9), tubo(.3, .3, .03, x, h + .01, z, 0xd8b080, 0, 9), tubo(.16, .16, .035, x, h + .015, z, 0xb08858, 0, 9)], G = []; for (let i = 0; i < 3; i++) { const a = R() * TAU, u = x + Math.cos(a) * .55, v = z + Math.sin(a) * .55; M.push(tubo(.03, .04, .18, u, .09, v, 0xf0e4cc, 0, 5)); G.push(cupula(.1, u, .16, v, R.pick([0xe05a48, 0xf0b050]), .25)); } return { M, G }; } },
   conchas: { n: 4, pon(R, th, x, z) { const c = R.pick([0xffc8b0, 0xf0a0a0, 0xfff0d8, 0xc8b0e0]); if (R() < .4) return { M: Array.from({ length: 5 }, (_, i) => { const a = i / 5 * TAU; return cono(.08, .28, x + Math.cos(a) * .12, .04, z + Math.sin(a) * .12, 0xe88a50, 0, 4, PI2, -a + PI2); }), G: [] }; return { M: [cupula(.15, x, 0, z, c), cono(.08, .22, x + .15, .07, z, c, 0, 6, 0, -PI2)], G: [] }; } },

@@ -15,7 +15,7 @@ export const Guia = {
   get guia() { return this.planta?.guia && this.T[this.mundo?.guia?.id] ? this.mundo.guia : null; },
   // Quien da las criaturas iniciales. Si se empieza más abajo no está delante, pero contesta por la bola de la vara
   get profesor() { const G = this.guia || this.D.mundos?.[0]?.guia; return G && this.T[G.id] ? G : null; },
-  get cuantasMedallas() { return Object.keys(this.meta.medallas || {}).length; },
+  get cuantasMedallas() { const M = this.meta.medallas || {}; return this.D.gimnasios.lideres.lista.filter(l => M[l.id] && this.deAqui(l)).length; },
   // El líder de esta planta mientras no tengas su medalla: es lo que se enseña como objetivo
   get objetivo() { const l = this.run && this.lider; return l && !this.meta.medallas?.[l.id] ? l : null; },
   // Lo que se puede nombrar en sus frases
@@ -38,10 +38,10 @@ export const Guia = {
   // Antes de elegir criatura. La primera vez de todas se presenta; las demás, una frase
   async recibeGuia() {
     const G = this.guia, P = this.profesor; if (!G) this.actorGuia = this.mesaGuia = null; else this.ui.room(this.lugar(), G.sitio);
-    if (G && !this.meta.guia && G.recibe?.length) return this.habla(G.recibe); const L = G ? P?.elige : P?.lejos; if (L?.length) await this.habla([L[this.run.seed % L.length]]);
+    if (G && !this.guiaVisto && G.recibe?.length) return this.habla(G.recibe); const L = G ? P?.elige : P?.lejos; if (L?.length) await this.habla([L[this.run.seed % L.length]]);
   },
   // Ya con criatura. La primera vez, qué hay que hacer y la mejora de salida
-  async despideGuia() { const G = this.guia; if (!G || this.meta.guia) return; if (G.despide?.length) await this.habla(G.despide); this.meta.guia = 1; this.save(); this.ui.hud(); },
+  async despideGuia() { const G = this.guia; if (!G || this.guiaVisto) return; if (G.despide?.length) await this.habla(G.despide); this.guiaVisto = true; this.save(); this.ui.hud(); },
   // La primera medalla de todas: te llama por el farol y te dice quién tiene la siguiente
   async llamaGuia() {
     const G = this.mundo?.guia, R = this.recorrido, sig = R.plantas[R.i + 1], l = sig && this.D.gimnasios.lideres.lista.find(q => q.planta === sig.id); if (!G?.llama?.length || !l || !this.T[G.id] || this.cuantasMedallas !== 1) return;

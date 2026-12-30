@@ -2,6 +2,8 @@
 // se cambia solo la geometría, así que animaciones, choques y luz funcionan igual.
 import { armados } from './armas.js';
 import { portadores } from './portadores.js';
+import { VENCEDORES, ASPECTOS } from './vencedores.js';
+import { completada } from '../roguelike/regiones.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt } from '../render/sculpt.js';
 import { PERSONAJES, disponible } from '../roguelike/personajes.js';
@@ -151,8 +153,9 @@ const MODELOS = [
     s.orb('hips',[.21,.66,.14],[.08,.1,.035],0xf0ca87,.25);
     for (let i=0;i<2;i++) box(s,'hips',.18+i*.06,.53,.2,.03,.16,.035,0xf0ca87);
   } },
-  ...portadores(body), ...armados(body)
+  ...portadores(body), ...armados(body), ...VENCEDORES(body)
 ];
+SKINS.push(...ASPECTOS(body));
 export const TRAINER_SKINS = MODELOS.map(m => ({ ...m, nombre: PERSONAJES.find(p => p.id === m.id).nombre }));
 export const skinOf = id => TRAINER_SKINS.find(s => s.id === id) || SKINS.find(s => s.id === id) || SKINS[0];
 const geos = {};
@@ -162,6 +165,6 @@ export function skinGeo(hero, id) {
   if (!geos[k.id]) { const s = new Sculpt(hero.B); k.make(s); geos[k.id] = s.build(.028); } return geos[k.id];
 }
 export const skinReady = id => !skinOf(id).make || !!geos[id];
-export const skinOwned = (meta, id) => { const k = skinOf(id); if (k.id !== id) return false; if (TRAINER_SKINS.some(s => s.id === id)) return disponible(meta, id); return k.requiere ? !!meta[k.requiere] : !k.coste || (meta.skins || []).includes(k.id); };
+export const skinOwned = (meta, id) => { const k = skinOf(id); if (k.id !== id) return false; if (TRAINER_SKINS.some(s => s.id === id)) return disponible(meta, id); return k.dura ? completada(meta, k.dura, true) : k.requiere ? !!meta[k.requiere] : !k.coste || (meta.skins || []).includes(k.id); };
 // Viste al protagonista de la partida y tiñe la luz de su farol
 export function wear(game, id) { const k = skinOf(id); game.hero.geometry = skinGeo(game.hero, k.id); if (game.lamp) game.lamp.c = k.luz.slice(); return k.id; }

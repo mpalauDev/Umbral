@@ -5,6 +5,7 @@ import { arte } from './menu-arte.js';
 import { deQuien, lazoDice } from './ui.js';
 import { STAT, cabeza, pestanas, hexagono, formaDe, fila, titulos, detalle, debilidades, barra } from './ficha-ui.js';
 import { familia } from './umbrario.js';
+import { cuando } from '../roguelike/regiones.js';
 import { bolsilloDiscos } from './discos-ui.js';
 import { clavesMochila, dibClave } from './claves-ui.js';
 
@@ -57,7 +58,7 @@ function rasgos(M, c) {
 }
 function futuro(M, c) {
   const g = M.g, D = g.D, L = g.prog.aprende(c.id, true), s = L.some(a => a.ataque === M.sel.mov) ? M.sel.mov : (L.find(a => a.nivel > c.nivel) ?? L[0])?.ataque, sig = L.find(a => a.nivel > c.nivel)?.nivel, e = D.criaturas[c.id].evoluciones ?? []; M.sel.mov = s;
-  const como = r => { const n = r.condiciones.find(q => q.kind === 'level')?.value; return n ? `al llegar al nivel ${Math.max(n, c.nivel + 1)}` : r.condiciones.length ? `con ${D.objetos.find(o => o.id === r.condiciones.find(q => q.kind === 'item')?.value)?.nombre ?? 'un objeto especial'}` : 'en circunstancias especiales'; };
+  const hora = r => cuando(D.regiones, r.condiciones.find(q => q.kind === 'phase')?.value), como = r => hora(r) ? `${como0(r)}, ${hora(r)}` : como0(r), como0 = r => { const n = r.condiciones.find(q => q.kind === 'level')?.value; return n ? `al llegar al nivel ${Math.max(n, c.nivel + 1)}` : r.condiciones.length ? `con ${D.objetos.find(o => o.id === r.condiciones.find(q => q.kind === 'item')?.value)?.nombre ?? 'un objeto especial'}` : 'en circunstancias especiales'; };
   return `${L.length ? `${titulos(true, ' ')}<div class="mls">${L.map(a => fila(g, a.ataque, c, { nivel: a.nivel, on: a.ataque === s, cls: a.nivel > c.nivel ? a.nivel === sig ? 'prx' : '' : c.ataques.includes(a.ataque) ? '' : 'lk', ex: `<span class="ex">${c.ataques.includes(a.ataque) ? icon('si', '#2e5c34', 2) : a.nivel > c.nivel ? a.nivel === sig ? '<em class="mx">Próximo</em>' : '' : '<em>Olvidado</em>'}</span>` })).join('')}</div>${detalle(g, s, c)}` : '<p class="vac">No aprende nada más.</p>'}${e.length ? `<h3>Evolución <small>${como(e[0])}</small></h3>${familia(M, c.id)}` : ''}`;
 }
 

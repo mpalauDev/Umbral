@@ -16,7 +16,7 @@ export const Premios = {
   bolaPremio(p) { return this.D.bolas[p.calidad - 1]; },
   // ¿Queda algo de esta planta por enseñar en el mapa?
   get mapaPorVer() { const m = this.run.mapa; return !this.planoEntero && this.run.vista !== this.run.planta && m.piso.salas.some(s => s.tipo !== 'secreta' && !m.visitadas.includes(s.id) && !m.conocidas.includes(s.id)); },
-  valePremio(p) { const b = p.bolas && this.bolaPremio(p); return (!p.bolas || !!b && b.desde <= this.run.planta + 1) && (!p.mapa || this.mapaPorVer); },
+  valePremio(p) { const b = p.bolas && this.bolaPremio(p); return (!p.bolas || !!b && b.desde <= this.puesto + 1) && (!p.mapa || this.mapaPorVer); },
   // Elegir uno. Si es de nivel, después se elige quién sube, y se puede volver atrás
   async premioEntrenador(titulo, elite) {
     const L = reparte(this.D.piso.premios, elite, p => this.valePremio(p), this.rnd); if (!L.length) return; const p = this.hero.position; snd('reliquia', { gain: .5 });

@@ -52,7 +52,7 @@ function habitat(M, id) {
   const D = M.g.D, Z = M._zonas ??= (() => { const Q = censoDe(D.criaturas); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
   const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('bola', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
 }
-const comoPasa = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };
+const comoPasa = r => comoPasa0(r) + (r.condiciones.some(c => c.kind === 'phase') ? ' y hora' : ''), comoPasa0 = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };
 // La familia entera, por generaciones. cap: hasta dónde se sabe
 export function familia(M, id, C = censo(M)) {
   const D = M.g.D, G = [[{ id: D.criaturas[id].raiz ?? id }]], ya = new Set([G[0][0].id]); for (;;) { const s = G.at(-1).flatMap(({ id: k }) => (D.criaturas[k]?.evoluciones ?? []).filter(r => D.criaturas[r.a] && !ya.has(r.a) && ya.add(r.a)).map(r => ({ id: r.a, como: comoPasa(r) }))); if (!s.length || G.length > 8) break; G.push(s); }

@@ -3,7 +3,7 @@
  "reliquias": {
   "opcionesPorEleccion": 3, "cuando": ["combate ganado o capturado", "tesoro", "elite"], "repetibles": false,
   "notaTimer": "Si combate.timerActivo es false, no se ofrecen las reliquias con requiereTimer y no hay bono por decidir en menos de 1 segundo.",
-  "nota": "Las que solo afectan a la mazmorra llevan 'efecto' y se consultan por su id con has(). En combate van en criatura.mods de combate.mjs: mods[ruta] = valor, o mods[efecto] = true. Solo afectan al equipo del jugador. 'soloSi' evita ofrecer reliquias que el equipo no puede usar.",
+  "nota": "Las que solo afectan a la mazmorra llevan 'efecto' y se consultan por su id con has(). En combate van en criatura.mods de combate.mjs: mods[ruta] = valor, o mods[efecto] = true. Solo afectan al equipo del jugador. 'soloSi' evita ofrecer reliquias que el equipo no puede usar. dura: id de la región que hay que completar en Hardcore para que salga. bonus: lo que suma hasta el final de la partida, en tanto por uno (salud, fuerza, exp, cura).",
   "lista": [
    {"id": "ascua_viva", "nombre": "Ascua viva", "texto": "La quemadura dura 4 turnos", "ruta": "combate.quemaduraTurnos", "valor": 4, "soloSi": "llamarada"},
    {"id": "carbon_negro", "nombre": "Carbón negro", "texto": "Cometa pega un 25% más", "ruta": "ataques.cometa.mult", "valor": 1.25, "soloSi": "cometa"},
@@ -26,7 +26,9 @@
    {"id": "brujula_rota", "nombre": "Brújula rota", "texto": "Al llegar a una planta el mapa marca al jefe, la tienda y el altar", "efecto": "brujula"},
    {"id": "manta_de_viaje", "nombre": "Manta de viaje", "texto": "Tras cada combate, las que esperan en reserva curan un 15% más", "efecto": "manta", "valor": 0.15},
    {"id": "diente_de_cofre", "nombre": "Diente de cofre", "texto": "Los cofres malditos ya no te hacen daño", "efecto": "sin_maldicion"},
-   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Los objetos de revivir levantan con toda la vida, y recibes uno ahora", "efecto": "campana", "valor": 1}
+   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Los objetos de revivir levantan con toda la vida, y recibes uno ahora", "efecto": "campana", "valor": 1},
+   {"id": "medallon_de_obsidiana", "nombre": "Medallón de obsidiana", "texto": "+6% de vida y de ambos ataques para tu equipo", "efecto": "medallon", "dura": "region_1", "bonus": {"salud": 0.06, "fuerza": 0.06}},
+   {"id": "campanilla_del_palacio", "nombre": "Campanilla del palacio", "texto": "+15% de experiencia, y curas un 6% más tras cada combate", "efecto": "campanilla", "dura": "region_2", "bonus": {"exp": 0.15, "cura": 0.06}}
   ]
  },
  "permanentes": {

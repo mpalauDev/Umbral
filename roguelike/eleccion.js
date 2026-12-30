@@ -12,9 +12,9 @@ export const Eleccion = {
   async eligeInicial() {
     const R = this.run, m = this.meta; if (!R.elige) return; this.mode = 'choice';
     await this.recibeGuia(); if (this.run !== R) return;
-    const L = todas(this.D).filter(id => this.D.criaturas[id]).map(id => { const w = mundoDe(this.D, id); return { id, abierta: abierta(this.D, m, id), donde: this.D.mundos?.find(q => q.id === w)?.nombre ?? 'otro mundo' }; }), antes = m.starters || [], T = [];
+    const suyas = this.region.iniciales, L = suyas ? Object.keys(this.D.criaturas).filter(id => suyas.includes(this.D.criaturas[id].num) && !this.D.criaturas[id].formaDe && !this.D.criaturas[id].varianteDe).map(id => ({ id, abierta: true, donde: '' })) : todas(this.D).filter(id => this.D.criaturas[id]).map(id => { const w = mundoDe(this.D, id); return { id, abierta: abierta(this.D, m, id), donde: this.D.mundos?.find(q => q.id === w)?.nombre ?? 'otro mundo' }; }), antes = m.starters || [], T = [];
     for (let j = 0; j < (R.dos ? 2 : 1); j++) { const id = await this.ui.inicial(L, { j: R.dos ? j : undefined, tomadas: T, antes: antes[j], nivel: 1 + R.ventaja + this.talento('nivel_salida') }); T.push(id); await this.sacaInicial(id, j); }
-    R.sts = T; m.starters = T.slice(); delete R.elige; this.save(); this.luzFarol(); this.ui.hud();
+    R.sts = T; if (!suyas) m.starters = T.slice(); /* las de otra región no cambian con cuáles se sale en la primera */ delete R.elige; this.save(); this.luzFarol(); this.ui.hud();
     necesita(T.flatMap(id => this.D.partidaDemo.starters[id]?.primera ?? [])); await this.despideGuia();
   },
   // Entra en el equipo y salta de su cápsula al suelo, a tu lado. Quien empieza más abajo la recibe ya crecida

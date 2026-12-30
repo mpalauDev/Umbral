@@ -5,7 +5,7 @@
 // Una familia (un bicho y sus evoluciones) comparte progreso permanente: lo lleva la ficha de la primera forma, su "raíz".
 import { STATS } from '../motor/estadisticas.js';
 import { puedeAprender } from '../motor/aprendizaje.js';
-import { evolucionQueToca } from '../motor/evolucion.js';
+import { evolucionQueToca, REQUISITOS } from '../motor/evolucion.js';
 export { STATS };
 
 export class Progreso {
@@ -156,9 +156,9 @@ export class Progreso {
   // Los que puede aprender ahora por otro medio: 'training_item', 'tutor', 'evolution'... x: { item, tutor, event, padres }
   porMetodo(c, metodo, x = {}) { return this.ficha(c.id).aprendizaje.filter(f => f.acquisition_method === metodo && !c.ataques.includes(f.move_id) && puedeAprender(f, { nivel: c.nivel, criatura: c, ...x })).map(f => f.move_id); }
   // En qué evoluciona a ese nivel, o con ese objeto; null si no toca
-  evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura }); }
+  evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura, fase: this.fase }); }
   // Todas las formas a las que puede pasar solo por nivel. Con más de una, elige el jugador
-  ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' && nivel >= q.value)).map(r => r.a); }
+  ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' ? nivel >= q.value : q.kind === 'phase' && REQUISITOS.phase.cumple(q.value, this))).map(r => r.a); }
   // Forma que le toca a un rival de ese nivel. Las que piden un objeto cambian desde partida.nivelObjeto
   forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel) ?? (nivel >= (this.K.partida.nivelObjeto ?? Infinity) ? this.conObjeto(id)[0]?.a : null); if (!e) break; id = e; } return id; }
   // Evoluciones que se consiguen con un objeto: [{ a, objeto }]

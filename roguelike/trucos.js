@@ -2,6 +2,7 @@
 // Son métodos de Game (se añaden a su prototipo en game.js). Lo encendido vive en meta.trucos y dura entre partidas.
 // El motor los lee en criatura.mods como truco.<id>: solo los lleva tu equipo, porque sus criaturas comparten run.mods.
 import { SALAS, ORDEN } from './aves.js';
+import { LUGARES } from './lugares.js';
 export const TRUCOS = [
   { id: 'dano', nombre: 'Daño infinito', texto: 'Todo golpe tuyo que acierte derriba' },
   { id: 'inmortal', nombre: 'Inmortal', texto: 'Tu equipo no pierde vida' },
@@ -29,6 +30,7 @@ export const Trucos = {
   puedeTruco(id) {
     if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
     if (id === 'cambista') return anda && !this.enCamara && !this.room.zona && this.clear && !this.sala.vecino && !this.sala.cambista && this.team.length > 0;
+    if (id.startsWith('lugar_') || id === 'sombra') return anda && !this.enCamara && !this.room.zona && (id === 'sombra' ? this.enHardcore : !this.enPrimera && this.hayLugar(id.slice(6)));
     return id === 'ganar' ? lucha : id === 'camara' || id.startsWith('ave_') ? anda && !this.enCamara && !!(id === 'camara' ? this.guardiana : this.aveDe(id.slice(4))) && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
   },
   haceTruco(id) {
@@ -41,6 +43,8 @@ export const Trucos = {
     if (id === 'cambista') { const L = this.D.trueques.lista; this.sala.cambista = { id: L[Math.floor(Math.random() * L.length)].id, resto: [] }; const v = this.ponCambistaEn(this.sala, this.room); if (v) this.puntos = this.run.puntos[this.sala.id]; return !!v; }
     if (id === 'camara') { this.run.origen.fin = ''; this.entraCamara(); return true; }
     if (id.startsWith('ave_')) { const o = this.run.aves, k = id.slice(4); o.hechas = o.hechas.filter(q => q !== k); o.perdidas = (o.perdidas ?? []).filter(q => q !== k); o.armonia = false; this.entraAve(k); return true; }
+    if (id.startsWith('lugar_')) { const o = this.run.lugares, k = id.slice(6); for (const q of ['hechos', 'perdidos']) o[q] = o[q].filter(x => x !== k); this.entraLugar(k); return true; }
+    if (id === 'sombra') { this.entraSombra(); return true; }
     this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
   }
 };
@@ -52,5 +56,7 @@ export const ACCIONES = [
   { id: 'mapa', nombre: 'Ver el mapa entero' },
   { id: 'cambista', nombre: 'Traer a quien cambia criaturas' },
   { id: 'camara', nombre: 'Ir a la sala sin nombre' },
-  ...ORDEN.map(id => ({ id: 'ave_' + id, nombre: `Ir a la sala ${'I'.repeat(SALAS[id].cifra)}` }))
+  ...ORDEN.map(id => ({ id: 'ave_' + id, nombre: `Ir a la sala ${'I'.repeat(SALAS[id].cifra)}` })),
+  ...Object.entries(LUGARES).map(([id, l]) => ({ id: 'lugar_' + id, nombre: `Akari: ${l.nombre.toLowerCase()}` })),
+  { id: 'sombra', nombre: 'Hardcore: la sala sin luz' }
 ];

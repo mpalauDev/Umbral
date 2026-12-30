@@ -35,7 +35,7 @@ export const Encuentros = {
   },
 
   // ---------- riesgos: augurio de esta planta y sombras de la partida
-  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) : 0; },
+  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) + this.efectoDuro(clave) + this.efectoFase(clave) : 0; },
   augurio() { return augurioDe(this.D.riesgos, this.run?.augurio); },
   // Tras vencer a un jefe: tres augurios para la planta de abajo, o ninguno
   async eligeAugurio() {
@@ -47,7 +47,7 @@ export const Encuentros = {
   // Apunta un uso del fuego de esta sala; se apaga con el último
   gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
   // Parte de la vida que cura descansar, antes de los riesgos
-  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + this.talento('hoguera') / 100); },
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.don('hoguera_mas')?.valor ?? 0)) / 100); },
   async hoguera(p) {
     const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
@@ -66,7 +66,7 @@ export const Encuentros = {
 
   // ---------- encuentros
   monta_encuentro(s, r) {
-    const R = this.run, K = this.D.encuentros, rn = rng(s.semilla + 3); s.lance = eligeLance(K, rn, R.lances ||= []); R.lances.push(s.lance); const E = K.lista.find(e => e.id === s.lance), p = V(0, 0, 0);
+    const R = this.run, K = this.D.encuentros, rn = rng(s.semilla + 3); s.lance = eligeLance(K, rn, R.lances ||= [], { region: this.region.id, fase: this.fase?.id }); R.lances.push(s.lance); const E = K.lista.find(e => e.id === s.lance), p = V(0, 0, 0);
     if (E.opciones.some(o => o.da?.trueque)) { const W = this.pesosSalvajes(), T = this.team.map(c => this.prog.base(c.id)), L = Object.keys(W).filter(i => !T.includes(this.prog.base(i))); s.trueque = { id: sortea(L.length ? L : Object.keys(W), W, rn), marca: sorteaMarca(this.D.marcas, rn) }; necesita([s.trueque.id]); }
     let f; if (hayFigura(E.figura)) { f = figura(E.figura); r.tick = () => f.tick(this.time); } else { const m = new THREE.Mesh(skinGeo(this.hero, E.figura), this.hero.material.clone()); f = { g: m }; r.tick = () => { const h = this.hero.position; if (r === this.room) m.rotation.y = Math.atan2(h.x, h.z); m.position.y = Math.abs(Math.sin(this.time * 1.7)) * .03; }; }
     if (hayFigura(E.figura)) f.g.rotation.y = Math.PI / 4; r.group.add(f.g); r.colliders.push({ x: 0, z: 0, r: hayFigura(E.figura) ? 1.15 : .5 }); this.luz(r, V(.6, 2, .6), hex(parseInt(E.color.slice(1), 16)).map(v => v * 1.1), 6, 1.1, 3).slow = 1;
