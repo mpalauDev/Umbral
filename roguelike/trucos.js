@@ -3,6 +3,7 @@
 // El motor los lee en criatura.mods como truco.<id>: solo los lleva tu equipo, porque sus criaturas comparten run.mods.
 import { SALAS, ORDEN } from './aves.js';
 import { LUGARES } from './lugares.js';
+import { cuantasShiny } from '../criaturas/trajes.js';
 export const TRUCOS = [
   { id: 'dano', nombre: 'Daño infinito', texto: 'Todo golpe tuyo que acierte derriba' },
   { id: 'inmortal', nombre: 'Inmortal', texto: 'Tu equipo no pierde vida' },
@@ -12,6 +13,8 @@ export const TRUCOS = [
   { id: 'captura', nombre: 'Captura segura', texto: 'Tus bolas no fallan con salvajes' },
   { id: 'shiny', nombre: 'Salvajes shiny', texto: 'Desde la próxima sala, salen shiny todas las que tengan su dibujo' }
 ];
+// Por qué un truco no haría nada con los mods que hay puestos, o vacío si funciona
+export const pegaTruco = id => id === 'shiny' && !cuantasShiny() ? 'Ninguno de tus mods trae dibujos shiny. Añade uno que los traiga desde Mods, en el menú principal' : '';
 // Los que enciende «Modo dios» de una vez
 export const DIOS = ['dano', 'inmortal', 'primero', 'acierto'];
 export const esDios = activos => DIOS.every(id => activos?.[id]);
