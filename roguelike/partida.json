@@ -56,10 +56,20 @@
    "rebaja": 0.4
   },
   "secreta": {
-   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso. alijo: provisiones; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
-   "alijo": {"peso": 5, "bolas": 1, "llaves": 1, "ceniza": 10},
-   "santuario": {"peso": 2},
-   "trato": {"peso": 3, "vida": 0.25}
+   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso y no sale dos veces seguidas lo mismo. enfermera: levanta a una criatura caída con esa parte de la vida, o cura esa parte (cura) si no hay ninguna; cofre: uno de esa clase; objeto: uno de mochila; revivir: el objeto que levanta a una criatura; competitivo: uno de equipar, de esas rarezas, como mucho una vez por partida; alijo: provisiones en el suelo; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
+   "enfermera": {"peso": 3, "id": "enfermera", "vida": 0.5, "cura": 0.25, "dice": {
+    "caida": ["¡Ay, pobre! Ponla aquí, con cuidado.", "Tengo remedio para una. Solo para una, que aquí abajo no hay farmacia."],
+    "heridas": ["Traéis arañazos, pero nadie ha caído. Puedo vendaros ahora, o me guardáis para algo peor."],
+    "sanas": ["¡Qué gusto, todas en pie! Si alguna cae en esta planta, traédmela."],
+    "adios": ["Listo. Y ahora, a beber agua y a no hacer locuras."]
+   }},
+   "cofre": {"peso": 2, "clase": "madera"},
+   "objeto": {"peso": 3},
+   "revivir": {"peso": 2},
+   "competitivo": {"peso": 2, "rarezas": ["raro", "epico", "legendario"]},
+   "alijo": {"peso": 2, "bolas": 1, "llaves": 1, "ceniza": 10},
+   "santuario": {"peso": 1},
+   "trato": {"peso": 1, "vida": 0.25}
   },
   "cofres": {
    "nota": "En las cámaras del tesoro. El primero de cada planta es siempre de madera; los demás se sortean por peso. llaves: las que pide. vida: parte de la vida actual del equipo que te cuesta. Dentro: bolas, ceniza, objeto, y reliquia o mecha si llevan 1. El dorado está siempre en la cámara sellada.",

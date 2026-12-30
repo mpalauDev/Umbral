@@ -123,7 +123,7 @@ export const Mazmorra = {
     this.allies.forEach((a, i) => { if (hostil && !this.clear || Math.hypot(a.pos.x - h.x, a.pos.z - h.z) > 5) { a.pos.copy(h).addScaledVector(RIGHT, i ? 1.1 : -1.1); this.pv.mover(a.pos, .35); } });
     if (nueva && s.tipo !== 'inicio') { this.pasoAPaso(); const cl = s.tipo === 'jefe' && this.lider ? this.T[s.tr].oficio : s.tipo !== 'guarida' && s.trs?.length > 1 ? 'Varios entrenadores' : NOMBRE[s.tipo]; this.ui.room(dark ? `${cl}, a oscuras` : cl, s.tipo === 'jefe' ? this.lider ? this.guardian(s) : this.mundo?.salas?.jefe || this.guardian(s) : s.trs?.length > 1 ? s.trs.map(t => this.T[t].nombre).join(' y ').replace(/ y (?=.* y )/g, ', ') : s.tr ? this.T[s.tr].nombre : this.mundo?.salas?.[s.tipo] || (s.tipo === 'guardian' ? 'No lo despiertes' : s.nombre)); snd('escaleras', { gain: .5 }); this[`monta_${s.tipo}`]?.(s, r); }
     if (nueva && s.voz !== undefined) this.monta_voz(s, r);
-    if (nueva) { this.escucha(r); salaRevelada(this); } if (s.tipo === 'inicio') this.ponGuia(s, r, nueva); if (nueva && s.tipo === 'inicio') this.ponTunel(s, r);
+    if (nueva) { this.escucha(r); salaRevelada(this); } if (s.tipo === 'inicio') this.ponGuia(s, r, nueva); if (nueva && s.tipo === 'inicio') this.ponTunel(s, r); if (!nueva && s.enfermera) this.ponEnfermera(s);
     this.puntos = R.puntos[s.id] || []; if (r.zona) this.entraZona(s, r, nueva); else for (const a of this.allies) a.alza = 0; if (!this.clear && !r.zona) this[`rivales_${s.tipo}`]?.(s, r); this.ponVecino(s, r); this.ponGrieta(s, r); if (nueva) this.llenaVasijas(s, r); if (nueva && s.tipo !== 'inicio') this.suceso('sala', { tipo: s.tipo }); this.ui.hud(); if (hostil && !this.clear && enlace !== null) this.cierraPaso(s, r, enlace, r.zona ? 'Las rejas se cierran' : undefined); if (nueva && s.tipo === 'jefe') this.presentaJefe(s, r);
   },
 
@@ -160,14 +160,6 @@ export const Mazmorra = {
   monta_hoguera(s, r) {
     const p = V(0, 0, 0), b = bonfire(r.group); b.position.copy(p); r.colliders.push({ x: 0, z: 0, r: .9 }); r.torches.push({ p: V(0, .25, 0), s: 2.4 }); this.luz(r, V(0, 1.1, 0), [1.5, .8, .3], 9, 2.2, 2);
     this.run.puntos[s.id] = [{ p, y: 2.1, cerca: 2.1, html: () => `${icon('hoguera', '#ffb35c', 2)}<b>Hoguera</b><span>descansar, entrenar o aprender</span>`, go: () => this.hoguera(p) }];
-  },
-  // Tras un muro hueco: provisiones, un altar o un trato (piso.secreta en partida.json)
-  monta_secreta(s, r) {
-    const K = this.D.piso.secreta, R = this.run, p = this.hero.position.clone(), L = ['alijo', 'santuario', 'trato'], q = sortea(L, Object.fromEntries(L.map(k => [k, K[k].peso])), rng(s.semilla)), doble = this.mecha('oido') >= 4 ? 2 : 1; R.secretos++; this.hecha(s.id); this.fiesta(s, r); snd('cofre'); this.fx.burst(p.clone().setY(1), 60, 'luz', 4, { up: 2 });
-    if (q === 'alijo') { this.daBolas(K.alijo.bolas * doble, p); this.daLlaves(K.alijo.llaves * doble, p); this.gana(K.alijo.ceniza * doble, p); return; }
-    if (doble > 1) this.gana(K.alijo.ceniza, p);
-    if (q === 'santuario') return this.monta_altar(s, r);
-    const v = K.trato.vida; this.ara(s, r, ['#ff4a6a'], () => `${icon('jefe', '#ff5a8a', 2)}<b>Un trato</b><span>una reliquia por el ${Math.round(v * 100)}% de tu vida</span>`, async () => { this.pagaVida(v); await this.wait(.3); await this.relic('Trato hecho'); return true; });
   },
   // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar. Los discos van al final y no se rebajan
   monta_tienda(s, r) {

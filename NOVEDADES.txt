@@ -1,3 +1,10 @@
+UMBRAL · Salas secretas con premio
+
+Las salas secretas ya no parecen vacías. Antes, en la mitad de ellas el premio se te daba solo al entrar y no quedaba nada a la vista. Ahora siempre hay algo dentro: una enfermera que levanta a una criatura caída, un cofre, un objeto de mochila, uno de revivir, uno bueno para equipar (como mucho, uno por partida), provisiones, un altar de mechas o un trato. Nunca sale lo mismo en dos secretas seguidas.
+
+La enfermera ayuda una sola vez. Si nadie ha caído puede curar un poco al equipo, o esperarte en su sala por si luego hace falta.
+
+
 UMBRAL · Lo que dan los entrenadores
 
 Los entrenadores ya no dan reliquias: esas mejoras quedan para los cofres y los jefes. Al vencer a uno eliges una carta entre tres. Una siempre sube de nivel a la criatura que quieras, 1, 2 o 3 niveles. Las otras pueden ser bolas de captura de varias clases, llaves o, muy pocas veces, el plano de la planta, que enseña todas sus salas en el mapa.

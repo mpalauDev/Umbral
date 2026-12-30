@@ -1,4 +1,4 @@
-# Dibuja a los vecinos de las misiones secundarias (roguelike/misiones.json, «gente») y al profesor: entrenadores/sprites/<id>.png y <id>_accion.png.
+# Dibuja a los vecinos de las misiones secundarias (roguelike/misiones.json, «gente») al profesor y a la enfermera: entrenadores/sprites/<id>.png y <id>_accion.png.
 # Uso: python3 herramientas/vecinos.py [carpeta de salida] [id...]    Necesita Pillow y numpy. Cómo pinta, en herramientas/pincel.py.
 # Cada hoja son cuatro fotogramas de 64x64: respirar en la normal, con lo que cuelga moviéndose; en la de acción, dos hablando con la mano y dos de alegría.
 # Cada persona es una función: p, el pincel; e, el fotograma. Mira a la izquierda. «A» es su lado izquierdo en pantalla, donde lleva las cosas; «B», el derecho, con el que saluda.
@@ -248,6 +248,32 @@ def profesor(p, e):  # Quejigo: la boina es la cúpula de una bellota
     p.forma([(9, y - 5), (20, y - 7), (22, y + 5), (11, y + 7.4)], '#b8443c', recta=True, sh=1.8); p.forma([(10.6, y + 5.6), (21.6, y + 3.6), (22, y + 5), (11, y + 7.2)], '#f4e8cc', recta=True, sh=0)
     p.ova(15.2, y - 1, 2.6, 2.8, ORO, sh=1); p.px(15, y - 2, '#7ab84c', 1, 3)
     mano(p, 19, y + 4.6, P)
+
+
+def enfermera(p, e):  # cofia de lino, capa verde, delantal con una hoja y el maletín siempre a punto
+    P, V, LI, PE = CANELA, '#2f8f86', '#f4f0e6', '#3a2a4a'
+    piernas(p, '#e8e4f0', '#5a4668', a=26, b=36.5)
+    p.forma([(38, 33), (45, 37), (48.5 + e.w, 50), (46, 53), (39, 50)], V, sh=2.6)
+    p.dy += e.dy
+    p.forma([(22.5, 40), (39.5, 40), (43, 49), (44, 55.5), (36, 57), (27, 57), (18.6, 55.5), (20, 48)], '#8cc8c0', sh=3)
+    f = p.forma([(24, 41), (36, 41), (38, 49), (38, 55), (23, 55), (23, 49)], LI, sh=1.8)
+    p.raya([(23.6, 53.4), (37.4, 53.4)], V, 1)
+    brazo_b(p, e, '#8cc8c0', P, x=39.6, r=3, puno=LI)
+    torso(p, '#8cc8c0', 9, 8, 8.6, y1=44)
+    p.forma([(24.5, 34), (35.5, 34), (36, 43), (24, 43)], LI, sh=1.4)
+    p.forma([(26.6, 40.6), (27.6, 37), (32.6, 35.6), (31.8, 40), (28.6, 41.4)], '#4aa858', sh=1); p.raya([(27, 41), (31, 37)], '#d8f0b0', .8)
+    p.forma([(20.6, 37), (21.6, 31.6), (28, 30.4), (37, 30.4), (42, 33), (42.4, 37.6), (37, 34.6), (30, 35.4), (25, 34.6)], V, sh=1.8); p.ova(29, 33.4, 1.6, 1.6, ORO, sh=.7)
+    p.forma([(21, 14), (30, 9), (39, 13), (42.6, 21), (42, 29.6), (37, 31), (36, 23), (24, 20)], PE, sh=2.2)
+    cabeza(p, P)
+    p.forma([(19, 23), (18.6, 15), (24, 11), (34, 11), (39.6, 16), (40.4, 27), (37, 24), (35.4, 17.6), (28, 16.6), (22.6, 19)], PE, sh=2); hebras(p, [[(21, 18), (25, 14.4), (30, 13.6)], [(37, 17), (38.6, 22)]], PE, 5)
+    cara(p, e, P, '#2f7a6a', '#2a1c38', pestana=True)
+    p.forma([(18.4, 15.4), (19, 8.6), (25, 4), (34, 4), (40.4, 9), (41.4, 16.6), (34, 12.6), (26, 12.4)], LI, sh=2.6); p.raya([(19, 14.6), (26, 11.8), (34, 12), (41, 15.8)], V, 1.3)
+    p.forma([(40, 13), (45 + e.w, 17), (46.6 + e.w, 25), (42.6, 22)], LI, sh=1.4)
+    y = 47 - e.a  # el maletín
+    brazo(p, (22.6, 36.6), (16.6, 40.6), (14.6, y - 2), '#8cc8c0', P, 3, puno=LI)
+    p.tubo([(11, y + 1, .8), (12, y - 2, .8), (17.4, y - 2, .8), (18.4, y + 1, .8)], '#5a3420', sh=.3)
+    p.forma([(6.6, y + 1), (22.4, y + 1), (23, y + 10.6), (6, y + 10.6)], CUERO, recta=True, sh=2.2); p.raya([(6.4, y + 4), (22.6, y + 4)], '#5a3420', 1)
+    p.ova(14.6, y + 6.6, 2.8, 2.6, LI, sh=.8); p.px(14, y + 5, '#4aa858', 2, 3); p.px(13, y + 6, '#4aa858', 4, 1)
 
 
 def mano(p, x, y, piel, r=2.7):
@@ -846,7 +872,7 @@ def hojas(q):
 
 if __name__ == '__main__':
     fuera = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'entrenadores/sprites'
-    todos = {'profesor': profesor, **{'vecino_' + k: f for k, f in GENTE.items()}}
+    todos = {'profesor': profesor, 'enfermera': enfermera, **{'vecino_' + k: f for k, f in GENTE.items()}}
     L = [(k, f, fuera) for k, f in todos.items() if len(sys.argv) < 3 or k.removeprefix('vecino_') in sys.argv[2:]]
     with Pool() as pool:
         pool.map(hojas, L, 1)
