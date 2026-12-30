@@ -54,7 +54,7 @@ export const Parajes = {
 
   // ---------- las cuevas: el agua decide
   lugar_remolino(s, r) {
-    const P = cuevas(this.run.seed), S = r.S = escena.remolino(r, s, P), h = this.hero.position; let e = nuevoMar(), queja = -9, fin = false; r.e = () => e; r.P = P; r.encuadre = [6.6, 7.6];
+    const P = cuevas(this.run.seed), S = r.S = escena.remolino(r, s, P), h = this.hero.position; let e = nuevoMar(), queja = -9, fin = false; r.e = () => e; r.P = P; r.encuadre = [7.8, 7.6]; r.recto = true; // con el dedo se va derecho a donde se toca, aunque haya agua en medio: es la corriente quien cruza
     this.run.puntos[s.id] = [this.cuerdaLugar(s, S), ...['a', 'b'].map(k => ({ p: S.caracolas[k].p, y: 1.8, cerca: 2, lejos: 0, vale: () => P.caracolas[k] === e.en && !fin, html: () => `${icon('agua', k === 'a' ? '#ff8a6a' : '#ffd84a', 2)}<b>Caracola ${k === 'a' ? 'coral' : 'dorada'}</b><span>dar la vuelta a sus corrientes</span>`, go: () => { e = giraCaracola(P, e); S.caracolas[k].t = 1; snd('potenciar', { gain: .5, rate: .7 }); snd('sacudida', { gain: .3 }); this.gfx.shake = .1; this.fx.ring(S.caracolas[k].p, 3, 'agua', .8); } }))];
     const lleva = async ({ k, a }) => {
       this.mode = 'trans'; this.heroSpd = 0; this.dash = null; this.destino = this.ptr = null; const o = h.clone(), m = deUV(...isla(a)), giro = this.hero.rotation.y; snd('fallo', { rate: .6, gain: .6 }); this.fx.burst(o.clone().setY(.3), 18, 'agua', 2.4, { up: 1.2 }); let n = 0;
@@ -63,9 +63,9 @@ export const Parajes = {
       fin = true; snd('huida', { rate: .5 }); this.diceHeroe('¡Esto tira hacia abajo!', 1.4); await this.tween(1.3, t => { const w = t * t * 14, l = 1.1 * (1 - t); h.set(m.x + Math.cos(w) * l, -1.6 * t * t, m.z + Math.sin(w) * l); this.hero.rotation.y = -w; if (Math.random() < .7) this.fx.p(m.x + Math.cos(-w) * 1.2, .2, m.z + Math.sin(-w) * 1.2, { vy: 1.4, l: .5, s: 4, s2: 1, ramp: 'agua', g: -3 }); }); await this.pasaA('origen_remolino_1', deUV(-3.2, -1.2), [.3, .8, 1.2]);
     };
     r.tick = dt => {
-      S.tick(dt, this.time, e); if (fin || this.mode !== 'explore' || this.heroSpd < .2) return; const [cu, cv] = isla(e.en), [u, v] = aUV(h), du = u - cu, dv = v - cv, alto = Math.abs(dv) > Math.abs(du), d = alto ? dv : du, borde = escena.ROCA - .5; if (Math.abs(d) < borde || Math.abs(alto ? du : dv) > .62) return;
+      S.tick(dt, this.time, e); if (this.destino?.p && lejos(this.destino.p, h) < .3) this.destino = null; if (fin || this.mode !== 'explore' || this.heroSpd < .2) return; const [cu, cv] = isla(e.en), [u, v] = aUV(h), du = u - cu, dv = v - cv, alto = Math.abs(dv) > Math.abs(du), d = alto ? dv : du, borde = escena.ROCA - .5; if (Math.abs(d) < borde || Math.abs(alto ? du : dv) > escena.ROCA - .2) return;
       const f = V(Math.sin(this.hero.rotation.y), 0, Math.cos(this.hero.rotation.y)), hacia = f.dot(alto ? BACK : RIGHT) * Math.sign(d); if (hacia < .6) return; const va = q => { const [x, y] = isla(q); return alto ? x === cu && Math.sign(y - cv) === Math.sign(d) : y === cv && Math.sign(x - cu) === Math.sign(d); }, sale = salidas(P, e).find(q => va(q.a)); if (sale) return lleva(sale);
-      if (P.corrientes.some(q => { const [de, a] = sentido(q, e); return a === e.en && va(de); }) && this.time - queja > 2.5) { queja = this.time; snd('ui_error', { gain: .3 }); this.diceHeroe('La corriente viene en contra', 1.6); this.fx.burst(h.clone().setY(.3), 10, 'agua', 1.6, { up: 1 }); }
+      if (P.corrientes.some(q => { const [de, a] = sentido(q, e); return a === e.en && va(de); }) && this.time - queja > 2.5) { queja = this.time; this.destino = null; snd('ui_error', { gain: .3 }); this.diceHeroe('La corriente viene en contra', 1.6); this.fx.burst(h.clone().setY(.3), 10, 'agua', 1.6, { up: 1 }); }
     };
   },
 
