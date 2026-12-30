@@ -81,9 +81,11 @@ export function montaZona(room, s, { R, over }) {
   Q.enFloja = (x, z) => { const [i, j] = T.loseta(x, z); return Q.flojas.find(f => f.i === i && f.j === j) ?? null; };
   // Para andar, el borde es solo el de fuera; los fosos los mira pisa(). firme: el de verdad, con sus fosos
   const firme = room.suelo; room.suelo = room.fuera;
+  // Unas rocas o unas zarzas no se saltan: cierran el paso hasta que se quitan
+  Q.cerrado = (i, j) => Q.estorbos.some(q => q.on && q.i === i && q.j === j);
   // Altura de lo que hay para pisar en un punto: suelo, plataforma, losa o, si nada, agua. null si es un foso; 99 si no se puede entrar
   Q.pisa = (x, z, nada) => {
-    const [i, j] = T.loseta(x, z), t = T.t(i, j); if (AGUA.includes(t)) return nada ? T.n(i, j) * PISO + HONDO + .12 : 99; if (Q.enPlat(x, z, 1.16)) return 0; if (t === '%') return Q.flojas.some(f => f.i === i && f.j === j && !f.fuera) ? 0 : null; if (VACIO.includes(t)) return null; return T.alto(x, z) + (Q.tapa(i, j) ? 1.2 : 0);
+    const [i, j] = T.loseta(x, z), t = T.t(i, j); if (Q.cerrado(i, j)) return 99; if (AGUA.includes(t)) return nada ? T.n(i, j) * PISO + HONDO + .12 : 99; if (Q.enPlat(x, z, 1.16)) return 0; if (t === '%') return Q.flojas.some(f => f.i === i && f.j === j && !f.fuera) ? 0 : null; if (VACIO.includes(t)) return null; return T.alto(x, z) + (Q.tapa(i, j) ? 1.2 : 0);
   };
   const raso = (x, z) => { const [i, j] = T.loseta(x, z), t = T.t(i, j); return T.suelo(i, j) && !T.n(i, j) && !MACIZO.includes(t) && !'/HT'.includes(t) && !Q.tapa(i, j); };
   room.free = (x, z, m = .5) => raso(x, z) && firme(x, z) < -m - .2 && !room.colliders.some(q => Math.hypot(q.x - x, q.z - z) < q.r + m);
