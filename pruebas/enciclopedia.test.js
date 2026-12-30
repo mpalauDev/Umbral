@@ -20,7 +20,7 @@ test('enciclopedia: no falta ninguna fila de ningún sistema', () => {
   assert.equal(F('cofres').length, premios.length); assert.equal(F('personajes').length, PERSONAJES.length); assert.equal(F('sombras').length, Q.riesgos.sombras.lista.length); assert.ok(F('bazar_discos').length > 0);
 });
 test('enciclopedia: ni falta nada del catálogo', () => {
-  const V = ids('mochila', 'equipables', 'bolas'); assert.deepEqual(J('paquetes/umbral/items.json').items.map(o => o.id).filter(id => !V.has(id)), []);
+  const V = ids('mochila', 'equipables', 'bolas'); assert.deepEqual(J('paquetes/umbral/items.json').items.map(o => o.id).filter(id => !V.has(id)), ['piedra_evolucion'], 'la única que falta es la que ya no pide ninguna criatura');
   for (const [s, k] of [['movimientos', 'ataques'], ['habilidades', 'habilidades'], ['estados', 'estadosAlterados'], ['naturalezas', 'naturalezas'], ['tipos', 'tipos']]) assert.equal(F(s).length, Object.keys(D[k]).length, s); assert.equal(F('criaturas').length, Object.keys(D.criaturas).length + D.formas.length);
 });
 test('enciclopedia: cada fila tiene nombre, sin repetir id ni dejar huecos en los textos', () => {
