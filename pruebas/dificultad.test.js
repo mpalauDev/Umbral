@@ -14,6 +14,11 @@ const cerca = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} y no ${b}`);
 test('rivales: la vida y el ataque suben en cada planta, y los riesgos van aparte', () => {
   const K = { crece: { vida: .3, ataque: .15 } }; cerca(durezaEn(K, 'vida', 0), 1); cerca(durezaEn(K, 'vida', 8), 3.4); cerca(durezaEn(K, 'ataque', 8), 2.2); cerca(durezaEn(K, 'vida', 1, 50), 1.95); cerca(durezaEn({}, 'vida', 5), 1); cerca(durezaEn(undefined, 'ataque', 5, 10), 1.1);
 });
+test('rivales: la primera planta es más suave, salvo su líder, y con casi todos los talentos se crecen', () => {
+  const K = { crece: { vida: .5, ataque: .2 }, primera: { vida: .8, ataque: .9 }, veterania: { desde: .5, vida: 100, ataque: 60 } }; cerca(durezaEn(K, 'vida', 0), .8); cerca(durezaEn(K, 'vida', 0, 0, 0, true), 1); cerca(durezaEn(K, 'vida', 1), 1.5);
+  cerca(durezaEn(K, 'vida', 1, 0, .5), 1.5); cerca(durezaEn(K, 'vida', 1, 0, .75), 2.25); cerca(durezaEn(K, 'ataque', 0, 0, 1, true), 1.6); cerca(durezaEn(K, 'vida', 1, 50, 1), 3, 'con sombras cuenta lo mayor'); cerca(durezaEn(K, 'vida', 1, 150, 1), 3.75);
+  assert.ok(Number.isFinite(durezaEn({ veterania: { desde: 1, vida: 100 } }, 'vida', 1, 0, 1)));
+});
 test('rivales: el juego base lleva su propia crecida, y un mod la suya o la normal', () => {
   const G = p.juego.rival_growth; assert.deepEqual(D.partidaDemo.enemigos.crece, { vida: G.life, ataque: G.attack }); assert.deepEqual(D.partidaDemo.enemigos.entrenador, normal.entrenador);
   const mod = (creatures, game) => ({ id: 'x', nombre: 'x', version: '1', fuente: 'x', errores: [], avisos: [], manifest: {}, sprites: {}, iconos: {}, dibujos: {}, url: r => r, json: { ...(creatures ? { creatures: { creatures } } : {}), ...(game ? { game } : {}) } }), crece = m => { const r = aplicaMods(p, [m], { ...ajustes, progreso }); assert.deepEqual(r.mods[0].errores, []); return montar(r.p).partidaDemo.enemigos.crece; }, todas = p.tablas.creatures.map(c => ({ id: c.id, name: 'Otra' }));

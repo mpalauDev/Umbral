@@ -329,11 +329,11 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     return [...evs.filter(Boolean), ...finRonda(A, B, campo)];
   }
   const { intencion, decidir } = crearIA(D, { basico, PP, legales, mult, tipoDe, dano, estados }, rnd);
-  // Porcentaje exacto que enseña cada bola: { potencia, segura }. Con la vida entera es 0: basta con haberle quitado algo de vida.
+  // Porcentaje exacto que enseña cada bola: { potencia, segura }. Se puede desde el primer turno: con la vida entera es la de base de su especie.
   // Las criaturas de entrenador y el jefe nunca se capturan, ni quien ya ha caído. Una bola segura no falla con nadie a quien se pueda capturar.
   function probCaptura(c, campo, bola) {
     const K = D.captura;
-    if (c.jefe || c.entrenador || c.vida >= c.vidaMax || c.vida <= 0) return 0;
+    if (c.jefe || c.entrenador || c.vida <= 0) return 0;
     const q = capturaDe(D.criaturas[c.id], K);
     // c.facil: puntos de más que da el jugador (punteria() en roguelike/farol.js); no hace capturable a quien no lo es
     const mas = c.facil || 0;

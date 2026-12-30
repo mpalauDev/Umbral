@@ -33,5 +33,5 @@ export function falta(pide, t) {
 }
 // Una salida de una opción con azar, según su peso
 export function sale(azar, rnd) { let r = rnd() * azar.reduce((s, a) => s + a.peso, 0); for (const a of azar) if ((r -= a.peso) < 0) return a; return azar[azar.length - 1]; }
-// Uno que no haya salido aún en la partida; si ya han salido todos, cualquiera
-export const eligeLance = (K, rnd, vistos = []) => { const L = K.lista.filter(e => !vistos.includes(e.id)), Q = L.length ? L : K.lista; return Q[Math.floor(rnd() * Q.length)].id; };
+// Uno que no haya salido aún en la partida; si ya han salido todos, cualquiera. Los que llevan «region» o «fase» solo salen allí y a esa hora, y en su región salen la mitad de las veces
+export const eligeLance = (K, rnd, vistos = [], { region, fase } = {}) => { const V = K.lista.filter(e => (!e.region || e.region === region) && (!e.fase || [].concat(e.fase).includes(fase))), L = V.filter(e => !vistos.includes(e.id)), suyos = L.filter(e => e.region), Q = suyos.length && suyos.length < L.length && rnd() < .5 ? suyos : L.length ? L : V; return Q[Math.floor(rnd() * Q.length)].id; };

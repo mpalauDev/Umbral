@@ -1,5 +1,6 @@
 // Lo que da vida a cada partida fuera del combate: encuentros, criaturas marcadas, lazos, hoguera, augurios, sombras e historia de cada mundo.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas, sin gráficos, están en lances.js; los datos, en los .json de esta carpeta.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { icon } from '../interfaz/icons.js';
 import { RIGHT, BACK } from '../render/gfx.js';
@@ -35,7 +36,7 @@ export const Encuentros = {
   },
 
   // ---------- riesgos: augurio de esta planta y sombras de la partida
-  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) : 0; },
+  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) + this.efectoDuro(clave) + this.efectoFase(clave) : 0; },
   augurio() { return augurioDe(this.D.riesgos, this.run?.augurio); },
   // Tras vencer a un jefe: tres augurios para la planta de abajo, o ninguno
   async eligeAugurio() {
@@ -47,7 +48,7 @@ export const Encuentros = {
   // Apunta un uso del fuego de esta sala; se apaga con el último
   gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
   // Parte de la vida que cura descansar, antes de los riesgos
-  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + this.talento('hoguera') / 100); },
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.don('hoguera_mas')?.valor ?? 0)) / 100); },
   async hoguera(p) {
     const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
@@ -66,7 +67,7 @@ export const Encuentros = {
 
   // ---------- encuentros
   monta_encuentro(s, r) {
-    const R = this.run, K = this.D.encuentros, rn = rng(s.semilla + 3); s.lance = eligeLance(K, rn, R.lances ||= []); R.lances.push(s.lance); const E = K.lista.find(e => e.id === s.lance), p = V(0, 0, 0);
+    const R = this.run, K = this.D.encuentros, rn = rng(s.semilla + 3); s.lance = eligeLance(K, rn, R.lances ||= [], { region: this.region.id, fase: this.fase?.id }); R.lances.push(s.lance); const E = K.lista.find(e => e.id === s.lance), p = V(0, 0, 0);
     if (E.opciones.some(o => o.da?.trueque)) { const W = this.pesosSalvajes(), T = this.team.map(c => this.prog.base(c.id)), L = Object.keys(W).filter(i => !T.includes(this.prog.base(i))); s.trueque = { id: sortea(L.length ? L : Object.keys(W), W, rn), marca: sorteaMarca(this.D.marcas, rn) }; necesita([s.trueque.id]); }
     let f; if (hayFigura(E.figura)) { f = figura(E.figura); r.tick = () => f.tick(this.time); } else { const m = new THREE.Mesh(skinGeo(this.hero, E.figura), this.hero.material.clone()); f = { g: m }; r.tick = () => { const h = this.hero.position; if (r === this.room) m.rotation.y = Math.atan2(h.x, h.z); m.position.y = Math.abs(Math.sin(this.time * 1.7)) * .03; }; }
     if (hayFigura(E.figura)) f.g.rotation.y = Math.PI / 4; r.group.add(f.g); r.colliders.push({ x: 0, z: 0, r: hayFigura(E.figura) ? 1.15 : .5 }); this.luz(r, V(.6, 2, .6), hex(parseInt(E.color.slice(1), 16)).map(v => v * 1.1), 6, 1.1, 3).slow = 1;
@@ -79,13 +80,13 @@ export const Encuentros = {
     const nombre = s.trueque && this.D.criaturas[s.trueque.id].nombre, txt = t => t.replace('{trueque}', nombre || 'la suya'); let hecho = false;
     for (;;) {
       const O = E.opciones.map(o => ({ ...o, texto: txt(o.texto), dice: txt(o.dice), falta: falta(o.pide, this.bolsillo()) || (o.da?.despide && !this.prescindibles().length ? 'No puedes dejar a nadie' : '') })), i = await this.ui.trato(E, O, hecho ? 'Marcharse' : E.sale || 'Seguir tu camino', s.trueque); if (!(i >= 0)) return hecho;
-      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : this.team); if (!c) continue; }
+      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : o.da?.curaElegida || o.da?.danoElegida || o.da?.trueque ? this.team.filter(q => q.vida > 0) : this.team); if (!c) continue; }
       this.paga(o.pide); hecho = true; if (o.azar) { const q = sale(o.azar, this.rnd); await this.ui.modal(`<h2>${E.nombre}</h2><p class="lan">${q.dice}</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); await this.recibe(q.da, c, E.nombre, s); } else await this.recibe(o.da, c, E.nombre, s);
       this.ui.hud(); if (!o.repite) return true; await this.wait(.35);
     }
   },
   // Con dos jugadores nadie puede quedarse sin criaturas
-  prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1); },
+  prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1 && this.team.some(q => q !== c && q.vida > 0)); }, // y tiene que quedar alguna en pie
   paga(p) {
     if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; this.pagaBolas(p.bolas || 0);
     for (let i = 0; i < (p.mecha || 0); i++) { const L = Object.keys(R.pod), id = L[Math.floor(this.rnd() * L.length)]; if (!--R.pod[id]) delete R.pod[id]; } if (p.mecha) { for (const c of this.team) this.setLevel(c, c.nivel); this.luzFarol(); } this.ui.hud();
@@ -96,7 +97,7 @@ export const Encuentros = {
     if (da.dano) { this.pagaVida(da.dano); await this.wait(.35); } if (da.danoElegida) { c.vida = Math.max(1, Math.round(c.vida * (1 - da.danoElegida))); if (a) this.ui.dmg(a.top, '−', '#ff8a7a'); } if (da.curaElegida) c.vida = c.vidaMax; if (da.cura) this.cura(da.cura);
     if (da.marca) { this.marca(c, sorteaMarca(this.D.marcas, this.rnd, c.marca)); const m = this.marcaDe(c.marca); brilla(m.rampa); snd('potenciar'); await this.ui.marcada(c, m); }
     if (da.despide) { brilla('fantasma'); snd('debilitado'); this.suelta(c); this.team = this.team.filter(q => q !== c); this.ordena(); this.followers(); this.ui.hud(); await this.wait(.6); }
-    if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; this.suelta(c); this.team[i] = n; const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
+    if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; n.vida = Math.max(1, Math.round(c.vida / c.vidaMax * n.vidaMax)); this.suelta(c); this.team[i] = n; /* llega igual de cansada: cambiar no cura */ const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
     if (da.nivel) { await this.creceCon({ nivel: da.nivel }, c); this.mode = 'choice'; }
     if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.bolas) this.daBolas(da.bolas, p); if (da.objeto) this.item('tesoro', p);
     if (da.mapa) { this.revelaPlanta(false); snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
@@ -105,12 +106,12 @@ export const Encuentros = {
   },
   // Todas las salas de la planta pasan a verse en el mapa. secretas: también las que están tras un muro hueco
   revelaPlanta(secretas = true) { const R = this.run, m = R.mapa; R.vista = R.planta; m.conocidas = [...new Set([...m.conocidas, ...m.piso.salas.filter(q => (secretas || q.tipo !== 'secreta') && !m.visitadas.includes(q.id)).map(q => q.id)])]; },
-  marca(c, id) { const k = c.vida / c.vidaMax; c.marca = id; this.setLevel(c, c.nivel); c.vida = Math.max(1, Math.round(k * c.vidaMax)); },
+  marca(c, id) { const k = c.vida / c.vidaMax; c.marca = id; this.setLevel(c, c.nivel); c.vida = k > 0 ? Math.max(1, Math.round(k * c.vidaMax)) : 0; },
   // Tras cada combate ganado, los huevos están un poco más cerca de abrirse
   async huevos() {
     const R = this.run; for (const h of [...R.huevos || []]) if (--h.faltan <= 0) {
       R.huevos.splice(R.huevos.indexOf(h), 1); const W = this.pesosSalvajes(), T = this.team.map(c => this.prog.base(c.id)), L = Object.keys(W).filter(i => !T.includes(this.prog.base(i))), id = sortea(L.length ? L : Object.keys(W), W, this.rnd); await necesita([id]); snd('reliquia');
-      const c = this.mk(id, Math.max(1, Math.round(this.team.reduce((s, q) => s + q.nivel, 0) / this.team.length)), { marca: h.marca, naturaleza: this.prog.naturalezaSalvaje(id, this.rnd) }); await this.ui.modal(`<h2>El huevo se abre</h2><div class="nace">${this.ui.dibujo(id)}</div><p>Es ${c.nombre}, y te mira como si llevaras toda la vida juntos.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); if (R.dos) c.j = await this.ui.quien(c); await this.join(c);
+      const c = this.mk(id, Math.max(1, Math.round(this.team.reduce((s, q) => s + q.nivel, 0) / this.team.length)), { marca: h.marca, naturaleza: this.prog.naturalezaSalvaje(id, this.rnd) }); this.sorteaShiny([c]); await necesita([traje(c)]); if (traje(c) !== id) this.prog.abreShiny(id); await this.ui.modal(`<h2>El huevo se abre</h2><div class="nace">${this.ui.dibujo(traje(c))}</div><p>Es ${c.nombre}${traje(c) === id ? '' : ', ¡y es shiny!'}, y te mira como si llevaras toda la vida juntos.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); if (R.dos) c.j = await this.ui.quien(c); await this.join(c);
     } this.ui.hud();
   },
 

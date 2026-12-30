@@ -4,10 +4,11 @@ import { nombra } from './nombres.js';
 import { TC } from '../interfaz/icons.js';
 import { necesita, AURA } from '../criaturas/actor.js';
 import { snd } from '../audio/audio.js';
+import { traje, vestida } from '../criaturas/trajes.js';
 
 export const Crecer = {
   // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
-  mio(id, nivel, ex = {}) { const P = this.prog, L = P.dones(id), c = this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(0, L), ...P.genes(id), ataques: P.deSerie(id, nivel), ...ex }); if (L) c.linaje = L; return c; },
+  mio(id, nivel, ex = {}) { const P = this.prog, L = P.dones(id), c = this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(0, L), ...P.genes(id), ataques: P.deSerie(id, nivel), ...ex }), v = ex.variante ?? P.traje(id); if (L) c.linaje = L; if (v) c.variante = v; return c; },
   // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre, mechas, talentos permanentes y dones de su linaje (L)
   crecida(rep = 0, L = null) { const B = this.run.bonus; return { multVida: (1 + rep + (B?.salud || 0)) * (1 + (this.talento('vida') + (L?.vida || 0)) / 100), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + (this.mecha('ataque') + this.talento('ataque') + (L?.ataque || 0)) / 100) }; },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida
@@ -26,16 +27,16 @@ export const Crecer = {
   ensena(c, L, cola, nuevos = []) { const S = this.prog.serie(c.id); for (const a of L) if (!c.ataques.includes(a)) { const max = this.prog.K.partida.ataquesMax, q = S.includes(a) && c.ataques.length - 1 >= max && c.ataques.find(o => o !== this.D.basico && !S.includes(o)); if (q) { this.olvida(c, q, a); nuevos.push(a); } else if (c.ataques.length - 1 < this.prog.K.partida.ataquesMax) { c.ataques.push(a); nuevos.push(a); } else cola.push([c, a]); } },
   // Deja uno por otro. El que deja no se pierde: se puede volver a poner desde el Equipo
   olvida(c, viejo, a) { this.prog.apunta(c, a); if (!this.prog.cambiaAtaque(c, a, viejo)) c.ataques[c.ataques.indexOf(viejo)] = a; },
-  // Cambios desde la pantalla de Equipo, fuera del combate. que: 'ataque' (v: el que entra, quita: el que sale), 'naturaleza' o 'habilidad'
+  // Cambios desde la pantalla de Equipo, fuera del combate. que: 'ataque' (v: el que entra, quita: el que sale), 'naturaleza', 'habilidad' o 'traje' ('shiny' o 'normal')
   ajustaCriatura(c, que, v, quita = null) {
     if (this.battle || !c) return false; const P = this.prog;
-    if (que === 'ataque') { if (!P.cambiaAtaque(c, v, quita)) return false; } else if (que === 'naturaleza') { if (!this.natuDe(c).includes(v)) return false; c.naturaleza = v; this.setLevel(c, c.nivel); } else if (que === 'habilidad') { if (!P.habDe(c).includes(v)) return false; c.habilidad = v; this.setLevel(c, c.nivel); } else return false;
+    if (que === 'ataque') { if (!P.cambiaAtaque(c, v, quita)) return false; } else if (que === 'naturaleza') { if (!this.natuDe(c).includes(v)) return false; c.naturaleza = v; this.setLevel(c, c.nivel); } else if (que === 'habilidad') { if (!P.habDe(c).includes(v)) return false; c.habilidad = v; this.setLevel(c, c.nivel); } else if (que === 'traje') { if (!this.viste(c, v)) return false; this.followers(); } else return false;
     this.ui.hud(); return true;
   },
   natuDe(c) { return this.prog.natDe(c, this.run.nat?.[this.prog.base(c.id)]); },
   async preguntaYEvoluciona(cola, equipo) {
     for (const [c, a] of cola) { const v = +await this.ui.aprende(c, a); if (v > 0) this.olvida(c, c.ataques[v], a); }
-    for (const c of equipo) { const n = c.nivel + (c.linaje?.precoz || 0), e = this.prog.evoluciona(c.id, n, null, c); if (!e) continue; const L = this.prog.ramas(c.id, n); await necesita(L); await this.evoluciona(c, L.length > 1 && L.includes(e) ? await this.ui.rama(c, L) : e); }
+    for (const c of equipo) { const n = c.nivel + (c.linaje?.precoz || 0), e = this.prog.evoluciona(c.id, n, null, c); if (!e) continue; const L = this.prog.ramas(c.id, n); await necesita(L.map(i => vestida(i, c.variante))); await this.evoluciona(c, L.length > 1 && L.includes(e) ? await this.ui.rama(c, L) : e); }
   },
   // Objetos que suben de nivel o hacen evolucionar
   async creceCon(o, c) {
@@ -63,14 +64,14 @@ export const Crecer = {
   // Apunta una forma como conseguida: sale en el Umbrario y abre lo que trae. Dice si es la primera vez
   alcanza(id) { if (this.meta.seen.includes(id)) return false; this.meta.seen.push(id); return true; },
   async evoluciona(c, e) {
-    await necesita([e]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
+    await necesita([vestida(e, c.variante)]); const antes = c.nombre, i = this.team.indexOf(c), a = this.allies[i], t = this.D.criaturas[e].tipos[0]; snd('potenciar');
     if (a && !a.off) await this.tween(1.1, k => { a.flash = Math.max(a.flash, .35 + .65 * Math.abs(Math.sin(k * k * 22))); a.y = k * .5; a.sy = 1 + Math.sin(k * 40) * .06 * k; const p = a.pos, g = k * 16; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.5 * (1 - k) + .3; this.fx.p(p.x + Math.cos(q) * r, .1 + k * 1.8, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: t }); } });
     const N = this.prog.estrena(c.id, e, c.nivel, c.habilidad), L = this.D.criaturas[e].habilidades; if (L.length && !L.includes(c.habilidad) && this.D.criaturas[c.id].habilidades.includes(c.habilidad)) c.habilidad = L[0]; // su habilidad de serie pasa a ser la de la forma nueva
     if (N.habilidad) c.habilidad = N.habilidad; // y lo que hayas comprado de esa forma
     const de = c.id; c.id = e; const estrena = this.alcanza(e); // alcanzarla una vez la desbloquea para siempre
     this.suceso('evoluciona'); if (!this.D.criaturas[e].evoluciones.length) this.cuentaLinaje(c, 'evolucion'); this.setLevel(c, c.nivel); this.save();
     const cola = []; this.ensena(c, [...this.prog.porMetodo(c, 'evolution'), ...this.prog.alEvolucionar(de, e, c.nivel), ...N.ataques], cola);
-    this.followers(); const b = this.allies[i]; if (b && b.id === e) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
+    this.followers(); const b = this.allies[i]; if (b && b.id === traje(c)) { b.flash = 1; b.squash(.6, 1.6); this.gfx.flash = .35; this.gfx.flashC = AURA[e] || [1, .95, .8]; this.gfx.shock = { t: 0, p: b.mid, a: 7 }; this.gfx.shake = .2; this.fx.burst(b.mid, 70, t, 5, { up: 2, l: 1 }); this.fx.star(b.mid, 2.6, t, .4); this.fx.ring(b.pos, 3, t, .6); }
     snd('victoria', { gain: .5 }); this.ui.hud(); this.ui.banner(this.D.criaturas[e].nombre, `${antes} evoluciona en`, t, true, estrena ? '¡Evolución desbloqueada en el Umbrario!' : ''); await this.wait(1.9); for (const [q, a] of cola) { const v = +await this.ui.aprende(q, a); if (v > 0) this.olvida(q, q.ataques[v], a); }
   },
   // Fin de la partida: lo ganado por cada especie. Aquí se desbloquean las naturalezas de lo capturado que aún no tuvieras

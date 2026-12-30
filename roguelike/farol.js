@@ -12,7 +12,7 @@ import { snd } from '../audio/audio.js';
 export const BARRERA = {
   rocas: { nombre: 'Paso con rocas', icono: 'piedra', abre: 'rómpelo a golpes', falta: 'te falta una habilidad', no: 'Aún no sabes romper rocas', hecho: 'Atajo abierto' },
   reja: { nombre: 'Atajo cerrado', icono: 'cerradura', abre: 'rómpelo a golpes', falta: 'se abre desde el otro lado', no: 'Se abre desde el otro lado', hecho: 'Atajo abierto' },
-  zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas', falta: 'necesitas fuego que las queme', no: 'Aún no sabes quemar zarzas', hecho: 'Atajo abierto' },
+  zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas', falta: 'necesitas una criatura de tipo fuego', no: 'Solo las quema una criatura de tipo fuego', hecho: 'Atajo abierto' },
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
 };
@@ -26,7 +26,7 @@ export const Farol = {
   luzFarol() { const K = this.D.poderes, P = this.run ? prendidas(K, this.run.pod) : [], u = K.lista.find(m => m.id === this.run?.ultima)?.llama, l = P.includes(u) ? u : P[0]; this.lamp.c = (l ? K.llamas[l].luz : skinOf(this.run ? (this.run.skin || this.meta.skinAnterior || 'farolera') : this.meta.skin).luz).slice(); },
   // Elegir una mecha. Barajar cuesta ceniza, cada vez más. Devuelve si se ha llevado alguna
   async eligeMecha(titulo = 'Elige una mecha') {
-    const R = this.run, K = this.D.poderes, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
+    const R = this.run, T = this.D.poderes, K = this.enHardcore ? { ...T, lista: T.lista.filter(m => m.efecto !== 'rescate') } : T, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
     if (!L.length) { this.gana(25, this.hero.position); this.ui.float(this.hero.position.clone().setY(2.4), 'No te caben más mechas', '#ffe08a'); return false; }
     snd('reliquia', { gain: .5 }); let id; for (;;) {
       const P = prendidas(K, R.pod), F = L.map(m => { const t = { ...R.pod, [m.id]: (R.pod[m.id] || 0) + 1 }, a = nivelReal(K, R.pod, m), d = nivelReal(K, t, m); return { ...m, tengo: R.pod[m.id] || 0, max: K.max, antes: a ? textoDe(m, a) : '', dice: textoDe(m, d), F: K.llamas[m.llama], prende: !P.includes(m.llama) && prendidas(K, t).includes(m.llama) }; });
@@ -38,7 +38,7 @@ export const Farol = {
   },
 
   // ---------- llaves y ceniza
-  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0) + (this.don('ceniza_palacio')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
   daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
 
   // ---------- bolas de captura. Las reglas, en bolas.js; cuáles hay, en items.json del catálogo
@@ -47,10 +47,10 @@ export const Farol = {
   // Las que te quedan, de peor a mejor
   get misBolas() { return quedan(this.D.bolas, this.run.bolas); },
   // Lo que ayudan a capturar las mejoras. Una mejora nueva de entrenador se suma aquí. salida: bolas de más al empezar; puntos: los que se suman al porcentaje
-  punteria() { return { salida: this.talento('bolas_salida'), puntos: this.mecha('captura') + this.entrena('captura') }; },
+  punteria() { return { salida: this.talento('bolas_salida'), puntos: this.mecha('captura') + this.entrena('captura') + (this.don('captura')?.valor ?? 0) }; },
   ponBola(id, n = 1) { const T = this.run.bolas; T[id] = (T[id] || 0) + n; this.ui.hud(); },
   // Encuentras n bolas: cada una se sortea según la planta
-  daBolas(n, p) { if (!n) return; const T = {}; for (let i = 0; i < n; i++) { const id = sorteaBola(this.D.bolas, 'hallazgo', this.run.planta, this.rnd); if (id) T[id] = (T[id] || 0) + 1; } for (const [id, k] of Object.entries(T)) { this.ponBola(id, k); if (p) this.ui.float(p.clone().setY(2.2), `${this.ui.dibBola(id, 1.5)} +${k} ${this.bola(id).nombre}`, '#8af0dc'); } return T; },
+  daBolas(n, p) { if (!n) return; const T = {}; for (let i = 0; i < n; i++) { const id = sorteaBola(this.D.bolas, 'hallazgo', this.puesto, this.rnd); if (id) T[id] = (T[id] || 0) + 1; } for (const [id, k] of Object.entries(T)) { this.ponBola(id, k); if (p) this.ui.float(p.clone().setY(2.2), `${this.ui.dibBola(id, 1.5)} +${k} ${this.bola(id).nombre}`, '#8af0dc'); } return T; },
   gastaBola(id) { const T = this.run.bolas; if (!(T[id] > 0)) return false; if (!--T[id]) delete T[id]; this.ui.hud(); return true; },
   // Paga n bolas con las peores que lleves
   pagaBolas(n) { for (let i = 0; i < n; i++) { const b = this.misBolas[0]; if (b) this.gastaBola(b.id); } },
@@ -60,12 +60,17 @@ export const Farol = {
   pagaVida(k) { for (const [i, c] of this.team.entries()) { if (c.vida <= 0) continue; const v = c.vida; c.vida = Math.max(1, Math.round(v * (1 - k))); if (this.allies[i] && v > c.vida) { this.ui.dmg(this.allies[i].top, v - c.vida, '#ff8a7a'); this.allies[i].flash = 1; } } snd('golpe'); this.gfx.shake = .15; this.ui.hud(); },
 
   // ---------- barreras de los atajos
+  // Las zarzas solo las quema una criatura de tipo fuego de tu equipo, esté como esté: aquí, la primera que haya
+  get quienQuema() { return this.team.find(c => c.tipos.includes('fuego')); },
   // { ok, gasta }: si la puedes abrir ahora y qué te cuesta ('' si nada)
   puedeAbrir(tipo) {
-    const p = this.mecha('paso'), R = this.run, K = this.D.piso.atajos; if (tipo === 'rocas' || tipo === 'reja') return { ok: !!this.don('rompe_rocas') || p >= 2, gasta: '' }; if (tipo === 'zarzas') return { ok: !!this.don('quema_zarzas') || p >= 1, gasta: '' };
+    if (tipo === 'zarzas') return { ok: !!this.quienQuema, gasta: '' };
+    const p = this.mecha('paso'), R = this.run, K = this.D.piso.atajos; if (tipo === 'rocas' || tipo === 'reja') return { ok: !!this.don('rompe_rocas') || p >= (tipo === 'rocas' ? 1 : 2), gasta: '' };
     if (tipo === 'sello') return this.don('abre_sellos') || p >= 3 ? { ok: true, gasta: '' } : { ok: this.cuantasBolas >= K.sello, gasta: 'bola' }; return p >= 4 || this.ganzua() ? { ok: true, gasta: '' } : { ok: R.llaves > 0, gasta: 'llave' };
   },
-  abreBarrera(tipo) { const q = this.puedeAbrir(tipo); if (!q.ok) return false; if (q.gasta === 'bola') this.pagaBolas(this.D.piso.atajos.sello); if (q.gasta === 'llave') this.usaLlave(); if (tipo === 'cerradura' && this.mecha('paso') < 4) this.ganzua(true); return true; },
+  abreBarrera(tipo) { const q = this.puedeAbrir(tipo); if (!q.ok) return false; if (q.gasta === 'bola') this.pagaBolas(this.D.piso.atajos.sello); if (q.gasta === 'llave') this.usaLlave(); if (tipo === 'cerradura' && this.mecha('paso') < 4) this.ganzua(true); if (tipo === 'zarzas') this.arden(); return true; },
+  // Tu criatura prende las zarzas. Con el objeto clave, además, el equipo se cura un poco al calor
+  arden() { const p = this.hero.position, a = this.allies[this.team.indexOf(this.quienQuema)]; this.ui.float(p.clone().setY(p.y + 2.6), `¡${this.quienQuema.nombre} las quema!`, '#ffb060'); if (a) { a.squash(1.2, .8); this.fx.burst(a.top, 18, 'fuego', 2.4, { up: 1 }); } const k = this.don('quema_zarzas')?.valor; if (k) this.cura(k / 100); },
 
   // ---------- botín: provisiones para elegir junto a las reliquias
   daBotin(b) { const p = this.hero.position; this.daLlaves(b.llaves, p); this.daBolas(b.bolas, p); if (b.ceniza) this.gana(b.ceniza, p); if (b.cura) this.cura(b.cura); snd('recoger'); },

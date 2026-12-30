@@ -2,14 +2,14 @@
 // Es solo fondo: va siempre por debajo del suelo de las salas, así que nunca tapa el juego, no choca y no da luz. La bruma del abismo lo aleja más cuanto más abajo está.
 import * as THREE from '../vendor/three.module.min.js';
 import { U, RIGHT, UP, VIEW, BACK, sheet, sprite } from '../render/gfx.js';
-import { cuadro, hojaSuelta, loadCreature } from '../criaturas/actor.js';
+import { cuadro, hojaSuelta, loadCreature, medidas } from '../criaturas/actor.js';
 import { rng, noise, clamp, TAU } from '../nucleo/util.js';
 import { THEMES, merge } from './world.js';
 import { entorno, roca } from './salas.js';
 import { SUELO, PARED, caja, tubo, cono, bola } from './muebles.js';
 
-// Ajustes: cada cuántos segundos pasa alguien, cuántos a la vez, qué parte van en bandada o son sombras enormes, y los islotes (rejilla, cuántos huecos se llenan y con cuánta gente)
-const CADA = [2.5, 6.5], A_LA_VEZ = 3, BANDADA = .35, COLOSO = .16, REJILLA = 4.4, ISLOTES = .8, HABITADO = .7, VARIANTES = 4, ID = 252;
+// Ajustes: cada cuántos segundos pasa alguien, cuántos a la vez, qué parte van en bandada, lo más que puede medir quien vuela (alto y ancho del dibujo, en píxeles: los más grandes taparían el mapa y no salen), y los islotes (rejilla, cuántos huecos se llenan y con cuánta gente)
+const CADA = [2.5, 6.5], A_LA_VEZ = 3, BANDADA = .35, TALLA = [64, 72], REJILLA = 4.4, ISLOTES = .8, HABITADO = .7, VARIANTES = 4, ID = 252;
 const radio = v => 1.4 + v * .32, entre = (a, b) => a + Math.random() * (b - a), toma = L => L[Math.floor(Math.random() * L.length)];
 
 // Aves de respaldo, dibujadas aquí, para cuando las criaturas no traen dibujo. Miran a la izquierda, como todas. Cada color: ala de atrás y sombra, cuerpo, luz
@@ -57,17 +57,18 @@ export class Fauna {
   }
   sprite(h) { const m = sprite(h, ID); m.material.uniforms.uTint.value.setScalar(1); m.renderOrder = 0; return m; }
   suelta(m) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); }
-  hoja() { for (let i = 0; i < 3 && this.voladoras.length; i++) { const id = toma(this.voladoras), h = hojaSuelta(id); if (h) return h; loadCreature(id).catch(() => {}); } return null; }
+  // El dibujo de una que vuele y no sea muy grande. Hasta que no se carga no se sabe cuánto mide: la que se pasa, fuera de la lista
+  hoja() { for (let i = 0; i < 6 && this.voladoras.length; i++) { const id = toma(this.voladoras), h = hojaSuelta(id); if (!h) { loadCreature(id).catch(() => {}); continue; } const { alto, ancho } = medidas(id); if (alto <= TALLA[0] && ancho <= TALLA[1]) return h; this.voladoras = this.voladoras.filter(q => q !== id); } return null; }
 
   // Alguien cruza la pantalla de lado a lado
   echaAVolar(sala) {
-    const g = this.gfx, W = g.w * U / 2, H = g.h * U / 2, dir = Math.random() < .5 ? -1 : 1, coloso = Math.random() < COLOSO, h = this.hoja() || toma(hojasAve()), chica = h.h < 50, n = !coloso && chica && Math.random() < BANDADA ? 3 + Math.floor(Math.random() * 3) : 1;
+    const g = this.gfx, W = g.w * U / 2, H = g.h * U / 2, dir = Math.random() < .5 ? -1 : 1, h = this.hoja() || toma(hojasAve()), chica = h.h < 50, n = chica && Math.random() < BANDADA ? 3 + Math.floor(Math.random() * 3) : 1;
     // de varias alturas, la que menos pasa por detrás de la sala
-    const tapa = s => { let n = 0; for (let k = -4; k <= 4; k++) { const p = g.target.clone().addScaledVector(RIGHT, k / 4 * W).addScaledVector(UP, s); p.addScaledVector(VIEW, -p.y / VIEW.y); if (sala.edge(p.x, p.z) < .4) n++; } return n; }, s = Array.from({ length: 4 }, () => entre(-.9, .9) * H).map(s => [tapa(s), s]).sort((a, b) => a[0] - b[0])[0][1], y = -h.h * U * 1.16 * (coloso ? 1.4 : 1) - entre(.2, 1), v = coloso ? entre(.7, 1) : entre(1.3, 2.6), sube = entre(-.12, .16);
+    const tapa = s => { let n = 0; for (let k = -4; k <= 4; k++) { const p = g.target.clone().addScaledVector(RIGHT, k / 4 * W).addScaledVector(UP, s); p.addScaledVector(VIEW, -p.y / VIEW.y); if (sala.edge(p.x, p.z) < .4) n++; } return n; }, s = Array.from({ length: 4 }, () => entre(-.9, .9) * H).map(s => [tapa(s), s]).sort((a, b) => a[0] - b[0])[0][1], y = -h.h * U * 1.16 - entre(.2, 1), v = entre(1.3, 2.6), sube = entre(-.12, .16);
     for (let i = 0; i < n; i++) {
       // por debajo del suelo de cuerpo entero, para no asomar por encima de un puente
-      const p = g.target.clone().addScaledVector(RIGHT, -dir * (W + (coloso ? 4 : 1.5) + (i ? Math.ceil(i / 2) * 1.15 : 0))).addScaledVector(UP, s + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .62 : 0)); p.addScaledVector(VIEW, (y - p.y) / VIEW.y);
-      const m = this.sprite(h), u = m.material.uniforms; u.uFlip.value = dir > 0 ? 1 : 0; if (coloso) { u.uXf.value.set(2, 2, 0, 0); u.uTint.value.setScalar(.12); u.uLit.value = 0; } this.g.add(m); this.vuelos.push({ m, h, p, dir, v, sube, f: Math.random() * 3, on: entre(1.4, 2.2), amp: coloso ? .1 : entre(.12, .3), grupo: i });
+      const p = g.target.clone().addScaledVector(RIGHT, -dir * (W + 1.5 + (i ? Math.ceil(i / 2) * 1.15 : 0))).addScaledVector(UP, s + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .62 : 0)); p.addScaledVector(VIEW, (y - p.y) / VIEW.y);
+      const m = this.sprite(h), u = m.material.uniforms; u.uFlip.value = dir > 0 ? 1 : 0; this.g.add(m); this.vuelos.push({ m, h, p, dir, v, sube, f: Math.random() * 3, on: entre(1.4, 2.2), amp: entre(.12, .3), grupo: i });
     }
   }
   desplaza(dx, dz) { for (const q of this.vuelos) { q.p.x -= dx; q.p.z -= dz; } }

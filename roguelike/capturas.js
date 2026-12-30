@@ -18,14 +18,14 @@ export const Capturas = {
   llenaSitios(s, firma) {
     if (s.firma === firma) return; const raro = this.suerte(s), marca = this.marcaSala(s);
     // la marca y el rastro raro de la sala son del primer sitio, que siempre es una hierba
-    s.sitios.forEach((q, i) => { q.grupo = this.grupoSitio(s, q.clase, { marca: i ? '' : marca, rara: !i && !!raro.raras, anteriores: q.anteriores }); });
+    s.sitios.forEach((q, i) => { q.grupo = this.grupoSitio(s, q.clase, { marca: i ? '' : marca, rara: !i && !!raro.raras, anteriores: q.anteriores, errante: i ? null : this.erranteEn(s) }); });
     s.criaturas = s.sitios.flatMap(q => q.grupo.map(c => c.id)); s.firma = firma;
   },
   // Los dos salvajes de un sitio de esa clase, a la medida de tu pareja
-  grupoSitio(s, clase, { marca = '', rara = false, anteriores } = {}) {
+  grupoSitio(s, clase, { marca = '', rara = false, anteriores, errante = null } = {}) {
     const R = this.run, entre = R.first && !clase.tipos ? R.sts.flatMap(id => this.D.partidaDemo.starters[id]?.primera ?? []) : [], pesos = pesosSitio(this.pesosSalvajes(), Object.fromEntries(Object.entries(this.censo).filter(([, q]) => !this.legendarias.has(q.num))), clase, { planta: this.planta, K: this.D.captura, tramo: this.tramo });
-    const grupo = encuentro(this, { prof: s.prof, anteriores }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca, rara, entre, pesos, legendaria: clase.forma === 'hierba' ? this.legendariaSalvaje() : null });
-    if (clase.forma === 'pesca') for (const c of grupo) c.pescada = true;
+    const grupo = encuentro(this, { prof: s.prof, anteriores }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca, rara, entre, pesos, legendaria: clase.forma !== 'hierba' ? null : this.enPrimera ? this.legendariaSalvaje() : errante }); if (errante && grupo[0]?.id === errante) this.marcaErrante(grupo[0]);
+    this.sorteaShiny(grupo); if (clase.forma === 'pesca') for (const c of grupo) c.pescada = true;
     return grupo;
   },
   // Monta los sitios en la sala r. fijos: [[x, z]], si la sala ya dice dónde van sus hierbas (las zonas). Devuelve false si no cabe ninguno

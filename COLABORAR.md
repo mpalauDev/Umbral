@@ -58,6 +58,38 @@ Cómo se hace un mod: [MODS.md](MODS.md).
 
 Mejor varios pull requests pequeños que uno enorme.
 
+### Contarlo en el historial
+Todo lo que se note al jugar se cuenta en dos sitios, en el mismo pull request:
+
+1. **`NOVEDADES.txt`**, arriba del todo: `UMBRAL · Título` y unos párrafos cortos.
+2. **El historial**, lo que se abre en el título con «Buscar actualizaciones». Añade una entrada al principio de `entradas`, en `interfaz/historial/entradas.json`:
+   ```json
+   {
+    "id": "puentes",
+    "fecha": "2027-01-15",
+    "titulo": "Puentes que se levantan",
+    "novedad": "Puentes levadizos",
+    "fuerte": true,
+    "foto": "puentes",
+    "resumen": "Una o dos frases: qué cambia para quien juega.",
+    "bloques": [
+     "Un párrafo suelto. Con **esto** resaltas algo.",
+     {"h": "Un título"},
+     {"foto": "puentes", "pie": "Qué se ve en la foto."},
+     {"tabla": [["Puente", "Palancas"], ["De madera", "1"], ["De hierro", "2"]]}
+    ]
+   }
+   ```
+   `novedad` es el título tal cual está en `NOVEDADES.txt`. La `nota` del archivo explica los demás bloques: listas, tarjetas, secretos tapados y pases de diapositivas.
+
+**Las básicas van sin fotos.** Quita `foto` y los bloques de fotos, pon `"fuerte": false` y explica bien, con detalle, qué has hecho. Las fotos son para las grandes: cambios en el mapa, mecánicas nuevas y cosas así.
+
+Cuéntalo como se lo contarías a un amigo: qué pasaba antes, qué pasa ahora, los números y para qué sirve. Si es una actualización grande, pon `"fuerte": true`: pide la foto de portada y al menos tres distintas dentro, y le va bien un pase de diapositivas. Si descubre un secreto, escribe el aviso en `destripa` y mete las soluciones en un bloque `secreto`.
+
+**Las fotos** se sacan con el juego base o con `mods-ejemplo/criaturas-de-umbral`, nunca con el mod de otro. Son `.webp` de 960 × 540 y menos de 95 KB, en `interfaz/historial/fotos/`. Si vuelves a sacar una pantalla que ha cambiado, usa el mismo nombre. En los textos, `{bicho:144}` pone el nombre que tenga esa criatura en la partida de quien lo lee.
+
+`npm test` avisa si falta una entrada, si una foto no existe o si sobra.
+
 ### Si `main` ha cambiado mientras trabajabas
 ```
 git switch main

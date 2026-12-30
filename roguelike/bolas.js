@@ -18,5 +18,5 @@ export function alDia(bolas, run) {
   const T = {}; if (bolas.length) for (const [id, n] of [...Object.entries(run.bolas ?? {}), ['', run.faroles || 0]]) { const k = bolas.some(b => b.id === id) ? id : bolas[0].id; if (n > 0) T[k] = (T[k] || 0) + n; }
   const { faroles, ...r } = run; return { ...r, bolas: T };
 }
-// Se captura a un solo salvaje por combate: al último que quede en pie. Devuelve '' si se puede, o por qué no
-export const noSePuede = ({ enPie, reserva, capturados }) => capturados ? 'Solo uno por combate' : enPie + reserva > 1 ? 'Deja solo uno' : '';
+// Se captura a un solo salvaje por combate: en cualquier momento y a quien se elija. Devuelve '' si se puede, o por qué no
+export const noSePuede = ({ capturados }) => capturados ? 'Solo uno por combate' : '';

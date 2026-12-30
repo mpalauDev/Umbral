@@ -1,5 +1,6 @@
 // Una máquina de cápsulas, a lo grande: giras la manivela, cae una bola, tiembla, cambia de color y se abre. Dos veces: la primera trae una criatura; la segunda, una pasiva. Estilos, en capsulas.css; sonidos, en audio/premios.js.
 // Un toque o una tecla la acelera. Con «menos movimiento» del sistema se ve directamente lo que ha salido. Aquí no se decide nada: llega ya sorteado desde roguelike/camara.js.
+import { traje } from '../criaturas/trajes.js';
 import { alTocar, confeti, espera, late, pon, PX, quieto } from './festejos.js';
 import { icon, TC, TN } from './icons.js';
 import { fullPortrait } from '../criaturas/actor.js';
@@ -44,7 +45,7 @@ export async function escenaCapsulas(g, { c, rango, rangos, pasiva }) {
     tono = bola; fase = 'premio'; tf = 0; pr.innerHTML = html; pr.style.setProperty('--c', color); e.classList.add('sale'); S.fanfarria(gala); const R = pr.getBoundingClientRect(), p = [R.left + R.width / 2, R.top + R.height * .35]; confeti(...p, 170, [color, '#ffe08a', '#ffffff', '#ff9ad8'], { fuerza: 1.4 }); late(pr, 'late'); sg.textContent = 'Toca para seguir'; await espera(fija ? 0 : 500); await toque(12000);
   };
   const finas = Object.values(c.ivs || {}).filter(v => v >= g.D.genes.ivMax).length;
-  await saca(rango.color, `<img src="${fullPortrait(c.id)}" alt=""><small class="rg">${esc(rango.nombre)}</small><b>${esc(D.nombre)}</b><p>${c.tipos.map(k => `<span style="--t:${TC[k]}">${icon(k, TC[k], 2)}${esc(TN[k])}</span>`).join('')}</p><p>Nivel ${c.nivel}, con ${finas} genes perfectos</p>`, rango.color, true);
+  await saca(rango.color, `<img src="${fullPortrait(traje(c))}" alt=""><small class="rg">${esc(rango.nombre)}</small><b>${esc(D.nombre)}</b><p>${c.tipos.map(k => `<span style="--t:${TC[k]}">${icon(k, TC[k], 2)}${esc(TN[k])}</span>`).join('')}</p><p>Nivel ${c.nivel}, con ${finas} genes perfectos</p>`, rango.color, true);
   await saca(ROSA, `<i>${icon(pasiva.icono, pasiva.color, 8)}</i><small>Pasiva para esta partida</small><b>${pasiva.nombre}</b><p>${pasiva.texto}</p>`, pasiva.color, true);
   vivo = false; e.classList.add('out'); await espera(260); e.remove();
 }

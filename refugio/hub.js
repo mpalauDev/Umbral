@@ -11,6 +11,7 @@ import { elegidas } from '../roguelike/iniciales.js';
 import { verTalentos } from './talentos.js';
 import { verVitrina } from './vitrina.js';
 import { verBazar } from './bazar.js';
+import { exteriorAbierto, primera } from '../roguelike/regiones.js';
 import { Trainer } from '../criaturas/actor.js';
 import { enRama, nivelDe } from '../roguelike/talentos.js';
 import { SKINS, TRAINER_SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
@@ -24,15 +25,17 @@ const E = (t, c, h) => { const e = document.createElement(t); if (c) e.className
 const css = c => '#' + c.toString(16).padStart(6, '0');
 const coarse = () => matchMedia('(pointer:coarse)').matches;
 
-/** Monta la presala y espera a que se cruce la puerta. Devuelve true, o false si se sale al título. */
-export async function enterHub(g) {
+/** Monta la presala y espera a que se cruce la puerta. Devuelve true, false si se sale al título o 'fuera' si se sale al jardín. desde: 'fuera' si se vuelve de allí. */
+export async function enterHub(g, desde = 'inicio') {
   const m = g.meta;
   m.skins ||= []; const nuevos = actualizaEntrenadores(m); if (!m.skin || !skinOwned(m, m.skin)) m.skin = m.entrenador; const parejas = elegidas(g.D, m, 2).length > 1; if (!parejas) m.dos = false; g.save();
   g.mode = 'trans'; g.run = null; g.team = []; g.ui.tip(''); (g.ui.dt || []).forEach((_, i) => g.ui.doorTag(i)); if (g.gfx.wipe > 0) { g.gfx.wipeAt = g.hero.position.clone().setY(1); await g.tween(.3, t => { g.gfx.wipe = 1 - t; }); }
   g.setRoom({ theme: 'jardin', kind: 'hub', exits: [], build: () => buildHub(g) }); wear(g, m.skin); g.gfx.sat = 1.08; g.gfx.dim = g.base = g.lampMul = 1; g.music('exploracion'); document.body.classList.remove('title', 'fight', 'dark'); document.body.classList.add('hub');
   const room = g.room, h = g.hero, root = E('div', 'hubui'); g.ui.root.append(root);
   const bag = () => { document.querySelector('#path').innerHTML = document.querySelector('#rel').innerHTML = document.querySelector('#team').innerHTML = ''; document.querySelector('#bag').innerHTML = `<span title="Ceniza">${icon('ceniza', '#ffc94a', 2)}${m.ceniza}</span>`; }; bag();
-  h.position.copy(BACK).multiplyScalar(-.6); h.rotation.y = -Math.PI * .75;
+  h.position.copy(BACK).multiplyScalar(-.6); h.rotation.y = -Math.PI * .75; if (desde === 'fuera') { h.position.copy(room.jardin).add(V(-.2, 0, -1.3)); h.rotation.y = Math.PI; }
+  // El jardín: cerrado hasta completar la primera región. La primera vez que se puede, se ve cómo caen las cadenas
+  const fuera = exteriorAbierto(g.D.regiones, m), estrena = fuera && !m.regiones.puerta; room.verja.abre(fuera && !estrena ? 1 : 0);
 
   // Uno o dos jugadores
   const quienes = E('div', 'hdos'); root.append(quienes); quienes.hidden = !parejas;
@@ -52,6 +55,7 @@ export async function enterHub(g) {
     { k: 'vit', p: room.vitrina, r: 1.9, y: 3.6, name: 'Medallas', verb: 'Ver las medallas', ic: 'estrella', c: '#ffe08a', go: () => abre(() => verVitrina(g, 'medallas')) },
     { k: 'cla', p: room.repisa, r: 1.8, y: 3.4, name: 'Objetos clave', verb: 'Ver los objetos clave', ic: 'llave', c: '#ffd45a', go: () => abre(() => verVitrina(g, 'claves')) },
     { k: 'baz', p: room.bazar, r: 1.9, y: 3.2, name: g.D.bazar.nombre, verb: 'Comprar', ic: 'ceniza', c: '#ff9a6a', go: () => abre(() => verBazar(g, bag)) },
+    { k: 'jar', p: room.jardin, r: 1.7, y: 3.5, name: fuera ? 'Salir al jardín' : 'Puerta cerrada', verb: fuera ? 'Salir al jardín' : 'Mirar la puerta', ic: fuera ? 'planta' : 'cerradura', c: fuera ? '#9cf07c' : '#a890b8', go: () => fuera ? sale() : abre(() => g.ui.modal(`<h2>La puerta del jardín</h2><p>Las cadenas no tienen cerradura, solo un farol grabado. Al otro lado se oye agua.</p><p class="lan">Completa ${primera(g.D.regiones).nombre}: consigue sus ocho medallas y vence a quien espera al final. Llevas ${(g.D.gimnasios?.lideres.lista ?? []).filter(l => !l.region && m.medallas?.[l.id]).length} de 8 medallas.</p><button class="go" data-v="ok" data-k="Escape" data-enter>Volver</button>`)) },
     { k: 'door', p: room.doors[0].pos, r: 2.4, y: 3.1, name: 'Mazmorra', verb: '', ic: 'combate', c: '#5fe0d0', go: () => leave() }
   ];
   const abre = async f => { if (g.mode !== 'explore') return; snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; root.hidden = true; await f(); root.hidden = false; g.mode = 'explore'; };
@@ -122,6 +126,14 @@ export async function enterHub(g) {
     await verTalentos(g, t => { bag(); lamps(); if (!t) return; for (const l of room.lamps) if (l.rama === t.rama) { l.sw += 2; l.kick = 1; } g.fx.burst(f, 50, 'fuego', 4, { up: 3 }); g.fx.ring(h.position, 1.6, 'luz'); h.material.uniforms.uFlash.value = .7; g.gfx.shake = .08; });
     root.hidden = false; cam = null; g.mode = 'explore';
   }
+  const sale = () => { if (g.mode !== 'explore') return; g.mode = 'trans'; g.heroSpd = 0; snd('escaleras'); room.off(); done('fuera'); };
+  // Las cadenas caen y la puerta se abre. Cualquier tecla o toque lo acelera
+  async function estreno() {
+    g.mode = 'panel'; root.hidden = true; let salta = false; const t0 = performance.now(), rapida = () => { if (performance.now() - t0 > 300) salta = true; }; g.ui.key = rapida; addEventListener('pointerdown', rapida); const j = room.jardin, espera = async s => { for (let t = 0; t < s && !salta; t += .1) await g.wait(.1); };
+    cam = { p: j.clone(), y: .9, ry: Math.atan2(j.x - h.position.x, j.z - h.position.z) }; await espera(1.1); for (let i = 0; i < 3 && !salta; i++) { snd('golpe', { gain: .6, rate: .8 + i * .15 }); g.gfx.shake = .1 + i * .05; g.fx.burst(j.clone().add(V(0, 1.2, .8)), 14, 'luz', 2.4); await espera(.42); }
+    snd('cofre'); g.fx.burst(j.clone().add(V(0, 1.2, .8)), 60, 'luz', 5, { up: 2 }); g.gfx.shake = .3; await g.tween(salta ? .1 : 1.1, t => room.verja.abre(Math.max(.01, t * t * (3 - 2 * t)))); room.verja.abre(1); m.regiones.puerta = 1; delete m.regiones.estreno; g.save(); snd('mejora'); g.ui.banner('La puerta del jardín está abierta', 'Al otro lado se oye el mar', 'luz', true); await espera(1.3);
+    removeEventListener('pointerdown', rapida); if (g.ui.key === rapida) g.ui.key = null; cam = null; root.hidden = false; g.mode = 'explore';
+  }
   // Echarse atrás en la puerta: un par de pasos hacia dentro y a seguir en el Refugio
   const atras = () => { h.position.addScaledVector(BACK, -2); walk = null; g.mode = 'explore'; };
   async function leave() {
@@ -161,7 +173,7 @@ export async function enterHub(g) {
     // esculpe las skins que faltan de una en una, con la sala ya en pantalla
     if ((it += dt) > .5 && idle.length && g.heroSpd === 0) { it = 0; const id = idle.shift(); if (!skinReady(id)) skinGeo(h, id); }
   };
-  g.gfx.target.copy(h.position).addScaledVector(BACK, 1.3); g.gfx.zoom = g.gfx.zE; room.tick(0); g.ui.room('Antes de bajar', 'El Refugio'); g.gfx.wipeAt = h.position.clone().setY(1); await g.tween(.42, t => { g.gfx.wipe = t; }); g.gfx.wipeAt = null; g.mode = 'explore';
+  g.gfx.target.copy(h.position).addScaledVector(BACK, 1.3); g.gfx.zoom = g.gfx.zE; room.tick(0); g.ui.room('Antes de bajar', 'El Refugio'); g.gfx.wipeAt = h.position.clone().setY(1); await g.tween(.42, t => { g.gfx.wipe = t; }); g.gfx.wipeAt = null; g.mode = 'explore'; if (estrena) await estreno();
   if (nuevos.length) g.ui.banner(nuevos.map(p => p.nombre).join(', '), 'Nuevo entrenador disponible', 'luz', true);
   if (!m.hub) { m.hub = 1; g.save(); g.ui.tip(coarse() ? 'Toca «Mazmorra» para bajar. También puedes tocar el suelo o mantener el dedo para caminar.' : '<kbd>WASD</kbd> o clic para moverte, <kbd>E</kbd> para usar lo que tengas delante'); g.wait(7).then(() => { if (g.room === room) g.ui.tip(''); }); }
   return out;

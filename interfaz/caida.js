@@ -1,5 +1,6 @@
 // El final de la partida, en dos tiempos: la muerte (escenaMuerte) y, al aceptarla, el recuento de todo lo ganado (escenaBotin). Estilos, en caida.css; sonidos, en audio/premios.js; qué barras salen, en roguelike/metas.js.
 // Un toque o una tecla lo acelera. Con «menos movimiento» del sistema se ve directamente el resultado.
+import { traje } from '../criaturas/trajes.js';
 import { icon } from './icons.js';
 import { vuelveMusica, snd } from '../audio/audio.js';
 import { BACK, RIGHT, UP } from '../render/gfx.js';
@@ -32,7 +33,7 @@ function brillos(e, n, C = ORO) { if (quieto()) return; const r = e.getBoundingC
 export async function escenaMuerte(g, { por, causa, donde }) {
   const ui = g.ui, G = g.gfx, h = g.hero, R = reloj(), C0 = g.lamp.c.slice(), z0 = G.zoom, d0 = G.dim, t0 = G.target.clone(), L = 'Has muerto', EQ = g.team, giro = h.rotation.y; let viva = true;
   ui.tip(''); ui.hasModal = true; document.body.classList.add('muerte'); g.mode = 'trans'; g.heroSpd = 0;
-  const e = pon('cai', `<h2 aria-label="${L}">${[...L].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h2><div class="ab"><p class="po">${por ? `Te ha vencido <b>${esc(por)}</b>, en la ${esc(donde)}` : causa ? `${esc(causa)}, en la ${esc(donde)}` : `Has caído en la ${esc(donde)}`}</p><div class="eq">${EQ.map((c, i) => `<span style="--i:${i}"><img src="${ui.pt(c.id)}" alt="${esc(c.nombre)}"></span>`).join('')}</div><button class="go" disabled>Vale, he muerto</button></div>`);
+  const e = pon('cai', `<h2 aria-label="${L}">${[...L].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h2><div class="ab"><p class="po">${por ? `Te ha vencido <b>${esc(por)}</b>, en la ${esc(donde)}` : causa ? `${esc(causa)}, en la ${esc(donde)}` : `Has caído en la ${esc(donde)}`}</p><div class="eq">${EQ.map((c, i) => `<span style="--i:${i}"><img src="${ui.pt(traje(c))}" alt="${esc(c.nombre)}"></span>`).join('')}</div><button class="go" disabled>Vale, he muerto</button></div>`);
   document.body.append(e); const suelta = alTocar(ui, () => R.prisa(4), 500);
   // El golpe: destello rojo, sacudida y todo se queda sin color
   const pecho = () => h.position.clone().setY(1); S.mazazo(); g.slow(.3, .5); G.flash = .8; G.flashC = [.9, .12, .16]; G.shake = .4; G.ab = 2.5; G.shock = { t: 0, p: pecho(), a: 9 }; g.fx.burst(pecho(), 50, 'sangre', 4, { up: 1 });

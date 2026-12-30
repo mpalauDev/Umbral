@@ -1,5 +1,6 @@
 // El Umbrario: a la izquierda, el registro de especies con buscador y filtros; a la derecha, la ficha de la elegida, por páginas.
 // Fuera de la partida, la misma ficha sirve para gastar caramelos. Solo dibuja; las reglas están en criaturas/progreso.js. M es el Menu.
+import { MARCA, vestida } from '../criaturas/trajes.js';
 import { icon, TC, TN } from './icons.js';
 import { DESC } from './ui.js';
 import { STATS } from '../criaturas/progreso.js';
@@ -15,6 +16,7 @@ export const dexNuevo = () => ({ q: '', ver: 'todas', tipo: '', modo: 'lista', o
 
 // ---------- el registro
 // Quién está en qué estado: 2 conseguida, 1 vista, 0 sin descubrir
+const mia = (M, id) => vestida(id, M.g.prog.traje(id)); // con el color elegido para su familia
 export function censo(M) {
   const g = M.g, D = g.D, seen = new Set(g.meta.seen), suyas = new Set([...g.team.map(c => g.prog.base(c.id)), ...(g.meta.starters || [])]), jefes = Object.keys(D.partidaDemo.jefes.lista), todas = Object.keys(D.criaturas).filter(i => D.criaturas[i].rareza !== 'jefe' && D.criaturas[i].sale !== 'nunca');
   const sabe = i => seen.has(i) || suyas.has(i) ? 2 : seen.has('m_' + i) ? 1 : 0; return { todas, jefes, esJefe: i => jefes.includes(i), ids: [...todas, ...jefes], sabe };
@@ -29,7 +31,7 @@ export function filtradas(M, C = censo(M)) {
 }
 function filas(M, C, sel) {
   const g = M.g, D = g.D, P = g.prog, L = filtradas(M, C); if (!L.length) return '<p class="vac">No hay ninguna así.<br>Prueba con otro nombre o quita el filtro.</p>';
-  return L.map(i => { const q = D.criaturas[i], s = C.sabe(i), n = s === 2 && !C.esJefe(i) ? P.caramelos(i) : 0; return `<button class="dr s${s} ${i === sel ? 'on' : ''}" data-a="umbrario" data-v="${i}" aria-label="${s ? q.nombre : 'Sin descubrir'}"><span class="mini">${M.spr(i, s ? 1 : 0)}</span><small>${numero(q)}</small><b>${s ? q.nombre : '– – – –'}</b><span class="ts">${s ? q.tipos.map(t => icon(t, TC[t], 2)).join('') : ''}</span><span class="cr2 ${n && P.alcanza(i) ? 'hay' : ''}">${n ? dulce(n) : ''}</span><span class="bl">${s === 2 ? icon('bola', '#e0503e', 2) : ''}</span></button>`; }).join('');
+  return L.map(i => { const q = D.criaturas[i], s = C.sabe(i), n = s === 2 && !C.esJefe(i) ? P.caramelos(i) : 0; return `<button class="dr s${s} ${i === sel ? 'on' : ''}" data-a="umbrario" data-v="${i}" aria-label="${s ? q.nombre : 'Sin descubrir'}"><span class="mini">${M.spr(s === 2 ? mia(M, i) : i, s ? 1 : 0)}</span><small>${numero(q)}</small><b>${s ? q.nombre : '– – – –'}</b><span class="ts">${s ? q.tipos.map(t => icon(t, TC[t], 2)).join('') : ''}</span><span class="cr2 ${n && P.alcanza(i) ? 'hay' : ''}">${n ? dulce(n) : ''}</span><span class="bl">${s === 2 ? icon('bola', '#e0503e', 2) : ''}</span></button>`; }).join('');
 }
 // Solo la lista, sin tocar el buscador: al escribir no se pierde el foco
 export function repasa(M) { const e = M.el.querySelector('.dxl'); if (e) { e.innerHTML = filas(M, censo(M), M.sel.umbrario); e.scrollTop = 0; } }
@@ -52,11 +54,11 @@ function habitat(M, id) {
   const D = M.g.D, Z = M._zonas ??= (() => { const Q = censoDe(D.criaturas); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
   const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('bola', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
 }
-const comoPasa = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };
+const comoPasa = r => comoPasa0(r) + (r.condiciones.some(c => c.kind === 'phase') ? ' y hora' : ''), comoPasa0 = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };
 // La familia entera, por generaciones. cap: hasta dónde se sabe
 export function familia(M, id, C = censo(M)) {
   const D = M.g.D, G = [[{ id: D.criaturas[id].raiz ?? id }]], ya = new Set([G[0][0].id]); for (;;) { const s = G.at(-1).flatMap(({ id: k }) => (D.criaturas[k]?.evoluciones ?? []).filter(r => D.criaturas[r.a] && !ya.has(r.a) && ya.add(r.a)).map(r => ({ id: r.a, como: comoPasa(r) }))); if (!s.length || G.length > 8) break; G.push(s); }
-  if (G.length < 2) return ''; return `<div class="fam">${G.map((L, i) => `${i ? '<i class="fl">▶</i>' : ''}<div class="gn ${L.length > 2 ? 'mu' : ''}">${L.map(({ id: k, como }) => { const s = C.sabe(k); return `<button data-a="umbrario" data-v="${k}" class="${k === id ? 'on' : ''}" style="--c:${TC[D.criaturas[k].tipos[0]]}"><span class="mini">${M.spr(k, s ? 1 : 0, s ? '' : 'som')}</span><b>${s ? D.criaturas[k].nombre : '???'}</b>${como ? `<small>${como}</small>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
+  if (G.length < 2) return ''; return `<div class="fam">${G.map((L, i) => `${i ? '<i class="fl">▶</i>' : ''}<div class="gn ${L.length > 2 ? 'mu' : ''}">${L.map(({ id: k, como }) => { const s = C.sabe(k); return `<button data-a="umbrario" data-v="${k}" class="${k === id ? 'on' : ''}" style="--c:${TC[D.criaturas[k].tipos[0]]}"><span class="mini">${M.spr(s === 2 ? mia(M, k) : k, s ? 1 : 0, s ? '' : 'som')}</span><b>${s ? D.criaturas[k].nombre : '???'}</b>${como ? `<small>${como}</small>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
 }
 const compra = (M, id, k, n, txt = '', aria = '') => { const no = M.g.prog.falta(id, k); return `<button class="mj" data-a="nodo" data-v="${k}" ${!M.hub || no ? 'disabled' : ''} title="${M.hub ? no : 'Se compra en el Refugio'}" ${aria && `aria-label="${aria}"`}>${txt}${dulce(n)}</button>`; };
 
@@ -65,13 +67,18 @@ export function entrada(M) {
   if (!s) return `${cabeza({ num, nombre: '– – – –', dib: M.spr(id, 2, 'som'), paso: !M.movil, volver })}<div class="tx1"><p>${jefe ? `${C.jefes.length > 1 ? 'Uno de los jefes' : 'El jefe'}. Aparecerá aquí cuando te espere al final de una partida.` : 'Aún no te la has cruzado. Aparecerá aquí cuando la veas en una sala.'}</p></div>${habitat(M, id) ? `<h3>Dónde buscarla</h3><div class="hab">${habitat(M, id)}</div>` : ''}${M.hub ? editar(id) : ''}`;
   const N = P.nodosDe(id), L = P.caramelos(id), libre = sube && P.desafios(id).some(d => d.hecho && !d.puesto) && P.desafios(id).filter(d => d.puesto).length < P.rango(id).huecos, llega = t => sube && M.hub && t !== 'datos' && (t === 'linaje' ? libre : t === 'stats' ? STATS.some(k => !P.falta(id, 'iv_' + k)) : N.some(n => n.t === (t === 'movs' ? 'ataque' : 'habilidad') && !P.falta(id, n.k))), hoja = todo && !(jefe && M.hoja === 'linaje') ? M.hoja : 'datos';
   const pie = `<div class="fp">${sube ? `<span class="dul ${M.hub && P.alcanza(id) ? 'hay' : ''}">${dulce(L)}</span>` : ''}<span class="eq2">${icon(s === 2 ? 'bola' : 'ojo', s === 2 ? '#ff7a62' : '#d8c8e8', 2)}${s === 2 ? jefe ? 'Tuya' : g.veces(id) ? `Capturada ${g.veces(id)} ${g.veces(id) === 1 ? 'vez' : 'veces'}` : 'Conseguida' : 'Solo vista'}</span></div>`;
-  const cab = cabeza({ tipos: q.tipos, num, nombre: q.nombre, pie, dib: M.spr(id, 2), paso: !M.movil, volver }), pes = pestanas('hoja', PAGINAS.map(([k, n, i]) => [k, n, i, llega(k)]), hoja, todo ? jefe ? ['linaje', 'rasgos'] : [] : ['linaje', 'stats', 'movs', 'rasgos']);
+  const cab = cabeza({ tipos: q.tipos, num, nombre: q.nombre, pie, dib: M.spr(s === 2 ? mia(M, id) : id, 2), paso: !M.movil, volver }), pes = pestanas('hoja', PAGINAS.map(([k, n, i]) => [k, n, i, llega(k)]), hoja, todo ? jefe ? ['linaje', 'rasgos'] : [] : ['linaje', 'stats', 'movs', 'rasgos']);
   return `${cab}${pes}<div class="pgn" data-hoja="${hoja}">${{ datos, stats, movs, rasgos, linaje: () => linaje(M, id, C.sabe) }[hoja](M, id, { q, C, todo, sube })}</div>`;
 }
 const editar = id => `<button class="lk2" data-a="editar" data-v="${id}">${icon('orden', '#6b3a3a', 1.5)}Editar ficha</button>`;
+// Normal o shiny: con cuál salen las tuyas de esta familia. Se ve cuando te ha salido una
+function colores(M, id) {
+  const P = M.g.prog; if (!M.g.eligeTraje({ id })) return ''; const va = mia(M, id);
+  return `<h3>Color</h3><div class="nts">${[[id, 'normal', 'Normal'], [id + MARCA, 'shiny', 'Shiny']].map(([k, v, n]) => `<div class="rg trj ${va === k ? 'on' : ''}"><span class="mini">${M.spr(k, 1)}</span><div><b>${n}</b></div>${va === k ? '<em class="mx">Puesto</em>' : `<button class="mj" data-a="traje" data-v="${v}">Poner</button>`}</div>`).join('')}</div><p class="nt">Te ha salido una shiny. El color que pongas es el que llevarán las próximas de su familia; también puedes cambiarlo al conseguirlas.</p>`;
+}
 function datos(M, id, { q, C, todo }) {
   const h = habitat(M, id), f = familia(M, id, C); return `<div class="tx1"><p>${todo ? DESC[id] || 'Nadie ha escrito nada sobre ella todavía.' : 'La has visto, pero no la conoces. Captúrala para apuntar su historia, sus estadísticas y sus movimientos.'}</p></div>
-    ${f ? `<h3>Evolución</h3>${f}` : ''}<h3>Daño que recibe</h3>${debilidades(M.g, q.tipos)}<h3>Dónde vive</h3><div class="hab"><p>${icon('reliquia', '#c8743c', 2)}<span><b>Rareza</b> ${RAR[q.rareza]?.toLowerCase() || 'desconocida'}</span></p>${h || `<p>${icon('bola', '#c8743c', 2)}<span>${q.previa ? 'No aparece salvaje: se consigue al evolucionar' : 'No aparece salvaje'}</span></p>`}</div>${M.hub ? editar(id) : ''}`;
+    ${colores(M, id)}${f ? `<h3>Evolución</h3>${f}` : ''}<h3>Daño que recibe</h3>${debilidades(M.g, q.tipos)}<h3>Dónde vive</h3><div class="hab"><p>${icon('reliquia', '#c8743c', 2)}<span><b>Rareza</b> ${RAR[q.rareza]?.toLowerCase() || 'desconocida'}</span></p>${h || `<p>${icon('bola', '#c8743c', 2)}<span>${q.previa ? 'No aparece salvaje: se consigue al evolucionar' : 'No aparece salvaje'}</span></p>`}</div>${M.hub ? editar(id) : ''}`;
 }
 function stats(M, id, { q, sube }) {
   const { g } = M, P = g.prog, total = PUNTAS.reduce((s, k) => s + q[k], 0), T = tope(g.D), ivs = PUNTAS.reduce((s, k) => s + P.iv(id, k), 0), max = P.K.iv.max, R = P.rango(id);

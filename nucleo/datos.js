@@ -15,11 +15,11 @@ export async function cargarDatos() {
   if (p.id === POR_DEFECTO) try {
     const r = aplicaMods(p, (await leeMods()).mods, reglas); S = aplicaSistemas(S, r.sistemas); p = r.p; ({ reglas, mods, antiguos, iconos, glosario, textos } = r); dibujos = r.entrenadores; ponDeCodigo(S);
   } catch (e) { console.error(e); mods = [{ nombre: 'Mods', vale: false, errores: [`No se han podido leer: ${e.message}`], avisos: [] }]; }
-  const { partida, equipos, mejoras, plantas, dones, poderes, mundos, marcas, lazos, riesgos, encuentros, gimnasios, entrenador, talentos, linaje, discos, misiones, claves, bazar } = S, propios = iconosDe(S, iconos);
-  for (const [id, q] of Object.entries(misiones.gente)) fichas[id] = { id, ...q }; // los vecinos hablan y se dibujan como los entrenadores
+  const { partida, equipos, mejoras, plantas, dones, poderes, mundos, marcas, lazos, riesgos, encuentros, gimnasios, entrenador, talentos, linaje, discos, misiones, claves, bazar, trueques, regiones } = S, propios = iconosDe(S, iconos);
+  for (const [id, q] of Object.entries({ ...misiones.gente, ...trueques.gente })) fichas[id] = { id, ...q }; // los vecinos y los que cambian criaturas hablan y se dibujan como los entrenadores
   for (const [id, t] of Object.entries(textos.trainers)) if (fichas[id]) Object.assign(fichas[id], t); for (const q of [...mejoras.reliquias.lista, ...talentos.lista]) Object.assign(q, textos.relics[q.id]);
   for (const [id, t] of Object.entries(dibujos)) if (fichas[id]) fichas[id].dibujo = t;
   const estilos = Object.fromEntries(await Promise.all(estilosDe(plantas.lista).map(async e => [e, await J(`escenario/estilos/${e}.json`)]))); registraEstilos(estilos);
-  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos, linaje, discos, misiones, claves, bazar, reglasObjetos: S.objetos });
+  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos, linaje, discos, misiones, claves, bazar, trueques, regiones, reglasObjetos: S.objetos });
   return { D, fichas, mejoras, mods, antiguos, iconos, propios, glosario, catalogo: { id: p.id, nombre: p.manifest.name.replace(/[&<>"]/g, ''), version: p.version, recursos: p.tablas.assets, aviso: p.aviso, nota: p.nota, cuantos: p.cuantos } };
 }

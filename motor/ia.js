@@ -31,12 +31,14 @@ export function crearIA(D, m, rnd) {
   }
   // En 2 contra 2: elige ataque y hueco objetivo. Prefiere rematar y donde más daño hace, pero no siempre.
   function decidir(c, rivales, campo) {
+    // Una criatura estratega (los entrenadores en Hardcore) remata siempre que puede y no se despista
+    const remata = r => m.legales(c).filter(a => D.ataques[a].danos.length && D.ataques[a].categoria !== 'estado' && !D.ataques[a].retraso && !D.ataques[a].contraataca && D.ataques[a].ia !== false && (!D.ataques[a].dano?.needs || cumple(D.ataques[a].dano.needs, { self: c, target: r, campo }))).map(a => [a, m.dano(c, r, a, campo, { azar: false })]).filter(q => q[1] >= r.vida).sort((p, q) => (D.ataques[q[0]].precision ?? 101) - (D.ataques[p[0]].precision ?? 101) || q[1] - p[1])[0]?.[0];
     const op = rivales.map((r, i) => ({ r, i })).filter(o => o.r && o.r.vida > 0).map(({ r, i }) => {
-      const ataque = intencion(c, r, campo), d = m.dano(c, r, ataque, campo, { azar: false });
+      const ataque = c.estratega && remata(r) || intencion(c, r, campo), d = m.dano(c, r, ataque, campo, { azar: false });
       return { ataque, objetivo: i, valor: d >= r.vida ? 2 : d / r.vida };
     }).sort((x, y) => y.valor - x.valor);
     if (!op.length) return null;
-    const { ataque, objetivo } = op[op.length > 1 && rnd() < D.combate.iaDespiste ? 1 : 0];
+    const { ataque, objetivo } = op[op.length > 1 && !c.estratega && rnd() < D.combate.iaDespiste ? 1 : 0];
     return { c, ataque, objetivo };
   }
   return { intencion, decidir };

@@ -36,14 +36,14 @@ test('cada entrenador tiene una sola pasiva y una partida anterior sin entrenado
   assert.equal(new Set(PERSONAJES.map(p => p.efecto)).size, PERSONAJES.length);
   for (const p of PERSONAJES) for (const otro of PERSONAJES) assert.equal(pasiva(p.id, otro.efecto), p.id === otro.id ? p.valor : 0);
   assert.equal(pasiva(undefined,'captura'),0);
-  const g = { D:{ entrenador:J('roguelike/entrenador.json') }, run:{ entrenador:'nexo', ent:{} }, meta:{ buy:[], entrenador:'orion' }, talento:()=>0, mecha:()=>0, favor:()=>0, suceso(){}, entrena:Entrenador.entrena };
+  const g = { D:{ entrenador:J('roguelike/entrenador.json') }, run:{ entrenador:'nexo', ent:{} }, meta:{ buy:[], entrenador:'orion' }, talento:()=>0, mecha:()=>0, favor:()=>0, don:()=>null, suceso(){}, entrena:Entrenador.entrena };
   assert.equal(Farol.punteria.call(g).puntos, 15);
   g.run.entrenador = 'orion'; assert.equal(g.entrena('experiencia'),20); assert.equal(Farol.punteria.call(g).puntos,0);
   delete g.run.entrenador; assert.equal(g.entrena('experiencia'),0);
   g.run = { entrenador:'darek', ceniza:0 }; g.riesgo=()=>0; g.don=()=>null; g.ui={hud(){}};
   assert.equal(Farol.gana.call(g,100),115); assert.equal(g.run.ceniza,115);
 });
-test('los veinticinco diseños 3D se pueden esculpir y equipar en el esqueleto original', () => {
+test('los veintisiete diseños 3D se pueden esculpir y equipar en el esqueleto original', () => {
   const h = hero(), g = { hero:h, lamp:{ c:[] } };
   assert.deepEqual(TRAINER_SKINS.map(s=>s.id), PERSONAJES.map(p=>p.id));
   const geos = TRAINER_SKINS.map(s => {
@@ -54,5 +54,5 @@ test('los veinticinco diseños 3D se pueden esculpir y equipar en el esqueleto o
     h.pose(.02,{spd:.4,swing:9,cast:0});
     return geo;
   });
-  assert.equal(new Set(geos).size,25);
+  assert.equal(new Set(geos).size,27);
 });

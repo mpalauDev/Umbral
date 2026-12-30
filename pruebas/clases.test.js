@@ -26,7 +26,7 @@ const veces = (a, b, k, t = '') => assert.ok(Math.abs(a / b - k) < .04, `${t} ${
 
 test('clases: los datos de la base valen y cada una tiene cinco niveles', () => {
   assert.deepEqual(revisaClases(K.lista), []); assert.equal(K.lista.length, 7); for (const m of K.lista) assert.equal(maximo(m), 5, m.id); assert.equal(K.maxClases, 3);
-  const usadas = new Set(K.lista.flatMap(m => m.niveles.flatMap(q => q.efectos.map(e => e.rule)))); for (const r of Object.keys(REGLAS)) assert.ok(usadas.has(r), `nadie usa ${r}`);
+  const usadas = new Set(K.lista.flatMap(m => m.niveles.flatMap(q => q.efectos.map(e => e.rule)))); for (const r of Object.keys(REGLAS).filter(r => r !== 'min_crit' /* solo la usan los mods */)) assert.ok(usadas.has(r), `nadie usa ${r}`);
   for (const m of K.lista) for (const e of m.niveles.flatMap(q => q.efectos)) for (const s of [e.status].flat().filter(Boolean)) assert.ok(D0.estadosAlterados[s], `${m.id}: ${s}`);
 });
 test('clases: los errores de un mod se dicen con su clase y su nivel', () => {
@@ -78,8 +78,8 @@ test('bufos: subidas seguras y mayores, sin bajadas, y se conservan al retirarse
   for (const [nivel, queda] of [[2, 0], [3, 2]]) { const c = combate({ ent: { bufos: nivel } }); c.usa('sube'); c.M.entrar(c.A[0]); assert.equal(c.A[0].etapas.atk || 0, queda); c.M.entrar(c.M.recarga(c.A[0])); assert.equal(c.A[0].etapas.atk || 0, 0, 'otro combate empieza de cero'); }
 });
 test('daño en área: da también al otro, los de área pegan más y los estados se pasan', () => {
-  const uno = nivel => { const c = combate({ ent: { area: nivel } }), g = c.usa('golpe').golpes; return [g[0].dano, g[1]?.dano ?? 0, c.F[1].vidaMax - c.F[1].vida]; }; const [n, z] = uno(0); assert.equal(z, 0); for (const [nivel, k] of [[1, .25], [3, .5]]) { const [a, b, v] = uno(nivel); assert.equal(a, n); veces(b, n, k); assert.equal(b, v); }
-  const a = dano({}, 'area'); veces(dano({ area: 2 }, 'area'), a, 1.5); veces(dano({ area: 5 }, 'area'), a, 2); const c = combate({ ent: { area: 5 } }); assert.equal(c.usa('area').golpes.length, 2);
+  const uno = nivel => { const c = combate({ ent: { area: nivel } }), g = c.usa('golpe').golpes; return [g[0].dano, g[1]?.dano ?? 0, c.F[1].vidaMax - c.F[1].vida]; }; const [n, z] = uno(0); assert.equal(z, 0); for (const [nivel, k] of [[1, .05], [3, .1]]) { const [a, b, v] = uno(nivel); assert.equal(a, n); veces(b, n, k); assert.equal(b, v); }
+  const a = dano({}, 'area'); veces(dano({ area: 2 }, 'area'), a, 1.25); veces(dano({ area: 5 }, 'area'), a, 1.5); const c = combate({ ent: { area: 5 } }); assert.equal(c.usa('area').golpes.length, 2);
   const pasa = (nivel, r) => { const c = combate({ ent: { area: nivel }, tira: () => r }); c.usa('fijo'); return c.F.map(q => c.M.estados.tiene(q, 'quema')); }; assert.deepEqual(pasa(3, .1), [true, false]); assert.deepEqual(pasa(4, .1), [true, true]); assert.deepEqual(pasa(4, .6), [true, false]);
   const solo = combate({ ent: { area: 5 } }); solo.F[1].vida = 0; assert.equal(solo.usa('golpe').golpes.length, 1);
 });
@@ -90,7 +90,7 @@ test('chupavidas: roba vida, absorbe más y reparte las curas', () => {
   const c = combate({ ent: { chupavidas: 5 } }); c.A[1].vida = 10; assert.deepEqual(c.M.comparteCura(c.b, c.A[0], 20), { lado: 0, hueco: 1, valor: 10 }); assert.equal(c.A[1].vida, 20);
 });
 test('precisión: críticos, puntería y fantasmas', () => {
-  const critico = (nivel, r) => !!combate({ ent: { precision: nivel }, tira: () => r }).usa('golpe').golpes[0].critico; assert.ok(!critico(0, .2)); assert.ok(critico(1, .2)); assert.ok(!critico(1, .3)); assert.ok(critico(4, .45)); assert.ok(!critico(4, .55));
+  const critico = (nivel, r) => !!combate({ ent: { precision: nivel }, tira: () => r }).usa('golpe').golpes[0].critico; assert.ok(!critico(0, .05)); assert.ok(critico(1, .05)); assert.ok(!critico(1, .1)); assert.ok(critico(4, .15)); assert.ok(!critico(4, .2));
   const falla = (nivel, r) => combate({ ent: { precision: nivel }, tira: () => r }).usa('malo').golpes[0].fallo; assert.ok(falla(1, .8)); assert.ok(!falla(2, .8)); assert.ok(falla(2, .95)); assert.ok(!falla(5, .999));
   const f = (nivel, a) => dano({ precision: nivel }, a, { suyas: ['fantasma', 'fantasma'] }); assert.equal(f(2, 'golpe'), 0); assert.ok(f(3, 'golpe') > 0); assert.ok(f(3, 'lucha') > 0);
 });

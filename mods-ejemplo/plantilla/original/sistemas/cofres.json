@@ -5,8 +5,8 @@
     { "id":"tesoro_pacto","nombre":"Pacto de acero","texto":"+6 % de vida y de ambos ataques","icono":"combate","ef":{"salud":0.06,"fuerza":0.06} },
     { "id":"tesoro_maestro","nombre":"Diario del maestro","texto":"+25 % de experiencia en combate","icono":"luz","ef":{"exp":0.25} },
     { "id":"tesoro_brote","nombre":"Brote vital","texto":"Recupera un 8 % extra de vida tras cada combate","icono":"planta","ef":{"cura":0.08} },
-    { "id":"tesoro_rescate","nombre":"Último aliento","texto":"Quien cae revive con un 25 % más de vida tras el combate","icono":"hoguera","ef":{"revive":0.25} },
-    { "id":"tesoro_bolsa","nombre":"Bolsa de ceniza","texto":"Recibe 30 de ceniza ahora","icono":"ceniza","ef":{"ceniza":30} },
+    { "id":"tesoro_rescate","nombre":"Último aliento","texto":"Recibe un objeto que levanta a una criatura debilitada","icono":"hoguera","ef":{"revive":1} },
+    { "id":"tesoro_bolsa","nombre":"Bolsa de ceniza","texto":"Recibe 18 de ceniza ahora","icono":"ceniza","ef":{"ceniza":18} },
     { "id":"tesoro_luces","nombre":"Bolas gemelas","texto":"Recibe 2 bolas de captura","icono":"bola","ef":{"bolas":2} },
     { "id":"tesoro_frutos","nombre":"Cosecha de brasa","texto":"2 frutos para subir de nivel desde la mochila","icono":"fuego","ef":{"frutos":2} },
     { "id":"tesoro_suerte","nombre":"Dado de cristal","texto":"Puedes volver a sortear una elección de reliquia","icono":"reliquia","ef":{"reroll":true} }

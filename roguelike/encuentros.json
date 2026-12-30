@@ -1,5 +1,5 @@
 {
- "nota": "Salas de encuentro: alguien o algo propone un trato. figura: una de escenario/adornos.js o un aspecto de refugio/skins.js. Cada opción: pide (ceniza, llaves, bolas, mecha; equipo: cuántas criaturas hacen falta), elige (pregunta por una criatura), da (ceniza, llaves, bolas, objeto, reliquia, mecha, cura, dano, mapa, oscura, huevo; y para la elegida: nivel, marca, trueque, despide, curaElegida, danoElegida) o azar (una lista de salidas con su peso). repite: se puede volver a elegir. sale: el texto de marcharse. Qué hace cada cosa, en roguelike/encuentros.js.",
+ "nota": "Salas de encuentro: alguien o algo propone un trato. figura: una de escenario/adornos.js o un aspecto de refugio/skins.js. Cada opción: pide (ceniza, llaves, bolas, mecha; equipo: cuántas criaturas hacen falta), elige (pregunta por una criatura), da (ceniza, llaves, bolas, objeto, reliquia, mecha, cura, dano, mapa, oscura, huevo; y para la elegida: nivel, marca, trueque, despide, curaElegida, danoElegida) o azar (una lista de salidas con su peso). repite: se puede volver a elegir. sale: el texto de marcharse. region y fase: si solo sale en esa región o a esas horas del día (regiones.json). Qué hace cada cosa, en roguelike/encuentros.js.",
  "huevo": {"combates": 3},
  "lista": [
   {
@@ -188,6 +188,107 @@
      "da": {"dano": 0.1, "curaElegida": 1, "nivel": 2}
     },
     {"texto": "Echar una mano", "dice": "Te lo agradece con provisiones", "da": {"objeto": 1, "bolas": 1}}
+   ]
+  },
+  {
+   "id": "alba",
+   "region": "region_2",
+   "fase": ["amanecer"],
+   "nombre": "La red del alba",
+   "figura": "nilo",
+   "icono": "agua",
+   "color": "#ffc0a0",
+   "texto": "Recoge la red antes de que salga el sol del todo. Pesa más de lo normal, y algo se mueve dentro. «¿Tiras conmigo?»",
+   "opciones": [
+    {
+     "texto": "Tirar de la red",
+     "dice": "Lo que salga es para los dos",
+     "azar": [
+      {"peso": 45, "dice": "Tres bolas de captura, un poco mojadas.", "da": {"bolas": 3}},
+      {"peso": 35, "dice": "Un huevo envuelto en algas. Está caliente.", "da": {"huevo": 1}},
+      {"peso": 20, "dice": "Una bota. Y la bota muerde.", "da": {"dano": 0.15, "ceniza": 20}}
+     ]
+    },
+    {"texto": "Desayunar en la barca", "dice": "Arroz y té. Cura un 35% al equipo", "da": {"cura": 0.35}}
+   ]
+  },
+  {
+   "id": "dulces",
+   "region": "region_2",
+   "fase": ["dia"],
+   "nombre": "El carrito de dulces",
+   "figura": "luma",
+   "icono": "caramelo",
+   "color": "#ffe08a",
+   "texto": "Bolitas de arroz de tres colores, pinchadas en un palo. «El verde es valiente, el blanco es listo y el rosa es rosa.»",
+   "opciones": [
+    {"texto": "Uno para cada criatura", "dice": "15 de ceniza. Cura la mitad de la vida al equipo", "pide": {"ceniza": 15}, "da": {"cura": 0.5}},
+    {
+     "texto": "El palo entero para una",
+     "dice": "25 de ceniza. Sube tres niveles",
+     "elige": "¿Quién se lo come?",
+     "pide": {"ceniza": 25},
+     "da": {"nivel": 3}
+    },
+    {"texto": "Ayudar a empujar el carrito", "dice": "Te paga con lo que lleva debajo", "da": {"objeto": 1}}
+   ]
+  },
+  {
+   "id": "farolero",
+   "region": "region_2",
+   "fase": ["atardecer"],
+   "nombre": "Quien enciende los faroles",
+   "figura": "vulkan",
+   "icono": "fuego",
+   "color": "#ff9a5a",
+   "texto": "Tiene que encender cien antes de que se haga de noche, y va por el doce. Mira tu farol como quien mira un milagro.",
+   "opciones": [
+    {"texto": "Prestarle tu llama", "dice": "Cansa: el equipo pierde un 20%. Eliges una mecha", "da": {"dano": 0.2, "mecha": 1}},
+    {"texto": "Encender un camino", "dice": "La luz te enseña todas las salas de la planta", "da": {"mapa": 1}},
+    {"texto": "Quedarte la propina", "dice": "Alguien ha dejado monedas en un farol. 22 de ceniza", "da": {"ceniza": 22}}
+   ]
+  },
+  {
+   "id": "desfile",
+   "region": "region_2",
+   "fase": ["noche"],
+   "nombre": "El desfile sin música",
+   "figura": "seda",
+   "icono": "fantasma",
+   "color": "#8aa0ff",
+   "texto": "Pasan en fila, con máscaras de zorro y sin hacer ruido. Quien va detrás se para y te ofrece una. Está tibia.",
+   "opciones": [
+    {
+     "texto": "Ponérsela a una criatura",
+     "dice": "Sale marcada, al azar, y con dos tercios de la vida",
+     "elige": "¿Quién se pone la máscara?",
+     "da": {"marca": 1, "danoElegida": 0.33}
+    },
+    {"texto": "Unirte a la fila", "dice": "Eliges una reliquia. La próxima sala nueva estará a oscuras y el equipo pierde un 25%", "da": {"reliquia": 1, "oscura": 1, "dano": 0.25}},
+    {"texto": "Hacer una reverencia", "dice": "Te la devuelven. Al incorporarte tienes una llave en la mano", "da": {"llaves": 1}}
+   ]
+  },
+  {
+   "id": "deseos",
+   "region": "region_2",
+   "nombre": "El árbol de los deseos",
+   "figura": "sylva",
+   "icono": "hada",
+   "color": "#ff9ac0",
+   "texto": "Hay cientos de cintas atadas a las ramas. Una mujer las lee en voz baja, por si alguna se ha cumplido ya.",
+   "opciones": [
+    {
+     "texto": "Atar una cinta",
+     "dice": "10 de ceniza. A saber qué entiende el árbol",
+     "pide": {"ceniza": 10},
+     "repite": 1,
+     "azar": [
+      {"peso": 35, "dice": "Cae una flor, y dentro hay ceniza.", "da": {"ceniza": 28}},
+      {"peso": 25, "dice": "El viento se lleva el cansancio.", "da": {"cura": 0.3}},
+      {"peso": 40, "dice": "La cinta se suelta sola. Hoy no.", "da": {}}
+     ]
+    },
+    {"texto": "Pedir por una de las tuyas", "dice": "Se cura del todo y sube un nivel", "elige": "¿Por quién pides?", "da": {"curaElegida": 1, "nivel": 1}}
    ]
   }
  ]

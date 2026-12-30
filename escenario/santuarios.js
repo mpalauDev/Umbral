@@ -13,7 +13,7 @@ export const deUV = (u, v, y = 0) => V(0, y, 0).addScaledVector(RIGHT, u).addSca
 export const salaAve = (id, semilla) => ({ id: 'origen_ave_' + id, tipo: 'ave', ave: id, paso: 0, nombre: SALAS[id].nombre, tema: SALAS[id].tema, filas: Array(LADO).fill('#'.repeat(LADO)), ci: 5, cj: 5, puertas: [], props: [], oculta: true, sinVasijas: true, sinAdornos: true, prof: 1, orden: 950, semilla: (semilla % 1e6) + 17 * SALAS[id].cifra, x: 400, z: 520, w: LADO, h: LADO, rejilla: { x: 300, y: 200 } });
 
 // Lo que comparten: el grupo girado, la cuerda para salir y el suelo que se pisa. suelo: rectángulos; se puede cambiar luego con S.pisa(L)
-function base(r, suelo, inicio) {
+export function base(r, suelo, inicio) {
   const G = new THREE.Group(); G.rotation.y = Math.PI / 4; r.group.add(G); const llano = r.suelo, fijos = r.colliders.length; let borde = suelo ? bordeDe(suelo) : null; if (borde) r.suelo = (x, z) => borde(...aUV({ x, z }));
   const malla = (L, id = 0, defs = {}, a = G) => { const m = new THREE.Mesh(merge(L), r.env.mat(defs, id)); if (defs.STONE) m.material.uniforms.uMoss.value = .9; m.frustumCulled = false; a.add(m); return m; }, luz = (u, v, y, c, rad, i, slow = 1) => { const l = { p: deUV(u, v, y), c, r: rad, i, base: i, fl: u * 3 + v, slow, deSala: true }; r.lights.push(l); return l; };
   const cuerda = (u, v, y = 0) => { const L = [tubo(.05, .05, 7, u, 3.7, -v, 0xd8b888)]; for (let k = 0; k < 8; k++) L.push(bola(.1, u, y + .5 + k * .8, -v, 0xb08a5c)); malla(L); malla([tubo(.62, .62, .03, u, y + .03, -v, 0xffe8b0, .55, 16)], 1); luz(u, v, 1.6, [1.1, .95, .6], 3.4, 1); return deUV(u, v); };

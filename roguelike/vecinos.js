@@ -1,5 +1,6 @@
 // Los vecinos que te encuentras por el camino y sus misiones secundarias: dónde están, qué les pasa, qué cuenta para cada encargo y qué se gana.
 // Son métodos de Game (se añaden a su prototipo en game.js). Quién es cada uno, qué dice y qué pide, en misiones.json; las reglas, en misiones.js; las pantallas, en interfaz/misiones-ui.js.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
@@ -73,7 +74,7 @@ export const Vecinos = {
   // Los sucesos de un combate ganado. r: lo que devuelve Battle
   sucesoCombate(r, { tr, cap, boss, lider }) {
     if (r.why === 'lose' || r.why === 'flee') return; for (const c of r.derrotadas) this.suceso('derrota', { tipo: c.tipos, salvaje: !tr && !boss });
-    this.suceso('combate', { rival: lider ? 'lider' : boss ? 'jefe' : cap ? 'elite' : tr ? 'entrenador' : 'salvaje', caidas: this.team.some(c => c.vida <= 0) });
+    this.suceso('combate', { rival: lider ? 'lider' : boss ? 'jefe' : cap ? 'elite' : tr ? 'entrenador' : 'salvaje', caidas: this.huboCaidas });
   },
   // Avisos para el final de la partida: los encargos que solo valían para ella
   sinAcabar() { return Object.keys(this.run.misiones || {}).map(id => misionDe(this.D.misiones, id)).filter(Boolean).map(m => `«${m.nombre}» se queda sin acabar. ${this.T[m.vecino].nombre} volverá a pedírtelo otro día.`); },
@@ -151,8 +152,8 @@ export const Vecinos = {
     const { m, act: a } = v, R = this.run; await dialogo(this, m.vecino, ['Chsss. Ahí está. ¿Ves la sombra? No es una piedra. Las piedras no te miran.', 'Yo la llamo y tú la aguantas. ¿Lista tu gente?'].map(t => t.replace('¿Lista tu gente?', this.team.length > 1 ? '¿Estáis todos?' : '¿Estás?')));
     const ok = await this.ui.modal('<h2>La Abuela del Río</h2><p class="lan">Es bastante más dura que lo que ronda por esta planta. Si pierdes, se acaba la partida, como en cualquier combate.</p><button class="go" data-v="si" data-k="1">¡Que salga!</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Me preparo antes</button>', 0, 'enc'); if (ok !== 'si') { this.mode = 'explore'; return; }
     const Q = this.censo, t = this.tramo, tipo = m.pasos.find(p => p.si?.tipo)?.si.tipo, L = Object.keys(Q).filter(id => Q[id].tipos.includes(tipo) && Q[id].rareza !== 'jefe' && this.cabe(id)), id = aTono(L, Q, t, 6).sort((x, y) => t.total(Q[y]) - t.total(Q[x]))[0]; if (!id) { this.mode = 'explore'; return; } await necesita([id]);
-    const c = this.mk(id, this.nivelSala() + 2, { multVida: 2.1 * this.dureza(), multAtaque: 1.1 * this.brio(), marca: this.D.marcas.lista[0].id }); this.mode = 'trans'; a.pose('manda'); for (let i = 0; i < 3; i++) { snd('derrumbe', { rate: 1.5 }); this.fx.ring(v.p, 1.4 + i * .5, 'agua', .5); this.fx.burst(v.p.clone().setY(.2), 26 + i * 16, 'agua', 3 + i, { up: 2 + i }); this.gfx.shake = .08 + i * .07; await this.wait(.45); }
-    snd('encuentro'); this.gfx.flash = .4; this.gfx.flashC = [.6, .9, 1]; const f = this.foe = this.spawnAct(id); f.pos.copy(v.p); f.flash = 1; f.squash(.4, 1.8); f.home = f.pos.clone(); this.foes = [f]; this.foeT = [c]; this.fx.burst(v.p.clone().setY(1), 110, 'agua', 6, { up: 4, l: 1 }); this.ui.banner('La Abuela del Río', 'Cuarenta años esperando', tipo, true); await this.wait(1.5); this.visto(); this.nuevas = null; this.tr = null; this.clear = false; this.mode = 'explore';
+    const c = this.mk(id, this.nivelSala() + 2, { multVida: 2.1 * this.dureza(), multAtaque: 1.1 * this.brio(), marca: this.D.marcas.lista[0].id }); this.sorteaShiny([c]); await necesita([traje(c)]); this.mode = 'trans'; a.pose('manda'); for (let i = 0; i < 3; i++) { snd('derrumbe', { rate: 1.5 }); this.fx.ring(v.p, 1.4 + i * .5, 'agua', .5); this.fx.burst(v.p.clone().setY(.2), 26 + i * 16, 'agua', 3 + i, { up: 2 + i }); this.gfx.shake = .08 + i * .07; await this.wait(.45); }
+    snd('encuentro'); this.gfx.flash = .4; this.gfx.flashC = [.6, .9, 1]; const f = this.foe = this.spawnAct(traje(c)); f.pos.copy(v.p); f.flash = 1; f.squash(.4, 1.8); f.home = f.pos.clone(); this.foes = [f]; this.foeT = [c]; this.fx.burst(v.p.clone().setY(1), 110, 'agua', 6, { up: 4, l: 1 }); this.ui.banner('La Abuela del Río', 'Cuarenta años esperando', tipo, true); await this.wait(1.5); this.visto(); this.nuevas = null; this.tr = null; this.clear = false; this.mode = 'explore';
     await this.fight(false); if (this.run !== R || this.lastRes?.why !== 'win' && !this.lastRes?.caught?.length) { if (this.run === R) this.clear = true; return; } this.suceso('duelo'); if (this.vecino === v && !v.act.off) this.seVa(v); else v.q.ido = true;
   },
 

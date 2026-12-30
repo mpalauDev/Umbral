@@ -102,8 +102,12 @@ void main(){
  #elif defined(LAVA)
  { vec2 p=vP.xz; float w=vn(p*.9+vec2(uTime*.16,uTime*.1))*.65+vn(p*2.6-vec2(uTime*.12,-uTime*.2))*.35, g=abs(w-.5); c=mix(vec3(.30,.06,.05),vec3(.62,.15,.05),step(.44,w)); if(g<.075)c=vec3(.98,.42,.10); if(g<.032)c=vec3(1.,.74,.26); em=g<.075?.75:.28; N=vec3(0.,1.,0.); }
  #elif defined(WATER)
- { vec2 p=vP.xz; float dr=vC.a>.5?1.6:.35; float w=vn(p*2.2+vec2(uTime*.35,uTime*dr))+vn(p*4.1-vec2(uTime*.3,uTime*dr*.5)); if(N.y<.6)w=vn(vec2((p.x+p.y)*5.,vP.y*1.6+uTime*4.))+vn(vec2((p.x-p.y)*9.,vP.y*2.6+uTime*6.));
-   vec3 A=mix(uM2,vec3(.22,.62,1.),.72);c=mix(A*.22,A*.42,step(.95,w))*vec3(.75,.95,1.2)*vC.r; if(abs(w-1.)<.045)c=A*1.05; if(N.y<.6&&w>1.25)c=vec3(.85,.97,1.); em=abs(w-1.)<.025?.4:.1; if(N.y>=.6)N=normalize(vec3((w-1.)*.6,1.,(vn(p*4.+uTime*.5)-.5)*.6)); }
+ { vec2 p=vP.xz; float dr=vC.a>.5?1.6:.35, fino=1.;
+   #ifdef MAR
+   if(vC.a<.5){p*=vec2(.52,.8);fino=.42+.5*vn(vP.xz*.16+uTime*.06);}
+   #endif
+    float w=vn(p*2.2+vec2(uTime*.35,uTime*dr))+vn(p*4.1-vec2(uTime*.3,uTime*dr*.5)); if(N.y<.6)w=vn(vec2((p.x+p.y)*5.,vP.y*1.6+uTime*4.))+vn(vec2((p.x-p.y)*9.,vP.y*2.6+uTime*6.));
+   vec3 A=mix(uM2,vec3(.22,.62,1.),.72);c=mix(A*.22,A*.42,step(.95,w))*vec3(.75,.95,1.2)*vC.r; if(abs(w-1.)<.045*fino)c=A*(fino<1.?.8:1.05); if(N.y<.6&&w>1.25)c=vec3(.85,.97,1.); em=abs(w-1.)<.025*fino?.4*fino:.1; if(N.y>=.6)N=normalize(vec3((w-1.)*.6,1.,(vn(p*4.+uTime*.5)-.5)*.6)); }
  #else
   #ifdef STONE
   c*=.88+.2*step(.5,vn(vP.xz*3.+vP.y*4.+vR*9.)); vec3 a=abs(N); vec2 q=a.y>.6?vP.xz:(a.x>a.z?vP.zy:vP.xy);

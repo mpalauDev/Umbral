@@ -1,3 +1,122 @@
+UMBRAL · Ordenar el equipo
+
+En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
+
+
+UMBRAL · Criaturas shiny
+
+Una de cada cien criaturas salvajes sale con otros colores: es shiny. Destella al aparecer y suelta chispas. En lo demás es igual que las otras.
+
+En cuanto te sale una, su color queda desbloqueado para siempre en toda su familia, la captures o no. Desde entonces eliges si la tuya va normal o shiny: al conseguirla, al escogerla de inicial, en Equipo (Rasgos) y en el Umbrario. Si evoluciona, sigue siendo shiny.
+
+Solo salen shiny las que tienen ese dibujo en el mod: van en «sprites/shiny», con el mismo número que el normal. El mod de ejemplo ya trae los de sus 38 criaturas.
+
+En el modo trucos, «Salvajes shiny» hace que salgan todas así.
+
+
+UMBRAL · Akari, la segunda región
+
+Al completar la primera región, que ahora se llama Albor, se abre la puerta del jardín del Refugio. Fuera hay un puente, un puerto y el barco del capitán Brea, que te lleva a Akari. Si ya te habías pasado el juego, la encuentras abierta.
+
+Akari tiene nueve plantas, cien criaturas nuevas, tres iniciales, ocho medallas con su objeto clave y una campeona. Se empieza de cero, pero los talentos, los objetos clave y los entrenadores valen en las dos regiones.
+
+Allí pasa el tiempo: cada tres salas nuevas cambia entre amanecer, día, atardecer y noche. Cambian la luz, las criaturas que salen y una ventaja.
+
+Al completar Albor puedes seguir viaje sin volver al Refugio, y una criatura de tu equipo, al azar, va contigo desde el nivel 1. Con dos jugadores, una cada uno.
+
+Cada región completada abre su Hardcore: la criatura que cae se pierde para toda la partida, se cura la mitad y los rivales son más duros, a cambio de un 75% más de ceniza, medallas negras y doradas, un entrenador y un aspecto.
+
+Hay cuatro lugares legendarios que no salen en el mapa, criaturas que huyen y vuelven a aparecer, y un Salón de la Fama para tus equipos ganadores.
+
+En el móvil, tocar algo que se puede usar te lleva hasta ello. Con mando, los nombres salen ya propuestos.
+
+
+UMBRAL · El juego siempre se llama Umbral
+
+En la pantalla de título pone siempre UMBRAL, lleves el mod que lleves. Antes un mod podía cambiar el nombre del juego por otro.
+
+Los mods siguen cambiando las demás palabras. Si uno intenta cambiar «Umbral», el juego no le hace caso y «Mods» lo avisa.
+
+
+UMBRAL · Cuatro guardianes, doce ataques y un cofre por desafío
+
+En las salas opcionales de la primera región encontrarás a Zarzal en la segunda medalla, Brasal en la cuarta, Nácar en la sexta y Eclipse en la octava. Cada uno aparece una vez y tiene tres ataques propios.
+
+Esquiva los círculos del suelo y golpea cuando veas «¡Ahora!». Con dos puntos de vida o menos encadenan dos ataques. Cada victoria deja un cofre dorado.
+
+En «Buscar actualizaciones» puedes ampliar sus ilustraciones y consultar cómo esquivar los doce ataques.
+
+
+UMBRAL · Revivir cuesta, y los cofres sorprenden
+
+El objeto de revivir de la tienda cuesta 80 de ceniza en vez de 14, y cada uno que compras en la partida sube el siguiente la mitad más. Nunca sale rebajado al azar.
+
+Los combates, los jefes, los cofres y las vasijas dan alrededor de un 40% menos de ceniza. A cambio, los rivales se endurecen un poco menos de una planta a otra.
+
+Los cofres ya no ofrecen siempre un objeto de revivir: está entre las tres mejoras en uno de cada siete, más o menos. Y a veces, muy pocas, guardan una piedra de cénit o un cristal que le sirve a tu equipo. Es tuyo para siempre y puedes usarlo ya en esa partida, aunque no tengas su objeto clave.
+
+La clase Precisión da un 8% más de golpes críticos y luego un 16%, en vez de asegurar un 25% y un 50%. Daño en área pega al segundo rival con un 5% y luego un 10%, y los ataques que dan a los dos suben un 25% y luego un 50%.
+
+
+UMBRAL · Zarzas, misiones a la vista y fondo despejado
+
+Las zarzas solo se queman si llevas en el equipo una criatura de tipo fuego, y ya no se pueden saltar esquivando. Las rocas tampoco. Si no llevas fuego, siempre hay otro camino.
+
+Debajo del mapa hay un botón que dice cuántas misiones llevas. Púlsalo y verás cuáles son y cómo van, sin parar el juego.
+
+Las criaturas que cruzan volando el fondo son ahora siempre pequeñas: las enormes, que se metían encima del mapa, ya no salen.
+
+El Yesquero quemazarzas cura un 20% al equipo cada vez que quemas unas zarzas, y la mecha Llama de paso empieza por las rocas.
+
+
+UMBRAL · Captura cuando quieras
+
+Ya puedes lanzar una bola en cualquier turno del combate, sin tener que dejar solo a un salvaje. Si quedan dos, eliges a cuál y ves la probabilidad de cada uno. También se puede con la vida entera, aunque cuesta mucho más.
+
+Solo se captura a uno por combate. El otro sigue peleando, y la criatura capturada se une a ti cuando ganas.
+
+
+UMBRAL · Historial con fotos
+
+«Buscar actualizaciones», en el título, tiene ahora dentro todo lo que ha cambiado en el juego desde el primer día, contado despacio y con fotos. Las actualizaciones grandes llevan una estrella, y las tres guardianas, las misiones o las zonas tienen además un pase de diapositivas.
+
+Puedes buscar cualquier palabra, ver solo las grandes y ampliar las fotos. Lo que destripa un secreto sale tapado y avisa antes. Cuando haya algo que no has visto, dice cuántas hay nuevas.
+
+
+UMBRAL · Trueques
+
+Dos personas por partida te cambian una de tus criaturas por otra al azar, del mismo nivel y de fuerza parecida. Antes de aceptar ves cuánta fuerza tendrá la que llegue, pero no cuál es. No se puede deshacer.
+
+
+UMBRAL · Partidas más equilibradas
+
+Una criatura debilitada ya no vuelve con ninguna cura, solo con un objeto de revivir, con la enfermera de una sala secreta o con el favor de algún personaje. Hay uno en todas las tiendas, salen en cofres y empiezas la partida con uno.
+
+Daño en área hace menos al segundo rival: un 10% de la potencia en vez del 25%, y un 20% en vez del 50% con la mejora.
+
+Del segundo líder al octavo llevan una criatura más, salvo el séptimo, y del segundo al séptimo aguantan y pegan más. El primero sigue igual.
+
+La primera planta es más suave, menos su líder. Cuando tienes más de la mitad del árbol de talentos, los rivales también se hacen más fuertes, poco a poco. Con sombras no se suma: cuenta lo que sea mayor.
+
+Si ya tienes todas las mechas al máximo, la tienda deja de venderlas.
+
+
+UMBRAL · Salas secretas con premio
+
+Las salas secretas ya no parecen vacías. Antes, en la mitad de ellas el premio se te daba solo al entrar y no quedaba nada a la vista. Ahora siempre hay algo dentro: una enfermera que levanta a una criatura caída, un cofre, un objeto de mochila, uno de revivir, uno bueno para equipar (como mucho, uno por partida), provisiones, un altar de mechas o un trato. Nunca sale lo mismo en dos secretas seguidas.
+
+La enfermera ayuda una sola vez. Si nadie ha caído puede curar un poco al equipo, o esperarte en su sala por si luego hace falta.
+
+
+UMBRAL · Menos números en pantalla
+
+Al elegir un ataque ya no se ve cuánto daño hará ni si es eficaz. La eficacia sale al elegir a qué rival va; el daño, nunca antes del golpe.
+
+Al pasar el ratón por los iconos de arriba se lee qué es cada mejora y qué hace. En el móvil, tócalos.
+
+Los pebeteros ya no dicen su número. Cada uno tiene su nota, que suena al acercarte: se prenden del más grave al más agudo.
+
+
 UMBRAL · Evoluciones con objeto, más tarde
 
 Las criaturas que evolucionaban con una piedra lo hacían nada más comprarla, aunque fueran de nivel muy bajo. Ahora ninguna necesita piedra: evolucionan por nivel, unos 15 niveles después de su evolución anterior, o al 30 si es la primera. Si hay varias formas posibles, llegan todas al mismo nivel y eliges cuál. Las tiendas ya no venden piedras de evolución, salvo que un mod las pida.
@@ -8,11 +127,6 @@ UMBRAL · Lo que dan los entrenadores
 Los entrenadores ya no dan reliquias: esas mejoras quedan para los cofres y los jefes. Al vencer a uno eliges una carta entre tres. Una siempre sube de nivel a la criatura que quieras, 1, 2 o 3 niveles. Las otras pueden ser bolas de captura de varias clases, llaves o, muy pocas veces, el plano de la planta, que enseña todas sus salas en el mapa.
 
 Los rivales de élite dan lo mismo, pero lo bueno sale más a menudo, y siguen soltando su llave.
-
-
-UMBRAL · Ordenar el equipo
-
-En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
 
 
 UMBRAL · Iniciales con naturaleza
@@ -82,6 +196,7 @@ Todos los objetos para equipar tienen ahora rareza, y sale con su color en la mo
 
 Los de un solo uso se recuperan en cada combate.
 
+
 UMBRAL · Movimientos con más miga
 
 Los movimientos pueden hacer cosas nuevas: retirarse después de pegar para que salga otra criatura, sembrar trampas que hieren a quien entra, protegerse una ronda entera, encadenar golpes sin poder parar, quitar el objeto del rival o pegar con otra característica. La ficha de cada movimiento lo cuenta.
@@ -94,6 +209,7 @@ El juego base trae los mismos movimientos y evoluciones que antes: esto lo aprov
 UMBRAL · Entrenadores con definición
 
 La luz de las salas ya no les come el contorno ni les mete grano: se les ve la cara y la ropa con sus colores. En reposo respiran más despacio y casi sin encogerse. Vale para los rivales, los líderes, el profesor y los vecinos.
+
 
 UMBRAL · Más reto
 
@@ -167,9 +283,11 @@ UMBRAL · Rivales nítidos
 
 Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
 
+
 UMBRAL · Golpes que tumban
 
 Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
 
 UMBRAL · Vasijas
 
@@ -195,6 +313,7 @@ UMBRAL · Pueblo Candil
 La aventura empieza en un pueblo. El Profesor Quejigo te recibe en su laboratorio, te cuenta que hay ocho medallas y te manda a por la primera, la de Berrocal. Puedes volver a hablar con él: te dice algo distinto según las medallas que lleves. Al ganar la primera te llama por la bola de la vara.
 
 La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas.
+
 
 UMBRAL · Rarezas
 
@@ -223,6 +342,7 @@ Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que 
 
 Las reliquias, las mechas y las mejoras de cofre giran antes de enseñarse, también las que te dan al vencer a un rival o a un líder. Un toque o una tecla lo acelera.
 
+
 UMBRAL · Nombres
 
 Al empezar cada partida le pones nombre a tu personaje. Si jugáis dos, cada uno pone el suyo. También le pones nombre a cada criatura que capturas y se queda en tu equipo: lo lleva en combate, en su ficha y cuando evoluciona. Los récords del Refugio guardan los dos.
@@ -239,7 +359,7 @@ El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar 
 
 El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movimientos y los que aprenderá, y bolsillos para los objetos. En el móvil, lista y ficha son dos pantallas.
 
-En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
+En combate, al pasar el ratón por un movimiento se ven sus datos, y lo que hace. Al aprender uno nuevo se compara con los que ya sabe.
 
 El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
 

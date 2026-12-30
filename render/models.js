@@ -1,3 +1,4 @@
+import { adorna } from './guardianes.js';
 // Modelos propios esculpidos: la farolera (jugadora) y el jefe
 import * as THREE from '../vendor/three.module.min.js';
 import { Sculpt, rig } from './sculpt.js';
@@ -49,24 +50,27 @@ export function hero() {
 
 // ---------- El Farolero, jefe
 const FB = { root: [null, 0, 0, 0], body: ['root', 0, 1.3, 0], chest: ['body', 0, 2.3, .1], neck: ['chest', 0, 2.85, .45], head: ['neck', 0, 3.05, .8], jaw: ['head', 0, 2.9, .85], armL: ['chest', .75, 2.55, .15], foreL: ['armL', 1.25, 1.8, .4], handL: ['foreL', 1.35, 1.0, .85], armR: ['chest', -.75, 2.55, .15], foreR: ['armR', -1.25, 1.8, .4], handR: ['foreR', -1.35, 1.0, .85], h1: ['root', 0, .7, -.3], l1L: ['head', .98, 4.35, .55], l1R: ['head', -.98, 4.35, .55], l2L: ['head', 1.45, 3.75, .7], l2R: ['head', -1.45, 3.75, .7] };
-let bg;
-export function boss() {
-  if (!bg) {
+const guardianes = new Map();
+export function boss(id = null) {
+  if (!guardianes.has(id)) {
+    const brillo = { zarzal:0xb8ed45, brasal:0xff7822, nacar:0x60ffe8, eclipse:0xff64d4 }[id];
+    const luz = brillo ?? 0xff5a7a;
     const s = new Sculpt(FB), A = 0x4c3078, B = 0x6a44a0, D = 0x32205c, H = 0xf4e8d0, H2 = 0xccb098;
     s.cone('chest', [0, 2.55, .05], .62, [0, 1.6, -.05], .72, A, .3).cone('body', [0, 1.6, -.05], .74, [0, .7, -.1], .98, A, .3).cone('h1', [0, .8, -.25], .95, [0, .25, -.45], 1.1, D, .25)
       .ball('chest', [.5, 2.62, .05], [.48, .36, .48], B, .2).ball('chest', [0, 2.72, -.25], [.6, .45, .5], B, .25).cone('neck', [0, 2.7, .3], .36, [0, 2.98, .72], .24, D, .2)
-      .ball('head', [0, 3.14, .8], [.34, .32, .38], H, .1).cone('head', [0, 3.06, 1.0], .23, [0, 2.86, 1.5], .13, H, .12).cone('jaw', [0, 2.86, .95], .13, [0, 2.7, 1.38], .08, H2, .06)
-      .cone('head', [.2, 3.38, .7], .1, [.62, 3.85, .5], .11, H2, .06, true).cone('head', [.62, 3.85, .5], .11, [.98, 4.5, .5], .075, H2, .05, true).cone('head', [.62, 3.85, .5], .1, [1.42, 3.98, .72], .07, H2, .05, true).cone('head', [.8, 4.15, .5], .055, [.55, 4.75, .42], .035, H2, .04, true).cone('head', [.98, 4.5, .5], .05, [1.25, 4.95, .4], .035, H2, .04, true).cone('head', [1.1, 3.93, .62], .05, [1.35, 4.4, .5], .035, H2, .04, true)
-      .cone('armL', [.72, 2.55, .12], .27, [1.25, 1.85, .38], .2, A, .15).cone('foreL', [1.25, 1.85, .38], .2, [1.34, 1.15, .78], .27, B, .1).ball('handL', [1.36, .98, .88], [.19, .17, .2], D, .06);
-    for (const [x, z] of [[1.2, 1.0], [1.32, 1.1], [1.46, 1.08], [1.56, .96]]) s.spike('handL', [x, .98, z - .08], [x + (x - 1.36) * .35, .42, z + .24], .075, H, 0, true, 1, 0xff5a7a);
+      .ball('head', [0, 3.14, .8], [.34, .32, .38], H, .1).cone('head', [0, 3.06, 1.0], .23, [0, 2.86, 1.5], .13, H, .12).cone('jaw', [0, 2.86, .95], .13, [0, 2.7, 1.38], .08, H2, .06);
+    if (brillo) adorna(s,id,luz);
+    else s.cone('head', [.2, 3.38, .7], .1, [.62, 3.85, .5], .11, H2, .06, true).cone('head', [.62, 3.85, .5], .11, [.98, 4.5, .5], .075, H2, .05, true).cone('head', [.62, 3.85, .5], .1, [1.42, 3.98, .72], .07, H2, .05, true).cone('head', [.8, 4.15, .5], .055, [.55, 4.75, .42], .035, H2, .04, true).cone('head', [.98, 4.5, .5], .05, [1.25, 4.95, .4], .035, H2, .04, true).cone('head', [1.1, 3.93, .62], .05, [1.35, 4.4, .5], .035, H2, .04, true);
+    s.cone('armL', [.72, 2.55, .12], .27, [1.25, 1.85, .38], .2, A, .15).cone('foreL', [1.25, 1.85, .38], .2, [1.34, 1.15, .78], .27, id === 'zarzal' ? 0x784735 : B, .1).ball('handL', [1.36, .98, .88], [.19, .17, .2], D, .06);
+    for (const [x, z] of [[1.2, 1.0], [1.32, 1.1], [1.46, 1.08], [1.56, .96]]) s.spike('handL', [x, .98, z - .08], [x + (x - 1.36) * .35, .42, z + .24], .075, H, 0, true, 1, luz);
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = 1.25, c = Math.cos(a), q = Math.sin(a); s.spike('h1', [c * r * .82, .5, q * r * .82 - .4], [c * r * 1.28, -.02 + (i % 3) * .1, q * r * 1.28 - .45], .27, i % 2 ? D : A, 0, false, .5); }
-    s.orb('head', [.17, 3.12, 1.09], [.1, .075, .07], 0x180c28, 0, true).orb('head', [.17, 3.12, 1.14], [.05, .04, .045], 0xff5a7a, 1, true).orb('head', [.05, 2.92, 1.6], [.03, .05, .03], 0x3a2030, 0, true);
-    s.spot([0, 3.42, .95], [.09, .22, .3], 0xff5a7a, false, .9).spot([0, 2.1, .72], [.1, .34, .3], 0xff5a7a, false, .9).spot([.2, 1.85, .72], [.05, .22, .3], 0xd8407a, true, .8).spot([.4, 1.5, .8], [.05, .3, .4], 0xd8407a, true, .7);
-    const lan = (b, x, y, z) => { for (const q of [1, -1]) { const bb = b + (q > 0 ? 'L' : 'R'), P = (g, dy, c, e) => { g.translate(x * q, y + dy, z); s.geo(bb, g, c, e); }; P(new THREE.CylinderGeometry(.018, .018, .3, 4), -.15, 0x3a2030, 0); P(new THREE.ConeGeometry(.2, .14, 6), -.34, 0x3a2030, 0); P(new THREE.CylinderGeometry(.14, .14, .3, 6), -.55, 0xff8a5a, 1); P(new THREE.CylinderGeometry(.06, .06, .31, 5), -.55, 0xfff0d0, 1); P(new THREE.CylinderGeometry(.18, .16, .06, 6), -.72, 0x3a2030, 0); } };
-    lan('l1', .98, 4.45, .55); lan('l2', 1.45, 3.98, .7);
-    bg = s.build(.05);
+    s.orb('head', [.17, 3.12, 1.09], [.1, .075, .07], 0x180c28, 0, true).orb('head', [.17, 3.12, 1.14], [.05, .04, .045], luz, 1, true).orb('head', [.05, 2.92, 1.6], [.03, .05, .03], 0x3a2030, 0, true);
+    s.spot([0, 3.42, .95], [.09, .22, .3], luz, false, .9).spot([0, 2.1, .72], [.1, .34, .3], luz, false, .9).spot([.2, 1.85, .72], [.05, .22, .3], brillo ?? 0xd8407a, true, .8).spot([.4, 1.5, .8], [.05, .3, .4], brillo ?? 0xd8407a, true, .7);
+    const lan = (b, x, y, z) => { for (const q of [1, -1]) { const bb = b + (q > 0 ? 'L' : 'R'), P = (g, dy, c, e) => { g.translate(x * q, y + dy, z); s.geo(bb, g, c, e); }; P(new THREE.CylinderGeometry(.018, .018, .3, 4), -.15, 0x3a2030, 0); P(new THREE.ConeGeometry(.2, .14, 6), -.34, 0x3a2030, 0); P(new THREE.CylinderGeometry(.14, .14, .3, 6), -.55, brillo ?? 0xff8a5a, 1); P(new THREE.CylinderGeometry(.06, .06, .31, 5), -.55, 0xfff0d0, 1); P(new THREE.CylinderGeometry(.18, .16, .06, 6), -.72, 0x3a2030, 0); } };
+    if (!brillo) lan('l1', .98, 4.45, .55); lan('l2', 1.45, id === 'brasal' ? 3.49 : 3.98, .7);
+    guardianes.set(id,s.build(.05));
   }
-  const m = rig(bg, FB, mat({}, 20)); m.st = { t: 0, a: 0 };
+  const m = rig(guardianes.get(id), FB, mat({}, 20)); m.st = { t: 0, a: 0 };
   m.pose = (dt, o = {}) => { const B = m.B, s = m.st; s.t += dt; const t = s.t; s.w = damp(s.w || 0, o.wind || 0, 14, dt); s.h = damp(s.h || 0, o.hit || 0, 22, dt); s.c = damp(s.c || 0, o.cast || 0, 9, dt); const w = s.w, c = s.c, br = Math.sin(t * 1.5);
     B.body.position.y = B.body.rest.y + br * .05; B.body.rotation.x = -.18 * w + .4 * s.h - .1 * c; B.chest.rotation.set(-.22 * w + .35 * s.h - .15 * c + br * .025, -.35 * w + .3 * s.h, 0); B.neck.rotation.set(.1 * br * .4 - .25 * c + .2 * s.h, 0, 0); B.head.rotation.set(.08 * Math.sin(t * 1.1) - .25 * c, Math.sin(t * .6) * .12, Math.sin(t * .8) * .05); B.jaw.rotation.x = .1 + .55 * c + .4 * s.h;
     B.armR.rotation.set(-1.9 * w + .5 * s.h + .06 * br - 1.5 * c, 0, -.1 - .5 * c); B.foreR.rotation.set(-.5 * w - .5 * s.h - .4 * c, 0, 0); B.handR.rotation.x = .4 * w; B.armL.rotation.set(-.2 * w + .05 * br - 1.5 * c, 0, .1 + .5 * c); B.foreL.rotation.set(-.25 * w - .4 * c, 0, 0); B.h1.rotation.set(.05 * br, 0, 0);

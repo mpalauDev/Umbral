@@ -170,6 +170,214 @@
     {"planta": 2, "titulo": "Placa junto al trono", "texto": "Aquí se sentó quien más luz tuvo, y no la usó para mirar."}
    ],
    "jefe": "El trono no estaba vacío"
+  },
+  {
+   "id": "mundo_4",
+   "nombre": "Akari",
+   "texto": "Ocho faroles, ocho maestros y un palacio por encima de las nubes",
+   "color": "#ff9ac0",
+   "historia": [
+    "Al otro lado del mar hay unas islas donde nadie apaga la luz. En Akari cada casa cuelga un farol, y cada farol tiene un nombre.",
+    "Dicen que las campanas del palacio suenan solas cuando alguien reúne las ocho medallas. Hace doce años que no suenan.",
+    "El capitán Brea suelta la amarra. «Si oyes una campana de noche», dice, «no contestes hasta que suene dos veces»."
+   ],
+   "desenlace": [
+    "Las campanas del palacio suenan las dos veces. En las ocho ciudades la gente sale a la calle a mirar hacia arriba.",
+    "{jefe} apaga su farol por primera vez en doce años y se ríe de lo oscuro que está todo sin él.",
+    "Desde lo más alto se ve el mar entero. Más allá de la última isla hay una costa que no sale en ningún mapa, con una luz que se enciende y se apaga. Parece que está saludando."
+   ],
+   "plantas": [
+    "Ciudad Sakura",
+    "Bosque de Bambú",
+    "Ciudad Koban",
+    "Ciudad de los Espíritus",
+    "Islas del Remolino",
+    "Ciudad del Hierro",
+    "Lago Escarlata",
+    "Valle de los Dragones",
+    "Palacio Celestial"
+   ],
+   "salas": {
+    "inicio": "El camino de faroles",
+    "captura": "Hierba alta",
+    "tienda": "El bazar",
+    "hoguera": "Las termas",
+    "altar": "El árbol de los deseos",
+    "tesoro": "El pabellón cerrado",
+    "jefe": "La última puerta",
+    "encuentro": "Alguien en el camino"
+   },
+   "voces": [
+    {
+     "planta": 1,
+     "titulo": "Cartel del muelle",
+     "texto": "Bienvenido a Akari. Sacúdase la sal antes de entrar. El té es gratis; la segunda taza, no."
+    },
+    {
+     "planta": 1,
+     "titulo": "Tablilla colgada de un cerezo",
+     "texto": "Deseo que mi cometa vuelva. Es azul. Contesta a su nombre."
+    },
+    {
+     "planta": 1,
+     "titulo": "Farol sin encender",
+     "texto": "Este farol es de quien aún no ha llegado. Si llevas mucho rato mirándolo, igual eres tú."
+    },
+    {
+     "planta": 1,
+     "titulo": "Horario del barco",
+     "texto": "Sale cuando está el capitán. Vuelve cuando está el viento."
+    },
+    {
+     "planta": 2,
+     "titulo": "Escrito con navaja en una caña",
+     "texto": "He estado aquí tres días escondido y no me ha encontrado nadie. Creo que nadie me buscaba."
+    },
+    {
+     "planta": 2,
+     "titulo": "Normas del bosque",
+     "texto": "Uno: no pises los brotes. Dos: si oyes que crece algo, es verdad."
+    },
+    {
+     "planta": 3,
+     "titulo": "Letrero de una tienda",
+     "texto": "Se fía mañana. (Lleva puesto desde hace veinte años.)"
+    },
+    {
+     "planta": 3,
+     "titulo": "Recibo arrugado",
+     "texto": "Una ciudad, usada, con mercado. Pagada en monedas pequeñas. Firma: Doña Calderilla."
+    },
+    {
+     "planta": 4,
+     "titulo": "Farol junto a una tumba",
+     "texto": "No es para que él vea. Es para que sepa que seguimos aquí."
+    },
+    {
+     "planta": 4,
+     "titulo": "Libro del farolero",
+     "texto": "Noche tres mil. He contado un farol de más. No voy a mirar cuál es."
+    },
+    {
+     "planta": 5,
+     "titulo": "Marca en una roca",
+     "texto": "Hasta aquí llegó el agua. Más arriba, con otra letra: Mama Oleaje la echó."
+    },
+    {
+     "planta": 5,
+     "titulo": "Botella con una carta",
+     "texto": "Algo muy grande duerme debajo de las cuatro islas. Suspira cada noche. No le hagáis reír."
+    },
+    {
+     "planta": 6,
+     "titulo": "Grabado en un yunque",
+     "texto": "Todo lo que se rompe aquí se hace de nuevo. Pregunta por la mano."
+    },
+    {
+     "planta": 6,
+     "titulo": "Ficha de la torre quemada",
+     "texto": "Tres animales entraron al fuego a sacar a la gente. Salió la gente."
+    },
+    {
+     "planta": 7,
+     "titulo": "Cartel de las termas",
+     "texto": "El agua está a cuarenta grados. El monstruo del lago tiene pase anual."
+    },
+    {
+     "planta": 7,
+     "titulo": "Diario congelado",
+     "texto": "El lago está rojo por las hojas. Eso digo a los niños."
+    },
+    {
+     "planta": 8,
+     "titulo": "Nota pegada a un huevo",
+     "texto": "Si nace mientras no estoy, dadle de comer y no le miréis a los ojos hasta el jueves."
+    },
+    {
+     "planta": 8,
+     "titulo": "Piedra del valle",
+     "texto": "Aquí se midieron una abuela de Albor y una abuela de Akari. Ganó la de Albor. Merendaron juntas."
+    },
+    {
+     "planta": 9,
+     "titulo": "Escalón nueve mil",
+     "texto": "Si has contado hasta aquí, descansa. Yo me equivoqué en el doscientos."
+    },
+    {
+     "planta": 9,
+     "titulo": "Mirador del palacio",
+     "texto": "Hay una costa que no está en los mapas. La luz lleva encendida desde que murió la última reina. ¿Quién la enciende?"
+    },
+    {
+     "planta": 9,
+     "titulo": "Carta con sello de corona",
+     "texto": "Su Majestad agradece la luz de Albor y solicita las de Akari. No es una pregunta. (Alguien ha escrito encima, muy grande: NO.)"
+    }
+   ],
+   "jefe": "La señora del palacio se pone en pie",
+   "guia": {
+    "id": "enfermera",
+    "sitio": "La casa de té",
+    "recibe": [
+     "¡{nombre}! Pasa, que has traído medio mar en las botas. El profesor de Candil me pidió que cruzara antes que tú, por si te mareabas.",
+     "Aquí las criaturas no se guardan en cápsulas. Se quedan junto al farol y esperan a que alguien les caiga bien.",
+     "Estas tres llevan toda la mañana mirando el muelle. Elige a una. O deja que te elija, que es más rápido."
+    ],
+    "elige": [
+     "Otra vez por Akari, {nombre}. Junto a los faroles hay tres que te están esperando.",
+     "Hoy el té está recién hecho y ellas también acaban de llegar. ¿A quién te llevas?",
+     "Pasa. Han apostado a ver a cuál eliges hoy."
+    ],
+    "lejos": [
+     "¿{nombre}? Soy {profesor}, por la bola de tu vara. ¿A quién quieres que te mande?"
+    ],
+    "despide": [
+     "¡{criatura}! Se le ha encendido la cara. Eso aquí trae suerte.",
+     "En Akari hay ocho maestros y ocho medallas. Con las ocho se abre la escalera del Palacio Celestial.",
+     "La primera es la {medalla}. Te espera {lider} en Ciudad Sakura, con un equipo de tipo {tipo}.",
+     "Y fíjate en el cielo: aquí los días corren mucho. Hay criaturas que solo salen de noche, y otras que solo salen a desayunar.",
+     "Llévate algo de la alacena. Lo ha pagado {profesor}, así que no te cortes."
+    ],
+    "llama": [
+     "¿{nombre}? ¡He oído las campanillas desde el puerto! Eso es que ya la tienes.",
+     "¡La {ganada}! El capitán ha invitado a todo el muelle. Luego ha visto la cuenta.",
+     "La siguiente es la {medalla}. La tiene {lider}, con un equipo de tipo {tipo}. ¡Ánimo, y ponte crema!"
+    ],
+    "charla": [
+     {
+      "desde": 0,
+      "frases": [
+       "{lider} lleva toda la semana practicando con el viento. Su equipo es de tipo {tipo}.",
+       "Busca en la hierba alta a alguien que aguante bien las alturas y vuelve a por la {medalla}."
+      ]
+     },
+     {
+      "desde": 1,
+      "frases": [
+       "¡Tu primera medalla de Akari! La he apuntado en la pared, al lado de los precios.",
+       "Las medallas se quedan contigo aunque te tumben. Lo demás se arregla con té."
+      ]
+     },
+     {
+      "desde": 4,
+      "frases": [
+       "{medallas} medallas ya. El farol sin nombre del muelle empieza a parpadear.",
+       "Si pasas por las islas, no hagas ruido. Lo de abajo tiene el sueño ligero."
+      ]
+     },
+     {
+      "desde": 8,
+      "frases": [
+       "Las ocho. No me lo creo. Bueno, sí me lo creo.",
+       "Entonces ya solo quedan las escaleras. Muchas escaleras. Llévate agua."
+      ]
+     }
+    ],
+    "fin": [
+     "Oí las campanas dos veces. Se me cayó la tetera de la emoción.",
+     "El farol del muelle ya tiene nombre. Es el tuyo. Lo he escrito yo, así que perdona la letra."
+    ]
+   }
   }
  ]
 }

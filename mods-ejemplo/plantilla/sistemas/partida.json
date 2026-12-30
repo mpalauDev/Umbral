@@ -1,6 +1,10 @@
 {
  "piso": {
   "nivelRival": "combates ganados + 1",
+  "shiny": {
+   "nota": "Criaturas de otro color. suerte: la de cada salvaje (y la de un huevo) de salir shiny, de 0 a 1: 0.01 es una de cada cien. Solo cuentan las que tienen dibujo en sprites/shiny de un mod.",
+   "suerte": 0.01
+  },
   "heroe": {
    "nota": "Tu personaje. corazones: los que tiene, para toda la partida; hoguera: los que devuelve descansar; porPlanta: los que se recuperan al bajar; intocable: segundos sin daño tras un golpe. esquiva: segundos que dura, distancia (una loseta mide 2), segundos hasta la siguiente y a qué distancia se oye.",
    "corazones": 5, "hoguera": 2, "porPlanta": 1, "intocable": 1.2,
@@ -30,6 +34,18 @@
     {"id": "legendario", "nombre": "Legendario", "color": "#ffb84a", "peso": 1, "legendarios": true}
    ]}
   },
+  "lugares": {
+   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno, qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: asoma, en cuántas salas con hierba se esconde una de las que suelta la torre, de 0 a 1; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
+   "salas": {
+    "pagoda": {"plantas": ["akari_normal"], "numero": 250, "tipos": ["fuego", "volador"]},
+    "remolino": {"plantas": ["akari_lucha"], "numero": 249, "tipos": ["psiquico", "agua", "volador"]},
+    "torre": {"plantas": ["akari_fantasma"], "numeros": [243, 244, 245]},
+    "santuario": {"plantas": ["akari_bicho", "akari_hielo"], "numero": 251, "tipos": ["psiquico", "planta"]}
+   },
+   "preferencia": 4, "ivs": 4, "extra": 0.1,
+   "errantes": {"asoma": 0.3, "huye": 3, "vida": 1.6, "ataque": 1.05},
+   "sombra": {"equipo": 6, "nivel": 1, "vida": 1.1, "ataque": 1.05, "ceniza": 300}
+  },
   "aves": {
    "nota": "OJO, DESTRIPA: las tres salas de las aves (roguelike/aves.js). plantas: en cuántas de las primeras pueden salir. salas: la grieta de cada una aparece desde la planta 'desde', contando desde 0, y espera en las siguientes si se te pasa; numero: la criatura que hay dentro y que se desbloquea; tipos: los que salen más en su máquina. preferencia: cuántas veces más. combate: el ave se mide contra tu equipo al empezar; distancia, movimientos, potencia y derrota, como en piso.origen. nivel: niveles de más. ganas: cuántas veces de cada una tiene que poder ganarle tu equipo, sin mejoras, y lo que se suma con el árbol de talentos completo. Menos, más difícil. Para dar con ello se ensaya el combate (roguelike/ensayo.js) tantas veces como ensayos, con alguien que elige un golpe cualquiera en parte de sus turnos (descuido). rondas y margen: de dónde parte el ensayo (mide, en roguelike/aves.js): las rondas que aguantaría tu equipo, unas fijas y otras por criatura, y cuántas veces tiene ella de vida lo que le quitas en ellas. La máquina usa los rangos de piso.origen.premio. ivs: genes perfectos; extra: parte de vida y ataque de más. armonia: lo que lleva la tercera si se han hecho en orden.",
    "plantas": 8,
@@ -47,7 +63,8 @@
   },
   "tienda": {
    "corazon": 14,
-   "nota": "Se paga con la ceniza de la partida, una vez por pedestal. lote: cuántas bolas sencillas van juntas; el precio de cada bola está en items.json. rebaja: en cada tienda, una cosa al azar cuesta esa parte menos.",
+   "nota": "Se paga con la ceniza de la partida, una vez por pedestal. lote: cuántas bolas sencillas van juntas; el precio de cada bola está en items.json. rebaja: en cada tienda, una cosa al azar cuesta esa parte menos, salvo los objetos de revivir. revivirSube: cuánto sube el precio de los de revivir, en tanto por uno, por cada uno que ya has comprado en la partida.",
+   "revivirSube": 0.5,
    "lote": 3,
    "llave": 12,
    "mecha": 25,
@@ -56,22 +73,32 @@
    "rebaja": 0.4
   },
   "secreta": {
-   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso. alijo: provisiones; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
-   "alijo": {"peso": 5, "bolas": 1, "llaves": 1, "ceniza": 10},
-   "santuario": {"peso": 2},
-   "trato": {"peso": 3, "vida": 0.25}
+   "nota": "Qué se esconde tras un muro hueco. Se sortea por peso y no sale dos veces seguidas lo mismo. enfermera: levanta a una criatura caída con esa parte de la vida, o cura esa parte (cura) si no hay ninguna; cofre: uno de esa clase; objeto: uno de mochila; revivir: el objeto que levanta a una criatura; competitivo: uno de equipar, de esas rarezas, como mucho una vez por partida; alijo: provisiones en el suelo; santuario: un altar con mechas; trato: una reliquia a cambio de vida del equipo",
+   "enfermera": {"peso": 3, "id": "enfermera", "vida": 0.5, "cura": 0.25, "dice": {
+    "caida": ["¡Ay, pobre! Ponla aquí, con cuidado.", "Tengo remedio para una. Solo para una, que aquí abajo no hay farmacia."],
+    "heridas": ["Traéis arañazos, pero nadie ha caído. Puedo vendaros ahora, o me guardáis para algo peor."],
+    "sanas": ["¡Qué gusto, todas en pie! Si alguna cae en esta planta, traédmela."],
+    "adios": ["Listo. Y ahora, a beber agua y a no hacer locuras."]
+   }},
+   "cofre": {"peso": 2, "clase": "madera"},
+   "objeto": {"peso": 3},
+   "revivir": {"peso": 2},
+   "competitivo": {"peso": 2, "rarezas": ["raro", "epico", "legendario"]},
+   "alijo": {"peso": 2, "bolas": 1, "llaves": 1, "ceniza": 6},
+   "santuario": {"peso": 1},
+   "trato": {"peso": 1, "vida": 0.25}
   },
   "cofres": {
-   "nota": "En las cámaras del tesoro. El primero de cada planta es siempre de madera; los demás se sortean por peso. llaves: las que pide. vida: parte de la vida actual del equipo que te cuesta. Dentro: bolas, ceniza, objeto, y reliquia o mecha si llevan 1. El dorado está siempre en la cámara sellada.",
-   "madera": {"nombre": "Cofre", "peso": 3, "bolas": 1, "ceniza": 5, "objeto": true, "reliquia": 1},
-   "hierro": {"nombre": "Cofre de hierro", "peso": 4, "llaves": 1, "bolas": 1, "ceniza": 15, "objeto": true, "reliquia": 1, "mecha": 1},
-   "maldito": {"nombre": "Cofre maldito", "peso": 3, "vida": 0.2, "ceniza": 20, "mecha": 1},
-   "dorado": {"nombre": "Cofre dorado", "peso": 0, "bolas": 2, "ceniza": 25, "objeto": true, "reliquia": 1, "mecha": 1}
+   "nota": "En las cámaras del tesoro. El primero de cada planta es siempre de madera; los demás se sortean por peso. llaves: las que pide. vida: parte de la vida actual del equipo que te cuesta. Dentro: bolas, ceniza, objeto, y reliquia o mecha si llevan 1. pieza: probabilidad de que guarde además una piedra o un cristal del Bazar que le sirva a tu equipo. El dorado está siempre en la cámara sellada.",
+   "madera": {"nombre": "Cofre", "peso": 3, "pieza": 0.04, "bolas": 1, "ceniza": 3, "objeto": true, "reliquia": 1},
+   "hierro": {"nombre": "Cofre de hierro", "peso": 4, "pieza": 0.06, "llaves": 1, "bolas": 1, "ceniza": 9, "objeto": true, "reliquia": 1, "mecha": 1},
+   "maldito": {"nombre": "Cofre maldito", "peso": 3, "pieza": 0.06, "vida": 0.2, "ceniza": 12, "mecha": 1},
+   "dorado": {"nombre": "Cofre dorado", "peso": 0, "pieza": 0.1, "bolas": 2, "ceniza": 15, "objeto": true, "reliquia": 1, "mecha": 1}
   },
   "llaves": {"nota": "salida: con cuántas empiezas. vasijas: probabilidad por sala de que una vasija guarde una. capitan: las que suelta", "salida": 0, "vasijas": 0.12, "capitan": 1},
   "vasijas": {
    "nota": "Vasijas, cajas y barriles que se rompen a golpes. porSala: cuántos hay en cada sala, entre el primero y el segundo. pocion, bola y objeto: probabilidad de cada uno al romperlo; de esos salen como mucho maxPorSala en cada sala. ceniza: probabilidad de que suelte una si no ha salido nada de lo anterior. Qué poción u objeto, por su peso pots en items.json; qué bola, por found. Las llaves van aparte, en llaves.",
-   "porSala": [4, 6], "pocion": 0.09, "bola": 0.06, "objeto": 0.03, "ceniza": 0.4, "maxPorSala": 2
+   "porSala": [4, 6], "pocion": 0.09, "bola": 0.06, "objeto": 0.03, "ceniza": 0.25, "maxPorSala": 2
   },
   "atajos": {"nota": "Pasos cerrados de más en cada planta: cuántos y qué los abre. sello: bolas que cuesta abrir uno si no tienes la habilidad", "cuantos": 2, "sello": 1},
   "botin": {
@@ -79,7 +106,7 @@
    "lista": [
     {"id": "b_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "llaves": 1},
     {"id": "b_bolas", "nombre": "Dos bolas", "texto": "Para capturar, o para abrir sellos", "icono": "bola", "bolas": 2},
-    {"id": "b_ceniza", "nombre": "Puñado de ceniza", "texto": "+18 de ceniza", "icono": "ceniza", "ceniza": 18},
+    {"id": "b_ceniza", "nombre": "Puñado de ceniza", "texto": "+10 de ceniza", "icono": "ceniza", "ceniza": 10},
     {"id": "b_cura", "nombre": "Trago largo", "texto": "Cura un 50% a todo tu equipo", "icono": "hoguera", "cura": 0.5}
    ]
   },
@@ -153,10 +180,9 @@
    "multVida": 0.7,
    "multAtaque": 0.8
   },
-  "enemigos": {"crece": {"vida": 0.3, "ataque": 0.15}, "eliteDesde": 2, "nota": "crece: por cada planta ya superada en la partida, cuánto suben la vida y el ataque de todos los rivales, en tanto por uno de los de la primera; un catálogo o un mod lo cambia con rival_growth en su game.json. eliteDesde: desde qué planta de la partida lleva también las suyas de más el rival de élite. Criaturas de más de un entrenador según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. entrenador: criaturas por encima de su equipo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada una de más. Los salvajes son siempre dos.", "entrenador": [[0, 0], [0.6, 1]], "vidaPorExtra": 0.9},
-  "sinCaidas": 15,
+  "enemigos": {"crece": {"vida": 0.2, "ataque": 0.1}, "primera": {"vida": 0.7, "ataque": 0.82}, "veterania": {"desde": 0.55, "vida": 140, "ataque": 80}, "eliteDesde": 2, "nota": "crece: por cada planta ya superada en la partida, cuánto suben la vida y el ataque de todos los rivales, en tanto por uno de los de la primera; un catálogo o un mod lo cambia con rival_growth en su game.json. primera: por cuánto se multiplican en la primera planta, menos los del líder. veterania: % de vida y de ataque que suman los rivales con el árbol de talentos entero; empieza cuando se tiene la parte desde (de 0 a 1) y sube poco a poco. Con sombras no se suma: cuenta lo mayor de los dos. eliteDesde: desde qué planta de la partida lleva también las suyas de más el rival de élite. Criaturas de más de un entrenador según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. entrenador: criaturas por encima de su equipo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada una de más. Los salvajes son siempre dos.", "entrenador": [[0, 0], [0.6, 1]], "vidaPorExtra": 0.9},
+  "sinCaidas": 8,
   "curaTrasCombate": 0.2,
-  "vidaAlRevivir": 0.25,
   "curaHoguera": 0.4,
   "nivelPorCombate": 1,
   "elite": {

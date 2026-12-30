@@ -5,7 +5,7 @@
 // Una familia (un bicho y sus evoluciones) comparte progreso permanente: lo lleva la ficha de la primera forma, su "raíz".
 import { STATS } from '../motor/estadisticas.js';
 import { puedeAprender } from '../motor/aprendizaje.js';
-import { evolucionQueToca } from '../motor/evolucion.js';
+import { evolucionQueToca, REQUISITOS } from '../motor/evolucion.js';
 export { STATS };
 
 export class Progreso {
@@ -14,7 +14,7 @@ export class Progreso {
   junta() {
     for (const id of Object.keys(this.meta.especies)) {
       const b = this.base(id); if (b === id) continue; const e = this.meta.especies[id]; if ('xp' in e) this.convierte(e); delete this.meta.especies[id];
-      const d = this.datos(b); d.c += (e.c || 0) + (e.gasto || 0); d.nat = [...new Set([...d.nat, ...(e.nat || [])])]; if (this.meta.veces?.[id]) { this.meta.veces[b] = (this.meta.veces[b] || 0) + this.meta.veces[id]; delete this.meta.veces[id]; }
+      const d = this.datos(b); d.c += (e.c || 0) + (e.gasto || 0); d.nat = [...new Set([...d.nat, ...(e.nat || [])])]; if (e.shiny) d.shiny = 1; if (this.meta.veces?.[id]) { this.meta.veces[b] = (this.meta.veces[b] || 0) + this.meta.veces[id]; delete this.meta.veces[id]; }
       if (this.meta.seen?.includes(id) && !this.meta.seen.includes(b)) this.meta.seen.push(b);
     }
   }
@@ -82,6 +82,11 @@ export class Progreso {
   naturalezaInicial(id, rnd = Math.random) { const n = this.naturalezaSalvaje(id, rnd); return n ? { naturaleza: n } : {}; }
   // Fija la habilidad o la naturaleza. Repetir la elección la quita, y vuelve a salir al azar
   elegir(id, t, v) { const d = this.datos(id); if (!(t === 'habilidad' ? this.habilidades(id) : this.naturalezas(id)).includes(v)) return false; d[t] = (t === 'habilidad' ? this.elegida(id) : d[t]) === v ? null : v; return true; }
+  // Shiny: el otro color de la familia. Se desbloquea cuando sale una, y entonces se elige: datos.shiny, desbloqueado; datos.traje, el que se ponen las próximas
+  shiny(id) { return !!this.datos(id).shiny; }
+  abreShiny(id) { const d = this.datos(id); if (d.shiny) return false; d.shiny = 1; return true; }
+  traje(id) { const d = this.datos(id); return d.shiny && d.traje || null; }
+  ponTraje(id, v) { const d = this.datos(id); if (v && !d.shiny) return false; if (v) d.traje = v; else delete d.traje; return true; }
   // Con qué nace una criatura tuya. Sin mejoras: IV a 0, naturaleza neutra y una habilidad de serie
   genes(id, rnd = Math.random) { const h = this.elegida(id), H = this.habilidades(id); return { ivs: Object.fromEntries(STATS.map(s => [s, this.iv(id, s)])), naturaleza: this.naturaleza(id) ?? 'seria', habilidad: H.includes(h) ? h : H[rnd() * H.length | 0] ?? null }; }
   // Al pasar de una forma a otra: movimientos comprados que solo trae la nueva y que ya le tocan por nivel, y la habilidad comprada que le toca (hab: la que lleva; pasa a ser la de la forma nueva)
@@ -156,9 +161,9 @@ export class Progreso {
   // Los que puede aprender ahora por otro medio: 'training_item', 'tutor', 'evolution'... x: { item, tutor, event, padres }
   porMetodo(c, metodo, x = {}) { return this.ficha(c.id).aprendizaje.filter(f => f.acquisition_method === metodo && !c.ataques.includes(f.move_id) && puedeAprender(f, { nivel: c.nivel, criatura: c, ...x })).map(f => f.move_id); }
   // En qué evoluciona a ese nivel, o con ese objeto; null si no toca
-  evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura }); }
+  evoluciona(id, nivel, objeto, criatura = null) { return evolucionQueToca(this.ficha(id).evoluciones, { nivel, objeto, criatura, fase: this.fase }); }
   // Todas las formas a las que puede pasar solo por nivel. Con más de una, elige el jugador
-  ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' && nivel >= q.value)).map(r => r.a); }
+  ramas(id, nivel) { return this.ficha(id).evoluciones.filter(r => r.condiciones.length && r.condiciones.every(q => q.kind === 'level' ? nivel >= q.value : q.kind === 'phase' && REQUISITOS.phase.cumple(q.value, this))).map(r => r.a); }
   // Forma que le toca a un rival de ese nivel. Las que piden un objeto cambian desde partida.nivelObjeto
   forma(id, nivel) { for (let i = 0; i < 9; i++) { const e = this.evoluciona(id, nivel) ?? (nivel >= (this.K.partida.nivelObjeto ?? Infinity) ? this.conObjeto(id)[0]?.a : null); if (!e) break; id = e; } return id; }
   // Evoluciones que se consiguen con un objeto: [{ a, objeto }]

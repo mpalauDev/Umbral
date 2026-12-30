@@ -1,0 +1,1221 @@
+{
+ "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
+ "entradas": [
+  {
+   "id": "ordenar_equipo",
+   "fecha": "2026-12-30",
+   "titulo": "Ordena el equipo arrastrando",
+   "novedad": "Ordenar el equipo",
+   "fuerte": false,
+   "resumen": "En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio, con el ratón o con el dedo.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Para cambiar el orden había que elegir una criatura y buscar abajo el botón «Cambiar por». Además, solo servía para pasar criaturas entre las que salen a combatir y la reserva: **no podías cambiar entre sí a las dos primeras**, ni ordenar la reserva.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    {
+     "lista": [
+      "**Con el ratón**: arrastra una criatura y suéltala encima de otra. Las dos se cambian de sitio.",
+      "**Con el dedo**: mantenla pulsada un momento, hasta que se levante, y arrástrala. Si deslizas sin esperar, la lista se mueve como siempre.",
+      "La criatura sobre la que vas a soltar se marca con un borde azul. Si sueltas fuera, no cambia nada."
+     ]
+    },
+    {
+     "h": "Lo que no cambia"
+    },
+    "Las dos primeras siguen siendo las que salen a combatir, y los botones de antes siguen ahí. En pleno combate no se puede arrastrar: para eso está el botón Criaturas. A dos jugadores, cada uno ordena solo las suyas."
+   ]
+  },
+  {
+   "id": "shiny",
+   "fecha": "2026-12-30",
+   "titulo": "Criaturas shiny",
+   "novedad": "Criaturas shiny",
+   "fuerte": true,
+   "foto": "shiny_encuentro",
+   "resumen": "Una de cada cien criaturas salvajes sale con otros colores. En cuanto te cruzas con una, desbloqueas ese color para siempre y eliges si la tuya va normal o shiny.",
+   "bloques": [
+    {
+     "h": "Qué es una shiny"
+    },
+    "Es la misma criatura con **otros colores**. Pega igual, aguanta igual y aprende lo mismo: lo especial es que casi nunca sale. Cada criatura salvaje tiene **una posibilidad entre cien** de serlo, y también la que nace de un huevo. Las de los entrenadores nunca lo son.",
+    {
+     "foto": "shiny_encuentro",
+     "pie": "Un destello, y el aviso de que su color ya es tuyo."
+    },
+    "La reconocerás enseguida: la ruleta de la hierba pone «¡Shiny!», al empezar el combate destella y durante la pelea va soltando chispas.",
+    {
+     "foto": "shiny_combate",
+     "pie": "En combate se ve con sus colores, también en las placas y en los botones."
+    },
+    {
+     "h": "Se desbloquea al verla"
+    },
+    {
+     "pasos": [
+      "Te sale una shiny. **No hace falta capturarla**: con encontrártela, su color queda desbloqueado para siempre.",
+      "Vale para **toda su familia**: si te sale la primera forma, también lo tienen sus evoluciones.",
+      "Cada vez que consigas una de esa familia, eliges si va **normal o shiny**."
+     ]
+    },
+    {
+     "foto": "shiny_elegir",
+     "pie": "Al conseguirla, debajo de sus estadísticas: normal o shiny."
+    },
+    {
+     "h": "Dónde se cambia"
+    },
+    {
+     "tabla": [
+      [
+       "Sitio",
+       "Cuándo"
+      ],
+      [
+       "Al unirse a ti",
+       "En la ventana que enseña sus estadísticas"
+      ],
+      [
+       "Con el profesor",
+       "Al escoger inicial, encima de las cartas"
+      ],
+      [
+       "Equipo, página Rasgos",
+       "En cualquier momento de la partida, menos en combate"
+      ],
+      [
+       "Umbrario, página Datos",
+       "También desde el Refugio"
+      ]
+     ]
+    },
+    "El juego recuerda lo último que elegiste para cada familia y se lo pone a la siguiente. Al evolucionar conserva el color, y también al viajar a otra región, en los récords y en el Salón de la Fama.",
+    {
+     "foto": "shiny_inicial",
+     "pie": "Las iniciales que tienes desbloqueadas en shiny, encima de las cartas."
+    },
+    {
+     "h": "Los dibujos los pone el mod"
+    },
+    "Una criatura solo puede salir shiny si el mod trae su dibujo. Van en la carpeta **sprites/shiny**, con el mismo número que el normal: el shiny de 25.gif es sprites/shiny/25.gif. No hay que tocar nada más, y si falta alguno esa criatura sale siempre normal. El mod de ejemplo, Criaturas de Umbral, ya trae los de sus 38.",
+    "Para verlas sin esperar, el modo trucos tiene **«Salvajes shiny»**: desde la siguiente sala salen así todas las que tengan dibujo. Como los demás trucos, esa partida no cuenta para los récords."
+   ]
+  },
+  {
+   "id": "akari",
+   "fecha": "2026-12-30",
+   "titulo": "Akari, la segunda región",
+   "novedad": "Akari, la segunda región",
+   "fuerte": true,
+   "foto": "akari_puerto",
+   "resumen": "Al pasarte el juego se abre la puerta del jardín. Fuera hay un puente, un puerto y un barco que lleva a Akari: nueve plantas nuevas, cien criaturas, ocho medallas, una campeona, día y noche, y un modo Hardcore.",
+   "bloques": [
+    {"h":"Lo que hay al otro lado de la puerta"},
+    "En el Refugio hay ahora una puerta con cadenas. Cuando consigues las ocho medallas y vences a quien espera al final, **las cadenas caen** y puedes salir. Si ya te habías pasado el juego antes de esta actualización, la encuentras abierta: no hay que repetir nada.",
+    {"foto":"akari_casa","pie":"El Refugio por fuera: la casa, el jardín y el Salón de la Fama, a la derecha."},
+    {"pasos":["En el Refugio, ve a **«Salir al jardín»**. La primera vez verás cómo se levanta el puente.","Cruza el puente y habla con el **capitán Brea**, en el muelle.","En su mapa, elige región y dificultad, y zarpa."]},
+    {"fotos":[["akari_puente","El puente, el río y la cascada."],["akari_mapa","El mapa del capitán: lo que has conseguido en cada región y dos islas en la niebla."],["akari_barco","Rumbo a Akari."]]},
+    "Albor es el nombre de la región de siempre, la de los ocho gimnasios y la casa de cristal. Puedes seguir bajando a ella desde el Refugio como hasta ahora, o elegirla en el mapa.",
+    {"h":"Akari"},
+    "Son **nueve plantas**, cada una con su aspecto y su gente. Es una partida aparte: se empieza de cero, con tres iniciales nuevas ({bicho:152}, {bicho:155} y {bicho:158}). Lo que es para siempre viaja contigo: talentos, objetos clave, entrenadores y aspectos.",
+    {"diapos":[{"t":"Ciudad Sakura","foto":"akari_sakura","color":"#ff9ac0","x":["Cerezos, faroles y cometas.","La primera medalla la guarda Koi Aozora, que hace cometas desde los cuatro años."]},{"t":"Ciudad de los Espíritus","foto":"akari_espiritus","color":"#a08aff","x":["Aquí se enciende un farol por cada alma que se pierde.","El Hermano Candil hace años que no duerme."]},{"t":"Ciudad del Hierro","foto":"akari_hierro","color":"#ff9a5a","x":["Hornos, yunques y humo.","Tetsu perdió una mano en uno y se hizo otra mejor."]},{"t":"Lago Escarlata","foto":"akari_escarlata","color":"#98e4e8","x":["Nieve, termas y hojas rojas.","El lago cambió de color el otoño en que llegó Yukiko."]},{"t":"Palacio Celestial","foto":"akari_palacio","color":"#ffd45a","x":["Al final espera la campeona, con seis criaturas.","Nadie la ha vencido en doce años."]}]},
+    {"tabla":[["Planta","Líder","Tipo","Medalla"],["Ciudad Sakura","Koi Aozora","Volador","Cometa"],["Bosque de Bambú","Grillo","Bicho","Élitro"],["Ciudad Koban","Doña Calderilla","Normal","Koban"],["Ciudad de los Espíritus","Hermano Candil","Fantasma","Candela"],["Islas del Remolino","Mama Oleaje","Lucha","Vorágine"],["Ciudad del Hierro","Tetsu","Acero","Yunque"],["Lago Escarlata","Yukiko","Hielo","Carámbano"],["Valle de los Dragones","Abuela Escama","Dragón","Escama"],["Palacio Celestial","Amaterra, la campeona","Hada","Celestial"]]},
+    "Cada medalla da también un **objeto clave** que vale en las dos regiones: botas para caminar más deprisa, un gato que rebaja las tiendas, un imán para que las bolas atrapen mejor y seis más.",
+    {"h":"Cien criaturas nuevas"},
+    "Van de {bicho:152} a {bicho:251}. En Akari, **95 de cada 100** salvajes son de allí y 5 llegan de Albor. Algunas de Albor evolucionan ahora a una de Akari, y hay bebés que crecen hasta ser una vieja conocida. Unas pocas solo evolucionan en un momento concreto del día.",
+    {"h":"Amanece, atardece y se hace de noche"},
+    "En Akari pasa el tiempo. **Cada tres salas nuevas** cambia el momento del día, y con él la luz, lo que sale en la hierba y una ventaja. El icono de arriba dice en cuál estás.",
+    {"fotos":[["akari_amanecer","Amanecer."],["akari_dia","Día."],["akari_atardecer","Atardecer."],["akari_noche","Noche."]]},
+    {"tabla":[["Momento","Salen más","Además"],["Amanecer","Volador, hada y planta","Más caramelos"],["Día","Bicho, planta y normal","Tiendas un 10% más baratas"],["Atardecer","Fuego, lucha y tierra","15% más de ceniza"],["Noche","Fantasma, siniestro y psíquico","El doble de marcadas, y se ven los muros huecos"]]},
+    {"h":"Seguir viaje con una herencia"},
+    "Si completas Albor, el barco te espera allí mismo. Puedes **seguir a Akari sin volver al Refugio**, y entonces una ruleta elige una criatura de tu equipo ganador para que vaya contigo. Llega como la primera de su familia y a nivel 1, pero conserva su mote, su naturaleza y sus valores.",
+    {"lista":["Las legendarias no se heredan, ni las que cayeron en Hardcore.","Con dos jugadores, cada uno hereda una de las suyas.","Si cierras el juego en ese momento, la oferta te espera al volver.","Completar regiones seguidas tiene premio: 250 de ceniza por dos, y un título por todas las que hay."]},
+    {"h":"Hardcore"},
+    "Cada región que completas abre su Hardcore en el mapa del capitán. No se puede juntar con las sombras.",
+    {"tarjetas":[{"t":"Caer es para siempre","x":"La criatura debilitada se pierde para el resto de la partida. Nada la revive.","color":"#ff7a6a"},{"t":"Cura a medias","x":"Tras cada combate recuperas la mitad que en una partida normal.","color":"#ff9a5a"},{"t":"Rivales más duros","x":"Juegan mejor, los líderes llevan una criatura más y hay más capitanes.","color":"#c8a0ff"},{"t":"+75% de ceniza","x":"La tienda, eso sí, es un 20% más cara.","color":"#ffd45a"}]},
+    "Al completarlo, las medallas de esa región pasan a ser **negras y doradas** y consigues un entrenador y un aspecto que no salen de otra forma: Ónix y «Obsidiana y oro» en Albor, Hanae y «Seda de Akari» en Akari. También cambian los estandartes de la casa.",
+    {"h":"El Salón de la Fama"},
+    {"foto":"akari_salon","pie":"Tu equipo, en su pedestal."},
+    "Está al lado de la casa. Cada equipo que completa una región se queda allí, con quién lo llevaba, cuánto tardó y sus medallas. Al fondo hay un memorial para las criaturas que cayeron en Hardcore.",
+    {"h":"Cuatro lugares que no salen en el mapa"},
+    "En cinco plantas de Akari puede aparecer una entrada extraña. Detrás hay una pagoda, unas cuevas con corrientes, una torre quemada o un santuario en el bosque. Cada uno pide algo distinto y guarda una criatura legendaria. Si pierdes, te despiertas en la entrada y ya no se abre hasta otra partida, pero no se acaba la tuya.",
+    {"fotos":[["akari_pagoda","La pagoda de las campanas."],["akari_remolino","Las corrientes del remolino."],["akari_torre","La torre quemada."],["akari_santuario","El santuario de los cuatro faroles."]]},
+    {"secreto":"Cómo se resuelve cada lugar","dentro":[{"lista":["**La pagoda, en Ciudad Koban.** Escucha la melodía y repítela tocando las campanas. Son tres pisos y cada uno añade notas. El gong la repite. Arriba está {bicho:250}.","**El remolino, en las Islas del Remolino.** Desde cada roca te llevan las corrientes, y solo van en un sentido. Las dos caracolas les dan la vuelta: la coral a las suyas y la dorada a las suyas. Abajo está {bicho:249}.","**La torre, en la Ciudad de los Espíritus.** Aparta los tres montones de ceniza. Al hacerlo sueltas a {bicho:243}, {bicho:244} y {bicho:245}, que desde entonces se esconden en la hierba de esa partida. Huyen a partir de la tercera ronda, pero la siguiente vez conservan las heridas. A estas sí se las captura.","**El santuario, en el Bosque de Bambú o el Lago Escarlata.** Cada farol tiene que marcar la hora que lleva grabada en la base. Al girar uno, gira también el siguiente. Allí está {bicho:251}."]},"A {bicho:249}, {bicho:250} y {bicho:251} no se las captura: se desbloquean al vencerlas."]},
+    {"secreto":"Quién espera al final en Hardcore","dentro":["Cuando cae el último rival de la región, tu propia **sombra** se levanta. Lleva seis criaturas. La primera vez que la vences en cada región da 300 de ceniza y un trofeo para la vitrina."]},
+    {"h":"También"},
+    {"lista":["En el móvil, tocar algo que se puede usar te lleva a su lado y te deja mirándolo. Antes, si era alto, acababas detrás.","Con mando, los nombres salen ya propuestos: no hace falta tener un teclado cerca.","El marcador de arriba ya no se amontona en ventanas estrechas.","Las partidas guardadas de antes siguen valiendo."]}
+   ]
+  },
+  {
+   "id": "nombre_umbral",
+   "fecha": "2026-12-30",
+   "titulo": "El juego siempre se llama Umbral",
+   "novedad": "El juego siempre se llama Umbral",
+   "fuerte": false,
+   "resumen": "La pantalla de título pone siempre UMBRAL. Antes un mod podía cambiar el nombre del juego por otro.",
+   "bloques": [
+    {"h":"Qué pasaba"},
+    "Un mod puede traer un glosario: una lista de palabras del juego y por cuáles se cambian. Sirve, por ejemplo, para que las bolas se llamen de otra forma. El problema es que **«Umbral» también estaba en esa lista**, así que un mod podía poner su propio nombre en grande en la pantalla de título.",
+    {"h":"Qué pasa ahora"},
+    {"lista":["El título es siempre **UMBRAL**, con cualquier mod o sin ninguno.","El nombre tampoco cambia en el resto de pantallas donde sale.","Si un mod intenta cambiarlo, el juego no le hace caso y lo avisa en «Mods». Todo lo demás del mod funciona igual."]},
+    {"h":"Lo que no cambia"},
+    "Los mods siguen pudiendo cambiar las demás palabras, además de los nombres, los dibujos y los datos de las criaturas. No tienes que reinstalar nada, y tus partidas guardadas siguen igual."
+   ]
+  },
+  {
+   "id": "cuatro_guardianes",
+   "fecha": "2026-12-30",
+   "titulo": "Cuatro guardianes, doce ataques y un cofre por desafío",
+   "novedad": "Cuatro guardianes, doce ataques y un cofre por desafío",
+   "fuerte": true,
+   "foto": "guardianes",
+   "resumen": "Antes te esperaba el mismo guardián en cada sala. Ahora, en la primera región, Zarzal, Brasal, Nácar y Eclipse se reparten las ocho medallas. Cada uno aparece una sola vez por recorrido.",
+   "bloques": [
+    {"foto":"guardianes","pie":"Diseños de los cuatro guardianes de la primera región, en orden de aparición. Pulsa la imagen para ampliarla."},
+    {"h":"El combate lo libras tú"},
+    "En las plantas de las medallas **2, 4, 6 y 8** hay una sala opcional. El primer golpe despierta al guardián. Puedes dejarlo dormir y seguir tu camino. Si sales durante la pelea, recuperará toda la vida.",
+    {"pasos":["**Mira el suelo.** Los círculos de color anuncian el ataque. Cuando se ponen rojos, esa zona ya hace daño.","**Esquiva** con Espacio, B en Xbox o ○ en PlayStation. En móvil usa Esquiva.","Espera a que aparezca **¡Ahora!** y acércate. Golpea con E, A en Xbox, ✕ en PlayStation o el botón Golpear. Tras acertar, aléjate para evitar el empujón."]},
+    "Necesitas **cinco golpes** después de despertarlo. Tienes **1,6 segundos** para acertar cada vez que se cansa. Cuando le quedan dos puntos de vida o menos, encadena dos ataques antes de darte otra oportunidad.",
+    {"foto":"guardianes_0","pie":"Zarzal y Brasal. Fíjate en las ramas verdes del primero y los puños de roca del segundo."},
+    {"h":"2.ª medalla · Zarzal"},
+    {"lista":["**Raíces.** Cinco brotes recorren una línea que pasa por tus pies. Sal hacia un lado en cuanto veas el primer círculo.","**Prisión vegetal.** Las espinas te rodean y después estalla el centro. Busca la abertura del lado del guardián o sal del anillo antes de que se cierre.","**Latigazo.** Barre en abanico el terreno que tiene delante. Rodea a Zarzal o esquiva hacia la parte del barrido que ya pasó."]},
+    {"h":"4.ª medalla · Brasal"},
+    {"lista":["**Suelo ardiente.** Tres zonas se encienden y siguen quemando un rato. Espera a que desaparezcan antes de volver a pisarlas.","**Avalancha.** Caen seis impactos escalonados. El primero apunta a tu posición y los siguientes caen alrededor. Muévete hacia los huecos que van quedando libres.","**Puñetazo sísmico.** Una onda se expande en siete anillos. Esquiva hacia Brasal justo cuando te alcance para acabar cerca de él."]},
+    {"foto":"guardianes_1","pie":"Nácar y Eclipse. Las astas de coral anuncian el agua. El disco violeta anticipa la oscuridad."},
+    {"h":"6.ª medalla · Nácar"},
+    {"lista":["**Géiseres.** Dos líneas de chorros se cruzan con un breve intervalo. Busca un hueco fuera de ambos trazados.","**Maremoto.** Una pared de agua avanza por la sala. Localiza el pasillo sin círculos y colócate en él.","**Remolino.** Nácar te arrastra hacia su centro y luego golpea a su alrededor. Camina en sentido contrario y guarda la esquiva para el final."]},
+    {"h":"8.ª medalla · Eclipse"},
+    {"lista":["**Desdoblamiento.** Puede crear dos copias que golpean a su alrededor. También marca el lugar donde estás. Sal de los círculos y espera a que se disipen las sombras.","**Paso sombrío.** Se teletransporta cerca de ti y prepara una explosión. Aléjate de su nueva posición en cuanto reaparezca.","**Eclipse.** La sala se oscurece. Estalla un anillo de ocho marcas y después el centro. Cruza hacia fuera cuando se apague el anillo."]},
+    {"h":"¿Qué hay dentro de la sala?"},
+    "Cada victoria te da **el doble de ceniza que superar una sala** y deja un **cofre dorado**. Acércate y ábrelo para recoger el botín. El laboratorio final no añade un quinto guardián."
+   ]
+  },
+  {
+   "id": "revivir_caro",
+   "fecha": "2026-12-30",
+   "titulo": "Revivir cuesta, y los cofres sorprenden",
+   "novedad": "Revivir cuesta, y los cofres sorprenden",
+   "fuerte": false,
+   "resumen": "Hay menos ceniza, levantar a una criatura es una decisión, dos clases dejan de ganar solas y algún cofre guarda algo que es para siempre.",
+   "bloques": [
+    {"h":"Revivir, posible pero caro"},
+    "Un objeto de revivir costaba 14 de ceniza, menos que una reliquia. Ahora cuesta 80, y cada uno que compras en la partida sube el siguiente la mitad más: 80, 120, 160. Tampoco le toca nunca la rebaja de la tienda.",
+    {"h":"Menos ceniza"},
+    "Había tanta que comprar no era elegir. Lo que da cada cosa ha bajado alrededor de un 40%.",
+    {"tabla":[["De dónde","Antes","Ahora"],["Un combate","5","3"],["Un entrenador, además","5","3"],["Un rival de élite, además","15","9"],["Un jefe o un líder, además","30","18"],["Un combate difícil sin caídas","15","8"],["Una especie nueva","15","8"],["Un cofre dorado","25","15"]]},
+    "A cambio, los rivales crecen un poco menos de una planta a otra, para que la partida siga siendo igual de posible.",
+    {"h":"Lo que guarda un cofre"},
+    "El objeto de revivir salía demasiado, y siempre si llevabas a alguien debilitado. Ahora está entre las tres mejoras en uno de cada siete cofres, más o menos.",
+    "Y hay una novedad: entre un 4% y un 10% de las veces, según el cofre, dentro hay además una **piedra de cénit** o un **cristal** del Bazar. Siempre es uno que le sirve a tu equipo.",
+    {"tarjetas":[{"t":"Piedra de cénit","x":"Una criatura cambia de forma y es más fuerte hasta que acaba el combate.","color":"#ffe08a"},{"t":"Cristal","x":"Un movimiento de su tipo hace ×1,8 de daño y no falla.","color":"#8af0dc"}]},
+    "Las dos se usan una vez por combate y son tuyas para siempre. En la partida en la que las encuentras funcionan ya, aunque no tengas el objeto clave que piden.",
+    {"h":"Dos clases más tranquilas"},
+    {"tabla":[["Clase","Antes","Ahora"],["Precisión, golpes críticos","25% y luego 50% asegurado","8% más y luego 16% más"],["Daño en área, al segundo rival","10% y luego 20%","5% y luego 10%"],["Daño en área, ataques a los dos","50% más y luego el doble","25% más y luego 50% más"]]}
+   ]
+  },
+  {
+   "id": "zarzas",
+   "fecha": "2026-12-30",
+   "titulo": "Zarzas, misiones a la vista y fondo despejado",
+   "novedad": "Zarzas, misiones a la vista y fondo despejado",
+   "fuerte": false,
+   "foto": "zarzas",
+   "resumen": "Las zarzas ya no se saltan: hace falta una criatura de tipo fuego. Hay un botón de misiones debajo del mapa, y las criaturas enormes ya no cruzan volando el fondo.",
+   "bloques": [
+    {"h":"Zarzas: o fuego, o rodeo"},
+    "Esquivar justo delante de unas zarzas te dejaba pasar por encima, así que no cerraban nada. Ahora **no hay salto que valga**: o las quemas, o vas por otro lado. Con las rocas de dentro de las salas pasaba lo mismo y también está arreglado.",
+    "Para quemarlas necesitas llevar en el equipo **una criatura de tipo fuego**. Da igual en qué puesto vaya, y vale desde la primera partida. Acércate, golpea y ella las prende.",
+    {"foto":"zarzas","pie":"Con una criatura de fuego en el equipo, el cartel dice «préndelas»."},
+    {"lista":["Si no llevas fuego, el cartel te lo dice.","Nunca te quedas atascado: detrás de las zarzas hay atajos, cofres o la guarida de los bandidos, pero el camino hasta el líder siempre está libre.","En la sala del Zarzal, sin fuego se pasa venciendo a los entrenadores."]},
+    {"h":"Lo que antes las quemaba"},
+    "Había un objeto clave y una mecha que quemaban zarzas sin ayuda de nadie. Ahora hacen otra cosa:",
+    {"tabla":[["","Antes","Ahora"],["Yesquero quemazarzas","Quemaba las zarzas","Cada vez que quemas unas zarzas, el equipo recupera un 20% de la vida"],["Llama de paso, nivel 1","Zarzas","Rocas"],["Llama de paso, nivel 2","Zarzas, rocas y rejas","Rocas y rejas"],["Llama de paso, nivel 3","Lo anterior y sellos gratis","Lo anterior y sellos gratis"],["Llama de paso, nivel 4","Todo","Todo menos las zarzas"]]},
+    {"h":"Tus misiones, debajo del mapa"},
+    "Antes había que abrir el menú para recordar qué te habían pedido. Ahora, debajo del mapa, un botón dice cuántas misiones llevas. Al pulsarlo se abre la lista con lo que pide cada una y por dónde vas, y el juego sigue.",
+    {"foto":"misiones_boton","pie":"La lista abierta. Se actualiza sola mientras juegas."},
+    "Pulsa una misión para verla entera en el diario. Vuelve a pulsar el botón para cerrar la lista.",
+    {"h":"El fondo, sin gigantes"},
+    "Por detrás del mapa pasaban a veces sombras enormes y criaturas muy grandes que asomaban por encima de las salas. Ya no salen. Se quedan las pequeñas que cruzan volando, las bandadas y las que viven en los islotes.",
+    {"foto":"fondo","pie":"Los islotes y sus vecinos siguen ahí."}
+   ]
+  },
+  {
+   "id": "captura_libre",
+   "fecha": "2026-12-30",
+   "titulo": "Captura cuando quieras",
+   "novedad": "Captura cuando quieras",
+   "fuerte": false,
+   "foto": "captura_quien",
+   "resumen": "Ya no hace falta dejar solo a uno para lanzar una bola. Puedes capturar en cualquier turno y elegir a cuál de los dos salvajes, con un máximo de uno por combate.",
+   "bloques": [
+    "Antes, con dos salvajes delante, el botón de la bola estaba apagado hasta que derrotabas a uno. Y con la vida entera tampoco se podía. Si el que querías caía primero, te quedabas sin él.",
+    {"h":"Ahora eliges tú"},
+    {"pasos":["Pulsa el botón de la bola en cualquier turno, también en el primero.","Si quedan dos salvajes, elige a cuál. Cada uno enseña su probabilidad.","Si llevas varias clases de bola, elige cuál lanzas."]},
+    {"foto":"captura_quien","pie":"Cada salvaje con su probabilidad: el que está herido es más fácil."},
+    {"h":"El combate sigue"},
+    "Si la bola se cierra, esa criatura sale del campo y el otro salvaje sigue peleando. Los ataques que iban hacia la capturada pasan al que queda. Cuando ganas, la capturada se une a ti como siempre; si pierdes el combate, no te la llevas.",
+    {"fotos":[["captura_medias","Capturado, y el otro ya prepara su golpe."],["captura_sigue","Con uno en la bola, el botón se apaga hasta el siguiente combate."]]},
+    {"h":"Cuánto cuesta"},
+    "Quitarle vida sigue siendo lo mejor. Estos son los números con la bola más sencilla y sin ninguna ayuda, para las especies que no tienen uno propio:",
+    {"tabla":[["Vida que le queda","Común","Rara"],["Toda","5%","3%"],["La mitad","23%","13%"],["Casi nada","40%","23%"]]},
+    {"lista":["**Una captura por combate**, aunque haya dos salvajes. En cada turno se lanza una sola bola.","A las criaturas de entrenadores, líderes y jefes no se las puede capturar.","Las legendarias de las misiones secretas tampoco: se desbloquean al vencerlas, como hasta ahora."]}
+   ]
+  },
+  {
+   "id": "historial",
+   "fecha": "2026-12-30",
+   "titulo": "El historial, contado con fotos",
+   "novedad": "Historial con fotos",
+   "fuerte": true,
+   "foto": "historial",
+   "resumen": "«Buscar actualizaciones» tiene ahora dentro todo lo que ha cambiado en el juego desde el primer día, explicado despacio y con imágenes. Es lo que estás leyendo.",
+   "bloques": [
+    {"h":"Qué hay dentro"},
+    "A la izquierda está la lista de todas las actualizaciones, de la más nueva a la más antigua y agrupadas por día. A la derecha, la que elijas, contada entera: qué cambia, por qué, los números y cómo se ve.",
+    {"foto":"historial","pie":"La lista a un lado y lo que se cuenta al otro."},
+    {"lista":["Las que llevan una **estrella** son las grandes. El botón «Las grandes» deja solo esas.","El buscador mira dentro de todo el texto: escribe «ceniza», «cofre» o «líder» y salen las que hablan de eso.","Toca cualquier foto para verla grande.","Cuando haya algo que no has visto, la ventana te dice cuántas hay nuevas."]},
+    {"h":"Los secretos, tapados"},
+    "Hay misiones que es mejor descubrir jugando. Esas páginas empiezan cerradas y avisan antes, y las soluciones van detrás de un segundo toque.",
+    {"foto":"historial_aves","pie":"Las misiones secretas llevan un pase de diapositivas."},
+    {"h":"Y se seguirá llenando"},
+    "Cada actualización nueva entra aquí con su explicación y sus fotos. Una prueba automática no deja olvidarse: si algo aparece en las novedades y no tiene su página, avisa.",
+    {"foto":"historial_panel","pie":"La ventana de entrada, desde el título."}
+   ]
+  },
+  {
+   "id": "equilibrio",
+   "fecha": "2026-12-30",
+   "titulo": "Partidas más equilibradas",
+   "novedad": "Partidas más equilibradas",
+   "fuerte": true,
+   "foto": "muerte",
+   "resumen": "Perder a una criatura vuelve a doler, los líderes son líderes de verdad y la dificultad se nota al principio y al final, no solo en medio.",
+   "bloques": [
+    {"h":"Una debilitada se queda debilitada"},
+    "Antes bastaba una hoguera, una curación o un cambio de planta para que volviera cualquiera. Ahora ninguna cura levanta a una criatura caída.",
+    {"tarjetas":[{"t":"Objeto de revivir","x":"Hay uno en todas las tiendas, salen en cofres y empiezas la partida con uno.","color":"#8ce06a"},{"t":"La enfermera","x":"Puede salir en una sala secreta y levanta a una.","color":"#ff9bd0"},{"t":"Un favor","x":"Algún personaje del camino te lo devuelve.","color":"#ffd83c"}]},
+    {"fotos":[["muerte","Si cae todo el equipo, se acaba la partida."],["tienda","La tienda tiene siempre algo para revivir."]]},
+    {"h":"Líderes más duros"},
+    "Del segundo al octavo llevan una criatura más, salvo el séptimo, que sigue con cinco. Y del segundo al séptimo aguantan y pegan más. El primero sigue como estaba: es el que enseña a jugar.",
+    {"tabla":[["Líder","Antes","Ahora","De más"],["Primero","3","3","Nada"],["Segundo","3","4","30% de vida y 10% de ataque"],["Tercero","3","4","30% de vida y 10% de ataque"],["Cuarto","4","5","30% de vida y 10% de ataque"],["Quinto","4","5","30% de vida y 10% de ataque"],["Sexto","4","5","30% de vida y 10% de ataque"],["Séptimo","5","5","15% de vida y 5% de ataque"],["Octavo","5","6","Una criatura más"]]},
+    {"foto":"lider","pie":"Un líder en su gimnasio, con su criatura al lado."},
+    {"h":"La clase «Daño en área» pegaba demasiado"},
+    "Los golpes a uno que alcanzan también al otro hacían daño de sobra. Al segundo rival le llega ahora un 10% de la potencia en vez de un 25%, y con la mejora, un 20% en vez de un 50%.",
+    {"h":"El principio y el final"},
+    {"lista":["La primera planta es más suave, menos su líder.","Cuando tienes más de la mitad del árbol de talentos, los rivales también crecen, poco a poco. Con sombras no se suma: cuenta lo que sea mayor.","Si ya tienes todas las mechas al máximo, la tienda deja de venderlas."]},
+    "Se midió jugando partidas automáticas. Esto es cuántas se ganaban:",
+    {"tabla":[["Lo que llevas comprado","Antes","Ahora"],["Nada","25%","22%"],["Cerca de un tercio","76%","79%"],["Casi todo","100%","89%"]]},
+    "Es decir: quien empieza sigue teniendo las mismas opciones, y quien lo tiene todo ya puede volver a perder."
+   ]
+  },
+  {
+   "id": "trueques",
+   "fecha": "2026-12-30",
+   "titulo": "Gente que te cambia una criatura",
+   "novedad": "Trueques",
+   "foto": "cambista",
+   "resumen": "Dos personas por partida te ofrecen un trato: tú les das una de tus criaturas y ellas te dan otra al azar, más o menos igual de fuerte.",
+   "bloques": [
+    {"h":"Quiénes son"},
+    {"tarjetas":[{"t":"Doña Romana","x":"Tasadora de criaturas. Lleva cincuenta años pesando criaturas con su balanza y solo se ha equivocado ella, dos veces.","color":"#6ad8d0"},{"t":"Cambalache","x":"Trotamundos con maleta. La maleta parpadea porque hay alguien dentro. No sabe quién es.","color":"#ffb84a"}]},
+    {"foto":"cambista","pie":"Doña Romana, esperando con su balanza."},
+    "Uno sale entre el segundo gimnasio y el cuarto, y el otro del quinto en adelante. Suelen esperar junto a la hoguera, así que no hay que buscarlos.",
+    {"h":"Cómo va el trato"},
+    {"pasos":["Eliges cuál entregas. Las cartas enseñan su **fuerza**, un número que lo resume todo.","Antes de aceptar ves qué fuerza tendrá la que llegue, pero no cuál es.","Se hace el cambio y las dos salen comparadas, característica por característica."]},
+    {"fotos":[["cambio_elige","Cada carta dice la fuerza de esa criatura."],["cambio_duda","La que llega es una sorpresa hasta el final."]]},
+    {"h":"Para que no salga mal"},
+    {"lista":["La nueva llega al mismo nivel y se mueve en un margen del 10% de la fuerza que toca.","Si entregas a la más floja del equipo, la nueva se acerca un poco a la media de las demás: el cambio te ayuda.","Llega igual de cansada que la que se va. Cambiar no cura, y una debilitada no se puede entregar.","No se puede deshacer."]}
+   ]
+  },
+  {
+   "id": "secretas",
+   "fecha": "2026-12-30",
+   "titulo": "Salas secretas con premio",
+   "novedad": "Salas secretas con premio",
+   "foto": "secreta",
+   "resumen": "Encontrar una sala escondida y verla vacía era un chasco. Ahora siempre hay algo dentro, y se ve nada más entrar.",
+   "bloques": [
+    {"h":"Qué pasaba"},
+    "En la mitad de las secretas el premio se te daba solo al entrar. Como no quedaba nada a la vista, parecía que la sala estaba vacía.",
+    {"h":"Qué puedes encontrar"},
+    {"tarjetas":[{"t":"La enfermera Malva","x":"Levanta a una caída con media vida. Si no hay ninguna, cura un poco al equipo o te espera.","color":"#ff9bd0"},{"t":"Un cofre","x":"Con su escena y su ruleta.","color":"#ffd83c"},{"t":"Un objeto de mochila","color":"#98e4e8"},{"t":"Uno de revivir","color":"#8ce06a"},{"t":"Uno bueno para equipar","x":"Como mucho, uno por partida.","color":"#d08aff"},{"t":"Provisiones","color":"#ff9a52"},{"t":"Un altar de mechas","color":"#7ab8ff"},{"t":"Un trato","color":"#cfc0e2"}]},
+    {"foto":"secreta","pie":"La enfermera, en su rincón detrás de un muro hueco."},
+    {"h":"La enfermera"},
+    "Ayuda una sola vez. Si nadie ha caído puedes decirle que te cure un 25%, o dejarla ahí y volver más tarde, cuando de verdad te haga falta.",
+    "Y nunca sale lo mismo en dos secretas seguidas."
+   ]
+  },
+  {
+   "id": "numeros",
+   "fecha": "2026-12-30",
+   "titulo": "Menos números en pantalla",
+   "novedad": "Menos números en pantalla",
+   "foto": "objetivo",
+   "resumen": "El combate deja de darte la respuesta antes de tiempo. Ahora hay que conocer los tipos, y mirar.",
+   "bloques": [
+    {"h":"Al elegir ataque"},
+    "Antes se leía cuánto daño iba a hacer y si era eficaz, así que elegir era leer el número más grande. Ya no sale. La **eficacia** aparece un paso después, al elegir a qué rival va, y el daño nunca se adelanta.",
+    {"fotos":[["combate","Las órdenes: tipo, potencia y PP, sin adelantar nada."],["objetivo","Al apuntar sí se lee si será muy eficaz o poco eficaz."]]},
+    {"h":"Los iconos de arriba, explicados"},
+    "Las mejoras que llevas salen arriba como iconos, y no había forma de saber qué era cada uno. Pasa el ratón por encima, o tócalos en el móvil, y se lee su nombre y lo que hace.",
+    {"h":"Los pebeteros suenan"},
+    "Los que hay que prender en orden ya no llevan su número pintado. Cada uno tiene **su nota**, que suena al acercarte.",
+    {"secreto":"¿En qué orden se prenden?","dentro":["Del más grave al más agudo. Acércate a cada uno antes de encender el primero."]}
+   ]
+  },
+  {
+   "id": "piedras",
+   "fecha": "2026-12-30",
+   "titulo": "Evoluciones con objeto, más tarde",
+   "novedad": "Evoluciones con objeto, más tarde",
+   "foto": "evoluciona",
+   "resumen": "Se podía tener una evolución fortísima en la primera tienda. Ahora ninguna criatura necesita piedra: todas evolucionan por nivel.",
+   "bloques": [
+    "Quien evolucionaba con una piedra lo hacía nada más comprarla, aunque fuera de nivel muy bajo. Desde la primera planta ya ibas con una forma final.",
+    {"h":"Cuándo evolucionan ahora"},
+    {"tabla":[["Caso","Nivel"],["Es su primera evolución","30"],["Ya había evolucionado una vez","Unos 15 niveles después de la anterior"],["Tiene varias formas posibles","Todas al mismo nivel, y eliges cuál"]]},
+    {"foto":"evoluciona","pie":"Al evolucionar, la forma nueva queda desbloqueada en el Umbrario."},
+    "Las tiendas ya no venden piedras de evolución, salvo que un mod las pida. Las piedras de cénit del Bazar son otra cosa y siguen igual."
+   ]
+  },
+  {
+   "id": "mando",
+   "fecha": "2026-12-30",
+   "titulo": "Se juega con mando",
+   "novedad": null,
+   "foto": "controles",
+   "resumen": "Conecta un mando, pulsa un botón y a jugar: explorar, combatir y moverse por los menús. Y hay una guía con todos los controles.",
+   "bloques": [
+    {"h":"Teclas nuevas"},
+    {"tabla":[["Acción","Teclado"],["Moverse","WASD o flechas"],["Golpear o hablar","E"],["Saltar o esquivar","Espacio"],["Ir despacio","Mayús"],["Mochila, equipo y mapa","I, C y M"],["Menú","Tab"]]},
+    "Espacio salta y E golpea: antes era al revés y se fallaban saltos.",
+    {"foto":"controles","pie":"La guía de controles, en Ajustes: teclado y los dos tipos de mando."},
+    {"h":"Con el mando"},
+    {"lista":["En el mapa: la palanca izquierda mueve, un botón golpea, otro salta y el gatillo va despacio.","En combate: la cruceta elige y los botones de arriba cambian de objetivo.","En los menús: la cruceta se mueve de botón en botón, uno confirma y otro vuelve."]},
+    "La guía tiene dos páginas, una para explorar y otra para el combate, y dice qué botón es en cada mando."
+   ]
+  },
+  {
+   "id": "aves",
+   "fecha": "2026-12-30",
+   "titulo": "Las tres guardianas del clima",
+   "novedad": null,
+   "fuerte": true,
+   "foto": "hielo_sala",
+   "resumen": "Tres salas escondidas, tres acertijos que no se parecen en nada y tres legendarias que solo se dejan ver por quien los resuelve. Es de lo más grande que tiene el juego.",
+   "destripa": "Esta página cuenta dónde están, qué hay dentro y qué ganas. Si prefieres encontrarlo jugando, déjala para luego.",
+   "bloques": [
+    {"diapos":[{"cifra":"I · II · III","color":"#ffd83c","t":"Tres grietas en tres gimnasios","x":["De una sale frío. Otra chisporrotea. Otra echa aire caliente.","Detrás de cada una hay una sala que no sale en el mapa."]},{"cifra":"I","color":"#98e4e8","t":"El laberinto de escarcha","foto":"hielo_sala","x":["Sobre el hielo no se anda: se patina hasta dar con algo.","Una sola piedra se deja empujar."]},{"cifra":"II","color":"#ffd83c","t":"La sala de los interruptores","foto":"rayo_sala","x":["Nueve cuartos y dos corrientes, la azul y la dorada.","Cada botón enciende unas puertas y apaga otras."]},{"cifra":"III","color":"#ff9a52","t":"El cráter de las corrientes","foto":"fuego_sala","x":["Puentes que aguantan una, dos o tres pasadas.","Tres braseros, en orden, entre chorros de fuego."]},{"cifra":"¡!","color":"#ff9bd0","t":"Y luego, el combate","foto":"hielo_combate","x":["Contra una legendaria hecha a la medida de tu equipo."]},{"cifra":"1%","color":"#ffb84a","t":"La máquina de cápsulas","foto":"maquina","x":["Una criatura al azar y una pasiva que solo da esa sala."]}]},
+    {"h":"Dónde están"},
+    "En tres de los ocho gimnasios hay una grieta en un muro. No tiene cartel, pero se nota al pasar cerca.",
+    {"tabla":[["Sala","Gimnasio","Lo que se nota"],["Hielo","Segundo","Sale frío"],["Rayo","Cuarto","Chisporrotea"],["Fuego","Sexto","Sale aire caliente"]]},
+    "Si te la pasas no la pierdes: la grieta espera hasta el octavo gimnasio.",
+    {"h":"I · El laberinto de escarcha"},
+    "El suelo es hielo. Das un paso y no paras hasta chocar, así que cada movimiento es una decisión. Hay una losa hundida que funde la verja, pero alguien tiene que quedarse encima. Y ese alguien no puedes ser tú.",
+    {"foto":"hielo_sala","pie":"La legendaria espera arriba, detrás de la verja."},
+    {"secreto":"Cómo se resuelve","dentro":["De todas las piedras, solo una se mueve. Empújala hasta dejarla quieta sobre la losa hundida y la verja se derrite. Después la vas a necesitar otra vez como tope para frenar. Son entre 17 y 21 movimientos, según el plano. Si te lías, volver a la puerta lo pone todo como estaba."]},
+    {"h":"II · La sala de los interruptores"},
+    "Nueve cuartos separados por arcos de luz. Los encendidos no dejan pasar. Un botón cambia **todos** los arcos de su color a la vez: el que te abre este paso te cierra otro que ibas a usar.",
+    {"fotos":[["rayo_nota","El cartel de la entrada da las reglas."],["rayo_sala","Azules y dorados: nunca están todos apagados."]]},
+    {"secreto":"Cómo se resuelve","dentro":["Hay que arrancar dos generadores, y el de dos rayas no arranca sin el de una. Al poner en marcha el primero, los azules cambian solos, así que el camino de vuelta no es el de ida. Son 22 a 24 pasos. Mira la sala entera antes de pisar nada."]},
+    {"h":"III · El cráter de las corrientes"},
+    "Un cráter de lava con puentes de piedra que se gastan. Cada uno lleva una, dos o tres marcas: las veces que lo puedes cruzar antes de que se hunda. Y las grietas brillan justo antes de soltar una llamarada, cada tres pasos.",
+    {"foto":"fuego_sala","pie":"Las marcas de cada losa son las pasadas que le quedan."},
+    {"secreto":"Cómo se resuelve","dentro":["Enciende el brasero uno, el dos y el tres, en ese orden, y sube al nido. Planea el recorrido entero antes de empezar: los puentes de una sola marca son solo de ida. Cuando la grieta brille, espera un turno. Si te quedas sin camino, la lava te devuelve a la entrada con todo como estaba."]},
+    "Cada sala tiene **tres planos distintos**, así que la segunda vez no vale la solución de memoria.",
+    {"h":"El combate, a tu medida"},
+    "Al resolver la sala sale {bicho:144}, {bicho:145} o {bicho:146}. Antes de empezar, el juego ensaya ese combate 120 veces contra tu equipo y ajusta su fuerza. Con poco equipo es difícil, pero se puede; con mucho, no es un paseo.",
+    {"fotos":[["hielo_combate","{bicho:144}, en su sala helada."],["rayo_combate","{bicho:145}, entre las chispas."],["fuego_combate","{bicho:146}, en el fondo del cráter."]]},
+    {"tabla":[["Tu cuenta","Victorias en los ensayos"],["Nueva, solo con el inicial","45 a 58%"],["Nueva, equipo completo","26 a 62%"],["Con todas las mejoras","56 a 76%"]]},
+    "Si pierdes no se acaba la partida: despiertas junto a la grieta con el equipo al 35%. Eso sí, esa ave no vuelve a aparecer hasta la siguiente.",
+    {"h":"Lo que ganas"},
+    "Una **máquina de cápsulas**. Giras la manivela dos veces: la primera trae una criatura, que suele ser de los tipos de esa ave, y la segunda, su pasiva.",
+    {"fotos":[["maquina","La máquina, con las bolas del color de cada rango."],["capsula","La primera cápsula: una criatura."],["pasiva","La segunda: la pasiva de esa sala."]]},
+    {"tabla":[["Pasiva","Qué hace","Con la armonía"],["Escarcha guardiana","El primer golpe que recibe cada una hace un 30% menos","40% menos"],["Circuito de reserva","8% más de velocidad y, 1 de cada 10 veces, actúas primero","12% más de velocidad"],["Ceniza latente","Al derrotar a un rival, quien lo hace cura un 8%","12%"]]},
+    {"h":"Quedan desbloqueadas para siempre"},
+    "La que vences no se une a ti en ese momento. Lo que ganas es que **exista** en tus partidas: desde entonces puede salir en las máquinas de cápsulas y, con muchísima suerte, en la hierba alta (una de cada 400).",
+    {"foto":"desbloqueo","pie":"El aviso de que ya puede salir en cualquier partida."},
+    {"secreto":"El secreto dentro del secreto","dentro":["Si las resuelves en orden, primero la I, luego la II y luego la III, sale un mensaje: «La armonía del clima se ha restablecido». Las tres pasivas mejoran de golpe y la criatura de la tercera máquina es mejor de lo normal."]}
+   ]
+  },
+  {
+   "id": "vista",
+   "fecha": "2026-12-29",
+   "titulo": "Entrenadores que te ven",
+   "novedad": "Entrenadores que te ven",
+   "fuerte": true,
+   "foto": "zona2",
+   "resumen": "Los rivales ya no esperan quietos a que les hables. Miran, se giran y, si te pillan, vienen a por ti.",
+   "bloques": [
+    {"h":"Cómo miran"},
+    "Ven en línea recta y se giran cada poco. La **franja del suelo** enseña lo que están viendo: si la pisas, toca combatir. Parpadea justo antes de girarse, para que te dé tiempo.",
+    {"foto":"zona2","pie":"La franja con flechas es lo que ve la guardia. Por la espalda no se entera."},
+    {"lista":["Los muros, los bloques y las rocas les tapan la vista.","Pies de gato les acorta la vista.","Los guardias de las zonas grandes ven igual, y algunos que antes dormían ahora vigilan."]},
+    {"h":"Diez salas nuevas: los puestos"},
+    "Son salas pensadas alrededor de un entrenador que vigila. Las puertas se abren si le vences o si llegas a la palanca sin que te vea.",
+    {"foto":"puesto","pie":"Un puesto recién pisado: hay una mirada al fondo."},
+    {"tarjetas":[{"t":"De frente","x":"En unas no hay más remedio que combatir.","color":"#ff9a52"},{"t":"Con paciencia","x":"Un rodeo, o esperar a que se gire.","color":"#98e4e8"},{"t":"Con maña","x":"Empujar un bloque para taparte.","color":"#ffd83c"},{"t":"Con atajo","x":"Si llevas el objeto clave adecuado.","color":"#ff9bd0"}]},
+    {"foto":"zona1","pie":"En las zonas grandes también hay quien vigila. A veces compensa dar la vuelta."},
+    "Evitar un combate tiene su precio: si no peleas, tampoco hay premio."
+   ]
+  },
+  {
+   "id": "enciclopedia",
+   "fecha": "2026-12-29",
+   "titulo": "La Enciclopedia",
+   "novedad": "Enciclopedia",
+   "fuerte": true,
+   "foto": "enciclopedia",
+   "resumen": "Todo lo que existe en el juego, en un solo sitio, lo tengas o no: qué hace, cuánto cuesta y cómo se consigue.",
+   "bloques": [
+    {"foto":"enciclopedia","pie":"Las secciones, la lista y el detalle de lo que elijas."},
+    {"h":"Qué hay"},
+    {"lista":["**Mejoras**: talentos de la Fragua, clases, reliquias, mechas, dones y lazos.","**Objetos**: de mochila, para equipar, bolas, discos, objetos clave y cosas del Bazar.","**Partida**: medallas, misiones, encuentros, augurios y plantas.","**Combate**: movimientos, habilidades, estados, naturalezas y criaturas."]},
+    {"fotos":[["equipables","Los objetos para equipar, con su rareza y dónde salen."],["naturalezas","Las naturalezas y lo que sube y baja cada una."]]},
+    {"h":"Cómo se usa"},
+    "Está en el Refugio, en el botón «Enciclopedia» o con la tecla L, y también en el título y en Ajustes. Busca por nombre o por lo que hace: con «velocidad» sale todo lo que la toca. Arriba eliges si ves todo, solo lo que tienes o lo que te falta.",
+    {"h":"Sale de los datos"},
+    "No está escrita a mano: lee lo mismo que lee el juego. Si algo cambia, o lo cambia un mod, la enciclopedia ya lo sabe. Abajo, «Datos del archivo» enseña cada cosa tal como es por dentro."
+   ]
+  },
+  {
+   "id": "naturaleza",
+   "fecha": "2026-12-29",
+   "titulo": "Iniciales con naturaleza",
+   "novedad": "Iniciales con naturaleza",
+   "foto": "inicial",
+   "resumen": "Tu primera criatura ya no es siempre igual: sale con una naturaleza al azar, y te la quedas para siempre.",
+   "bloques": [
+    "La naturaleza sube una característica y baja otra. Los salvajes ya la traían; el inicial salía siempre neutro.",
+    {"foto":"inicial","pie":"Las tres cápsulas del laboratorio."},
+    "Ahora le toca una al empezar, y esa queda **desbloqueada en el momento** para su especie. Si en el Umbrario del Refugio ya has elegido una, sale con esa. Cuantas más partidas empieces, más tendrás para escoger."
+   ]
+  },
+  {
+   "id": "premios",
+   "fecha": "2026-12-29",
+   "titulo": "Lo que dan los entrenadores",
+   "novedad": "Lo que dan los entrenadores",
+   "foto": "botin",
+   "resumen": "Vencer a un entrenador te da a elegir una carta entre tres. Una de ellas siempre sube de nivel a quien tú quieras.",
+   "bloques": [
+    "Los entrenadores daban reliquias, y como hay muchos, se acababa la partida con demasiadas. Esas mejoras quedan ahora para los cofres y los jefes, y vuelven a ser especiales.",
+    {"foto":"botin","pie":"Tres cartas: entrenamiento, llaves y algo más."},
+    {"h":"La carta que nunca falta"},
+    "Sube 1, 2 o 3 niveles a la criatura que elijas. Con los de élite lo bueno sale mucho más:",
+    {"tabla":[["Niveles","Entrenador normal","Élite"],["1","64%","34%"],["2","28%","42%"],["3","8%","24%"]]},
+    {"h":"Las otras dos"},
+    {"lista":["Bolas de captura, de varias clases.","Llaves.","Muy pocas veces, el **plano de la planta**, que enseña todas las salas en el mapa."]},
+    "Los de élite, además, siguen soltando su llave."
+   ]
+  },
+  {
+   "id": "claves",
+   "fecha": "2026-12-29",
+   "titulo": "Objetos clave, el Bazar y un Refugio más grande",
+   "novedad": "Objetos clave, Bazar y un Refugio más grande",
+   "fuerte": true,
+   "foto": "refugio",
+   "resumen": "Lo que aprendías de los líderes son ahora cosas que llevas en la mano, tres de ellas cambian los combates, y en el Refugio abre una tienda que vende para siempre.",
+   "bloques": [
+    {"diapos":[{"cifra":"17","color":"#ffd83c","t":"Objetos clave","foto":"claves","x":["Los llevas siempre, en todas las partidas.","Los dan los líderes la primera vez y tres encargos."]},{"cifra":"3","color":"#ff9bd0","t":"Cambian el combate","foto":"medalla","x":["Cénit, fulgor y coloso.","Una vez en cada combate."]},{"cifra":"∞","color":"#98e4e8","t":"El Bazar","foto":"bazar","x":["Discos, piedras y cristales que pagas una vez."]}]},
+    {"h":"Los de moverte"},
+    {"tabla":[["Objeto","Para qué","Quién lo da"],["Mazo rompemuros","Abre pasos con rocas","Primer líder"],["Tabla de agua","Cruza el agua","Segundo líder"],["Gancho","Vuela hasta los postes","Tercer líder"],["Yesquero quemazarzas","Prende las zarzas","Cuarto líder"],["Campanilla de luz","Abre los sellos","Sexto líder"],["Guantes de trepar","Sube por las paredes","Octavo líder"],["Caña de pescar","Pesca en el agua que se mueve","Un encargo"]]},
+    {"foto":"claves","pie":"La repisa del Refugio, con lo que ya tienes."},
+    {"h":"Los que cambian el combate"},
+    {"tarjetas":[{"t":"Brazalete del cénit","x":"Una criatura con su piedra despierta su otra forma hasta que acaba el combate. Lo da el quinto líder.","color":"#ffe08a"},{"t":"Pulsera de fulgor","x":"Un movimiento del tipo de tu cristal pega con todo y no falla. La da un encargo.","color":"#8af0dc"},{"t":"Cinto del coloso","x":"Una criatura se hace enorme durante tres rondas. Lo da el séptimo líder.","color":"#ff9a52"}]},
+    "Se marcan en las órdenes, antes de elegir movimiento, y cada criatura solo puede usar uno.",
+    {"h":"El Bazar"},
+    "Discos de movimiento, piedras de cénit y cristales. Se pagan con la ceniza que guardas entre partidas y son tuyos para siempre. Los discos ya no salen en las tiendas de la partida.",
+    {"fotos":[["bazar","El Bazar: cada disco dice quién lo aprende."],["medallas","La vitrina de las medallas."]]},
+    {"h":"Más mano sobre tu equipo"},
+    {"lista":["En el Umbrario eliges hasta cuatro **movimientos de serie** para cada especie: entrará en el equipo sabiéndolos.","Dentro de la partida, desde Equipo, cambias los movimientos que ya sabe, su naturaleza y su habilidad cuando no estés peleando."]}
+   ]
+  },
+  {
+   "id": "camara",
+   "fecha": "2026-12-29",
+   "titulo": "La misión de los muros que suenan a hueco",
+   "novedad": null,
+   "fuerte": true,
+   "foto": "jardin",
+   "resumen": "Una misión secreta que recorre los ocho gimnasios de una partida, sin un solo aviso en pantalla. Al final espera alguien que solo quiere jugar.",
+   "destripa": "Es el secreto más grande del juego. Aquí se cuenta entero: dónde empieza, las cuatro salas y el premio.",
+   "bloques": [
+    {"diapos":[{"cifra":"?","color":"#ff9bd0","t":"Tres muros suenan distinto","foto":"azulejo","x":["Detrás hay tres azulejos.","Cada uno lleva una marca. Recuerda el orden."]},{"cifra":"1","color":"#98e4e8","t":"Un reloj que se equivoca","foto":"reloj","x":["Tres baldosas con las mismas marcas.","El reloj va hacia atrás."]},{"cifra":"2","color":"#cfc0e2","t":"El archivo","foto":"archivo","x":["Notas de quien trabajó aquí.","Una dice cómo pasar la sala siguiente."]},{"cifra":"3","color":"#7ab8ff","t":"La sala del reflejo","foto":"reflejo","x":["Un espejo con una sombra de más."]},{"cifra":"4","color":"#8ce06a","t":"El jardín","foto":"jardin","x":["Y quien vive en él."]}]},
+    {"h":"Los tres azulejos"},
+    "En el primer o segundo gimnasio, en el tercero o cuarto y en el quinto o sexto hay un muro agrietado. Si te quedas quieto tres segundos al lado, o le das un golpe, suena a hueco y enseña un azulejo con una marca.",
+    {"foto":"azulejo","pie":"Uno de los tres azulejos. El orden importa."},
+    "Con los tres, en el séptimo u octavo gimnasio se abre una grieta que antes no estaba.",
+    {"h":"Las cuatro salas"},
+    {"fotos":[["reloj","La primera: un reloj y tres baldosas."],["archivo","La segunda: camillas rotas y papeles."],["reflejo","La tercera: el pasillo del espejo."],["jardin","La cuarta: un jardín que no debería estar ahí."]]},
+    {"secreto":"Cómo se pasan","dentro":[{"pasos":["**El reloj** va hacia atrás: pisa las baldosas en el orden contrario al de los azulejos.","**El archivo**: lee las notas y sal por una puerta que no sea la de entrada.","**El reflejo**: cruza sin correr y quédate quieto en el centro. Quien corre vuelve al principio.","**El jardín**: acércate."]}]},
+    {"h":"El combate"},
+    "{bicho:151} pelea junto a dos **ecos de tu propio equipo**: copias de las criaturas con las que has llegado. Está hecho para ser lo más difícil del juego: con una cuenta nueva se gana entre 5 y 25 de cada 100 veces, y con media cuenta mejorada, unas 80. Si pierdes, la partida sigue.",
+    {"foto":"camara_combate","pie":"Dos contra tres, y dos de ellos te suenan."},
+    {"h":"El premio: la máquina de cápsulas"},
+    "Aquí se estrenó. La primera bola trae una criatura; la segunda, una pasiva para esa partida.",
+    {"fotos":[["manivela","Giras, cae una bola, tiembla y cambia de color."],["capsula","El color dice el rango antes que el nombre."]]},
+    {"tarjetas":[{"cifra":"69%","t":"Medio","color":"#8ce06a"},{"cifra":"25%","t":"Bueno","color":"#6ab8ff"},{"cifra":"5%","t":"Muy bueno","color":"#d08aff"},{"cifra":"1%","t":"Legendario","x":"Solo los que hayas desbloqueado.","color":"#ffb84a"}]},
+    {"h":"Las siete pasivas"},
+    {"tabla":[["Pasiva","Qué hace"],["Memoria infinita","40% más de experiencia"],["Piel prestada","Recibes un 15% menos de daño"],["Imitación perfecta","Haces un 15% más de daño"],["Latido antiguo","Recuperas un 6% de vida cada ronda"],["Siete vidas","Cada una aguanta un golpe mortal por combate"],["Eco sin fin","4 PP de cada movimiento al ganar"],["Buen ojo","20 puntos más de captura y 10% más de críticos"]]}
+   ]
+  },
+  {
+   "id": "clases",
+   "fecha": "2026-12-29",
+   "titulo": "Siete clases de entrenador",
+   "novedad": "Clases de entrenador",
+   "fuerte": true,
+   "foto": "clases",
+   "resumen": "Las mejoras sueltas dejan sitio a siete clases con cinco niveles. Combinas tres, y según cuáles, se pelea de otra manera.",
+   "bloques": [
+    "Eliges una al empezar y otra cada vez que llegas a una planta: una clase nueva o un nivel más de las que llevas. Como mucho, tres distintas. Los niveles se suman: a nivel 3 tienes lo del 1, el 2 y el 3.",
+    {"foto":"clases","pie":"Tres cartas en cada planta. Los puntos dicen qué nivel llevas."},
+    {"tarjetas":[{"t":"Agilidad","x":"Pegar antes que nadie: más daño a quien ataca primero, viento a favor y rivales paralizados.","color":"#98e4e8"},{"t":"Elemental","x":"Veneno, electricidad, fuego y hielo pegan más y contagian más.","color":"#ff8a3c"},{"t":"Bufos","x":"Que las subidas de características salgan siempre, suban más y no se pierdan.","color":"#ffd83c"},{"t":"Daño en área","x":"Que un ataque a un rival alcance también al otro.","color":"#ff7a5a"},{"t":"Chupavidas","x":"Vivir de lo que quitas: tu equipo se cura al pegar.","color":"#ff8ab0"},{"t":"Precisión","x":"Más golpes críticos y menos fallos.","color":"#c78aff"},{"t":"Clima","x":"Lluvia, sol o granizo que duran más y juegan contigo.","color":"#7ab8ff"}]},
+    {"h":"Un ejemplo: Agilidad"},
+    {"pasos":["La primera criatura en atacar cada ronda, si es tuya, hace un 10% más de daño.","Al empezar el combate, viento a favor dos rondas: el doble de velocidad.","Ese 10% pasa a 20%.","Al empezar, un rival al azar queda paralizado.","El viento a favor dura cinco rondas."]},
+    {"fotos":[["combate","Se nota sobre todo en los combates largos."],["equipo","La clase vale para todo el equipo, no para una criatura."]]},
+    {"h":"Más entrenadores, menos hierba"},
+    "Hay dos combates contra entrenadores más por planta y menos sitios con salvajes, para que las clases se luzcan. Si tenías una partida a medias, al continuar vuelves a elegir."
+   ]
+  },
+  {
+   "id": "armados",
+   "fecha": "2026-12-29",
+   "titulo": "Once entrenadores más, y todos armados",
+   "novedad": null,
+   "foto": "armados",
+   "resumen": "La plantilla llega a veinticinco personajes jugables. Los once últimos llegan cada uno con su arma y su manera de jugar.",
+   "bloques": [
+    {"foto":"armados","pie":"Naia, la guía de almas, en la chimenea del Refugio."},
+    {"tabla":[["Quién","Pasiva","Qué hace"],["Rix, ladrón del velo","Hurto espectral","Tras vencer a un entrenador normal, te quedas una de sus criaturas. Una vez por partida"],["Bruna, herrera errante","Cerrajera maestra","El primer cofre cerrado de cada planta se abre sin llave"],["Naia, guía de almas","Regreso del más allá","Una vez por partida, revive a una criatura con un 25%"],["Taro, tambor de guerra","Ritmo de guerra","Cada tercer ataque seguido que acierta pega un 15% más"],["Luma, alquimista","Alquimia avanzada","Los objetos de curación curan un 20% más"],["Basal, guardián de piedra","Fortaleza ancestral","El primer golpe de cada combate hace un 20% menos"],["Sira, tejedora del destino","Hilo protector","El primer crítico que recibes hace un 25% menos"],["Duna, mercader del desierto","Maestra del regateo","Las tiendas cobran un 10% menos"],["Nilo, pescador de charcas","Captura experta","Recupera la primera bola que falle en cada planta"],["Iria, erudita del velo","Punto débil","Tu primer ataque muy eficaz pega un 10% más"],["Kael, heraldo de sangre","Venganza sangrienta","Tras una baja, quien entra pega un 15% más dos turnos"]]},
+    "Cada uno se abre cumpliendo su objetivo o pagando ceniza, de 100 a 500."
+   ]
+  },
+  {
+   "id": "plantilla",
+   "fecha": "2026-12-29",
+   "titulo": "Los mods pueden cambiarlo casi todo",
+   "novedad": null,
+   "foto": "mods",
+   "resumen": "Un mod ya no se queda en las criaturas: puede cambiar talentos, misiones, medallas, tiendas y hasta las palabras del juego.",
+   "bloques": [
+    {"foto":"mods","pie":"La pantalla de mods, en el título."},
+    {"lista":["**Una plantilla** con todos los archivos que se pueden tocar, explicados. Se copia, se cambia lo que quieras y listo.","**Formas alternativas**: el juego base guarda sitio para 1025 especies y 326 formas, y cada mod dice si salen salvajes, solo con entrenadores o nunca.","**Glosario**: si tu mod llama a las cosas de otra manera, el juego entero cambia de palabras, este historial incluido."]},
+    "Un mod son solo datos e imágenes. Nunca ejecuta código, así que no puede hacer nada raro en tu ordenador."
+   ]
+  },
+  {
+   "id": "arbol_vivo",
+   "fecha": "2026-12-28",
+   "titulo": "El árbol, vivo",
+   "novedad": "El árbol, vivo",
+   "fuerte": true,
+   "foto": "arbol",
+   "resumen": "El árbol de habilidades deja de ser un esquema y pasa a ser un árbol, a pantalla completa, con la fragua ardiendo en el tronco.",
+   "bloques": [
+    {"foto":"arbol","pie":"Brasa, Coraza y Senda. Lo encendido es lo que ya sabes."},
+    {"h":"Crece contigo"},
+    "Empieza dormido. Cada habilidad que aprendes **enciende su rama**, le saca hojas y la llena de luz. De un vistazo se ve cuánto has jugado y hacia dónde.",
+    {"h":"Aprender se siente"},
+    "La ceniza sale volando de tu bolsa, la luz sube desde la fragua por el camino que lleva a esa habilidad, y revienta en chispas. Si compras varias seguidas, el sonido va subiendo. Y llegar a una cima es otra historia.",
+    {"fotos":[["refugio","La Fragua está al fondo del Refugio."],["recuento","La ceniza de cada partida acaba aquí."]]},
+    {"h":"Más claro"},
+    {"lista":["Un toque elige y otro compra. Con ratón, basta con pasar por encima.","Lo que mejora sale con el número de ahora y el siguiente.","Las tres ramas van juntas, cada una con su color."]}
+   ]
+  },
+  {
+   "id": "evoluciones2",
+   "fecha": "2026-12-28",
+   "titulo": "Evoluciones y movimientos al día",
+   "novedad": "Evoluciones y movimientos al día",
+   "foto": "umbrario",
+   "resumen": "Las criaturas crecen a su ritmo y 39 movimientos hacen ahora algo con más miga.",
+   "bloques": [
+    {"h":"Más tarde"},
+    "Las tres primeras evolucionan al nivel 16 y cerca del 36. Los movimientos también se reparten por toda la partida, así que casi siempre hay algo nuevo por aprender.",
+    {"h":"Movimientos que cambian"},
+    {"lista":["Las curas devuelven media vida.","Protegerse vale para la ronda entera.","Hay provocaciones, maldiciones y golpes que no se pueden parar."]},
+    {"fotos":[["umbrario","Los movimientos de una especie en el Umbrario."],["detalle","En combate, la ficha de cada uno lo cuenta."]]},
+    {"h":"Si llevas un mod antiguo"},
+    "El juego usa los niveles de ahora y te lo dice en «Mods». Con dos versiones del mismo mod se usa la más nueva, y puedes importar una sin quitar antes la vieja."
+   ]
+  },
+  {
+   "id": "equipables",
+   "fecha": "2026-12-28",
+   "titulo": "Objetos para equipar, con rareza",
+   "novedad": "Objetos para equipar, con rareza",
+   "fuerte": true,
+   "foto": "equipables",
+   "resumen": "Dieciséis objetos nuevos para que los lleven tus criaturas, y cinco rarezas que por fin hacen que encontrar uno bueno sea una noticia.",
+   "bloques": [
+    {"foto":"equipables","pie":"Cada objeto con el color de su rareza."},
+    {"h":"Cinco rarezas"},
+    {"tarjetas":[{"cifra":"45%","t":"Común","color":"#cfc0e2"},{"cifra":"27%","t":"Poco común","color":"#8ce06a"},{"cifra":"16%","t":"Raro","color":"#6ab8ff"},{"cifra":"9%","t":"Épico","color":"#d08aff"},{"cifra":"3%","t":"Legendario","color":"#ffb84a"}]},
+    "El color sale en la mochila, en la tienda y al abrir un cofre. Los mejores cuestan más y se tarda bastante más que antes en verlos.",
+    {"h":"Qué hacen los nuevos"},
+    {"lista":["Suelas que aguantan las trampas del suelo.","Un banderín que echa del combate a quien te pega.","Una cuerda para retirarte al recibir un golpe.","Frutas que curan un estado."]},
+    {"fotos":[["mochila","Los bolsillos de la mochila."],["cofre_abre","Al abrir un cofre, el color avisa."]]},
+    "Los de un solo uso se recuperan en cada combate: no hay que guardarlos «por si acaso»."
+   ]
+  },
+  {
+   "id": "movimientos2",
+   "fecha": "2026-12-28",
+   "titulo": "Movimientos con más miga",
+   "novedad": "Movimientos con más miga",
+   "foto": "golpe",
+   "resumen": "El motor de combate aprende a hacer muchas más cosas, y las aprovechan sobre todo los mods.",
+   "bloques": [
+    {"lista":["**Retirarse** después de pegar, para que salga otra criatura.","Sembrar **trampas** que hieren a quien entra.","**Protegerse** una ronda entera.","Encadenar golpes sin poder parar.","Quitarle el objeto al rival.","Pegar con otra característica en vez de con el ataque."]},
+    {"fotos":[["golpe","El rótulo dice qué se lanza antes del golpe."],["detalle","La ficha explica cada efecto con palabras."]]},
+    "Además, algunas criaturas pueden pedir un objeto para evolucionar y, al hacerlo, aprender lo que la forma nueva ya sabría."
+   ]
+  },
+  {
+   "id": "definicion",
+   "fecha": "2026-12-28",
+   "titulo": "Entrenadores con definición",
+   "novedad": "Entrenadores con definición",
+   "foto": "lider",
+   "resumen": "A la gente se le ve la cara. La luz de las salas ya no les come el contorno ni les mete grano.",
+   "bloques": [
+    {"foto":"lider","pie":"Un líder, con sus colores de verdad aunque la sala sea verde."},
+    "Las personas van con su propia luz: menos tinte del ambiente, sin trama y sin resplandor por encima. En reposo respiran más despacio y casi sin encogerse.",
+    "Vale para rivales, líderes, el profesor y los vecinos, que además estrenan dibujo."
+   ]
+  },
+  {
+   "id": "reto",
+   "fecha": "2026-12-28",
+   "titulo": "Más reto",
+   "novedad": "Más reto",
+   "foto": "combate",
+   "resumen": "Con tantas mejoras ya no se perdía nunca. Los rivales se ponen más serios según avanzas.",
+   "bloques": [
+    {"h":"Los rivales"},
+    "En cada planta tienen más vida y pegan más que en la anterior. A cambio, el primer rival de élite lleva 4 criaturas en vez de 5, para que el principio no sea un muro.",
+    {"tabla":[["Por cada planta","Antes","Entonces","Desde el 30 de diciembre"],["Vida","25%","30%","26%"],["Ataque","10%","15%","13%"]]},
+    {"h":"Tú"},
+    {"lista":["Por encima del rival ganas cada vez menos experiencia. El tope está en un 20% más tres niveles.","Brasa y Coraza dan la mitad que antes, y los IV cuentan la mitad. No pierdes nada de lo comprado."]},
+    {"foto":"combate","pie":"Un combate de media partida."},
+    {"h":"Las sombras"},
+    "Son el reto para quien lo tiene todo: los rivales también pegan más y, desde la sexta, cada entrenador lleva una criatura más."
+   ]
+  },
+  {
+   "id": "evoluciones1",
+   "fecha": "2026-12-28",
+   "titulo": "Evoluciones en el juego base",
+   "novedad": "Evoluciones en el juego base",
+   "foto": "evoluciona",
+   "resumen": "Las 151 primeras criaturas evolucionan aunque no lleves ningún mod.",
+   "bloques": [
+    {"foto":"evoluciona","pie":"La luz, el cambio y el nombre nuevo."},
+    "Antes las evoluciones solo venían en los mods. Ahora están de serie, y la primera vez que alcanzas una queda **desbloqueada para siempre** en el Umbrario: el juego te lo dice al momento.",
+    "Los caramelos que tuvieras en una forma evolucionada pasaron a su familia. No se perdió ninguno."
+   ]
+  },
+  {
+   "id": "laboratorio",
+   "fecha": "2026-12-28",
+   "titulo": "El inicial, con el profesor",
+   "novedad": "El inicial, con el profesor",
+   "foto": "inicial",
+   "resumen": "La primera criatura ya no se elige en casa. Bajas solo y el Profesor Quejigo te enseña las cápsulas en su laboratorio.",
+   "bloques": [
+    {"foto":"inicial","pie":"Tres cápsulas abiertas y tres en sombra."},
+    "Eliges una y salta de la mesa a tu lado. Las que se abren al llegar al segundo mundo salen en sombra hasta entonces, para que sepas que hay más.",
+    {"lista":["Si sois **dos**, elige primero el jugador 1 y luego el 2, y no podéis llevaros la misma.","Si empiezas más abajo con el montacargas, el profesor te habla por la bola de la vara y te la manda."]}
+   ]
+  },
+  {
+   "id": "misiones",
+   "fecha": "2026-12-28",
+   "titulo": "Misiones secundarias",
+   "novedad": "Misiones secundarias",
+   "fuerte": true,
+   "foto": "jaula",
+   "resumen": "Diecinueve personas con diecinueve encargos. Te las encuentras a lo suyo por la mazmorra, y cada una te deja algo para siempre.",
+   "bloques": [
+    {"diapos":[{"cifra":"19","color":"#ffd83c","t":"Personajes con vida propia","foto":"cuidadora","x":["Nadie espera de pie con un cartel.","Están comiendo, entrenando o en un lío."]},{"cifra":"!","color":"#ff9a52","t":"Gente en apuros","foto":"jaula","x":["Encerrada en una jaula o atacada por un rival de élite."]},{"cifra":"Zzz","color":"#7ab8ff","t":"O a la siesta","foto":"caminante","x":["Hay quien solo quiere que le dejen dormir."]},{"cifra":"N","color":"#8ce06a","t":"El Diario","foto":"diario","x":["Qué te han pedido, cuánto llevas y qué has ganado."]}]},
+    {"h":"Cómo funciona"},
+    "Entras en una sala y está pasando algo: alguien persigue a una criatura que se escapa, cava un túnel o da de comer a las suyas. Le ayudas, hablas y te hace un encargo. Unos valen solo para esa partida; los demás siguen en las próximas.",
+    {"fotos":[["jaula","Una persona encerrada: quien la guarda no está lejos."],["cuidadora","La cuidadora de huevos, con las suyas."]]},
+    {"h":"Lo que dejan"},
+    "Cada misión da un desbloqueo permanente. Algunos:",
+    {"tabla":[["Encargo","Lo que ganas para siempre"],["Que corra el aire","Un túnel de la entrada a la tienda, desde la segunda planta"],["Cinco pares de alas","Un silbato para volar a una sala que no has pisado"],["Cerraduras con carácter","La primera cerradura de cada planta, sin llave"],["Cómo crecen","Un huevo al empezar, y lo que nace viene marcado"],["Capital inicial","Todo un 15% más barato"],["Con el estómago lleno","El equipo recupera un 35% al bajar de planta"],["Cinco sin caer","Una vez por partida, si caen todas, se levantan"],["Álbum de sala","Los rastros raros salen un 60% más"]]},
+    {"h":"La larga: la caña del abuelo"},
+    "El abuelo Sedal no quiere favores rápidos. Son cuatro pasos y un duelo con la Abuela del Río, y el premio es la **caña de pescar**: criaturas y cosas perdidas allí donde el agua se mueve.",
+    {"foto":"diario","pie":"El Diario, con la tecla N o en el Refugio junto al Umbrario."}
+   ]
+  },
+  {
+   "id": "arbol",
+   "fecha": "2026-12-28",
+   "titulo": "Árbol de habilidades",
+   "novedad": "Árbol de habilidades",
+   "fuerte": true,
+   "foto": "arbol",
+   "resumen": "La Fragua se convierte en un árbol con 71 habilidades en tres ramas. Tú eliges por dónde bajas.",
+   "bloques": [
+    {"tarjetas":[{"t":"Brasa","x":"Para pegar.","color":"#ff7a5a"},{"t":"Coraza","x":"Para aguantar.","color":"#ffd45a"},{"t":"Senda","x":"Para llegar más lejos.","color":"#8af0dc"}]},
+    {"foto":"arbol","pie":"Las ramas se bifurcan y se vuelven a cruzar."},
+    {"h":"Las que cambian el combate"},
+    {"lista":["Quemar al golpear.","Crecer con cada rival derrotado.","Robar vida o devolver el daño.","Aguantar un golpe mortal.","Actuar antes, o bajar el ataque del rival al salir."]},
+    {"h":"Las que cambian la partida"},
+    {"lista":["Más bolas, llaves y ceniza al empezar.","Tiendas más baratas y el mapa a la vista.","Rastros raros más frecuentes, o un inicial con más nivel."]},
+    {"fotos":[["refugio","La Fragua, en el Refugio."],["tienda","Las tiendas notan tus talentos."]]},
+    {"h":"Tres cimas, y solo una"},
+    "Cada rama acaba en tres cimas y solo puedes llevar una. Reiniciar el árbol **devuelve toda la ceniza**, así que probar no cuesta nada.",
+    "Aquí se acabaron los faroles: sus mejoras están dentro del árbol, y las que ya habías comprado siguieron siendo tuyas."
+   ]
+  },
+  {
+   "id": "zonas",
+   "fecha": "2026-12-28",
+   "titulo": "Zonas, corazones y guaridas",
+   "novedad": "Zonas, corazones y guaridas",
+   "fuerte": true,
+   "foto": "zona1",
+   "resumen": "La mazmorra deja de ser un pasillo entre combates. Hay salas grandes que se recorren, con trampas, alturas y puzles, y tu personaje se juega la vida en ellas.",
+   "bloques": [
+    {"diapos":[{"cifra":"3","color":"#8ce06a","t":"Zonas grandes por planta","foto":"zona1","x":["Las rejas se abren al resolver la zona, no peleando."]},{"cifra":"5","color":"#ff7a8a","t":"Corazones","foto":"mapa","x":["Para toda la partida.","Trampas y caídas quitan uno."]},{"cifra":"!","color":"#d08aff","t":"El guardián","foto":"guardian","x":["Lo peleas tú, sin criaturas."]},{"cifra":"?","color":"#ffd83c","t":"La guarida","foto":"guarida","x":["Bandidos y una jaula tapada."]}]},
+    {"h":"Lo que te encuentras"},
+    {"lista":["Fuego que da vueltas, pinchos y losas que se caen.","Plataformas y sitios altos.","Bloques que se empujan y pebeteros que se prenden en orden.","Rivales dormidos y guardias que hacen la ronda."]},
+    {"foto":"zona1","pie":"Agua, desniveles y alguien que no te quita ojo."},
+    {"h":"Cinco corazones"},
+    "Una trampa o una caída te quita uno y te devuelve al último sitio seguro. Se recuperan en la hoguera, en la tienda y al bajar de planta. Si te quedas sin ninguno, se acaba la partida.",
+    {"foto":"hoguera","pie":"La hoguera cura al equipo y también a ti."},
+    {"h":"Pasar sin pelear"},
+    "Yendo despacio no te oyen. Puedes evitar a los que duermen, o atacarles por sorpresa y empezar con ventaja. Pero si los evitas, no ganas nada.",
+    {"h":"El guardián"},
+    "En algunas plantas duerme uno. Lo peleas **tú**, con la vara: esquiva, espera a que se canse y dale.",
+    {"foto":"guardian","pie":"Duerme. De momento."},
+    {"h":"La guarida"},
+    "Detrás de una llave o de un paso cerrado viven unos bandidos con una criatura en una jaula tapada. Si los vences a todos te la quedas, y es mejor de lo normal.",
+    {"foto":"guarida","pie":"Una guarida, con sus dueños en casa."},
+    "Y los gimnasios enseñan a llegar a más sitios: cruzar el agua, gancho, trepar y, en el segundo mundo, cascadas y buceo."
+   ]
+  },
+  {
+   "id": "decorado",
+   "fecha": "2026-12-28",
+   "titulo": "Casas, muebles y vida fuera del mapa",
+   "novedad": null,
+   "foto": "altar",
+   "resumen": "Las salas parecen lugares donde vive alguien, y por el vacío de alrededor pasan cosas.",
+   "bloques": [
+    {"lista":["Casas, estanterías, cestas, carros, farolas, pozos: cada ambiente tiene los suyos.","Criaturas que vuelan por el fondo e islotes habitados a lo lejos.","De vez en cuando, una sombra enorme pasa por debajo."]},
+    {"fotos":[["altar","Un altar entre la hierba."],["guarida","Una casa con luz dentro y su fuente."]]},
+    "Nada de esto estorba: los muebles van pegados a los muros o donde no cortan el paso."
+   ]
+  },
+  {
+   "id": "sitios",
+   "fecha": "2026-12-28",
+   "titulo": "Salas de captura con varios sitios",
+   "novedad": null,
+   "foto": "sitios",
+   "resumen": "En las salas con salvajes ya no hay una sola hierba: eliges dónde buscar, y en cada sitio salen criaturas distintas.",
+   "bloques": [
+    {"foto":"sitios","pie":"Hierba seca a un lado y una charca al otro."},
+    {"tarjetas":[{"t":"Hierbas","x":"Verde, seca, helada… cada una con sus tipos.","color":"#8ce06a"},{"t":"Charcas","x":"Agua y lo que vive cerca.","color":"#6ab8ff"},{"t":"Pesca","x":"Con la caña del abuelo.","color":"#98e4e8"}]},
+    "Mira la sala antes de decidir: el sitio que elijas dice qué tipos pueden salir."
+   ]
+  },
+  {
+   "id": "nitidos",
+   "fecha": "2026-12-28",
+   "titulo": "Rivales nítidos",
+   "novedad": "Rivales nítidos",
+   "foto": "zona2",
+   "resumen": "Los 16 rivales ya no se ven borrosos al moverse.",
+   "bloques": [
+    {"foto":"zona2","pie":"Una rival de guardia."},
+    "Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original."
+   ]
+  },
+  {
+   "id": "golpes",
+   "fecha": "2026-12-28",
+   "titulo": "Golpes que tumban",
+   "novedad": "Golpes que tumban",
+   "foto": "golpe",
+   "resumen": "Tumbar a un rival se nota: la barra se pone roja entera y se vacía de golpe.",
+   "bloques": [
+    {"foto":"golpe","pie":"El instante antes del impacto."},
+    {"lista":["La vida baja justo al recibir el daño, no al acabar el ataque.","Si cae de un solo golpe, la placa pega un salto, tiembla y brilla.","La criatura desaparece después, cuando ya has visto por qué."]}
+   ]
+  },
+  {
+   "id": "vasijas",
+   "fecha": "2026-12-28",
+   "titulo": "Vasijas",
+   "novedad": "Vasijas",
+   "foto": "puesto",
+   "resumen": "Vasijas, cajas y barriles que se rompen de un golpe, en todas las salas.",
+   "bloques": [
+    {"foto":"puesto","pie":"Casi siempre hay algo que romper en un rincón."},
+    "Además de ceniza, algunos guardan una poción, una bola u otro objeto, que salta de entre los trozos y vuela hasta ti. No hay que agacharse a recogerlo."
+   ]
+  },
+  {
+   "id": "discos",
+   "fecha": "2026-12-28",
+   "titulo": "Discos de movimiento",
+   "novedad": "Discos",
+   "foto": "bazar",
+   "resumen": "Discos caros que se quedan contigo para siempre: enseñas su movimiento las veces que quieras, en todas tus partidas.",
+   "bloques": [
+    {"foto":"bazar","pie":"Hoy se compran en el Bazar del Refugio."},
+    {"lista":["Cuestan de 60 a 130 de ceniza.","Los aprenden las criaturas de su tipo y las que ya lo tengan en su familia. Los normales, cualquiera.","Los más fuertes piden nivel.","Se enseñan desde la mochila, en «Discos». El álbum entero está en el Umbrario."]},
+    "Al principio se vendían en las tiendas de la partida. Desde el 29 de diciembre están en el Bazar, siempre a la vista."
+   ]
+  },
+  {
+   "id": "cartas",
+   "fecha": "2026-12-28",
+   "titulo": "Cartas de verdad",
+   "novedad": "Cartas",
+   "foto": "reliquias",
+   "resumen": "Cuando eliges entre varias opciones, las cartas se inclinan, brillan y se despegan del fondo.",
+   "bloques": [
+    {"foto":"reliquias","pie":"La del centro se inclina hacia el ratón."},
+    "El dibujo se separa del fondo y los reflejos y la purpurina les resbalan por encima. Al elegir una, salta y las demás caen.",
+    "Vale para reliquias, mechas, clases, augurios, criaturas y evoluciones. En el móvil responden al dedo."
+   ]
+  },
+  {
+   "id": "candil",
+   "fecha": "2026-12-28",
+   "titulo": "Pueblo Candil",
+   "novedad": "Pueblo Candil",
+   "foto": "medallas",
+   "resumen": "La aventura tiene un principio: un pueblo, un profesor y ocho medallas por delante.",
+   "bloques": [
+    "El Profesor Quejigo te recibe en su laboratorio, te cuenta que hay ocho medallas y te manda a por la primera, la de Berrocal. Puedes volver a hablar con él: te dice algo distinto según las que lleves. Al ganar la primera, te llama por la bola de la vara.",
+    {"h":"Las ocho"},
+    {"tarjetas":[{"cifra":"1","t":"Berrocal","color":"#c8a878"},{"cifra":"2","t":"Pleamar","color":"#6ab8ff"},{"cifra":"3","t":"Filamento","color":"#ffd83c"},{"cifra":"4","t":"Hinojo","color":"#8ce06a"},{"cifra":"5","t":"Ponzoña","color":"#c78aff"},{"cifra":"6","t":"Duermevela","color":"#ff8ab0"},{"cifra":"7","t":"Yesca","color":"#ff8a3c"},{"cifra":"8","t":"Barbecho","color":"#d8b070"}]},
+    {"fotos":[["medallas","La vitrina donde se guardan."],["medalla","El líder te la prende en el abrigo."]]},
+    "La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas."
+   ]
+  },
+  {
+   "id": "rarezas",
+   "fecha": "2026-12-28",
+   "titulo": "Rarezas",
+   "novedad": "Rarezas",
+   "foto": "archivo",
+   "resumen": "El Umbral esconde cosas. No vamos a decir cuáles ni dónde.",
+   "bloques": [
+    "Es la única página de este historial que no lo cuenta todo, y es a propósito. Hay secretos repartidos por el juego entero: cosas que solo pasan si te quedas mirando, si vuelves o si haces algo que nadie te ha pedido.",
+    "Cuando encuentres el primero, los Récords del Refugio empezarán a llevar la cuenta y a darte pistas de los que faltan."
+   ]
+  },
+  {
+   "id": "orden",
+   "fecha": "2026-12-28",
+   "titulo": "El clima decide quién va antes",
+   "novedad": null,
+   "foto": "detalle",
+   "resumen": "La lluvia, el sol o la arena ya cuentan al decidir el orden de la ronda.",
+   "bloques": [
+    "Hay habilidades y objetos que cambian la velocidad con cierto tiempo. No hacían nada: el orden de la ronda no las tenía en cuenta.",
+    "Ahora sí: si llueve y tu criatura corre más con lluvia, va antes. Lo aprovechan sobre todo las criaturas de los mods."
+   ]
+  },
+  {
+   "id": "linaje",
+   "fecha": "2026-12-28",
+   "titulo": "Linaje",
+   "novedad": "Linaje",
+   "fuerte": true,
+   "foto": "linaje",
+   "resumen": "Jugar con una familia la hace mejor para siempre. Nueve desafíos por linaje, con dones que tú eliges.",
+   "bloques": [
+    {"foto":"linaje","pie":"El linaje de una familia, en el Umbrario del Refugio."},
+    {"h":"Nueve desafíos"},
+    "Suman entre todas tus partidas y con cualquiera de sus formas. Cada uno da caramelos y un **don**. Algunos:",
+    {"tabla":[["Desafío","Qué pide","Don"],["Codo con codo","Ganar 25 combates","10% más de vida"],["Golpe de gracia","Derrotar a 40 rivales","8% más de ataque"],["Cambio de piel","Alcanzar su última forma","Evoluciona 2 niveles antes"],["Buen pulso","20 golpes críticos","10% más de críticos"],["Ni un rasguño","12 combates sin recibir daño","12% más de velocidad"],["Buena escuela","Subir 50 niveles","25% más de experiencia"]]},
+    {"h":"Los dones"},
+    "Te los pones en el Umbrario, y se cambian cuando quieras. Empiezas con un hueco y llegas a tres.",
+    {"h":"Los IV"},
+    "Los caramelos ya no bastan para todo. Los IV suben hasta 10, y cada pocos desafíos el tope sube, hasta 31. Lo que ya tuvieras por encima se conservó.",
+    {"fotos":[["umbrario","Los movimientos de toda la familia."],["recuento","Los caramelos de cada partida, al acabar."]]},
+    "Lo que mejoras vale para toda la familia y no se pierde al evolucionar. Una habilidad comprada, también."
+   ]
+  },
+  {
+   "id": "menu_refugio",
+   "fecha": "2026-12-28",
+   "titulo": "Menú del Refugio",
+   "novedad": "Menú del Refugio",
+   "foto": "refugio",
+   "resumen": "El Refugio se queda solo con lo que se usa en el Refugio.",
+   "bloques": [
+    {"foto":"refugio","pie":"Cada cosa en su sitio: Umbrario, Bazar, Récords y Fragua."},
+    "Los botones de mochila, mapa, equipo, mejoras y Umbrario eran de la partida y ahí no servían. El Umbrario sigue en su atril.",
+    "El botón «Menú» y la tecla Tab funcionan también aquí: volumen, sacudidas de cámara y salir al título."
+   ]
+  },
+  {
+   "id": "cofres",
+   "fecha": "2026-12-28",
+   "titulo": "Cofres",
+   "novedad": "Cofres",
+   "fuerte": true,
+   "foto": "cofre_abre",
+   "resumen": "Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que es y revienta en luz.",
+   "bloques": [
+    {"fotos":[["cofre_carga","Primero coge fuerza: rayos, anillos y el color que sube."],["cofre_abre","Y luego, luz, estrellas, monedas y la ruleta."]]},
+    {"h":"El color avisa"},
+    {"tarjetas":[{"t":"De madera","x":"Acaba en oro.","color":"#ffc94a"},{"t":"De hierro","x":"Acaba en azul.","color":"#6ab8ff"},{"t":"Maldito","x":"Acaba en rojo.","color":"#ff5a5a"},{"t":"Dorado","x":"En todos los colores.","color":"#ff9bd0"}]},
+    {"h":"La ruleta"},
+    "Va parando en cada cosa que lleva dentro. Las reliquias, las mechas y las mejoras giran antes de enseñarse, también las que te da un líder.",
+    {"foto":"reliquias","pie":"Las cartas, después de girar."},
+    "Un toque o una tecla lo acelera, y si tienes puesto «menos movimiento» en tu sistema va directo al premio."
+   ]
+  },
+  {
+   "id": "portadores",
+   "fecha": "2026-12-28",
+   "titulo": "Entrenadores jugables",
+   "novedad": null,
+   "fuerte": true,
+   "foto": "portadores",
+   "resumen": "Eliges quién baja a la mazmorra. Catorce personajes para empezar, cada uno con su figura, su pasiva y su manera de desbloquearse.",
+   "bloques": [
+    {"foto":"portadores","pie":"Se eligen delante de la chimenea del Refugio."},
+    {"h":"Los seis primeros"},
+    {"tabla":[["Quién","Pasiva","Cómo se abre"],["Nexo","15 puntos más al capturar","De serie"],["Iris","Caminas un 20% más deprisa","Supera 5 combates"],["Darek","15% más de ceniza","5 especies distintas"],["Selene","El equipo cura un 5% tras cada combate","Supera 15 combates"],["Orión","20% más de experiencia","Llega a la planta 3"],["Vesper","Empiezas con dos llaves más","Vence a un jefe final"]]},
+    {"h":"Los ocho portadores"},
+    {"tabla":[["Quién","Qué hace"],["Vésper del Eclipse","25% más de daño al primer golpe a un rival casi caído"],["Aurelia","La primera que fuera a caer aguanta con 1 de vida, una vez por planta"],["Nerea","Evita el primer estado malo de cada combate"],["Kairos","Cambia gratis las clases que te ofrecen, una vez por planta"],["Vulkan","Tu primera cura sencilla en combate no se gasta"],["Sylva","El primer cambio de cada combate cura un 12% a quien entra"],["Astra","Te dice qué hay en una sala de al lado, una vez por planta"],["Morvan","El primer daño de veneno o quemadura hace un 50% más"]]},
+    {"fotos":[["armados","Al día siguiente llegaron once más."],["reliquias","Todo lo demás se suma: reliquias, clases y mechas."]]},
+    "Cada uno se consigue con su objetivo o pagando ceniza. En la partida solo cuenta la pasiva de quien llevas."
+   ]
+  },
+  {
+   "id": "nombres",
+   "fecha": "2026-12-28",
+   "titulo": "Nombres",
+   "novedad": "Nombres",
+   "foto": "nombre",
+   "resumen": "Tú tienes nombre, y tus criaturas también.",
+   "bloques": [
+    {"foto":"nombre","pie":"Recién capturada: ¿cómo se llamará?"},
+    "Al empezar le pones nombre a tu personaje. Si jugáis dos, cada uno pone el suyo. Y a cada criatura que capturas y se queda en el equipo: lo lleva en combate, en su ficha y cuando evoluciona.",
+    "Los Récords del Refugio guardan los dos, así que dentro de un mes sabrás con quién llegaste tan lejos."
+   ]
+  },
+  {
+   "id": "final",
+   "fecha": "2026-12-28",
+   "titulo": "El final de la partida",
+   "novedad": "Final de la partida",
+   "foto": "muerte",
+   "resumen": "Morir tiene su escena, y después viene lo bueno: ver todo lo que te llevas.",
+   "bloques": [
+    {"fotos":[["muerte","El golpe, la caída y tu equipo por el suelo."],["recuento","Las monedas suben a tu cuenta."]]},
+    {"h":"Lo que te llevas"},
+    {"lista":["La ceniza, moneda a moneda.","Las cifras de la partida: combates, capturas y tiempo.","Lo que ya puedes pagar en la Fragua.","Los caramelos de cada especie, con sus barras llenándose."]},
+    "La idea es que perder dé ganas de volver a bajar. Un toque o una tecla lo acelera."
+   ]
+  },
+  {
+   "id": "volumen",
+   "fecha": "2026-12-28",
+   "titulo": "Volumen a tu gusto",
+   "novedad": null,
+   "foto": "volumen",
+   "resumen": "El botón «Sonido» ya no solo calla: tiene tres barras.",
+   "bloques": [
+    {"foto":"volumen","pie":"General, música y efectos."},
+    "Se ajustan por separado y se abre en cualquier momento, también en mitad de un combate. Ahí mismo se silencia todo."
+   ]
+  },
+  {
+   "id": "trucos",
+   "fecha": "2026-12-28",
+   "titulo": "Modo trucos",
+   "novedad": null,
+   "foto": "trucos",
+   "resumen": "Un panel para probar el juego sin sufrir: no morir, no fallar o ganar de golpe.",
+   "bloques": [
+    {"foto":"trucos","pie":"El botón «···» del borde izquierdo lo abre desde cualquier pantalla."},
+    {"lista":["Daño infinito, inmortal, atacar siempre primero y no fallar nunca.","PP infinitos y captura segura.","Ganar el combate ya, curar al equipo o ver el mapa entero.","Un equipo variado, para probar cosas distintas."]},
+    "Está siempre a mano mientras el juego se sigue haciendo."
+   ]
+  },
+  {
+   "id": "umbrario",
+   "fecha": "2026-12-28",
+   "titulo": "Umbrario, equipo y mochila rehechos",
+   "novedad": "Umbrario y fichas nuevas",
+   "fuerte": true,
+   "foto": "equipo",
+   "resumen": "Las pantallas donde pasas media partida, hechas otra vez: un cuaderno con sus pestañas, buscador y fichas que se entienden.",
+   "bloques": [
+    {"foto":"umbrario","pie":"El Umbrario: la lista a un lado y la especie al otro."},
+    {"h":"El Umbrario"},
+    {"lista":["Buscador y filtros: vistas, conseguidas, por mejorar y por tipo.","Vista en lista o en cuadrícula.","La ficha va por páginas: datos, estadísticas, movimientos y rasgos.","Los caramelos se gastan en la página de lo que mejoran."]},
+    {"h":"Equipo y mochila"},
+    {"fotos":[["equipo","Quién sale a combatir y quién espera, con sus lazos."],["mochila","Bolsillos para cada clase de objeto."],["mapa","El mapa, en el mismo cuaderno."]]},
+    {"h":"En combate"},
+    "Al pasar el ratón por un movimiento se ven sus datos y lo que hace. Y al aprender uno nuevo se compara con los que ya sabe.",
+    {"foto":"detalle","pie":"La ficha de un movimiento, sin salir del combate."},
+    "En el móvil, lista y ficha son dos pantallas. Con teclado, del 1 al 4 cambian de página."
+   ]
+  },
+  {
+   "id": "iniciales",
+   "fecha": "2026-12-28",
+   "titulo": "Iniciales, talentos y celebraciones",
+   "novedad": "Iniciales y talentos",
+   "fuerte": true,
+   "foto": "capturado",
+   "resumen": "Capturar, ganar y subir de nivel se celebran a lo grande, y la partida empieza con una sola criatura.",
+   "bloques": [
+    {"fotos":[["capturado","Cada captura tiene su escena."],["monedas","Las monedas vuelan a tu bolsa."],["nivel","Cada subida enseña lo que ha mejorado."]]},
+    {"h":"Celebraciones"},
+    "Al vencer a un entrenador saltan monedas y ves cuánta ceniza tienes. La experiencia llena las barras a la vista, y cada nivel estalla con lo que sube y lo que aprende. Un toque lo acelera.",
+    {"h":"Cómo empieza una partida"},
+    {"pasos":["Eliges una inicial entre tres. Al llegar al segundo mundo se abren otras tres.","La primera sala es una zona de captura: eliges a una de tres criaturas, peleas con ella y es tu segunda.","Eliges tu primera mejora de entrenador, ya dentro de la mazmorra."]},
+    {"h":"Los primeros talentos"},
+    "La Fragua estrenó doce talentos permanentes en tres ramas: Brasa, Coraza y Senda. Son la semilla del árbol de 71 que hay ahora."
+   ]
+  },
+  {
+   "id": "rivales",
+   "fecha": "2026-12-28",
+   "titulo": "Dieciséis rivales y captura adaptativa",
+   "novedad": "Rivales · 16 · Captura adaptativa",
+   "foto": "combate",
+   "resumen": "La edición que da nombre al subtítulo del juego: rivales con equipo propio y una hierba que mira cómo vas.",
+   "bloques": [
+    {"h":"Los rivales"},
+    "Dieciséis entrenadores con su dibujo, su oficio, sus frases y su equipo, repartidos por la partida según la zona.",
+    {"fotos":[["combate","Akane saluda antes de desenvainar."],["lider","Y al final de cada planta, un líder."]]},
+    {"h":"Captura adaptativa"},
+    "Lo que sale en la hierba depende de la fuerza de tu pareja, para que un salvaje no te barra ni sea un trámite.",
+    {"h":"Mejoras de cofre"},
+    "Los cofres empezaron a ofrecer una mejora entre tres, que dura toda la partida."
+   ]
+  },
+  {
+   "id": "gimnasios",
+   "fecha": "2026-12-28",
+   "titulo": "Ocho gimnasios y ocho medallas",
+   "novedad": null,
+   "fuerte": true,
+   "foto": "lider",
+   "resumen": "La partida gana forma: ocho plantas, cada una con su líder, su tipo y su medalla.",
+   "bloques": [
+    {"foto":"lider","pie":"Cada líder espera al fondo de su planta."},
+    {"tabla":[["Medalla","Tipo"],["Berrocal","Roca"],["Pleamar","Agua"],["Filamento","Eléctrico"],["Hinojo","Planta"],["Ponzoña","Veneno"],["Duermevela","Psíquico"],["Yesca","Fuego"],["Barbecho","Tierra"]]},
+    {"h":"La medalla"},
+    "Al vencer, el líder te la prende en el abrigo y te enseña algo que ya no se olvida. Repetirlo más adelante da ceniza.",
+    {"fotos":[["medalla","La entrega, con lo que ganas."],["medallas","La vitrina llegó más tarde, con el Refugio grande."]]},
+    "Después de la octava queda el laboratorio, y el jefe que nadie quiso firmar."
+   ]
+  },
+  {
+   "id": "web",
+   "fecha": "2026-12-28",
+   "titulo": "El juego, en la web, y «Buscar actualizaciones»",
+   "novedad": null,
+   "foto": "historial_panel",
+   "resumen": "Se juega desde el navegador sin instalar nada, y un botón del título dice qué hay de nuevo.",
+   "bloques": [
+    "La web pone el juego en un marco aislado y guarda ahí tus partidas y tus mods. Desde «Buscar actualizaciones» se ve qué ha entrado desde la última vez y se instala la versión nueva, con clave.",
+    "También guarda la lista de versiones puestas. Aquel historial decía el título de cada cambio; este los explica."
+   ]
+  },
+  {
+   "id": "bolas",
+   "fecha": "2026-12-28",
+   "titulo": "Bolas de captura",
+   "novedad": null,
+   "foto": "capturado",
+   "resumen": "Capturar pasa a depender de ti: cuatro clases de bola, y elegir cuándo lanzarla.",
+   "bloques": [
+    {"foto":"capturado","pie":"Cuando la bola aguanta, hay fiesta."},
+    {"tarjetas":[{"cifra":"×1","t":"Bola de barro","x":"4 de ceniza","color":"#c8a878"},{"cifra":"×1,5","t":"Bola de cobre","x":"9 de ceniza","color":"#ff9a52"},{"cifra":"×2","t":"Bola de plata","x":"15 de ceniza","color":"#cfc0e2"},{"cifra":"×3","t":"Bola del alba","x":"60 de ceniza","color":"#ffd83c"}]},
+    {"lista":["Empiezas la partida con cinco.","Cuanto menos vida le quede al salvaje, más fácil. Un estado también ayuda.","Cada especie tiene su dificultad: las raras se resisten.","Se consiguen en tiendas, cofres y vasijas."]}
+   ]
+  },
+  {
+   "id": "mechas",
+   "fecha": "2026-12-27",
+   "titulo": "Mechas, atajos, llaves y secretos",
+   "novedad": null,
+   "foto": "altar",
+   "resumen": "Tres mundos seguidos, con poderes para la partida, puertas que se abren de muchas maneras y un guardado que te espera.",
+   "bloques": [
+    {"foto":"altar","pie":"En los altares se elige una mecha."},
+    {"h":"Mechas"},
+    {"tarjetas":[{"t":"Llama roja","x":"Para pegar.","color":"#ff7a5a"},{"t":"Llama ámbar","x":"Para aguantar.","color":"#ffd45a"},{"t":"Llama azul","x":"Para llegar.","color":"#7ab8ff"},{"t":"Llama verde","x":"Para llevarte más.","color":"#9cf07c"}]},
+    "Con dos de la misma llama, esa llama **prende**: sus mechas valen un nivel más y tu luz cambia de color.",
+    {"h":"La planta tiene más caminos"},
+    {"fotos":[["mapa","El mapa enseña lo que sabes y lo que aún no."],["tienda","Tienda, tesoro y hoguera en cada planta."]]},
+    {"lista":["Atajos cerrados con rocas, zarzas, sellos o rejas.","Cofres de cuatro clases y llaves para los buenos.","Salas detrás de muros que suenan a hueco.","La partida se guarda al llegar a cada planta."]}
+   ]
+  },
+  {
+   "id": "combate",
+   "fecha": "2026-12-27",
+   "titulo": "Un combate que se lee mejor",
+   "novedad": null,
+   "foto": "golpe",
+   "resumen": "Pausa y rótulo antes de cada ataque, PP que se gastan, fichas en combate y las diez mejores partidas guardadas.",
+   "bloques": [
+    {"fotos":[["golpe","La cámara se acerca y el rótulo dice qué viene."],["combate","Las placas: vida, estados y objeto."]]},
+    {"lista":["Cada movimiento tiene **PP**. Se recuperan al llegar a una planta y en la hoguera.","La ficha del rival enseña lo que sabes de él; lo demás sale con «?».","Mejoras de entrenador que duran toda la partida.","Los Récords del Refugio guardan tus diez mejores partidas, con su equipo."]}
+   ]
+  },
+  {
+   "id": "historia",
+   "fecha": "2026-12-27",
+   "titulo": "La historia y el laboratorio",
+   "novedad": null,
+   "foto": "archivo",
+   "resumen": "El valle tiene un pasado, y al final de la partida hay alguien que lo recuerda.",
+   "bloques": [
+    "Cada mundo empieza con su historia y acaba con un desenlace. Por las paredes hay inscripciones, y se vuelven a leer cuando quieras.",
+    "La última planta es un laboratorio abandonado. Allí duerme el número 150, {bicho:150}, que sale de su tanque con una escena propia. Es el jefe final."
+   ]
+  },
+  {
+   "id": "especies",
+   "fecha": "2026-12-27",
+   "titulo": "151 criaturas, y las flojas primero",
+   "novedad": null,
+   "foto": "umbrario",
+   "resumen": "Las primeras 151 especies tienen ficha propia, y salen antes o después según lo fuertes que son.",
+   "bloques": [
+    {"foto":"umbrario","pie":"Cada especie, con sus tipos y sus cifras."},
+    "Qué salvajes salen en cada planta no está escrito a mano: se calcula con sus estadísticas. Las flojas, al principio; las fuertes, al final. Si un mod trae otras, se reparten solas igual."
+   ]
+  },
+  {
+   "id": "base",
+   "fecha": "2026-12-27",
+   "titulo": "El principio: un juego base y tus mods",
+   "novedad": null,
+   "foto": "zona1",
+   "resumen": "Umbral se parte en dos: un juego con contenido propio que cualquiera puede ver, y una carpeta donde cada uno pone lo suyo.",
+   "bloques": [
+    {"foto":"zona1","pie":"Salas en 3D con criaturas en pixel art."},
+    "Lo de siempre estaba ya: pisos generados al azar, combates dos contra dos por turnos sin cambiar de pantalla, capturas, tiendas y un Refugio al que volver.",
+    {"lista":["**El juego base** trae más de mil criaturas genéricas y propias.","**Los mods** cambian nombres, dibujos, tipos y movimientos sin tocar el código.","**El editor de fichas** se abre desde el título y escribe un mod por ti."]},
+    {"foto":"mods","pie":"Los mods se activan y se ordenan en su pantalla."},
+    "Todo lo que has leído hasta aquí arriba se ha construido encima de esto."
+   ]
+  }
+ ]
+}

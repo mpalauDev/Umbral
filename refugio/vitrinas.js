@@ -6,7 +6,7 @@ import { listaClaves } from '../interfaz/claves-ui.js';
 const num = c => parseInt(String(c || '#ffd45a').slice(1), 16);
 // k: { col, at, bx, cyl, block, wall, wr, stone, wood, glow, room, coll, V, H }, las piezas de sala.js. Devuelve dónde está cada cosa en room
 export function vitrinas(game, k) {
-  const { col, at, bx, cyl, block, wall, wr, wood, glow, room, coll, V, H } = k, L = game.D.gimnasios?.lideres.lista ?? [], M = game.meta.medallas || {};
+  const { col, at, bx, cyl, block, wall, wr, wood, glow, room, coll, V, H } = k, L = (game.D.gimnasios?.lideres.lista ?? []).filter(l => !l.region), M = game.meta.medallas || {};
   // Un icono de nueve por nueve en relieve sobre un muro. z: lado de cada punto
   const relieve = (side, u, y, off, icono, z, c, em, l) => (puntos(icono) ?? puntos('estrella')).split('|').forEach((f, j, F) => { for (let i = 0; i < f.length;) { if (f[i] !== '#') { i++; continue; } let n = 1; while (f[i + n] === '#') n++; const a = (i + n / 2 - f.length / 2) * z; l.push(col(at(bx(z * n, z, z * 1.4), ...wall(side, u + (side === 'x' ? -a : a), y + (F.length / 2 - j - .5) * z, off), wr(side)), c, em)); i += n; } });
 

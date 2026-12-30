@@ -1,6 +1,7 @@
 // Captura adaptativa: qué salvajes se esconden en una sala de hierba, según la fuerza de tu pareja titular. Sin gráficos ni nombres propios.
 // En combate entran dos, así que las reservas no cuentan. Los porcentajes guían la selección: si nadie los cumple, sale lo que menos se pase.
 import { sortea } from './zonas.js';
+import { delante, enPie } from './caidas.js';
 
 export const fuerza = c => c.vidaMax / 4 + Math.max(c.atk, c.ate) + .4 * Math.min(c.atk, c.ate) + .65 * (c.def + c.dfe) + .45 * c.vel;
 // Lo más que quita un solo movimiento de c a alguien de la pareja, en tanto por uno de su vida. Sin azar, y contando todos los golpes que puede dar
@@ -10,7 +11,9 @@ export function amenaza(g, c, pareja) {
   return peligro;
 }
 // Por cuánto se multiplica la vida o el ataque (que) de los rivales en la planta i de la partida, desde 0. K: partidaDemo.enemigos. riesgo: el % de más de augurios y sombras
-export const durezaEn = (K, que, i, riesgo = 0) => (1 + (K?.crece?.[que] || 0) * i) * (1 + riesgo / 100);
+// primera: alivio de la primera planta (el líder no lo lleva). veterania: lo que suman los rivales según la parte del árbol de talentos comprada (arbol, de 0 a 1); no se añade a lo que ya suben las sombras, cuenta lo mayor de los dos
+export const veteraniaEn = (K, que, arbol) => K?.veterania ? Math.max(0, arbol - K.veterania.desde) / Math.max(.01, 1 - K.veterania.desde) * K.veterania[que] : 0;
+export const durezaEn = (K, que, i, riesgo = 0, arbol = 0, lider = false) => (1 + (K?.crece?.[que] || 0) * i) * (i || lider ? 1 : K?.primera?.[que] ?? 1) * (1 + Math.max(riesgo, veteraniaEn(K, que, arbol)) / 100);
 // Las fases: el primer encuentro o la primera sala; menos de tres victorias; y el resto, que sube con la planta hasta la tercera (i: planta de la partida, desde 0)
 export function fase(r, prof, i) {
   if (r.first || !i && prof === 1) return { id: 'inicio', tope: .89, limite: .30, nivel: 0, pico: 1, soloComunes: true };
@@ -20,7 +23,7 @@ export function fase(r, prof, i) {
 // El grupo de la sala s, ya creado: [criatura]. g: la partida (Game).
 // i: planta de la partida, desde 0. nivelExtra: niveles que suma un augurio, aparte del límite. dureza y brio: por cuánto se multiplican su vida y su ataque. marca: la de la primera. rara: la primera tiene que ser rara, si hay. entre: solo entre estos ids, si queda alguno. cuantos: dos, que son los que pelean; más, solo para elegir a uno entre ellos, que saldrá solo. pesos: { id: peso } de los que pueden salir; si falta, los de la planta. legendaria: la que sale en el primer hueco, si toca (camara.js)
 export function encuentro(g, s, { i = g.run.planta, nivelExtra = 0, dureza = 1, brio = 1, marca = '', rara = false, entre = [], cuantos = 2, legendaria = null, pesos: todas = g.pesosSalvajes() } = {}) {
-  const r = g.run, pareja = g.team.slice(0, 2), K = g.D.partidaDemo, F = fase(r, s.prof, i), media = f => pareja.reduce((x, c) => x + f(c), 0) / pareja.length;
+  const r = g.run, pareja = delante(g.team).slice(0, 2).filter((c, i) => !i || enPie(c)), K = g.D.partidaDemo, F = fase(r, s.prof, i), media = f => pareja.reduce((x, c) => x + f(c), 0) / pareja.length;
   const nivel = Math.min(g.nivelSala() - nivelExtra, Math.ceil(media(c => c.nivel)) + F.nivel) + nivelExtra, n = cuantos;
   const ajuste = F.id === 'inicio' ? K.primera : K.salvaje;
   const familia = id => g.prog.base(id), propias = new Set(g.team.map(c => familia(c.id))), anteriores = new Set((s.anteriores || []).map(familia)), recientes = r.recientes || [];

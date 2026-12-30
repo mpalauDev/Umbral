@@ -1,4 +1,4 @@
-# Dibuja a los vecinos de las misiones secundarias (roguelike/misiones.json, «gente») y al profesor: entrenadores/sprites/<id>.png y <id>_accion.png.
+# Dibuja a los vecinos de las misiones secundarias (roguelike/misiones.json, «gente»), a los que cambian criaturas (roguelike/trueques.json, «gente»), al profesor y a la enfermera: entrenadores/sprites/<id>.png y <id>_accion.png.
 # Uso: python3 herramientas/vecinos.py [carpeta de salida] [id...]    Necesita Pillow y numpy. Cómo pinta, en herramientas/pincel.py.
 # Cada hoja son cuatro fotogramas de 64x64: respirar en la normal, con lo que cuelga moviéndose; en la de acción, dos hablando con la mano y dos de alegría.
 # Cada persona es una función: p, el pincel; e, el fotograma. Mira a la izquierda. «A» es su lado izquierdo en pantalla, donde lleva las cosas; «B», el derecho, con el que saluda.
@@ -248,6 +248,32 @@ def profesor(p, e):  # Quejigo: la boina es la cúpula de una bellota
     p.forma([(9, y - 5), (20, y - 7), (22, y + 5), (11, y + 7.4)], '#b8443c', recta=True, sh=1.8); p.forma([(10.6, y + 5.6), (21.6, y + 3.6), (22, y + 5), (11, y + 7.2)], '#f4e8cc', recta=True, sh=0)
     p.ova(15.2, y - 1, 2.6, 2.8, ORO, sh=1); p.px(15, y - 2, '#7ab84c', 1, 3)
     mano(p, 19, y + 4.6, P)
+
+
+def enfermera(p, e):  # cofia de lino, capa verde, delantal con una hoja y el maletín siempre a punto
+    P, V, LI, PE = CANELA, '#2f8f86', '#f4f0e6', '#3a2a4a'
+    piernas(p, '#e8e4f0', '#5a4668', a=26, b=36.5)
+    p.forma([(38, 33), (45, 37), (48.5 + e.w, 50), (46, 53), (39, 50)], V, sh=2.6)
+    p.dy += e.dy
+    p.forma([(22.5, 40), (39.5, 40), (43, 49), (44, 55.5), (36, 57), (27, 57), (18.6, 55.5), (20, 48)], '#8cc8c0', sh=3)
+    f = p.forma([(24, 41), (36, 41), (38, 49), (38, 55), (23, 55), (23, 49)], LI, sh=1.8)
+    p.raya([(23.6, 53.4), (37.4, 53.4)], V, 1)
+    brazo_b(p, e, '#8cc8c0', P, x=39.6, r=3, puno=LI)
+    torso(p, '#8cc8c0', 9, 8, 8.6, y1=44)
+    p.forma([(24.5, 34), (35.5, 34), (36, 43), (24, 43)], LI, sh=1.4)
+    p.forma([(26.6, 40.6), (27.6, 37), (32.6, 35.6), (31.8, 40), (28.6, 41.4)], '#4aa858', sh=1); p.raya([(27, 41), (31, 37)], '#d8f0b0', .8)
+    p.forma([(20.6, 37), (21.6, 31.6), (28, 30.4), (37, 30.4), (42, 33), (42.4, 37.6), (37, 34.6), (30, 35.4), (25, 34.6)], V, sh=1.8); p.ova(29, 33.4, 1.6, 1.6, ORO, sh=.7)
+    p.forma([(21, 14), (30, 9), (39, 13), (42.6, 21), (42, 29.6), (37, 31), (36, 23), (24, 20)], PE, sh=2.2)
+    cabeza(p, P)
+    p.forma([(19, 23), (18.6, 15), (24, 11), (34, 11), (39.6, 16), (40.4, 27), (37, 24), (35.4, 17.6), (28, 16.6), (22.6, 19)], PE, sh=2); hebras(p, [[(21, 18), (25, 14.4), (30, 13.6)], [(37, 17), (38.6, 22)]], PE, 5)
+    cara(p, e, P, '#2f7a6a', '#2a1c38', pestana=True)
+    p.forma([(18.4, 15.4), (19, 8.6), (25, 4), (34, 4), (40.4, 9), (41.4, 16.6), (34, 12.6), (26, 12.4)], LI, sh=2.6); p.raya([(19, 14.6), (26, 11.8), (34, 12), (41, 15.8)], V, 1.3)
+    p.forma([(40, 13), (45 + e.w, 17), (46.6 + e.w, 25), (42.6, 22)], LI, sh=1.4)
+    y = 47 - e.a  # el maletín
+    brazo(p, (22.6, 36.6), (16.6, 40.6), (14.6, y - 2), '#8cc8c0', P, 3, puno=LI)
+    p.tubo([(11, y + 1, .8), (12, y - 2, .8), (17.4, y - 2, .8), (18.4, y + 1, .8)], '#5a3420', sh=.3)
+    p.forma([(6.6, y + 1), (22.4, y + 1), (23, y + 10.6), (6, y + 10.6)], CUERO, recta=True, sh=2.2); p.raya([(6.4, y + 4), (22.6, y + 4)], '#5a3420', 1)
+    p.ova(14.6, y + 6.6, 2.8, 2.6, LI, sh=.8); p.px(14, y + 5, '#4aa858', 2, 3); p.px(13, y + 6, '#4aa858', 4, 1)
 
 
 def mano(p, x, y, piel, r=2.7):
@@ -826,7 +852,95 @@ def capitana(p, e):  # casaca de rescates, casco con cresta y medio siglo de inc
         brazo_b(p, e, RO, P, x=40.6, r=3.4, puno=ORO, guante='#f0e4d0', reposo=((46.6, 39.6), (42, 45)))
 
 
-GENTE = {f.__name__: f for f in (pescador, topera, pajarera, cuidadora, mercader, cerrajera, cocinero, guardabosques, bolero, retratista, confitero, tahur, caminante, alfarera, maestro, mensajera, astrologa, nino, capitana)}
+def tasadora(p, e):  # moño con agujas, monóculo y una balanza que no se ha equivocado nunca
+    P, VE, PE, MA = TRIGO, '#1f7a74', '#dcd6ee', '#f2e6cc'
+    p.dy += e.dy
+    p.forma([(24, 40), (39, 40), (45 + e.w * .6, 57), (38, 58.8), (30, 59), (20, 58.4), (15, 57)], VE, sh=3.2)
+    p.dy -= e.dy
+    for x in (25.4, 36):
+        bota(p, x, '#7a3450')
+    p.dy += e.dy
+    p.forma([(23.6, 40), (39, 40), (43.6 + e.w * .5, 55), (36, 57), (30, 57.4), (22, 56.6), (17, 55.4)], VE, sh=3); hebras(p, [[(36, 46), (39, 55)], [(25, 47), (21.6, 55)]], VE, 1)
+    p.forma([(28, 42), (34, 42), (36, 56.4), (30, 57), (26, 56.4)], MA, sh=1.4); p.raya([(17.4, 54), (24, 55.4)], ORO, 1.2); p.raya([(36.6, 55.6), (43.4, 53.6)], ORO, 1.2)
+    for y in (46, 50):
+        p.px(30, y, ORO, 2, 2)
+    torso(p, VE, 8.8, 7, 8, y1=47)
+    p.tubo([(23, 44.4, 1.4), (31, 45.8, 1.5), (39, 44.4, 1.4)], '#c8506c', sh=.7); p.forma([(35, 45), (39, 45), (39.6 + e.w * .5, 53), (36.4, 52)], '#c8506c', sh=1)
+    if not e.b:
+        brazo_b(p, e, VE, P, x=39, r=3, puno=ORO, reposo=((45.4, 39.6), (41.4, 45)))
+    p.tubo([(21.6, 34, 3), (27, 37.6, 3), (31, 39, 2.6)], MA, sh=1.6); p.tubo([(40.6, 34, 3), (36, 37.6, 3), (31, 39, 2.6)], MA, sh=1.6); p.ova(31, 39.4, 2.1, 2.3, '#e0506c', sh=.8); p.px(30, 38, '#ffffff')
+    # moño alto, con dos agujas cruzadas
+    p.tubo([(24, 1.6, .8), (42, 12, .8)], ORO, sh=.4); p.tubo([(43, 2.4, .8), (28, 12, .8)], '#c8506c', sh=.4); p.ova(43.4, 2.6, 1.6, 1.6, '#6ad8d0', sh=.6); p.ova(24, 2, 1.5, 1.5, '#ffe07a', sh=.6)
+    p.ova(34, 6.6, 6.6, 5.4, PE, sh=2.2, hi=1.3); hebras(p, [[(30, 8), (33, 4), (37, 4.6)], [(31, 10), (36, 8), (38, 5)]], PE, 2, .9)
+    p.forma([(17.6, 25), (17.4, 16), (24, 11), (34, 10), (41, 15), (41.6, 25), (38, 28)], PE, sh=2.2)
+    cabeza(p, P)
+    p.forma([(18.4, 24), (18, 16), (24, 11.4), (33, 10.6), (39.6, 15), (39, 22), (35, 18.4), (29, 15.6), (24, 18.4), (21, 20)], PE, sh=1.6); hebras(p, [[(22, 18), (28, 13)], [(28, 15), (32, 12)], [(35, 18), (35, 13)]], PE, 2, .8); p.raya([(20, 16), (26, 12.4)], PE, .9, tono=5)
+    p.tubo([(37.6, 20, 1.2), (39 + e.w * .4, 25, 1.2), (38 + e.w * .8, 30, .4)], PE, sh=.8)
+    cara(p, e, P, '#2a8a80', '#a49ac0', pestana=True)
+    p.raya([(33, 27), (32, 29)], P, .8, tono=2)
+    for q in ((29, 21), (34, 21), (29, 25), (34, 25)):  # monóculo
+        p.px(*q, ORO)
+    p.px(30, 20, ORO, 4); p.px(30, 26, ORO, 4); p.px(28, 22, ORO, 1, 3); p.px(35, 22, ORO, 1, 3); p.raya([(35.6, 26), (37.4, 31), (36, 35)], ORO, .9)
+    p.px(36, 28, '#6ad8d0', 1, 2)
+    # la balanza: sus platillos suben y bajan
+    y, k = -e.a, 1.6 if e.w else -1.6
+    brazo(p, (22.4, 36.4), (18, 45), (11.4, 44 + y), VE, P, 3, puno=ORO)
+    p.tubo([(11, 46 + y, 1), (11, 27 + y, 1)], ORO, sh=.5); p.ova(11, 25 + y, 1.9, 1.9, '#e0506c', sh=.7)
+    p.tubo([(4, 29 + y + k, .9), (11, 28.4 + y, 1.2), (18, 29 + y - k, .9)], ORO, sh=.5)
+    for x, d, c in ((4, k, '#8ad8f0'), (18, -k, '#f08a6a')):
+        yy = 29 + y + d
+        p.ova(x, yy + 5.4, 2.2, 2.3, c, sh=1, hi=.8); p.raya([(x, yy), (x, yy + 5)], ORO, .9); p.forma([(x - 3.8, yy + 6.8), (x + 3.8, yy + 6.8), (x + 2.2, yy + 9.8), (x - 2.2, yy + 9.8)], ORO, sh=1)
+    mano(p, 11.4, 44 + y, P)
+    if e.b:  # por delante del pelo
+        brazo_b(p, e, VE, P, x=39, r=3, puno=ORO)
+
+
+def trotamundos(p, e):  # abrigo de retales, una bota de cada par y alguien que mira desde la maleta
+    P, AB, PE, BU = CLARA, '#d8763c', '#3cb8b0', '#f4c84c'
+    p.dy += e.dy
+    p.forma([(24, 41), (40, 41), (46 + e.w * .8, 55), (39, 54), (35, 49), (28, 49), (24, 54.4), (17, 55)], AB, sh=2.8)
+    p.dy -= e.dy
+    for x, d, c, cb in ((37.6, 1.5, '#5a5488', '#b84050'), (25, -1.5, '#5a5488', '#3c7ab8')):
+        p.tubo([(31 + d * 2, 47, 3.8), (x + .8, 53, 3.2), (x + .4, 57, 2.8)], c); bota(p, x, cb, 2, suela=HUESO)
+    p.dy += e.dy
+    t = torso(p, AB, 9, 8, 9, y1=49)
+    for q, c in (([(22, 41), (27, 40), (27.6, 46), (22, 47)], '#7a5cb8'), ([(34, 43), (40, 42), (40.6, 48), (35, 49)], '#4a9a5c'), ([(35, 34), (39.6, 35), (39, 39.6), (35, 39)], '#d84860')):  # retales con sus puntadas
+        p.forma(q, c, recta=True, sh=1, en=t); p.px(q[0][0], q[0][1] + 1, HUESO); p.px(q[0][0] + 2, q[2][1] - 1, HUESO); p.px(q[1][0] - 2, q[0][1] + 2, HUESO)
+    p.forma([(27.4, 32), (34, 32), (33.4, 45), (30.6, 48.6), (28, 45)], HUESO, sh=1.3); p.raya([(28, 38), (33.6, 38)], '#4a78b8', 1.3); p.raya([(28, 42), (33.4, 42)], '#4a78b8', 1.3)
+    p.raya([(24, 32), (36, 46)], CUERO, 1.7)
+    if not e.b:
+        brazo_b(p, e, AB, P, x=39.6, r=3.2, puno='#7a5cb8', reposo=((46, 39.6), (42.4, 45)))
+    # bufanda de dos colores al viento
+    p.tubo([(38, 33.6, 2.4), (45, 35 + e.w * .6, 2.4), (50, 39 - e.w, 2.2)], '#d84860', sh=1.1); p.tubo([(50, 39 - e.w, 2.3), (54, 43 - e.w * 1.6, 1.9)], BU, sh=1)
+    p.tubo([(22.6, 32.6, 2.5), (30, 35.4, 2.8), (38.4, 32.6, 2.5)], BU, sh=1.4); p.raya([(26, 32.6), (26.4, 37)], '#d84860', 1.8); p.raya([(33.6, 33), (33.4, 37.4)], '#d84860', 1.8)
+    # pelo de punta
+    p.forma([(17, 24), (13.6, 15), (18.6, 15), (17, 6.6), (24, 9.4), (27, 1.8), (32, 7.6), (39, 2.6), (39.6, 9.4), (47, 9), (43.6, 15.4), (47, 21), (42, 22), (41, 29), (36, 26)], PE, sh=2.6, hi=1.3, recta=True)
+    cabeza(p, P)
+    p.forma([(18.4, 25), (18, 16), (24, 12), (34, 11), (40, 16), (39.6, 25), (36.6, 23), (35, 18.6), (32.4, 21), (30, 17.6), (27, 21), (24.6, 17.8), (22, 21.4), (20.6, 19.6)], PE, sh=1.6)
+    hebras(p, [[(20, 13), (22, 10.6)], [(27, 9), (28, 4.6)], [(36, 9), (38, 5)], [(41, 13), (44.4, 11)]], PE, 5, .9); hebras(p, [[(25, 16), (26.4, 12)], [(33, 17), (33.4, 12.6)], [(38, 20), (37.4, 15)]], PE, 1, .8)
+    cara(p, e, P, '#b8602c', '#1f7a78')
+    p.px(33, 25, '#d88a5c'); p.px(35, 26, '#d88a5c'); p.px(22, 25, '#d88a5c'); p.px(37, 28, ORO, 1, 2)
+    # anteojos de camino sobre la frente
+    p.tubo([(18, 15.4, 1.2), (28, 13.4, 1.4), (40, 15.6, 1.2)], CUERO, sh=.6)
+    for x in (23.6, 31.6):
+        p.ova(x, 13.8, 3.5, 3.1, ORO, sh=1); p.ova(x, 13.8, 2.1, 1.8, '#8ae0f0', sh=0, hi=0); p.px(x - 1, 12.6, '#ffffff')
+    # maleta con pegatinas, agujeros para respirar y un par de ojos
+    y = 42 - e.a
+    p.tubo([(9, y, 1), (10, y - 3.4, 1), (16, y - 3.4, 1), (17, y, 1)], CUERO, sh=.5)
+    p.forma([(3.6, y), (22, y), (22, y + 14.4), (3.6, y + 14.4)], '#a8623c', recta=True, sh=2, hi=1.2); p.raya([(3.6, y + 1), (22, y + 1)], ORO, 1); p.raya([(3.6, y + 13.4), (22, y + 13.4)], ORO, 1)
+    p.forma([(6, y + 3), (14, y + 3), (14, y + 8), (6, y + 8)], '#2a1c38', recta=True, sh=0, hi=0)
+    if e.w and not e.b:
+        p.px(8, y + 5, '#ffe07a', 2); p.px(11, y + 5, '#ffe07a', 2)
+    else:
+        for x in (8, 11):
+            p.px(x, y + 4, '#ffe07a', 2, 3)
+    p.ova(18, y + 5.6, 2, 2, '#d84860', sh=.6); p.px(16, y + 10, '#5ac0d8', 4, 2); p.px(6, y + 10, '#8ad06a', 3, 2); p.px(11, y + 10, BU, 2, 2)
+    brazo(p, (22.4, 36), (17.6, 38.6), (13.2, y - 3), AB, P, 3.2, puno='#7a5cb8')
+    if e.b:  # por delante del pelo
+        brazo_b(p, e, AB, P, x=39.6, r=3.2, puno='#7a5cb8')
+
+
+GENTE = {f.__name__: f for f in (pescador, topera, pajarera, cuidadora, mercader, cerrajera, cocinero, guardabosques, bolero, retratista, confitero, tahur, caminante, alfarera, maestro, mensajera, astrologa, nino, capitana, tasadora, trotamundos)}
 
 REPOSO = [dict(), dict(w=1), dict(dy=1, w=1), dict(dy=1)]
 ACCION = [dict(b='saluda', boca='abierta', a=1), dict(b='saluda2', boca='abierta', a=1, w=1), dict(b='viva', boca='abierta', ojos='viva', a=3), dict(b='viva', boca='abierta', ojos='viva', a=2, dy=1, w=1)]
@@ -846,7 +960,7 @@ def hojas(q):
 
 if __name__ == '__main__':
     fuera = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'entrenadores/sprites'
-    todos = {'profesor': profesor, **{'vecino_' + k: f for k, f in GENTE.items()}}
+    todos = {'profesor': profesor, 'enfermera': enfermera, **{'vecino_' + k: f for k, f in GENTE.items()}}
     L = [(k, f, fuera) for k, f in todos.items() if len(sys.argv) < 3 or k.removeprefix('vecino_') in sys.argv[2:]]
     with Pool() as pool:
         pool.map(hojas, L, 1)

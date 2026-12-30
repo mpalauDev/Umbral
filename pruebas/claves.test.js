@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { crearMotor } from '../motor/motor.js';
 import { despierta, duerme, comoSi, pasaRonda, danoDespierto, aciertaDespierto } from '../motor/despertar.js';
 import { mecanicas, opciones, conQue, repasaClaves } from '../roguelike/claves.js';
+import { hallaPieza, piezasUtiles, sorteaPieza } from '../roguelike/bazar.js';
+import { rng } from '../nucleo/util.js';
 import { articulos, compra, vale } from '../roguelike/bazar.js';
 import { Progreso } from '../criaturas/progreso.js';
 import { Crecer } from '../roguelike/crecer.js';
@@ -61,4 +63,12 @@ test('partida: se cambian movimientos entre los que sabe sin recuperar PP', () =
 });
 test('partida: naturaleza y habilidad, entre las conseguidas, y siempre puede volver a la suya', () => {
   const N = Object.keys(D.naturalezas), G = new Progreso(D, {}); G.consigue(id, N[1]); const c = { ...M.crear(id, 20, {}), naturaleza: N[0], habilidad: D.criaturas[id].habilidades[0] }; assert.deepEqual(G.natDe(c, [N[2]]), [N[0], N[1], N[2]]); c.naturaleza = N[1]; assert.ok(G.natDe(c).includes(N[0])); assert.ok(G.habDe(c).includes(c.habilidad));
+});
+test('claves: un cofre da piezas que le sirven a tu equipo, sin repetir, y se pueden usar ya en esa partida', () => {
+  const c = M.crear(piedra.criatura, 40, {}), raiz = i => D.criaturas[i].raiz ?? i, L = piezasUtiles(D, {}, [c], raiz); assert.ok(L.some(p => p.id === piedra.id)); assert.ok(L.every(p => !p.criatura || raiz(p.criatura) === raiz(c.id)));
+  const antes = ids.find(i => D.criaturas[i].evolucion?.includes?.(c.id) || raiz(i) === raiz(c.id) && i !== c.id); if (antes) assert.ok(piezasUtiles(D, {}, [M.crear(antes, 5, {})], raiz).some(p => p.id === piedra.id));
+  const vistas = new Set(); for (let s = 0; s < 60; s++) vistas.add(sorteaPieza(L, rng(s)).clase); assert.equal(vistas.size, new Set(L.map(p => p.clase)).size); assert.equal(sorteaPieza([], rng(1)), null);
+  const meta = {}, run = {}; hallaPieza(D, meta, run, piedra); assert.deepEqual(meta.piezas, [piedra.id]); assert.deepEqual(run.presta, [piedra.para]); assert.ok(!piezasUtiles(D, meta, [c], raiz).some(p => p.id === piedra.id));
+  assert.deepEqual(opciones(D, meta, c), [], 'en otra partida hace falta el objeto clave'); assert.ok(opciones(D, meta, c, {}, run.presta).some(o => o.k.clase === 'forma'));
+  const con = todo(), r2 = {}; con.piezas = []; hallaPieza(D, con, r2, piedra); assert.equal(r2.presta, undefined);
 });

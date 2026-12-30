@@ -1,5 +1,5 @@
 {
-  "nota": "Las criaturas de entrenador se crean con extra.entrenador = true y no se pueden capturar. Salen dos; al caer una, entra la siguiente de la reserva al final de la ronda. Qué criaturas lleva cada uno está en trainers, en game.json del catálogo.",
+  "nota": "Las criaturas de entrenador se crean con extra.entrenador = true y no se pueden capturar. Salen dos; al caer una, entra la siguiente de la reserva al final de la ronda. Qué criaturas lleva cada uno está en trainers, en game.json del catálogo. region: en cuál sale (regiones.json); si falta, en la primera.",
   "porVictorias": [
     {
       "equipo": 2,
@@ -25,8 +25,8 @@
     "ivsPerfectos": 3
   },
   "recompensa": {
-    "ceniza": 5,
-    "cenizaCapitan": 15
+    "ceniza": 3,
+    "cenizaCapitan": 9
   },
   "lista": {
     "ascuas": {
@@ -76,6 +76,38 @@
     },
     "cuervo": {
       "nombre": "Corva"
+    },
+    "akari_monje": {
+      "nombre": "Tarugo",
+      "region": "region_2"
+    },
+    "akari_miko": {
+      "nombre": "Hinata",
+      "region": "region_2"
+    },
+    "akari_samurai": {
+      "nombre": "Don Nabo",
+      "region": "region_2"
+    },
+    "akari_pescadora": {
+      "nombre": "Wakame",
+      "region": "region_2"
+    },
+    "akari_buhonero": {
+      "nombre": "Trasto",
+      "region": "region_2"
+    },
+    "akari_ninja": {
+      "nombre": "Nadie",
+      "region": "region_2"
+    },
+    "akari_anciano": {
+      "nombre": "Abuelo Musgo",
+      "region": "region_2"
+    },
+    "akari_domador": {
+      "nombre": "Rugo",
+      "region": "region_2"
     }
   }
 }

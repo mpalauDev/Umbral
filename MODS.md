@@ -45,6 +45,7 @@ Solo cuenta lo que cambies: el juego compara tus archivos con la copia que hay e
 | `sprites/25.gif` | El dibujo de la criatura número 25. Sin ceros delante |
 | `sprites/25_accion.gif` | Opcional. Cuatro fotogramas: los dos primeros al atacar, los otros dos al recibir daño |
 | `sprites/25.json` | Opcional. Ajustes de ese dibujo |
+| `sprites/shiny/25.gif` | Opcional. La misma criatura con sus colores shiny. Con él, una salvaje de cada cien sale shiny; sin él, sale siempre normal. También vale `sprites/shiny/25_accion.gif` |
 | `sprites/0.gif` | La silueta que sale cuando una criatura no tiene dibujo |
 | `iconos/<id>.png` | También el de un talento, una mejora, una mecha, una misión, una habilidad del mapa… Si dos cosas comparten `id`, `iconos/<sistema>_<id>.png` es solo para una: `iconos/talentos_zancada.png` |
 | `iconos/ui_<nombre>.png` | Un dibujo suelto de la pantalla: `ui_ceniza.png`, `ui_llave.png`… |
@@ -86,7 +87,7 @@ mi_mod/
   game.json  settings.json  trainers.json  relics.json  glosario.json
   sistemas/NOMBRE.json
   original/                 (solo si partes de la plantilla)
-  sprites/N.gif  sprites/N_accion.gif  sprites/N.json
+  sprites/N.gif  sprites/N_accion.gif  sprites/N.json  sprites/shiny/N.gif
   iconos/ID.png
   entrenadores/ID.png  entrenadores/ID_accion.png
 ```
@@ -138,7 +139,7 @@ Las 326 de la base son copias de su especie con `never`. Para que una salga bast
 ```
 - `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes. El juego ordena las demás por su total de estadísticas y reparte las más flojas en las primeras plantas y las más fuertes en las últimas: no tienes que hacer nada. Con `creature_encounters` decides tú dónde sale una.
 - `basic_type_id`: el tipo de su Golpe. `floats`: flota.
-- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con casi toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
+- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
 - `flees_at_round`: huye en esa ronda.
 - Escala de las características de la base: vida entre 14 y 330 (lo normal, de 50 a 130), ataques y defensas entre 8 y 36, velocidad entre 3 y 27. Si traes cifras de otro juego, redúcelas a esa escala.
 - Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
@@ -208,7 +209,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
 ```
 `own_levels`: los niveles de este archivo son los que quieres. Sin él, un nivel más bajo que el del juego base para la misma evolución, o un objeto donde el juego pide un nivel, se da por antiguo: se usa el nivel del juego y el panel «Mods» avisa. El editor de fichas lo pone solo.
 
-`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Para `item` hace falta un objeto con `"evolves": true` en `items.json`: la tienda lo ofrece cuando alguien del equipo lo necesita, y los rivales cambian a partir del nivel `progreso.partida.nivelObjeto` de los ajustes. Al evolucionar se le ofrecen los dos últimos movimientos que la forma nueva ya sabría. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
+`kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`, `phase` (el momento del día, uno o varios: `["amanecer","dia"]`; solo se cumple en las regiones donde pasa el tiempo). Para `item` hace falta un objeto con `"evolves": true` en `items.json`: la tienda lo ofrece cuando alguien del equipo lo necesita, y los rivales cambian a partir del nivel `progreso.partida.nivelObjeto` de los ajustes. Al evolucionar se le ofrecen los dos últimos movimientos que la forma nueva ya sabría. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
 ## items.json, natures.json y types.json
 ```json items.json
@@ -257,7 +258,7 @@ Quién sale en la partida. Escribe solo las claves que cambies; cada una sustitu
 - `later_starters`: las iniciales que se abren al llegar por primera vez a otro mundo: `{ "mundo_2": ["bicho_152", "bicho_155", "bicho_158"] }`, que es lo que trae la base. Con `{}` no se abre ninguna.
 - `starters`, `default_starters`, `title_creature`, `first_encounters`, `bosses`, `trainers`, `starting_items`. Mira su forma en `paquetes/umbral/game.json`. En `trainers` van los 16 rivales (los `id`, en `entrenadores/fichas.json`); al que falte le tocan criaturas de toda la lista. `first_encounters` limita quién puede salir en el primer combate; con listas vacías, cualquiera de la zona que no sea demasiado fuerte.
 - `zone_numbers`: qué números salen en cada planta. En la base, del 1 al 151 en todas. Las plantas se llaman, por orden: `planta_1` y `gimnasio_2` a `gimnasio_8` (los ocho gimnasios), `planta_2` (el laboratorio), y `planta_3` a `planta_6` (los otros dos mapas). Un gimnasio que no nombres lleva los números de `planta_1`.
-- `rival_growth`: cuánto suben la vida y el ataque de los rivales por cada planta ya superada: `{ "life": 0.3, "attack": 0.15 }` es un 30% y un 15% más de los de la primera. Los dos van de 0 a 2. La base usa 0.25 y 0.1, a la medida de sus criaturas. Si tu mod cambia la mitad de las criaturas o más y no lo escribe, vale 0.3 y 0.15.
+- `rival_growth`: cuánto suben la vida y el ataque de los rivales por cada planta ya superada: `{ "life": 0.3, "attack": 0.15 }` es un 30% y un 15% más de los de la primera. Los dos van de 0 a 2. La base usa 0.2 y 0.08, a la medida de sus criaturas. Si tu mod cambia la mitad de las criaturas o más y no lo escribe, vale 0.2 y 0.1.
 - `zone_bosses`: quién es el jefe fijo de una planta: `{ "planta_2": "bicho_150" }`. Vale el `id` de una criatura, una lista para sortear, o `null` para que toque cualquiera. En la base solo lo tiene `planta_2`, el laboratorio, y es el número 150: si tu mod cambia esa criatura, sale la tuya sin tocar nada más.
 - `worlds`: nombres e historia de cada mundo, de `mundo_1` a `mundo_3`. Escribe solo lo que cambies; lo demás se queda como en la base (`roguelike/mundos.json`).
 ```json game.json
@@ -319,7 +320,7 @@ Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo qu
 ## sistemas/
 Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma forma que el del juego:
 
-`partida` `plantas` `mundos` `gimnasios` `dones` `entrenador` `talentos` `mejoras` `poderes` `objetos` `discos` `claves` `bazar` `misiones` `encuentros` `marcas` `lazos` `riesgos` `linaje` `equipos` `cofres` `personajes`
+`partida` `plantas` `mundos` `gimnasios` `dones` `entrenador` `talentos` `mejoras` `poderes` `objetos` `discos` `claves` `bazar` `misiones` `encuentros` `trueques` `marcas` `lazos` `riesgos` `linaje` `equipos` `cofres` `personajes` `regiones`
 
 **Objetos clave, mecánicas y Bazar.** `dones` son los objetos clave: nombre, texto, icono y quién los da. Los que tienen por `efecto` el `id` de una fila de `claves` abren esa mecánica en combate. `claves` dice cómo se llama cada una, qué se grita al usarla, cuánto pega y cuánto dura. `bazar` lleva las piezas: una fila con `criatura` es la piedra de esa criatura y una con `tipo`, el cristal de ese tipo. Una piedra puede llevar `mejora` (por cuánto multiplica cada estadística), `tipos`, `habilidad`, `nombre`, `texto` y `aspecto`: el `id` de otra criatura del catálogo con cuyo dibujo se ve mientras dura.
 
@@ -327,7 +328,8 @@ Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma f
 { "lista": [{ "id": "colmillo", "nombre": "Garra", "valores": [2, 4, 6, 8, 10] }] }
 ```
 - Escribe solo lo que cambias. Un grupo `{ … }` se cambia clave a clave, y una lista de filas con `id`, fila a fila. Cualquier otra lista se cambia entera.
-- Un `id` nuevo añade una fila, que tiene que llevar los campos que llevan todas las demás. `"quita": true` quita una. En `plantas`, `mundos`, `personajes` y los líderes no se añaden ni se quitan.
+- Un `id` nuevo añade una fila, que tiene que llevar los campos que llevan todas las demás. `"quita": true` quita una. En `plantas`, `mundos`, `personajes`, `regiones` y los líderes no se añaden ni se quitan.
+- Con `region` se dice en qué región sale un entrenador (`equipos`) o un encuentro (`encuentros`); sin él, es de la primera. Un encuentro puede llevar además `fase`, los momentos del día en que aparece.
 - Un campo opcional a `null` se borra.
 - Lo que no encaja se queda como estaba, y «Mods» dice qué es. En los textos, `<`, `>` y `"` salen como ‹, › y ”.
 - Si `game.json` o `trainers.json` cambian lo mismo, mandan ellos.
@@ -337,7 +339,10 @@ Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma f
 ```json glosario.json
 { "palabras": { "el Umbrario": "la libreta", "Umbrario": "libreta", "bola": "canica", "bolas": "canicas" } }
 ```
-Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego. Para que un nombre no cambie, ponlo igual a los dos lados: `"Bola de fuego": "Bola de fuego"`.
+Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego. Para que un nombre no cambie, ponlo igual a los dos lados: `"Bola de fuego": "Bola de fuego"`. «Umbral» es el nombre del juego y no se cambia: si lo pones, se ignora y «Mods» lo avisa.
+
+## sprites/shiny/N.gif
+Pon en `sprites/shiny` el dibujo de cada criatura con sus otros colores, con el mismo número que el normal. No hace falta tenerlos todos ni tocar ningún JSON: la que no lo tenga no saldrá shiny. Usa los ajustes de `sprites/N.json`, menos `glow`. Si otro mod cambia el dibujo normal, el shiny del mod de debajo deja de usarse, para que no se mezclen dos estilos. Sin `_accion` propio, una shiny ataca con el dibujo de reposo.
 
 ## sprites/N.json
 `pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.
