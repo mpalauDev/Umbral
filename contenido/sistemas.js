@@ -10,7 +10,7 @@ import { revisaClases } from '../roguelike/lecciones.js';
 export const SISTEMAS = {
   partida: 'roguelike/partida', plantas: 'roguelike/plantas', mundos: 'roguelike/mundos', gimnasios: 'roguelike/gimnasios', dones: 'roguelike/dones',
   entrenador: 'roguelike/entrenador', talentos: 'roguelike/talentos', mejoras: 'roguelike/mejoras', poderes: 'roguelike/poderes', objetos: 'roguelike/objetos', discos: 'roguelike/discos', claves: 'roguelike/claves', bazar: 'roguelike/bazar',
-  misiones: 'roguelike/misiones', encuentros: 'roguelike/encuentros', marcas: 'roguelike/marcas', lazos: 'roguelike/lazos', riesgos: 'roguelike/riesgos',
+  misiones: 'roguelike/misiones', encuentros: 'roguelike/encuentros', trueques: 'roguelike/trueques', marcas: 'roguelike/marcas', lazos: 'roguelike/lazos', riesgos: 'roguelike/riesgos',
   linaje: 'criaturas/linaje', equipos: 'entrenadores/equipos'
 };
 // Los que viven en el código: se cambian en su sitio

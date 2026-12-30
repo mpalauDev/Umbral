@@ -38,6 +38,7 @@ QUÉ HAY EN CADA ARCHIVO
   sistemas/poderes.json     Mechas
   sistemas/misiones.json    Misiones secundarias y quién las da
   sistemas/encuentros.json  Encuentros con tratos
+  sistemas/trueques.json    Quién cambia criaturas, dónde y cuánto se parecen en fuerza
   sistemas/mundos.json      Mundos: nombres, historia, carteles y lo que dice el profesor
   sistemas/plantas.json     Plantas: nombre, ambiente, qué números salen
   sistemas/partida.json     Tienda, precios, cofres, vasijas, cuántas salas de cada clase, dificultad

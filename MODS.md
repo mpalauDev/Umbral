@@ -319,7 +319,7 @@ Son ocho, de `lider_1` a `lider_8`, en el orden en que salen. Escribe solo lo qu
 ## sistemas/
 Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma forma que el del juego:
 
-`partida` `plantas` `mundos` `gimnasios` `dones` `entrenador` `talentos` `mejoras` `poderes` `objetos` `discos` `claves` `bazar` `misiones` `encuentros` `marcas` `lazos` `riesgos` `linaje` `equipos` `cofres` `personajes`
+`partida` `plantas` `mundos` `gimnasios` `dones` `entrenador` `talentos` `mejoras` `poderes` `objetos` `discos` `claves` `bazar` `misiones` `encuentros` `trueques` `marcas` `lazos` `riesgos` `linaje` `equipos` `cofres` `personajes`
 
 **Objetos clave, mecánicas y Bazar.** `dones` son los objetos clave: nombre, texto, icono y quién los da. Los que tienen por `efecto` el `id` de una fila de `claves` abren esa mecánica en combate. `claves` dice cómo se llama cada una, qué se grita al usarla, cuánto pega y cuánto dura. `bazar` lleva las piezas: una fila con `criatura` es la piedra de esa criatura y una con `tipo`, el cristal de ese tipo. Una piedra puede llevar `mejora` (por cuánto multiplica cada estadística), `tipos`, `habilidad`, `nombre`, `texto` y `aspecto`: el `id` de otra criatura del catálogo con cuyo dibujo se ve mientras dura.
 

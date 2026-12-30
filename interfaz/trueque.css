@@ -1,0 +1,7 @@
+/* Cambiar una criatura por otra: elegir, confirmar y comparar */
+.trq .fz{font-style:normal;font-size:19px;color:#ffe08a;white-space:nowrap}.trq .fz .ic{vertical-align:-3px;margin-right:6px}.trq .card:disabled{opacity:.45}
+.tqv{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:6px auto 16px;max-width:520px}.tqv>div{display:grid;justify-items:center;gap:6px;padding:14px 10px;background:#2c1b3c;box-shadow:inset 0 -4px 0 var(--c);min-width:0}.tqv b{font-weight:400;font-size:25px;line-height:1.05;overflow-wrap:anywhere}.tqv small{font-size:18px;color:var(--c)}.tqv span{font-size:19px;color:#dccbe8}.tqv span .ic{vertical-align:-3px;margin-right:5px}.tqv i{line-height:0}.tqv .fz{white-space:normal;line-height:1.1}
+.tqv .duda{display:grid;place-items:center;width:96px;height:96px;font-size:72px;line-height:1;color:var(--c)}
+.tqt{margin:0 auto 18px;border-collapse:collapse;font-size:21px;line-height:1.2}.tqt th{font-weight:400;color:#dccbe8;padding:1px 22px;min-width:150px}.tqt td{min-width:56px;text-align:right;font-variant-numeric:tabular-nums}.tqt td:last-child{text-align:left}.tqt .mas{color:#a8ec74}.tqt .menos{color:#ff9a8a}.tqt tfoot :is(td,th){color:#ffe08a;padding-top:6px}
+.trq .bts{justify-content:center;align-items:center}
+@media(max-width:700px){.tqv{gap:8px}.tqv b{font-size:21px}.tqt{font-size:19px}.tqt th{padding:1px 12px;min-width:120px}}
