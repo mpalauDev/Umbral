@@ -73,7 +73,7 @@ export const Vecinos = {
   // Los sucesos de un combate ganado. r: lo que devuelve Battle
   sucesoCombate(r, { tr, cap, boss, lider }) {
     if (r.why === 'lose' || r.why === 'flee') return; for (const c of r.derrotadas) this.suceso('derrota', { tipo: c.tipos, salvaje: !tr && !boss });
-    this.suceso('combate', { rival: lider ? 'lider' : boss ? 'jefe' : cap ? 'elite' : tr ? 'entrenador' : 'salvaje', caidas: this.team.some(c => c.vida <= 0) });
+    this.suceso('combate', { rival: lider ? 'lider' : boss ? 'jefe' : cap ? 'elite' : tr ? 'entrenador' : 'salvaje', caidas: this.huboCaidas });
   },
   // Avisos para el final de la partida: los encargos que solo valían para ella
   sinAcabar() { return Object.keys(this.run.misiones || {}).map(id => misionDe(this.D.misiones, id)).filter(Boolean).map(m => `«${m.nombre}» se queda sin acabar. ${this.T[m.vecino].nombre} volverá a pedírtelo otro día.`); },

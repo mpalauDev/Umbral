@@ -15,7 +15,7 @@ export function noSirve(o, c, g) {
 // Aplica lo inmediato y devuelve qué ha pasado: { vida, texto }. Subir de nivel y evolucionar van aparte, en crecer.js
 export function aplicar(o, c, g) {
   const v = c.vida, T = [];
-  if (o.revive) { c.vida = Math.max(1, Math.round(c.vidaMax * o.revive)); T.push('se levanta'); }
+  if (o.revive) { c.vida = Math.max(1, Math.round(c.vidaMax * (g.alLevantar?.(o.revive) ?? o.revive))); T.push('se levanta'); }
   else if (cura(o)) { c.vida = Math.min(c.vidaMax, c.vida + Math.round(((o.vida || 0) + c.vidaMax * (o.vidaPct || 0)) * (1 + pasiva(g.run?.entrenador,'alquimia')))); if (c.vida > v) T.push(`recupera ${c.vida - v} de vida`); }
   if (o.quita && g.M.estados.quita(c, o.quita)) { T.push('se libra de su estado'); }
   if (o.carga && g.M.daPP(c, o.carga)) T.push('recupera PP'); // "charge" en items.json: cuántos PP devuelve a cada movimiento

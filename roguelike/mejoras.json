@@ -26,7 +26,7 @@
    {"id": "brujula_rota", "nombre": "Brújula rota", "texto": "Al llegar a una planta el mapa marca al jefe, la tienda y el altar", "efecto": "brujula"},
    {"id": "manta_de_viaje", "nombre": "Manta de viaje", "texto": "Tras cada combate, las que esperan en reserva curan un 15% más", "efecto": "manta", "valor": 0.15},
    {"id": "diente_de_cofre", "nombre": "Diente de cofre", "texto": "Los cofres malditos ya no te hacen daño", "efecto": "sin_maldicion"},
-   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Las debilitadas se levantan con la mitad de la vida tras el combate", "efecto": "campana", "valor": 0.5}
+   {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Los objetos de revivir levantan con toda la vida, y recibes uno ahora", "efecto": "campana", "valor": 1}
   ]
  },
  "permanentes": {
