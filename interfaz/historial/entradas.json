@@ -2,7 +2,7 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
-   "id": "captura-libre",
+   "id": "captura_libre",
    "fecha": "2026-12-30",
    "titulo": "Captura cuando quieras",
    "novedad": "Captura cuando quieras",
