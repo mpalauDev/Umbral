@@ -20,6 +20,8 @@ export const RASGOS = {
   nilo: { nombre: 'Captura experta', efecto: 'devolucion', ambito: 'planta', valor: 1, texto: 'Recupera la primera bola que falle en cada planta.' },
   iria: { nombre: 'Punto débil', efecto: 'debil', ambito: 'combate', valor: .1, texto: 'El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.' },
   kael: { nombre: 'Venganza sangrienta', efecto: 'venganza', ambito: 'continuo', valor: .15, texto: 'Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.' },
+  onix: { nombre: 'Corona de obsidiana', efecto: 'apertura', ambito: 'combate', valor: .2, texto: 'El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño.' },
+  hanae: { nombre: 'El último farol', efecto: 'ultima', ambito: 'continuo', valor: .25, texto: 'Si solo te queda una criatura en pie, hace un 25% más de daño.' },
   morvan: { nombre: 'Toxina espectral', efecto: 'residual', ambito: 'combate', valor: .50, estados: ['quema', 'veneno', 'veneno_grave'], texto: 'El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).' }
 };
 export const rasgoDe = id => Object.hasOwn(RASGOS, id) ? RASGOS[id] : null;
@@ -82,6 +84,8 @@ export function ganchosRasgo(g) {
         if (evento) evento.puntoDebil = true;
         return Math.round(n * (1 + r.valor));
       }
+      if (r?.efecto === 'ultima') return g.team.filter(c => c.vida > 0).length === 1 ? Math.round(n * (1 + r.valor)) : n;
+      if (evento?.apertura) return Math.round(n * (1 + r.valor)); if (r?.efecto === 'apertura') { const q = activa(g, 'apertura'); if (!q) return n; if (evento) evento.apertura = true; return Math.round(n * (1 + q.valor)); }
       const q = activa(g, 'remate', q => def.vida / def.vidaMax < q.umbral);
       return q ? Math.round(n * (1 + q.valor)) : n;
     },

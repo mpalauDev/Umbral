@@ -64,6 +64,7 @@ function broche(s, color) { diamante(s,'chest',[0,1.13,.21],.05,color,.5); }
 function peloLargo(s,c,c2){
   for(const [x,z] of [[.2,-.08],[-.2,-.08],[.1,-.22],[-.1,-.22]]) s.cone('head',[x,1.55,z],.095,[x*1.12,1.02,z-.14],.032,c,.035,false).cone('head',[x*.9,1.3,z-.05],.065,[x*1.4,1.12,z-.17],.015,c2,.03,false);
 }
+export const piezas = { tramo, anillo, placa, diamante, jaula, hombreras, peto, flecos, broche };
 export function portadores(body) {
   const base=(s,p,forma)=>body(s,{...p,farol:(s,m,l)=>jaula(s,m,l,forma)});
   return [

@@ -8,7 +8,8 @@ const RAREZA = { rara: 'Rara', jefe: 'Única' }, GIRO = 1500, SIGUE = 380, FIN =
 const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // Medalla de un líder. Un mod puede traer su dibujo en iconos/<id del líder>.png
-export const medalla = (l, s = 3, tuya = true) => tuya && hayArte(l.id) ? `<span class="mdl su">${arte(l.id, s)}</span>` : `<span class="mdl ${tuya ? '' : 'no'}" style="--c:${l.medalla.color}">${icon(l.medalla.icono ?? l.tipo, tuya ? '#fff8e8' : '#6a5a7a', s)}</span>`;
+// dura: ganada también en Hardcore, negra y con el borde de oro
+export const medalla = (l, s = 3, tuya = true, dura = false) => tuya && dura ? `<span class="mdl dura">${hayArte(l.id) ? arte(l.id, s) : icon(l.medalla.icono ?? l.tipo, '#ffd45a', s)}</span>` : tuya && hayArte(l.id) ? `<span class="mdl su">${arte(l.id, s)}</span>` : `<span class="mdl ${tuya ? '' : 'no'}" style="--c:${l.medalla.color}">${icon(l.medalla.icono ?? l.tipo, tuya ? '#fff8e8' : '#6a5a7a', s)}</span>`;
 
 // L: [{ c: criatura, nueva, marca }]. suerte: fila de gimnasios.json. todas: ids que podrían haber salido, para las siluetas que pasan
 export function ruleta(g, L, suerte, todas) {
@@ -29,6 +30,6 @@ export function ruleta(g, L, suerte, todas) {
 }
 
 // l: líder. nueva: es la primera vez. don: habilidad que enseña, si la enseña. ceniza: lo que da si no
-export function entregaMedalla(g, l, { nueva, don, ceniza, veces }) {
-  const T = g.T[l.id]; return g.ui.modal(`<div class="mde">${medalla(l, 6)}</div><h2>${nueva ? l.medalla.nombre : `${l.medalla.nombre}, otra vez`}</h2><p>${nueva ? `${T.nombre} te la prende en el abrigo.` : `Ya la has ganado ${veces} veces. ${T.nombre} te la cambia por ceniza.`}</p>${don ? `<div class="cards"><div class="card">${icon(don.icono, '#ffd45a', 4)}<b>${don.nombre}</b><span>${don.texto}</span></div></div><p>Es un objeto clave. Lo llevas siempre contigo, en todas las partidas.</p>` : `<p class="lo">+${ceniza} de ceniza</p>`}<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'mda');
+export function entregaMedalla(g, l, { nueva, don, ceniza, veces, dura = false }) {
+  const T = g.T[l.id]; return g.ui.modal(`<div class="mde">${medalla(l, 6, true, dura)}</div><h2>${nueva ? l.medalla.nombre : `${l.medalla.nombre}, otra vez`}</h2><p>${dura === 'nueva' ? `${T.nombre} se quita la suya, negra y dorada, y te la da. Solo la llevan quienes llegan aquí en Hardcore.` : nueva ? `${T.nombre} te la prende en el abrigo.` : `Ya la has ganado ${veces} veces. ${T.nombre} te la cambia por ceniza.`}</p>${don ? `<div class="cards"><div class="card">${icon(don.icono, '#ffd45a', 4)}<b>${don.nombre}</b><span>${don.texto}</span></div></div><p>Es un objeto clave. Lo llevas siempre contigo, en todas las partidas.</p>` : `<p class="lo">+${ceniza} de ceniza</p>`}<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'mda');
 }

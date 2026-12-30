@@ -24,7 +24,9 @@
     { "id":"duna","nombre":"Duna","titulo":"Mercader del desierto","color":"#ffc356","coste":150,"pide":{"tipo":"compras","n":15,"texto":"Compra 15 artículos en tiendas"},"pasiva":"Maestra del regateo","texto":"Los precios de las tiendas de la mazmorra bajan un 10%.","efecto":"descuento","valor":0.1 },
     { "id":"nilo","nombre":"Nilo","titulo":"Pescador de charcas","color":"#29f8fb","coste":120,"pide":{"tipo":"pescadas","n":10,"texto":"Captura 10 criaturas pescando"},"pasiva":"Captura experta","texto":"Recupera la primera bola que falle en cada planta.","efecto":"devolucion","valor":1 },
     { "id":"iria","nombre":"Iria","titulo":"Erudita del velo","color":"#c078ff","coste":250,"pide":{"tipo":"especies","n":40,"texto":"Consigue 40 especies distintas"},"pasiva":"Punto débil","texto":"El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.","efecto":"debil","valor":0.1 },
-    { "id":"kael","nombre":"Kael","titulo":"Heraldo de sangre","color":"#ff6677","coste":500,"pide":{"tipo":"historia","n":1,"texto":"Derrota al último jefe de la historia principal"},"pasiva":"Venganza sangrienta","texto":"Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.","efecto":"venganza","valor":0.15 }
+    { "id":"kael","nombre":"Kael","titulo":"Heraldo de sangre","color":"#ff6677","coste":500,"pide":{"tipo":"historia","n":1,"texto":"Derrota al último jefe de la historia principal"},"pasiva":"Venganza sangrienta","texto":"Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.","efecto":"venganza","valor":0.15 },
+    { "id":"onix","nombre":"Ónix","titulo":"Corona negra","color":"#ffc94a","coste":0,"pide":{"tipo":"duro:region_1","n":1,"texto":"Completa Albor en Hardcore"},"pasiva":"Corona de obsidiana","texto":"El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño.","efecto":"apertura","valor":0.2 },
+    { "id":"hanae","nombre":"Hanae","titulo":"Última farolera","color":"#ff7a6a","coste":0,"pide":{"tipo":"duro:region_2","n":1,"texto":"Completa Akari en Hardcore"},"pasiva":"El último farol","texto":"Si solo te queda una criatura en pie, hace un 25% más de daño.","efecto":"ultima","valor":0.25 }
   ],
   "rasgos": {
     "vesper_eclipse": {
@@ -154,6 +156,20 @@
       "ambito": "continuo",
       "valor": 0.15,
       "texto": "Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula."
+    },
+    "onix": {
+      "nombre": "Corona de obsidiana",
+      "efecto": "apertura",
+      "ambito": "combate",
+      "valor": 0.2,
+      "texto": "El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño."
+    },
+    "hanae": {
+      "nombre": "El último farol",
+      "efecto": "ultima",
+      "ambito": "continuo",
+      "valor": 0.25,
+      "texto": "Si solo te queda una criatura en pie, hace un 25% más de daño."
     },
     "morvan": {
       "nombre": "Toxina espectral",

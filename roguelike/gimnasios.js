@@ -39,8 +39,8 @@ export const Gimnasios = {
   async ponCompanera(f, id) { await necesita([id]); if (f.off || this.foe !== f || this.mode === 'battle') return; const a = this.acompana = new Actor(this, id, this.D.criaturas[id]), d = f.rs + a.rs + .35, p = [1, -1].map(s => f.pos.clone().addScaledVector(RIGHT, s * d)); a.pos.copy(p.find(q => this.room.free(q.x, q.z, .4)) ?? p[0]); this.actors.add(a); a.flip = f.flip; this.aparece(a); },
   // La primera medalla de cada líder enseña una habilidad; las siguientes se cambian por ceniza
   async premiaMedalla(l) {
-    const M = this.meta.medallas ||= {}, nueva = !M[l.id], d = this.D.dones?.find(q => q.id === l.don && !this.meta.dones?.includes(q.id)); M[l.id] = (M[l.id] || 0) + 1; if (d) (this.meta.dones ||= []).push(d.id); this.save();
-    const p = this.hero.position; snd('mejora'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'luz'); const c = d ? 0 : this.gana(cenizaDe(this.D.gimnasios, this.recorrido.i)); await entregaMedalla(this, l, { nueva, don: d, ceniza: c, veces: M[l.id] }); if (nueva) await this.llamaGuia();
+    const M = this.meta.medallas ||= {}, nueva = !M[l.id], d = this.D.dones?.find(q => q.id === l.don && !this.meta.dones?.includes(q.id)); const MD = this.meta.medallasDuras ||= {}, dura = this.enHardcore && (MD[l.id] ? true : 'nueva'); if (dura) MD[l.id] = 1; M[l.id] = (M[l.id] || 0) + 1; if (d) (this.meta.dones ||= []).push(d.id); this.save();
+    const p = this.hero.position; snd('mejora'); this.fx.burst(p.clone().setY(1.2), 60, 'luz', 4, { up: 2 }); this.fx.ring(p, 3, 'luz'); const c = d ? 0 : this.gana(cenizaDe(this.D.gimnasios, this.recorrido.i)); await entregaMedalla(this, l, { nueva, don: d, ceniza: c, veces: M[l.id], dura }); if (nueva) await this.llamaGuia();
   },
 
   // ---------- salas con varios entrenadores

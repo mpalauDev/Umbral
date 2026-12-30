@@ -366,6 +366,8 @@ LO DEMÁS, en iconos/
   mejoras_manta_de_viaje.png  Manta de viaje
   mejoras_diente_de_cofre.png  Diente de cofre
   mejoras_campana_de_rescate.png  Campana de rescate
+  mejoras_medallon_de_obsidiana.png  Medallón de obsidiana
+  mejoras_campanilla_del_palacio.png  Campanilla del palacio
   poderes_fogonazo.png  Fogonazo
   poderes_corazon_de_brasa.png  Corazón de brasa
   poderes_vispera.png  Víspera

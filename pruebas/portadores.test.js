@@ -8,7 +8,7 @@ import { puedeRenovar, renuevaMejoras, ofreceMejoras } from '../roguelike/leccio
 import { abre, montar, J, azar } from './util.js';
 
 const D = montar(await abre('umbral'));
-const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael'];
+const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael','onix','hanae'];
 const grupo = id => ({run:{entrenador:id, planta:0, rasgos:{}},team:[]});
 const duelo = id => {
   const g = grupo(id), M = crearMotor(D, () => .5, ganchosRasgo(g));
@@ -17,7 +17,7 @@ const duelo = id => {
   g.team=[A]; nuevoCombate(g.run); return {g,M,A,B,campo:M.campo()};
 };
 
-test('siete aspectos y 25 entrenadores, mismo esqueleto', () => {
+test('siete aspectos y 27 entrenadores, mismo esqueleto', () => {
   assert.deepEqual(SKINS.slice(0,7).map(k=>k.id),['farolera','brasa','ala','torre','escarcha','polilla','umbral']);
   assert.deepEqual(TRAINER_SKINS.slice(6).map(k=>k.id),nombres);
   const h=hero(), base=h.geometry; const lamp={c:[]};
@@ -36,7 +36,7 @@ test('siete aspectos y 25 entrenadores, mismo esqueleto', () => {
   wear({hero:h,lamp},'farolera');assert.equal(h.geometry,base);
 });
 test('un rasgo por partida y cargas independientes de planta o combate; guardado compatible',()=>{
-  assert.equal(new Set(Object.values(RASGOS).map(q=>q.efecto)).size,19);
+  assert.equal(new Set(Object.values(RASGOS).map(q=>q.efecto)).size,21);
   assert.equal(disponible({planta:0},'salva'),null);
   for(const id of nombres){
     const r=grupo(id).run,q=rasgoDe(id); nuevoCombate(r);
@@ -88,7 +88,7 @@ test('renovar lecciones es útil solo con alternativas y prioriza opciones no of
 
 import { PERSONAJES, compraEntrenador, seleccionaEntrenador, actualizaEntrenadores, disponible as abierto } from '../roguelike/personajes.js';
 test('compras permanentes sin cobro duplicado ni pérdida de aspectos y entrenadores previos', () => {
-  for (const p of PERSONAJES.slice(6)) {
+  for (const p of PERSONAJES.slice(6).filter(p => p.coste)) {
     const m = { ceniza:p.coste-1, entrenadores:['nexo','vesper'], skins:['escarcha'] };
     assert.equal(compraEntrenador(m,p.id),false);
     assert.equal(seleccionaEntrenador(m,p.id),false);
@@ -110,6 +110,7 @@ test('cada misión reconoce el progreso previo, desbloquea gratis y conserva el 
       if(tipo==='hurtos') {m.hitos.rivales=25;m.veces=Object.fromEntries(Array.from({length:Math.max(0,k-25)},(_,i)=>[i,1]));}
       else if (tipo==='especies') m.veces=Object.fromEntries(Array.from({length:k},(_,i)=>[i,1]));
       else if(tipo==='planta') m.marca.planta=k;
+      else if(tipo.startsWith('duro:')) m.regiones={hechas:{[tipo.slice(5)]:{normal:1,hardcore:k}}};
       else m.hitos[tipo]=k;
     };
     progreso(n-1); assert.ok(!abierto(m,p.id)); progreso(n);
