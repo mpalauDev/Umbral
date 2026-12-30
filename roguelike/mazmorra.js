@@ -18,6 +18,7 @@ import { Minimapa } from '../interfaz/minimapa.js';
 import { hex, easeOut, rng } from '../nucleo/util.js';
 import { BARRERA } from './farol.js';
 import { encuentro, durezaEn } from './equilibrio.js';
+import { avance } from './talentos.js';
 import { sorteaBola } from './bolas.js';
 import { ofrece as ofreceDiscos } from './discos.js';
 import { quedanMechas } from './mechas.js';
@@ -214,8 +215,10 @@ export const Mazmorra = {
   // Al salir de una sala de hierba sin combatir, las criaturas cambian. Solo pasa si esas salas se dejan abiertas (piso.captura.opcional en partida.json)
   renueva(s) { const R = this.run, a = R.hierba; if (a && a !== s && !R.hecho[a.id]) { a.anteriores = a.criaturas; a.firma = null; if (a.sitios) for (const q of a.sitios) q.anteriores = q.grupo?.map(c => c.id); else this.salvajes(a); } R.hierba = s.tipo === 'captura' ? s : null; },
   // Por cuánto se multiplican la vida (dureza) y el ataque (brio) de todos los rivales: suben en cada planta de la partida (partidaDemo.enemigos.crece) y con los riesgos
-  dureza() { return durezaEn(this.D.partidaDemo.enemigos, 'vida', this.recorrido.i, this.riesgo('vida_rival')); },
-  brio() { return durezaEn(this.D.partidaDemo.enemigos, 'ataque', this.recorrido.i, this.riesgo('ataque_rival')); },
+  // quien: 'lider' no lleva el alivio de la primera planta; 'origen' no cuenta los talentos
+  dureza(quien) { return this.multRival('vida', quien); },
+  brio(quien) { return this.multRival('ataque', quien); },
+  multRival(que, quien) { return durezaEn(this.D.partidaDemo.enemigos, que, this.recorrido.i, this.riesgo(que + '_rival'), quien === 'origen' ? 0 : avance(this.D.talentos, this.meta.talentos), quien === 'lider'); },
   // Cuántas criaturas de más llevan los rivales de la sala s: más cuanto más cerca del jefe (partidaDemo.enemigos en partida.json)
   refuerzo(quien, s) { const K = this.D.partidaDemo.enemigos, piso = this.run.mapa.piso; return K ? (s.tipo === 'capitan' && this.recorrido.i + 1 < (K.eliteDesde ?? 1) ? 0 : refuerzoEn(K[quien], s.prof / piso.salas.find(q => q.tipo === 'jefe').prof)) + this.riesgo('rivales') : 0; },
   // Punto despejado al otro lado de la sala respecto a donde estás

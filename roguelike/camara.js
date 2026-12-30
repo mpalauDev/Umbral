@@ -149,7 +149,7 @@ export const Camara = {
   },
   // Ella, con los movimientos que más te duelen, y ecos de tus propias criaturas
   equipoOrigen() {
-    const K = this.D.piso.origen, id = this.guardiana, vivas = this.team.filter(enPie), mias = vivas.slice(0, 3), lv = Math.max(this.nivelSala(), Math.round(mias.reduce((n, c) => n + c.nivel, 0) / mias.length) - K.distancia), v = this.dureza() * (1 + this.riesgo('vida_jefe') / 100), b = this.brio(), campo = this.M.campo(), c = this.mk(id, lv + K.jefe.nivel, { multVida: K.jefe.multVida * v, multAtaque: K.jefe.multAtaque * b, jefe: true, elite: true, ...this.M.tirarGenes(K.jefe.ivs, false) });
+    const K = this.D.piso.origen, id = this.guardiana, vivas = this.team.filter(enPie), mias = vivas.slice(0, 3), lv = Math.max(this.nivelSala(), Math.round(mias.reduce((n, c) => n + c.nivel, 0) / mias.length) - K.distancia), v = this.dureza('origen') * (1 + this.riesgo('vida_jefe') / 100), b = this.brio('origen'), campo = this.M.campo(), c = this.mk(id, lv + K.jefe.nivel, { multVida: K.jefe.multVida * v, multAtaque: K.jefe.multAtaque * b, jefe: true, elite: true, ...this.M.tirarGenes(K.jefe.ivs, false) });
     const L = movimientos(K, this.D.ataques, this.D.basico, mias, c.tipos, (t, q) => this.M.dano(c, t, q, campo, { azar: false }) / t.vidaMax); if (L.length > 1) { c.ataques = L; this.M.descansa(c); }
     return [c, ...vivas.slice(0, K.cuantosEcos).map(t => { const e = this.mk(t.id, lv, { multVida: K.ecos.multVida * v, multAtaque: K.ecos.multAtaque * b, entrenador: true }); e.nombre = `Eco de ${t.nombre}`; e.eco = 1; return e; })];
   },

@@ -26,9 +26,9 @@
    {"texto": "Cada subida de características de tus criaturas suma 2 niveles más", "efectos": [{"id": "mas", "rule": "raise_bonus", "add": 2}]}
   ]},
   {"id": "area", "nombre": "Daño en área", "icono": "diana", "color": "#ff9ac0", "texto": "Pegar a los dos rivales a la vez", "niveles": [
-   {"texto": "Los ataques de tus criaturas a un solo rival dan también al otro con un 25% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.25}]},
+   {"texto": "Los ataques de tus criaturas a un solo rival dan también al otro con un 10% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.1}]},
    {"texto": "Los ataques que dan a los dos rivales tienen un 50% más de potencia", "efectos": [{"id": "area", "hook": "damage_dealt", "when": {"move.target": "all_opponents"}, "multiply": 1.5}]},
-   {"texto": "Lo que le llega al otro rival sube del 25% al 50% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.5}]},
+   {"texto": "Lo que le llega al otro rival sube del 10% al 20% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.2}]},
    {"texto": "Cuando causas un estado a un rival, hay un 50% de probabilidad de que lo sufra también su pareja", "efectos": [{"id": "contagio", "rule": "spread_status", "chance": 0.5}]},
    {"texto": "Los ataques que dan a los dos rivales tienen el doble de potencia", "efectos": [{"id": "area", "hook": "damage_dealt", "when": {"move.target": "all_opponents"}, "multiply": 2}]}
   ]},

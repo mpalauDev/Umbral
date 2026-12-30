@@ -6,6 +6,7 @@ import { Encuentros } from '../roguelike/encuentros.js';
 import { aplicar, noSirve } from '../roguelike/objetos.js';
 import { premioCofre } from '../roguelike/cofres.js';
 import { encuentro } from '../roguelike/equilibrio.js';
+import { nivelReal, ofrece, quedanMechas } from '../roguelike/mechas.js';
 import { partida } from './partida-util.js';
 import { abre, montar, resto, J } from './util.js';
 import { Mazmorra } from '../roguelike/mazmorra.js';
@@ -33,4 +34,11 @@ test('cofres: con alguien debilitado, el objeto de revivir está siempre entre l
 });
 test('los salvajes se miden contra las que siguen en pie', () => {
   const ids = Object.keys(D.criaturas).slice(0, 3), g = partida(D, { pareja: ids, nivel: 10 }); g.team[0].vida = 0; const T = encuentro(g, { prof: 3 }); assert.equal(T.length, 2); assert.ok(T.every(Boolean));
+});
+test('una mecha al máximo no se vuelve a ofrecer, y cada una que se ofrece sube algo', () => {
+  const K = J('roguelike/poderes.json'); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let v = 0; v < 60; v++) { const tengo = {}; for (let n = 0; ; n++) {
+    const L = ofrece(K, tengo, 3, rnd, v % 2 ? K.lista.slice(0, 4).map(m => m.id) : []); if (!L.length) { assert.ok(!quedanMechas(K, tengo)); assert.equal(n, K.lista.length * K.max); break; }
+    assert.ok(quedanMechas(K, tengo)); for (const m of L) assert.ok((tengo[m.id] || 0) < K.max, m.id); const m = L[Math.floor(rnd() * L.length)], antes = nivelReal(K, tengo, m); tengo[m.id] = (tengo[m.id] || 0) + 1; assert.ok(nivelReal(K, tengo, m) > antes, `${m.id} no sube`);
+  } }
 });

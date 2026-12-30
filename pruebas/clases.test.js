@@ -78,7 +78,7 @@ test('bufos: subidas seguras y mayores, sin bajadas, y se conservan al retirarse
   for (const [nivel, queda] of [[2, 0], [3, 2]]) { const c = combate({ ent: { bufos: nivel } }); c.usa('sube'); c.M.entrar(c.A[0]); assert.equal(c.A[0].etapas.atk || 0, queda); c.M.entrar(c.M.recarga(c.A[0])); assert.equal(c.A[0].etapas.atk || 0, 0, 'otro combate empieza de cero'); }
 });
 test('daño en área: da también al otro, los de área pegan más y los estados se pasan', () => {
-  const uno = nivel => { const c = combate({ ent: { area: nivel } }), g = c.usa('golpe').golpes; return [g[0].dano, g[1]?.dano ?? 0, c.F[1].vidaMax - c.F[1].vida]; }; const [n, z] = uno(0); assert.equal(z, 0); for (const [nivel, k] of [[1, .25], [3, .5]]) { const [a, b, v] = uno(nivel); assert.equal(a, n); veces(b, n, k); assert.equal(b, v); }
+  const uno = nivel => { const c = combate({ ent: { area: nivel } }), g = c.usa('golpe').golpes; return [g[0].dano, g[1]?.dano ?? 0, c.F[1].vidaMax - c.F[1].vida]; }; const [n, z] = uno(0); assert.equal(z, 0); for (const [nivel, k] of [[1, .1], [3, .2]]) { const [a, b, v] = uno(nivel); assert.equal(a, n); veces(b, n, k); assert.equal(b, v); }
   const a = dano({}, 'area'); veces(dano({ area: 2 }, 'area'), a, 1.5); veces(dano({ area: 5 }, 'area'), a, 2); const c = combate({ ent: { area: 5 } }); assert.equal(c.usa('area').golpes.length, 2);
   const pasa = (nivel, r) => { const c = combate({ ent: { area: nivel }, tira: () => r }); c.usa('fijo'); return c.F.map(q => c.M.estados.tiene(q, 'quema')); }; assert.deepEqual(pasa(3, .1), [true, false]); assert.deepEqual(pasa(4, .1), [true, true]); assert.deepEqual(pasa(4, .6), [true, false]);
   const solo = combate({ ent: { area: 5 } }); solo.F[1].vida = 0; assert.equal(solo.usa('golpe').golpes.length, 1);

@@ -1,16 +1,16 @@
 {
  "nota": "Líderes de gimnasio, medallas, salas con varios entrenadores y suerte de las salas salvajes. Un mod cambia líderes y medallas con \"gyms\" en su game.json, sus textos con trainers.json y sus dibujos con entrenadores/<id>.png (MODS.md).",
  "lideres": {
-  "nota": "planta: el id de plantas.json donde espera. tipo: el de su equipo, que se saca de las criaturas de la planta. companera (opcional): la criatura que lleva siempre, la última, y que espera a su lado. criaturas (opcional): su equipo exacto; el último es el as y sale el último. equipo: cuántas lleva. medalla: la que entrega. don: el objeto clave de dones.json que da la primera vez. Nombre y frases, en entrenadores/fichas.json.",
+  "nota": "planta: el id de plantas.json donde espera. tipo: el de su equipo, que se saca de las criaturas de la planta. companera (opcional): la criatura que lleva siempre, la última, y que espera a su lado. criaturas (opcional): su equipo exacto; el último es el as y sale el último. equipo: cuántas lleva. fuerza (opcional): por cuánto se multiplican la vida y el ataque de todo su equipo, además de normal y as; el primero va sin ella. medalla: la que entrega. don: el objeto clave de dones.json que da la primera vez. Nombre y frases, en entrenadores/fichas.json.",
   "lista": [
    {"id": "lider_1", "planta": "planta_1", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Berrocal", "icono": "roca", "color": "#c8a878"}, "don": "rompemuros"},
-   {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 3, "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "tabla"},
-   {"id": "lider_3", "planta": "gimnasio_3", "tipo": "electrico", "equipo": 3, "medalla": {"nombre": "Medalla Filamento", "icono": "electrico", "color": "#ffd93a"}, "don": "gancho"},
-   {"id": "lider_4", "planta": "gimnasio_4", "tipo": "planta", "equipo": 4, "medalla": {"nombre": "Medalla Hinojo", "icono": "planta", "color": "#7ad85a"}, "don": "quemazarzas"},
-   {"id": "lider_5", "planta": "gimnasio_5", "tipo": "veneno", "equipo": 4, "medalla": {"nombre": "Medalla Ponzoña", "icono": "veneno", "color": "#c070e0"}, "don": "brazalete_cenit"},
-   {"id": "lider_6", "planta": "gimnasio_6", "tipo": "psiquico", "equipo": 4, "medalla": {"nombre": "Medalla Duermevela", "icono": "psiquico", "color": "#ff7ab0"}, "don": "voz_de_luz"},
-   {"id": "lider_7", "planta": "gimnasio_7", "tipo": "fuego", "equipo": 5, "medalla": {"nombre": "Medalla Yesca", "icono": "fuego", "color": "#ff8a3c"}, "don": "cinto_coloso"},
-   {"id": "lider_8", "planta": "gimnasio_8", "tipo": "tierra", "equipo": 5, "medalla": {"nombre": "Medalla Barbecho", "icono": "tierra", "color": "#e0b060"}, "don": "trepar"}
+   {"id": "lider_2", "planta": "gimnasio_2", "tipo": "agua", "equipo": 4, "fuerza": [1.3, 1.1], "medalla": {"nombre": "Medalla Pleamar", "icono": "agua", "color": "#58b4f8"}, "don": "tabla"},
+   {"id": "lider_3", "planta": "gimnasio_3", "tipo": "electrico", "equipo": 4, "fuerza": [1.3, 1.1], "medalla": {"nombre": "Medalla Filamento", "icono": "electrico", "color": "#ffd93a"}, "don": "gancho"},
+   {"id": "lider_4", "planta": "gimnasio_4", "tipo": "planta", "equipo": 5, "fuerza": [1.3, 1.1], "medalla": {"nombre": "Medalla Hinojo", "icono": "planta", "color": "#7ad85a"}, "don": "quemazarzas"},
+   {"id": "lider_5", "planta": "gimnasio_5", "tipo": "veneno", "equipo": 5, "fuerza": [1.3, 1.1], "medalla": {"nombre": "Medalla Ponzoña", "icono": "veneno", "color": "#c070e0"}, "don": "brazalete_cenit"},
+   {"id": "lider_6", "planta": "gimnasio_6", "tipo": "psiquico", "equipo": 5, "fuerza": [1.3, 1.1], "medalla": {"nombre": "Medalla Duermevela", "icono": "psiquico", "color": "#ff7ab0"}, "don": "voz_de_luz"},
+   {"id": "lider_7", "planta": "gimnasio_7", "tipo": "fuego", "equipo": 5, "fuerza": [1.15, 1.05], "medalla": {"nombre": "Medalla Yesca", "icono": "fuego", "color": "#ff8a3c"}, "don": "cinto_coloso"},
+   {"id": "lider_8", "planta": "gimnasio_8", "tipo": "tierra", "equipo": 6, "medalla": {"nombre": "Medalla Barbecho", "icono": "tierra", "color": "#e0b060"}, "don": "trepar"}
   ],
   "normal": {"multVida": 0.75, "multAtaque": 0.9, "nivelExtra": 0, "ivsPerfectos": 1},
   "as": {"multVida": 1.5, "multAtaque": 1.05, "nivelExtra": 1, "ivsPerfectos": 3}

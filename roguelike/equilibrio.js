@@ -11,7 +11,9 @@ export function amenaza(g, c, pareja) {
   return peligro;
 }
 // Por cuánto se multiplica la vida o el ataque (que) de los rivales en la planta i de la partida, desde 0. K: partidaDemo.enemigos. riesgo: el % de más de augurios y sombras
-export const durezaEn = (K, que, i, riesgo = 0) => (1 + (K?.crece?.[que] || 0) * i) * (1 + riesgo / 100);
+// primera: alivio de la primera planta (el líder no lo lleva). veterania: lo que suman los rivales según la parte del árbol de talentos comprada (arbol, de 0 a 1); no se añade a lo que ya suben las sombras, cuenta lo mayor de los dos
+export const veteraniaEn = (K, que, arbol) => K?.veterania ? Math.max(0, arbol - K.veterania.desde) / Math.max(.01, 1 - K.veterania.desde) * K.veterania[que] : 0;
+export const durezaEn = (K, que, i, riesgo = 0, arbol = 0, lider = false) => (1 + (K?.crece?.[que] || 0) * i) * (i || lider ? 1 : K?.primera?.[que] ?? 1) * (1 + Math.max(riesgo, veteraniaEn(K, que, arbol)) / 100);
 // Las fases: el primer encuentro o la primera sala; menos de tres victorias; y el resto, que sube con la planta hasta la tercera (i: planta de la partida, desde 0)
 export function fase(r, prof, i) {
   if (r.first || !i && prof === 1) return { id: 'inicio', tope: .89, limite: .30, nivel: 0, pico: 1, soloComunes: true };
