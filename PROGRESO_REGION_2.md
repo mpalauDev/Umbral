@@ -1,6 +1,6 @@
 # Región II, Akari: cómo va
 
-Rama `feature/region-2`. No se une a `main` sin permiso expreso de Aaron.
+Hecha en la rama `feature/region-2`. Aaron dio permiso para unirla a `main` el 30-12-2026.
 
 ## Trabajo completado
 - **Regiones.** Albor (la de siempre) y Akari, definidas en datos. Partidas independientes, partidas antiguas convertidas solas, dos regiones más en la niebla.
@@ -54,7 +54,7 @@ Entrar y salir del exterior no acumula geometría ni texturas.
 - Ninguno abierto.
 
 ## Próximo paso exacto
-Que Aaron pruebe la versión de prueba y diga qué cambiar. Cuando dé permiso, unir `feature/region-2` a `main`.
+Jugar Akari entera y ajustar la dificultad con lo que se vea.
 
 ## Cómo probarlo
 1. Abre el juego con una partida que ya tenga Albor completada.
