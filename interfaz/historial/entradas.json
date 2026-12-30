@@ -2,6 +2,28 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "captura_libre",
+   "fecha": "2026-12-30",
+   "titulo": "Captura cuando quieras",
+   "novedad": "Captura cuando quieras",
+   "fuerte": false,
+   "foto": "captura_quien",
+   "resumen": "Ya no hace falta dejar solo a uno para lanzar una bola. Puedes capturar en cualquier turno y elegir a cuál de los dos salvajes, con un máximo de uno por combate.",
+   "bloques": [
+    "Antes, con dos salvajes delante, el botón de la bola estaba apagado hasta que derrotabas a uno. Y con la vida entera tampoco se podía. Si el que querías caía primero, te quedabas sin él.",
+    {"h":"Ahora eliges tú"},
+    {"pasos":["Pulsa el botón de la bola en cualquier turno, también en el primero.","Si quedan dos salvajes, elige a cuál. Cada uno enseña su probabilidad.","Si llevas varias clases de bola, elige cuál lanzas."]},
+    {"foto":"captura_quien","pie":"Cada salvaje con su probabilidad: el que está herido es más fácil."},
+    {"h":"El combate sigue"},
+    "Si la bola se cierra, esa criatura sale del campo y el otro salvaje sigue peleando. Los ataques que iban hacia la capturada pasan al que queda. Cuando ganas, la capturada se une a ti como siempre; si pierdes el combate, no te la llevas.",
+    {"fotos":[["captura_medias","Capturado, y el otro ya prepara su golpe."],["captura_sigue","Con uno en la bola, el botón se apaga hasta el siguiente combate."]]},
+    {"h":"Cuánto cuesta"},
+    "Quitarle vida sigue siendo lo mejor. Estos son los números con la bola más sencilla y sin ninguna ayuda, para las especies que no tienen uno propio:",
+    {"tabla":[["Vida que le queda","Común","Rara"],["Toda","5%","3%"],["La mitad","23%","13%"],["Casi nada","40%","23%"]]},
+    {"lista":["**Una captura por combate**, aunque haya dos salvajes. En cada turno se lanza una sola bola.","A las criaturas de entrenadores, líderes y jefes no se las puede capturar.","Las legendarias de las misiones secretas tampoco: se desbloquean al vencerlas, como hasta ahora."]}
+   ]
+  },
+  {
    "id": "historial",
    "fecha": "2026-12-30",
    "titulo": "El historial, contado con fotos",

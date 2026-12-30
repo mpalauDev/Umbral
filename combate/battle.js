@@ -71,7 +71,7 @@ export class Battle {
       const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') { await this.swap(o.u, o.c); G.anota('cambios'); }
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
-      for (const o of ch) if (o.k === 'bola') { const t = this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (activa(G,'devolucion') || Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
+      for (const o of ch) if (o.k === 'bola') { const t = this.L[1][o.obj] || this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (activa(G,'devolucion') || Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
       for (const o of ch) if (o.desp) await this.despierta(o.u, o.desp);
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))]; for (const q of acts) q.quien = this.L[q.lado][q.hueco]?.c;
       for (const q of E.orden(b, acts)) {
@@ -284,7 +284,7 @@ export class Battle {
   async enter(c, i) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
 
   // Por qué no se puede lanzar una bola ahora ('' si se puede), y qué porcentaje tiene cada una
-  get noCaptura() { return noSePuede({ enPie: this.F.length, reserva: this.res.length, capturados: this.caught.length }); }
+  get noCaptura() { return noSePuede({ capturados: this.caught.length }); }
   prob(u, id) { if (this.G.truco('captura') && !u.c.jefe && !u.c.entrenador && u.c.vida > 0) return 100; return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña la bola
   async lanza(prob, f, id) {
