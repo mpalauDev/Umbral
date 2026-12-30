@@ -9,6 +9,13 @@ Las criaturas que cruzan volando el fondo son ahora siempre pequeñas: las enorm
 El Yesquero quemazarzas cura un 20% al equipo cada vez que quemas unas zarzas, y la mecha Llama de paso empieza por las rocas.
 
 
+UMBRAL · Captura cuando quieras
+
+Ya puedes lanzar una bola en cualquier turno del combate, sin tener que dejar solo a un salvaje. Si quedan dos, eliges a cuál y ves la probabilidad de cada uno. También se puede con la vida entera, aunque cuesta mucho más.
+
+Solo se captura a uno por combate. El otro sigue peleando, y la criatura capturada se une a ti cuando ganas.
+
+
 UMBRAL · Historial con fotos
 
 «Buscar actualizaciones», en el título, tiene ahora dentro todo lo que ha cambiado en el juego desde el primer día, contado despacio y con fotos. Las actualizaciones grandes llevan una estrella, y las tres guardianas, las misiones o las zonas tienen además un pase de diapositivas.

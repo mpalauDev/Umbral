@@ -12,13 +12,13 @@ test('cada clase captura mejor que la anterior, y la segura no falla', () => {
   assert.ok(B.length >= 3); assert.ok(!D.objetos.some(o => B.some(b => b.id === o.id)), 'una bola no va con los objetos de la mochila');
   for (const rareza of ['comun', 'rara']) {
     const id = Object.keys(D.criaturas).find(k => D.criaturas[k].rareza === rareza); if (!id) continue; const c = M.crear(id, 1), en = (v, b) => { c.vida = c.vidaMax * v; return M.probCaptura(c, M.campo(), b); };
-    for (const b of B) { assert.equal(en(1, b), 0); assert.equal(en(0, b), 0); assert.ok(en(.2, b) > en(.8, b) || b.segura); if (b.segura) assert.equal(en(.9, b), 100); else assert.ok(en(.1, b) <= K.tope); }
+    for (const b of B) { assert.ok(en(1, b) > 0, 'con la vida entera también'); assert.equal(en(0, b), 0); assert.ok(en(.2, b) > en(.8, b) || b.segura); if (b.segura) assert.equal(en(.9, b), 100); else assert.ok(en(.1, b) <= K.tope); }
     const L = B.map(b => en(.5, b)); for (let i = 1; i < L.length; i++) assert.ok(L[i] > L[i - 1], `${rareza}: ${L}`);
   }
-  const c = M.crear(Object.keys(D.criaturas)[0], 1, { entrenador: true }); c.vida = 1; assert.equal(M.probCaptura(c, M.campo(), B.at(-1)), 0);
+  for (const de of [{ entrenador: true }, { jefe: true }]) for (const b of B) { const c = M.crear(Object.keys(D.criaturas)[0], 1, de); assert.equal(M.probCaptura(c, M.campo(), b), 0); c.vida = 1; assert.equal(M.probCaptura(c, M.campo(), b), 0); }
 });
-test('solo se captura al último que queda en pie, y a uno por combate', () => {
-  assert.ok(noSePuede({ enPie: 2, reserva: 0, capturados: 0 })); assert.ok(noSePuede({ enPie: 1, reserva: 1, capturados: 0 })); assert.ok(noSePuede({ enPie: 1, reserva: 0, capturados: 1 })); assert.equal(noSePuede({ enPie: 1, reserva: 0, capturados: 0 }), '');
+test('se captura en cualquier momento, y a uno por combate', () => {
+  assert.equal(noSePuede({ capturados: 0 }), ''); assert.ok(noSePuede({ capturados: 1 }));
 });
 test('sorteo: siempre sale una, y ninguna antes de su planta', () => {
   for (const sitio of ['hallazgo', 'tienda']) for (let planta = 0; planta < 6; planta++) for (let s = 1; s < 80; s++) { const b = B.find(q => q.id === sorteaBola(B, sitio, planta, azar(s))); assert.ok(b && b.desde <= planta + 1 && b.pesos[sitio] > 0); }

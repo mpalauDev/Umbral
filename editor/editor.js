@@ -75,7 +75,7 @@ export async function montaEditor(raiz, { paquete = POR_DEFECTO, especie = null,
     },
     captura(b) {
       if (b.rareza === 'jefe') return '<p>Los jefes no salen salvajes ni se capturan.</p>'; const comun = capturaDe({ rareza: b.rareza }, ajustes.captura);
-      return `<h3>Probabilidad de captura</h3><p>En porcentaje, con la bola más sencilla; las buenas lo multiplican. Lo que dejes vacío usa el valor de su rareza. Con la vida entera no se puede capturar.</p><div class="f-rej"><label>Con casi toda la vida${nv('captura.base', b.captura.base, comun.base, 0, 100)}</label><label>Con casi nada de vida<span id="f-baja">${nv('captura.baja', b.captura.baja, '', 0, 100)}</span></label></div><p id="f-cap"></p>
+      return `<h3>Probabilidad de captura</h3><p>En porcentaje, con la bola más sencilla; las buenas lo multiplican. Lo que dejes vacío usa el valor de su rareza.</p><div class="f-rej"><label>Con toda la vida${nv('captura.base', b.captura.base, comun.base, 0, 100)}</label><label>Con casi nada de vida<span id="f-baja">${nv('captura.baja', b.captura.baja, '', 0, 100)}</span></label></div><p id="f-cap"></p>
       <h3>Dónde sale</h3><p>El peso compara unos bichos con otros: con peso 6 sale el doble que con peso 3, y con 0 no sale. Si lo dejas vacío, usa el de su rareza en las zonas que le tocan por su total de estadísticas, y 0 en las demás. Solo se cruza así en las salas de captura.</p>
       ${filas(['Zona', 'Peso', 'Probabilidad'], ZONAS.map(z => [esc(z.nombre), peso(b, z), `<b data-p="${b.id}:${z.id}"></b>`]))}`;
     }
