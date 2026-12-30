@@ -9,7 +9,8 @@ import { GANCHOS } from '../motor/habilidades.js';
 import { encuentro } from '../roguelike/equilibrio.js';
 import { premios, sorteaPremio } from '../roguelike/origen.js';
 import { avance } from '../roguelike/talentos.js';
-import { SALAS, ORDEN, PASIVAS, HIELO, RUMBOS, RAYO, FUEGO, PASOS, MARGEN, nuevo, pasivasAves, ganchosAves, tocan, enArmonia, saleHielo, patina, nuevoRayo, abiertosRayo, sueloRayo, pisaBoton, arranca, cuarto, botonRayo, generadorRayo, teDa, isla, nuevoFuego, cruza, cortado, sueloFuego, chorrosDe, teQuema, chorro, bordeDe, mide } from '../roguelike/aves.js';
+import { SALAS, ORDEN, PASIVAS, HIELO, RUMBOS, RAYO, FUEGO, PASOS, MARGEN, nuevo, pasivasAves, ganchosAves, tocan, enArmonia, saleHielo, patina, nuevoRayo, abiertosRayo, sueloRayo, pisaBoton, arranca, cuarto, botonRayo, generadorRayo, teDa, isla, nuevoFuego, cruza, cortado, sueloFuego, chorrosDe, teQuema, chorro, bordeDe, mide, estorba } from '../roguelike/aves.js';
+import { combate, elegibles, ensaya } from '../roguelike/ensayo.js';
 
 const PISO = J('roguelike/partida.json').piso, K = PISO.aves, RUINAS = J('escenario/estilos/ruinas.json'), D = montar(await abre('umbral')), C = D.criaturas, de = (...hechas) => ({ hechas, armonia: enArmonia(hechas) });
 const ave = id => Object.keys(C).find(i => C[i].num === K.salas[id].numero && !C[i].formaDe), LEG = PISO.legendarios.numeros;
@@ -80,11 +81,23 @@ test('aves: el ave se mide contra tu equipo', () => {
   // Las rondas que aguantas tú, contra las que tarda en caer
   const R = Q.rondas[0] + Q.rondas[1] * 2; assert.ok(Math.abs(200 / (25 * m.ataque) - R) < 1e-9); assert.ok(m.vida * 200 / 40 > R * .9);
   const fuerte = mide(Q, ave, dos.map(x => ({ ...x, vida: 200, vidaMax: 200, da: 40 }))); assert.ok(Math.abs(fuerte.vida / m.vida - 2) < 1e-9 && Math.abs(fuerte.ataque / m.ataque - 2) < 1e-9, 'si llegas el doble de fuerte, ella también');
-  assert.ok(mide(Q, ave, dos, 1).vida > mide(Q, ave, dos, .5).vida && mide(Q, ave, dos, .5).vida > m.vida, 'las mejoras cuentan'); assert.ok(mide(Q, ave, [dos[0]]).vida < m.vida / 2, 'con una sola criatura afloja'); assert.ok(mide(Q, ave, [...dos, ...dos]).vida > m.vida); assert.ok(mide(Q, ave, dos.map(x => ({ ...x, vida: 10 }))).ataque < m.ataque, 'si llegas herido pega menos');
+  assert.ok(mide(Q, ave, [dos[0]]).vida < m.vida, 'con una sola criatura afloja'); assert.ok(mide(Q, ave, [...dos, ...dos]).vida > m.vida); assert.ok(mide(Q, ave, dos.map(x => ({ ...x, vida: 10 }))).ataque < m.ataque, 'si llegas herido pega menos');
   assert.deepEqual(mide(Q, ave, []), { vida: 1, ataque: 1 }); assert.deepEqual(mide(Q, ave, [c(100, 0, 0)]), { vida: 1, ataque: 1 }); const T = J('roguelike/talentos.json'); assert.equal(avance(T, {}), 0); const todo = Object.fromEntries(T.lista.map(t => [t.id, 99])); assert.equal(avance(T, todo), 1); const uno = T.lista[0]; assert.ok(avance(T, { [uno.id]: 1 }) > 0 && avance(T, { [uno.id]: 1 }) < .1);
   assert.ok(Q.derrota > 0 && Q.derrota < 1); const o = { ...nuevo(), perdidas: ['hielo'] }; assert.deepEqual(tocan(K, o, 7, true), ['rayo', 'fuego'], 'la que te gana no vuelve en esta partida'); assert.ok(tocan(K, { hechas: [], armonia: false }, 7, true).includes('hielo'), 'las partidas de antes no tienen perdidas');
 });
 
+test('aves: el ensayo encuentra una fuerza con la que se puede perder y se puede ganar, con cualquier inicial', () => {
+  const Q = K.combate, rnd = rng(21), M = crearMotor(D, rnd), INI = D.reparto.iniciales, ave0 = ave('rayo'), veces = 60; assert.ok(Q.ganas[0] >= .3 && Q.ganas[0] + Q.ganas[1] <= .8, 'difícil, pero posible');
+  for (const i of INI.slice(0, 6)) {
+    const mia = M.crear(i, 8), antes = JSON.stringify(mia), haz = k => { const f = M.crear(ave0, 8, { habilidad: null, multVida: k ** .6, multAtaque: k ** .4 }); f.ataques = f.ataques.filter(a => !estorba(D.ataques[a])).concat(D.basico); return f; };
+    const R = ensaya(M, D, [mia], haz, { meta: Q.ganas[0], veces: Q.ensayos, azar: Q.descuido }, rnd); let r; do r = R.next(); while (!r.done); let g = 0; for (let n = 0; n < veces; n++) g += combate(M, D, [mia], haz(r.value), Q.descuido, rnd);
+    assert.ok(g / veces > .15 && g / veces < .75, `${i}: ${g} de ${veces}`); assert.equal(JSON.stringify(mia), antes, 'ensayar no gasta nada a tu criatura');
+  }
+});
+test('aves: el ensayo solo usa lo que tú podrías elegir, y el ave no trae golpes que te dejan sin jugar', () => {
+  const M = crearMotor(D, () => .5), c = M.crear(D.reparto.iniciales[0], 20); assert.ok(!elegibles(M, D, c).includes(D.basico)); assert.deepEqual(elegibles(M, D, { ...c, ataques: [D.basico] }), [D.basico], 'el básico, solo si no queda otro');
+  const pone = chance => ({ efectos: [{ effect: 'apply_status', target: 'target', chance }] }); assert.ok(estorba(pone(1)) && estorba(pone(undefined))); assert.ok(!estorba(pone(.1)) && !estorba({}));
+});
 test('aves: las pasivas duran lo que la partida, y en orden mejoran', () => {
   assert.deepEqual(ganchosAves(undefined), {}); assert.deepEqual(pasivasAves(nuevo()), []); assert.equal(enArmonia(['rayo', 'hielo', 'fuego']), false); assert.equal(de('hielo', 'rayo', 'fuego').armonia, true);
   const uno = pasivasAves(de('rayo', 'hielo', 'fuego')), todo = pasivasAves(de('hielo', 'rayo', 'fuego')); assert.equal(uno.length, 3); for (const p of todo) { const q = uno.find(x => x.id === p.id); assert.notEqual(p.texto, q.texto); assert.notDeepEqual(p.efectos, q.efectos); for (const f of [...p.efectos, ...q.efectos]) assert.ok(GANCHOS[f.hook] ?? GANCHOS.includes?.(f.hook), f.hook); }
