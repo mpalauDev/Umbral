@@ -12,6 +12,8 @@ export const tipoDe = (D, a, q) => D.ataques[a].tipo === 'propio' ? q.tipoGolpe 
 export const pil = t => `<span class="pil" style="--c:${TC[t]}">${icon(t, '#fffaf0', 1.5)}${TN[t]}</span>`;
 export const dulce = n => `${icon('caramelo', '#ff9ac0', 2)}${n}`;
 export const signo = m => '×' + String(m).replace('.', ',');
+// La eficacia de un golpe, dicha con palabras. Nunca dice cuánto daño hará
+export const eficacia = m => m === 0 ? '<b class="dn">No le afecta</b>' : m > 1.05 ? `<b class="up">Muy eficaz ${signo(m)}</b>` : m < .95 ? `<b class="dn">Poco eficaz ${signo(m)}</b>` : 'Eficacia normal';
 
 // Cabecera de una ficha. num, nombre y pie ya vienen como HTML; dib es el dibujo; paso: con flechas para ir a la anterior y a la siguiente
 export function cabeza({ tipos = [], num = '', nombre, pie = '', dib, paso = false, volver = '' }) {

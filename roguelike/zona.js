@@ -10,7 +10,7 @@ import { rng, clamp, angDiff, easeOut } from '../nucleo/util.js';
 import { aTono } from './zonas.js';
 import { snd } from '../audio/audio.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z), ROMANO = ['I', 'II', 'III', 'IV'], llano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const V = (x, y, z) => new THREE.Vector3(x, y, z), llano = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Qué habilidad pide cada sitio y qué se lee si aún no la tienes
 
 export const Zona = {
@@ -28,7 +28,7 @@ export const Zona = {
     { const B = T.busca('b'); if (B.length > 1) B.forEach((q, k) => { const o = B[1 - k]; L.push({ p: c(...q), y: 1.8, cerca: 1.3, lejos: 4, html: this.cartel('agua', 'Aquí es hondo', 'bucea', 'buceo'), go: () => this.cruza('buceo', async () => { const h = this.hero.position, a = h.clone(), b = c(...o); snd('curar', { rate: .7 }); this.fx.burst(a, 30, 'vinculo', 2.5, { up: 2 }); await this.tween(.3, t => { h.y = a.y - 2 * t; }); await this.wait(.35); h.copy(b).setY(b.y - 2); await this.tween(.3, t => { h.y = b.y - 2 + 1.8 * t; }); this.fx.burst(b, 30, 'vinculo', 2.5, { up: 2 }); }) }); }); }
     for (const [i, j] of T.busca('y')) { const u = { p: c(i, j), y: 1.9, cerca: 1.4, lejos: 5, html: this.cartel('agua', 'Algo se mueve en el agua', 'pesca', 'cana'), go: () => this.pesca(s, r, u, i, j) }; L.push(u); }
     if (Q.palanca) { const q = Q.palanca, u = { p: V(q.x, q.y, q.z), y: 2.3, cerca: 1.9, lejos: 6, vale: () => !s.resuelta, html: this.cartel('cerradura', 'Palanca', 'tira de ella'), go: async () => { this.puntos.splice(this.puntos.indexOf(u), 1); this.mode = 'trans'; this.heroSpd = 0; snd('puerta'); await this.tween(.35, t => Q.tira(t)); this.mode = 'explore'; this.resuelve(s, r); } }; L.push(u); }
-    if (Q.antorchas.length) { s.marcas = rng(s.semilla + 3).shuffle(Q.antorchas.map(a => a.n)); s.prende = []; for (const a of Q.antorchas) L.push({ p: V(a.x, a.y, a.z), y: 2.4, cerca: 1.8, lejos: 2.6, vale: () => !a.on, html: () => `${icon('fuego', '#' + COLOR_FUEGO[a.n].toString(16).padStart(6, '0'), 2)}<b>Pebetero</b><span>marca ${ROMANO[s.marcas.indexOf(a.n)]}</span>`, go: () => this.prende(s, r, a) }); }
+    if (Q.antorchas.length) { s.marcas = rng(s.semilla + 3).shuffle(Q.antorchas.map(a => a.n)); s.prende = []; for (const a of Q.antorchas) L.push({ p: V(a.x, a.y, a.z), y: 2.4, cerca: 1.8, lejos: 2.6, vale: () => !a.on, html: cerca => `${icon('fuego', '#' + COLOR_FUEGO[a.n].toString(16).padStart(6, '0'), 2)}<b>Pebetero</b>${cerca ? '<span>préndelo</span>' : ''}`, go: () => this.prende(s, r, a) }); }
     for (const q of Q.estorbos) { const u = { p: V(q.x, q.y, q.z), y: 1.9, cerca: 2, lejos: 3.6, html: () => { const p = this.puedeAbrir(q.tipo); return `${icon(q.tipo === 'rocas' ? 'piedra' : 'planta', '#e8d8c0', 2)}<b>${q.tipo === 'rocas' ? 'Rocas' : 'Zarzas'}</b><span>${p.ok ? q.tipo === 'rocas' ? 'rómpelas' : 'préndelas' : q.tipo === 'rocas' ? 'te falta una habilidad' : 'necesitas fuego que las queme'}</span>`; }, go: () => { if (!this.abreBarrera(q.tipo)) return this.no(q.tipo === 'rocas' ? 'Aún no sabes romper rocas' : 'Aún no sabes quemar zarzas'); q.on = q.m.visible = false; this.puntos.splice(this.puntos.indexOf(u), 1); this.sinEtiquetas(); this.fx.burst(u.p.clone().setY(u.p.y + .6), 50, q.tipo === 'rocas' ? 'piedra' : 'fuego', 3.5, { up: 2 }); snd(q.tipo === 'rocas' ? 'golpe' : 'llamarada'); this.gfx.shake = .15; } }; L.push(u); }
     for (const q of Q.cofres) { const K = this.D.piso.cofres.hierro, u = { p: V(q.x, q.y, q.z), y: 1.9, cerca: 1.95, lejos: 6, html: this.cartel('cofre', 'Cofre escondido', 'ábrelo'), go: () => { this.puntos.splice(this.puntos.indexOf(u), 1); this.sinEtiquetas(); return this.openChest(q.c, q.l, { ...K, nombre: 'Cofre escondido' }, 'hierro'); } }; L.push(u); }
     this.puntos = L;
@@ -44,7 +44,7 @@ export const Zona = {
     const h = this.hero.position; this.rastro = [h.clone()]; this.seguro = V(h.x, 0, h.z); this.calma = 1; this.sosp = 0; this.dash = null; this.empuje = 0; r.tick = dt => this.tickZona(s, r, dt); const avisos = () => this.meta.avisos?.length || 0, n0 = avisos(); this.rivales_zona(s, r); const lee = avisos() > n0 ? 6.5 : 0; if (s.resuelta) r.zona.tira(1); if (!nueva || s.resuelta) return;
     const Q = r.zona, clase = Q.palanca ? 'palanca' : Q.losas.length ? 'losas' : 'antorchas', dedo = matchMedia('(pointer:coarse)').matches; this.panea(s, r, clase).then(() => this.wait(lee)).then(() => {
       if (this.sala !== s || s.resuelta) return; // lee: si acaba de salir un aviso nuevo, primero se lee ese
-      this.ui.tip(s.pista ? `${s.pista}. La palanca abre las rejas` : { palanca: 'Llega hasta la palanca para abrir las rejas. No hace falta pelear con nadie', losas: 'Empuja los bloques hasta las losas que brillan. Golpea un bloque para devolverlo a su sitio', antorchas: 'Prende los pebeteros en el orden en que chispean' }[clase]); const t = this.ui._tip; this.wait(9).then(() => { if (this.ui._tip !== t) return; const ya = this.run?.sabeTeclas; if (this.run) this.run.sabeTeclas = 1; this.ui.tip(dedo || ya ? '' : '<kbd>Espacio</kbd> esquiva y salta huecos, <kbd>Mayús</kbd> va despacio y sin ruido'); this.wait(7).then(() => { if (this.ui._tip?.includes('Mayús')) this.ui.tip(''); }); });
+      this.ui.tip(s.pista ? `${s.pista}. La palanca abre las rejas` : { palanca: 'Llega hasta la palanca para abrir las rejas. No hace falta pelear con nadie', losas: 'Empuja los bloques hasta las losas que brillan. Golpea un bloque para devolverlo a su sitio', antorchas: 'Prende los pebeteros en el orden en que suenan, del más grave al más agudo' }[clase]); const t = this.ui._tip; this.wait(9).then(() => { if (this.ui._tip !== t) return; const ya = this.run?.sabeTeclas; if (this.run) this.run.sabeTeclas = 1; this.ui.tip(dedo || ya ? '' : '<kbd>Espacio</kbd> esquiva y salta huecos, <kbd>Mayús</kbd> va despacio y sin ruido'); this.wait(7).then(() => { if (this.ui._tip?.includes('Mayús')) this.ui.tip(''); }); });
     });
   },
   // La cámara enseña lo que hay que resolver y vuelve
@@ -55,8 +55,12 @@ export const Zona = {
 
   // ---------- mecanismos
   resuelve(s, r) { if (s.resuelta) return; s.resuelta = true; snd('mejora'); this.fx.burst(this.hero.position.clone().setY(this.hero.position.y + 1.2), 50, 'luz', 4, { up: 2 }); this.gfx.shake = .2; this.open(); },
-  // Los pebeteros chispean uno tras otro, en el orden bueno
-  async pista(s, r) { if (s.pistando) return; s.pistando = true; for (const n of s.marcas) { const a = r.zona.antorchas.find(q => q.n === n); if (s.resuelta || s.prende.length) break; const p = V(a.x, a.y + 1.6, a.z); this.fx.burst(p, 22, 'luz', 2.2, { up: 2, l: .7 }); this.fx.star(p, 1.3, 'luz', .3); a.l.base = 2.2; snd('ui_mover', { rate: .8 + s.marcas.indexOf(n) * .2 }); await this.wait(.45); if (!a.on) a.l.base = 0; } s.pistando = false; },
+  // El puesto de cada pebetero no se escribe en ningún sitio: se oye. El primero es el más grave y el último, el más agudo
+  nota(s, a) { snd('ui_mover', { rate: .8 + s.marcas.indexOf(a.n) * .2 }); },
+  // Al acercarte a uno sin prender suena su nota, una vez por visita
+  oyePebetero(s, Q, h) { const a = s.marcas && !s.resuelta && Q.antorchas.find(q => !q.on && llano(q, h) < (q === Q.junto ? 2.4 : 1.8)) || null; if (a === Q.junto) return; if (a && s.pistando) return; Q.junto = a; if (a) this.nota(s, a); },
+  // Los pebeteros chispean y suenan uno tras otro, en el orden bueno
+  async pista(s, r) { if (s.pistando) return; s.pistando = true; for (const n of s.marcas) { const a = r.zona.antorchas.find(q => q.n === n); if (s.resuelta || s.prende.length) break; const p = V(a.x, a.y + 1.6, a.z); this.fx.burst(p, 22, 'luz', 2.2, { up: 2, l: .7 }); this.fx.star(p, 1.3, 'luz', .3); a.l.base = 2.2; this.nota(s, a); await this.wait(.45); if (!a.on) a.l.base = 0; } s.pistando = false; },
   prende(s, r, a) {
     const Q = r.zona; snd('llamarada', { gain: .6 }); this.fx.burst(V(a.x, a.y + 1.6, a.z), 30, 'fuego', 2.6, { up: 2 }); if (s.marcas[s.prende.length] !== a.n) { for (const q of Q.antorchas) { if (q.on || q === a) this.fx.dust(V(q.x, 0, q.z), 12, 1.4); q.on = false; q.l.base = 0; } s.prende = []; s.espera = 1.5; this.no('Se apagan todos: ese no era el orden'); return; }
     a.on = true; a.l.base = 2; s.prende.push(a.n); if (s.prende.length === Q.antorchas.length) this.resuelve(s, r);
@@ -78,7 +82,7 @@ export const Zona = {
   tickZona(s, r, dt) {
     const Q = r.zona, luchando = !!this.battle, h = this.hero.position; if (luchando || this.mode === 'explore' || this.mode === 'trans') Q.tick(dt, this.time, luchando); for (const c of s.enemigos || []) this.pintaEnemigo(c, dt, luchando); if (luchando) return;
     for (const a of Q.antorchas) if (a.on && Math.random() < dt * 40) this.fx.flame(V(a.x, a.y + 1.5, a.z), .4, 1, 'fuego', .8);
-    if (this.mode !== 'explore' || this.pv.dentroDe) return; if (s.marcas && !s.resuelta && !s.prende.length) { s.espera = (s.espera ?? 5) - dt; if (s.espera <= 0) { s.espera = 7; this.pista(s, r); } }
+    if (this.mode !== 'explore' || this.pv.dentroDe) return; this.oyePebetero(s, Q, h); if (s.marcas && !s.resuelta && !s.prende.length) { s.espera = (s.espera ?? 5) - dt; if (s.espera <= 0) { s.espera = 7; this.pista(s, r); } }
     // Fuera de peligro mientras esquivas, y un momento después de un golpe
     if (!this.dash) { const f = Q.enFloja(h.x, h.z); if (f && !f.fuera && !f.t && h.y < .3 && !this.encima) { f.t = .75; snd('muro', { gain: .5 }); this.fx.dust(f.m.position, 10, 1.5); } }
     if (this.dash || this.intocable > 0) return; for (const f of Q.fuegos) { if (Math.abs(h.y - f.y) > 1) continue; const x = h.x - f.x, z = h.z - f.z, u = x * Math.cos(f.a) + z * Math.sin(f.a), v = -x * Math.sin(f.a) + z * Math.cos(f.a); if (u > .55 && u < LARGO + .25 && Math.abs(v) < .42) return this.dana('Te ha alcanzado el fuego'); }

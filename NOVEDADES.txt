@@ -1,3 +1,12 @@
+UMBRAL · Menos números en pantalla
+
+Al elegir un ataque ya no se ve cuánto daño hará ni si es eficaz. La eficacia sale al elegir a qué rival va; el daño, nunca antes del golpe.
+
+Al pasar el ratón por los iconos de arriba se lee qué es cada mejora y qué hace. En el móvil, tócalos.
+
+Los pebeteros ya no dicen su número. Cada uno tiene su nota, que suena al acercarte: se prenden del más grave al más agudo.
+
+
 UMBRAL · Lo que dan los entrenadores
 
 Los entrenadores ya no dan reliquias: esas mejoras quedan para los cofres y los jefes. Al vencer a uno eliges una carta entre tres. Una siempre sube de nivel a la criatura que quieras, 1, 2 o 3 niveles. Las otras pueden ser bolas de captura de varias clases, llaves o, muy pocas veces, el plano de la planta, que enseña todas sus salas en el mapa.
@@ -229,7 +238,7 @@ El Umbrario tiene lista con buscador, filtros (vistas, conseguidas, por mejorar 
 
 El equipo y la mochila estrenan pantalla: resumen de cada criatura con sus movimientos y los que aprenderá, y bolsillos para los objetos. En el móvil, lista y ficha son dos pantallas.
 
-En combate, al pasar el ratón por un movimiento se ven sus datos, lo que hace y cuánto le quitaría a cada rival. Al aprender uno nuevo se compara con los que ya sabe.
+En combate, al pasar el ratón por un movimiento se ven sus datos, y lo que hace. Al aprender uno nuevo se compara con los que ya sabe.
 
 El botón «Sonido» abre ahora un panel para ajustar el volumen general, el de la música y el de los efectos, también en mitad de un combate. Ahí mismo se silencia todo.
 
