@@ -1,3 +1,15 @@
+UMBRAL · Historial con fotos
+
+«Buscar actualizaciones», en el título, tiene ahora dentro todo lo que ha cambiado en el juego desde el primer día, contado despacio y con fotos. Las actualizaciones grandes llevan una estrella, y las tres guardianas, las misiones o las zonas tienen además un pase de diapositivas.
+
+Puedes buscar cualquier palabra, ver solo las grandes y ampliar las fotos. Lo que destripa un secreto sale tapado y avisa antes. Cuando haya algo que no has visto, dice cuántas hay nuevas.
+
+
+UMBRAL · Trueques
+
+Dos personas por partida te cambian una de tus criaturas por otra al azar, del mismo nivel y de fuerza parecida. Antes de aceptar ves cuánta fuerza tendrá la que llegue, pero no cuál es. No se puede deshacer.
+
+
 UMBRAL · Partidas más equilibradas
 
 Una criatura debilitada ya no vuelve con ninguna cura, solo con un objeto de revivir, con la enfermera de una sala secreta o con el favor de algún personaje. Hay uno en todas las tiendas, salen en cofres y empiezas la partida con uno.
