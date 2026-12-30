@@ -2,6 +2,42 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "shiny_aviso",
+   "fecha": "2026-12-30",
+   "titulo": "El truco de los shiny avisa si faltan dibujos",
+   "novedad": "El truco de los shiny avisa si faltan dibujos",
+   "fuerte": false,
+   "resumen": "Sin dibujos shiny en tus mods no puede salir ninguna criatura shiny. Ahora el panel de trucos lo dice y explica cómo ponerlos.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Una criatura solo puede salir shiny si algún mod trae su dibujo con los otros colores. Si jugabas con un mod que no llevaba ninguno, **no salía nunca una**, y el truco «Salvajes shiny» se encendía igual sin hacer nada. Parecía que el juego estaba roto.",
+    {
+     "h": "Qué hace ahora"
+    },
+    {
+     "lista": [
+      "Si ningún mod trae dibujos shiny, el truco **«Salvajes shiny» sale apagado** y no se puede encender.",
+      "Debajo pone el motivo y dónde se arregla: en «Mods», en el menú principal.",
+      "En cuanto hay al menos un dibujo shiny, el truco funciona como siempre: desde la próxima sala, salen shiny todas las que lo tengan."
+     ]
+    },
+    {
+     "h": "Cómo poner los shiny"
+    },
+    "Los dibujos shiny pueden venir en un **mod aparte** que solo lleve eso. No sustituye al que ya usas: se pone encima y le añade los otros colores.",
+    {
+     "pasos": [
+      "En el menú principal, entra en «Mods».",
+      "Pulsa «Importar .zip» y elige el archivo.",
+      "Pulsa «Aplicar y recargar»."
+     ]
+    },
+    "El mod se guarda en el navegador donde lo importas. Tu partida y tus otros mods no cambian. Si después pones encima otro mod que cambie los dibujos normales, sus criaturas dejan de salir shiny, para no mezclar dos estilos: deja el de los shiny el último de la lista."
+   ]
+  },
+  {
    "id": "shiny",
    "fecha": "2026-12-30",
    "titulo": "Criaturas shiny",

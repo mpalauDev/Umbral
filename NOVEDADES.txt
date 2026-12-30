@@ -1,3 +1,10 @@
+UMBRAL · El truco de los shiny avisa si faltan dibujos
+
+Si ninguno de tus mods trae dibujos shiny, «Salvajes shiny» sale apagado en el panel de trucos y te dice qué hacer. Antes se encendía igual y no pasaba nada.
+
+Los shiny pueden venir en un mod aparte, que solo lleve sus dibujos. Impórtalo desde «Mods», en el menú principal, y se suma al que ya tengas.
+
+
 UMBRAL · Criaturas shiny
 
 Una de cada cien criaturas salvajes sale con otros colores: es shiny. Destella al aparecer y suelta chispas. En lo demás es igual que las otras.
