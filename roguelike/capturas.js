@@ -25,7 +25,7 @@ export const Capturas = {
   grupoSitio(s, clase, { marca = '', rara = false, anteriores, errante = null } = {}) {
     const R = this.run, entre = R.first && !clase.tipos ? R.sts.flatMap(id => this.D.partidaDemo.starters[id]?.primera ?? []) : [], pesos = pesosSitio(this.pesosSalvajes(), Object.fromEntries(Object.entries(this.censo).filter(([, q]) => !this.legendarias.has(q.num))), clase, { planta: this.planta, K: this.D.captura, tramo: this.tramo });
     const grupo = encuentro(this, { prof: s.prof, anteriores }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca, rara, entre, pesos, legendaria: clase.forma !== 'hierba' ? null : this.enPrimera ? this.legendariaSalvaje() : errante }); if (errante && grupo[0]?.id === errante) this.marcaErrante(grupo[0]);
-    if (clase.forma === 'pesca') for (const c of grupo) c.pescada = true;
+    this.sorteaShiny(grupo); if (clase.forma === 'pesca') for (const c of grupo) c.pescada = true;
     return grupo;
   },
   // Monta los sitios en la sala r. fijos: [[x, z]], si la sala ya dice dónde van sus hierbas (las zonas). Devuelve false si no cabe ninguno

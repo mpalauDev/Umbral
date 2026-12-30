@@ -2,6 +2,81 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "shiny",
+   "fecha": "2026-12-30",
+   "titulo": "Criaturas shiny",
+   "novedad": "Criaturas shiny",
+   "fuerte": true,
+   "foto": "shiny_encuentro",
+   "resumen": "Una de cada cien criaturas salvajes sale con otros colores. En cuanto te cruzas con una, desbloqueas ese color para siempre y eliges si la tuya va normal o shiny.",
+   "bloques": [
+    {
+     "h": "Qué es una shiny"
+    },
+    "Es la misma criatura con **otros colores**. Pega igual, aguanta igual y aprende lo mismo: lo especial es que casi nunca sale. Cada criatura salvaje tiene **una posibilidad entre cien** de serlo, y también la que nace de un huevo. Las de los entrenadores nunca lo son.",
+    {
+     "foto": "shiny_encuentro",
+     "pie": "Un destello, y el aviso de que su color ya es tuyo."
+    },
+    "La reconocerás enseguida: la ruleta de la hierba pone «¡Shiny!», al empezar el combate destella y durante la pelea va soltando chispas.",
+    {
+     "foto": "shiny_combate",
+     "pie": "En combate se ve con sus colores, también en las placas y en los botones."
+    },
+    {
+     "h": "Se desbloquea al verla"
+    },
+    {
+     "pasos": [
+      "Te sale una shiny. **No hace falta capturarla**: con encontrártela, su color queda desbloqueado para siempre.",
+      "Vale para **toda su familia**: si te sale la primera forma, también lo tienen sus evoluciones.",
+      "Cada vez que consigas una de esa familia, eliges si va **normal o shiny**."
+     ]
+    },
+    {
+     "foto": "shiny_elegir",
+     "pie": "Al conseguirla, debajo de sus estadísticas: normal o shiny."
+    },
+    {
+     "h": "Dónde se cambia"
+    },
+    {
+     "tabla": [
+      [
+       "Sitio",
+       "Cuándo"
+      ],
+      [
+       "Al unirse a ti",
+       "En la ventana que enseña sus estadísticas"
+      ],
+      [
+       "Con el profesor",
+       "Al escoger inicial, encima de las cartas"
+      ],
+      [
+       "Equipo, página Rasgos",
+       "En cualquier momento de la partida, menos en combate"
+      ],
+      [
+       "Umbrario, página Datos",
+       "También desde el Refugio"
+      ]
+     ]
+    },
+    "El juego recuerda lo último que elegiste para cada familia y se lo pone a la siguiente. Al evolucionar conserva el color, y también al viajar a otra región, en los récords y en el Salón de la Fama.",
+    {
+     "foto": "shiny_inicial",
+     "pie": "Las iniciales que tienes desbloqueadas en shiny, encima de las cartas."
+    },
+    {
+     "h": "Los dibujos los pone el mod"
+    },
+    "Una criatura solo puede salir shiny si el mod trae su dibujo. Van en la carpeta **sprites/shiny**, con el mismo número que el normal: el shiny de 25.gif es sprites/shiny/25.gif. No hay que tocar nada más, y si falta alguno esa criatura sale siempre normal. El mod de ejemplo, Criaturas de Umbral, ya trae los de sus 38.",
+    "Para verlas sin esperar, el modo trucos tiene **«Salvajes shiny»**: desde la siguiente sala salen así todas las que tengan dibujo. Como los demás trucos, esa partida no cuenta para los récords."
+   ]
+  },
+  {
    "id": "akari",
    "fecha": "2026-12-30",
    "titulo": "Akari, la segunda región",

@@ -1,5 +1,6 @@
 // Los que cambian una de tus criaturas por otra de fuerza parecida: dónde esperan, qué dicen y el cambio.
 // Son métodos de Game (se añaden a su prototipo en game.js). Textos y números, en trueques.json; las reglas, en trueques.js; las pantallas, en interfaz/trueque-ui.js.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
@@ -34,7 +35,7 @@ export const Cambistas = {
     await dice(q.dicho ? E.propone : [...E.saluda, ...E.propone]); q.dicho = true; let c = null;
     for (;;) { c = await eligeTrueque(this, E); if (!c || await confirmaTrueque(this, E, c, buscada(this.D.trueques, c, this.team))) break; }
     const n = c && this.truequeDe(c); if (!n) { await dice(E.rechaza); this.mode = 'explore'; return; }
-    await Promise.all([necesita([n.id]), dice(E.entrega)]); const antes = { ...c }; await this.haceTrueque(v, c, n); q.hecho = true; await resultadoTrueque(this, E, antes, n); await this.bautiza(n); this.ui.hud(); this.suceso('trato'); a.pose('derrota'); await dice(E.hecho); a.pose(null); if (this.run) this.mode = 'explore';
+    await Promise.all([necesita([traje(n)]), dice(E.entrega)]); const antes = { ...c }; await this.haceTrueque(v, c, n); q.hecho = true; await resultadoTrueque(this, E, antes, n); await this.bautiza(n); this.ui.hud(); this.suceso('trato'); a.pose('derrota'); await dice(E.hecho); a.pose(null); if (this.run) this.mode = 'explore';
   },
   // La criatura que toca a cambio de c. Sale de la semilla de la partida: continuar una partida guardada no da otra distinta por la misma
   truequeDe(c) {

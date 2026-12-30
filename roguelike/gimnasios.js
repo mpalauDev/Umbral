@@ -1,5 +1,6 @@
 // Los gimnasios durante la partida: el recorrido de plantas, el líder de cada una, sus medallas, las salas con varios entrenadores y la suerte de la hierba alta.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas, sin gráficos, están en lideres.js; los datos, en gimnasios.json.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT } from '../render/gfx.js';
 import { Actor, Trainer, necesita } from '../criaturas/actor.js';
@@ -82,5 +83,5 @@ export const Gimnasios = {
     const q = suerteDe(K, r, 1 + (this.talento('rastro') + this.favor('raras') + (this.don('raras')?.valor ?? 0)) / 100); if (!q.raras) return s.suerte = q; const P = this.pesosSalvajes(), mias = this.team.map(c => this.prog.base(c.id)), L = Object.keys(P).filter(i => this.D.criaturas[i].rareza === 'rara' && !mias.includes(this.prog.base(i)) && !s.criaturas.includes(i)); if (L.length) { s.criaturas[0] = sortea(L, P, r); s.suerte = q; } return s.suerte;
   },
   // Lo que se esconde en la hierba se descubre girando
-  async descubre(s, suerte = this.suerte(s)) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(c => c.id)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), suerte, Object.keys(this.pesosSalvajes())); }
+  async descubre(s, suerte = this.suerte(s)) { const T = this.foeT.slice(0, 2), N = this.nuevas || []; this.nuevas = null; await necesita(T.map(traje)); await ruleta(this, T.map(c => ({ c, nueva: N.includes(c.id), marca: this.marcaDe(c.marca) })), suerte, Object.keys(this.pesosSalvajes())); }
 };

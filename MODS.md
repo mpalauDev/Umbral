@@ -45,6 +45,7 @@ Solo cuenta lo que cambies: el juego compara tus archivos con la copia que hay e
 | `sprites/25.gif` | El dibujo de la criatura número 25. Sin ceros delante |
 | `sprites/25_accion.gif` | Opcional. Cuatro fotogramas: los dos primeros al atacar, los otros dos al recibir daño |
 | `sprites/25.json` | Opcional. Ajustes de ese dibujo |
+| `sprites/shiny/25.gif` | Opcional. La misma criatura con sus colores shiny. Con él, una salvaje de cada cien sale shiny; sin él, sale siempre normal. También vale `sprites/shiny/25_accion.gif` |
 | `sprites/0.gif` | La silueta que sale cuando una criatura no tiene dibujo |
 | `iconos/<id>.png` | También el de un talento, una mejora, una mecha, una misión, una habilidad del mapa… Si dos cosas comparten `id`, `iconos/<sistema>_<id>.png` es solo para una: `iconos/talentos_zancada.png` |
 | `iconos/ui_<nombre>.png` | Un dibujo suelto de la pantalla: `ui_ceniza.png`, `ui_llave.png`… |
@@ -86,7 +87,7 @@ mi_mod/
   game.json  settings.json  trainers.json  relics.json  glosario.json
   sistemas/NOMBRE.json
   original/                 (solo si partes de la plantilla)
-  sprites/N.gif  sprites/N_accion.gif  sprites/N.json
+  sprites/N.gif  sprites/N_accion.gif  sprites/N.json  sprites/shiny/N.gif
   iconos/ID.png
   entrenadores/ID.png  entrenadores/ID_accion.png
 ```
@@ -339,6 +340,9 @@ Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma f
 { "palabras": { "el Umbrario": "la libreta", "Umbrario": "libreta", "bola": "canica", "bolas": "canicas" } }
 ```
 Cambia palabras en toda la pantalla, estén donde estén. Gana la expresión más larga, así que pon aparte las que lleven artículo si cambia el género. En minúsculas vale también con mayúscula inicial. Los plurales van aparte. Sirve también para una frase entera, escrita como sale en el juego. Para que un nombre no cambie, ponlo igual a los dos lados: `"Bola de fuego": "Bola de fuego"`. «Umbral» es el nombre del juego y no se cambia: si lo pones, se ignora y «Mods» lo avisa.
+
+## sprites/shiny/N.gif
+Pon en `sprites/shiny` el dibujo de cada criatura con sus otros colores, con el mismo número que el normal. No hace falta tenerlos todos ni tocar ningún JSON: la que no lo tenga no saldrá shiny. Usa los ajustes de `sprites/N.json`, menos `glow`. Si otro mod cambia el dibujo normal, el shiny del mod de debajo deja de usarse, para que no se mezclen dos estilos. Sin `_accion` propio, una shiny ataca con el dibujo de reposo.
 
 ## sprites/N.json
 `pies` (línea del suelo, en píxeles desde arriba), `alto`, `ancho`, `cara` `[x, y]` (centro del retrato), `escala` (de 0.2 a 4), `aura` (color de su luz, `#rrggbb`), `none: true` (quitar el dibujo de un mod de debajo). `pies`, `alto` y `ancho` se miden siempre en el GIF, para que el bicho pise el suelo tenga el tamaño que tenga. `cara` solo se usa si `pies` cuadra con el dibujo (dos píxeles de margen); si no, también sale del GIF. Recorta el GIF al cuerpo o deja el margen que quieras: da igual.

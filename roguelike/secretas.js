@@ -1,5 +1,6 @@
 // Salas secretas, las que hay tras un muro hueco: qué esconde cada una y cómo se recoge. Los números, en "secreta" de partida.json (piso).
 // eligeSecreto es una regla sin gráficos ni DOM; Secretas son métodos de Game (se añaden a su prototipo en game.js).
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { Trainer } from '../criaturas/actor.js';
@@ -68,7 +69,7 @@ export const Secretas = {
   ponEnfermera(s) { const a = this.actorEnfermera = new Trainer(this, this.D.piso.secreta.enfermera.id); this.actors.add(a); a.pos.copy(s.enfermera); this.aparece(a); a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); },
   // Devuelve si ya ha hecho su trabajo
   async atiende(K) {
-    const a = this.actorEnfermera, C = this.caidas, dice = L => dialogo(this, K.id, L), carta = (v, c, pie) => `<button class="card" data-v="${v}" data-k="${v + 1}" ${v ? '' : 'data-enter'}><kbd>${v + 1}</kbd>${this.ui.dibujo(c.id)}<b>${c.nombre}</b><span>Nv ${c.nivel}</span><span>${pie}</span></button>`; if (a && !a.off) { a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); a.pose('manda'); }
+    const a = this.actorEnfermera, C = this.caidas, dice = L => dialogo(this, K.id, L), carta = (v, c, pie) => `<button class="card" data-v="${v}" data-k="${v + 1}" ${v ? '' : 'data-enter'}><kbd>${v + 1}</kbd>${this.ui.dibujo(traje(c))}<b>${c.nombre}</b><span>Nv ${c.nivel}</span><span>${pie}</span></button>`; if (a && !a.off) { a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); a.pose('manda'); }
     if (C.length) {
       await dice(K.dice.caida); const pie = `vuelve con ${Math.round(this.alLevantar(K.vida) * 100)}% de vida`, i = C.length > 1 ? +await this.ui.modal(`<h2>¿A quién levanta?</h2><p>Solo puede con una.</p><div class="cards el">${C.map((c, i) => carta(i, c, pie)).join('')}</div>`) : 0;
       const v = this.levanta(C[i], K.vida); this.followers(); snd('curar'); this.fx.ring(this.hero.position, 2.4, 'planta'); this.ui.float(this.hero.position.clone().setY(2.3), `${C[i].nombre} se levanta, +${v} de vida`, '#c9ec74'); await dice(K.dice.adios); return true;

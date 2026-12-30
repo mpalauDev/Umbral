@@ -1,5 +1,6 @@
 // Las zonas durante la partida: trampas que hacen daño, mecanismos que abren las rejas, sitios que piden una habilidad, y rivales dormidos o de guardia a los que se puede evitar (cómo miran, en vigias.js).
 // Son métodos de Game (se añaden a su prototipo en game.js). Los mapas, en zonas-mapas.js; las piezas y cómo se mueven, en escenario/zona.js; los números, en 'zona' de partida.json.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK, UP } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
@@ -139,8 +140,8 @@ export const Zona = {
     if (!await this.lanza(V(x, T.n(i + d[0], j + d[1]) * PISO - .2, z))) return; this.puntos.splice(this.puntos.indexOf(u), 1);
     // Un solo combate salvaje por zona: si ya ha habido uno, solo salen cosas
     if (!s.sinHierba && !s.sinSalvajes && this.rnd() < .65) {
-      const clase = this.D.piso.captura.sitios.clases.find(c => c.forma === 'pesca'), L = this.grupoSitio(s, clase); await necesita(L.map(c => c.id)); this.vaciaSitios(); this.mata = null; this.foeT = L;
-      this.foes = L.map((c, k) => { const f = this.spawnAct(c.id), l = k ? .7 : -.7; f.pos.set(h.x - d[0] * 2 + d[1] * l, 0, h.z - d[1] * 2 + d[0] * l); f.flash = 1; f.squash(.5, 1.6); return f; }); this.foe = this.foes[0]; this.tr = null; this.visto(); this.aparta(null, true); return this.fight(false);
+      const clase = this.D.piso.captura.sitios.clases.find(c => c.forma === 'pesca'), L = this.grupoSitio(s, clase); await necesita(L.map(traje)); this.vaciaSitios(); this.mata = null; this.foeT = L;
+      this.foes = L.map((c, k) => { const f = this.spawnAct(traje(c)), l = k ? .7 : -.7; f.pos.set(h.x - d[0] * 2 + d[1] * l, 0, h.z - d[1] * 2 + d[0] * l); f.flash = 1; f.squash(.5, 1.6); return f; }); this.foe = this.foes[0]; this.tr = null; this.visto(); this.aparta(null, true); return this.fight(false);
     }
     this.gana(12, h); this.daBolas(1, h); this.item('tesoro', h);
   }

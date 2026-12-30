@@ -9,7 +9,8 @@ export const TRUCOS = [
   { id: 'primero', nombre: 'Atacar siempre primero', texto: 'Vas antes que cualquier rival' },
   { id: 'acierto', nombre: 'No fallar nunca', texto: 'Tus ataques aciertan siempre' },
   { id: 'pp', nombre: 'PP infinitos', texto: 'Tus movimientos no se gastan' },
-  { id: 'captura', nombre: 'Captura segura', texto: 'Tus bolas no fallan con salvajes' }
+  { id: 'captura', nombre: 'Captura segura', texto: 'Tus bolas no fallan con salvajes' },
+  { id: 'shiny', nombre: 'Salvajes shiny', texto: 'Desde la próxima sala, salen shiny todas las que tengan su dibujo' }
 ];
 // Los que enciende «Modo dios» de una vez
 export const DIOS = ['dano', 'inmortal', 'primero', 'acierto'];

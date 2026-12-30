@@ -1,4 +1,5 @@
 // Combate por turnos ágil: el mundo no se corta, la cámara entra, el timer aprieta.
+import { traje, vestida } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { U, RIGHT, UP, BACK, VIEW, mat } from '../render/gfx.js';
 import { clamp, lerp, hex, easeOut, easeBack } from '../nucleo/util.js';
@@ -252,11 +253,11 @@ export class Battle {
     ui.refresh(this); await this.wait(.45);
   }
   // Con qué dibujo se ve: el de la forma que le da un objeto clave, si está en el catálogo, o el suyo
-  aspecto(c) { const a = c.despierto?.aspecto; return a && this.G.D.criaturas[a] ? a : c.id; }
+  aspecto(c) { const a = c.despierto?.aspecto; return vestida(a && this.G.D.criaturas[a] ? a : c.id, c.variante); }
   // Usa una mecánica de los objetos clave (roguelike/claves.json): una vez por combate cada una
   async despierta(u, id) {
     const { G, fx, gfx, ui } = this, k = G.D.claves.lista.find(q => q.id === id); if (this.usadas[id] || this.L[u.l][u.i] !== u || !k) return; const x = conQue(G.D, G.meta, k, u.c); if (!x || !despierta(u.c, k, x)) return; this.usadas[id] = true;
-    const a = this.aspecto(u.c), rp = rampOf(k.clase === 'unico' ? this.type(u, u.c.ataques.find(q => x.tipos.includes(this.type(u, q)))) : u.c.tipos[0]), L = hex(parseInt(k.color.slice(1), 16)), v = u.act; if (a !== u.c.id) await necesita([a]);
+    const a = this.aspecto(u.c), rp = rampOf(k.clase === 'unico' ? this.type(u, u.c.ataques.find(q => x.tipos.includes(this.type(u, q)))) : u.c.tipos[0]), L = hex(parseInt(k.color.slice(1), 16)), v = u.act; if (a !== traje(u.c)) await necesita([a]);
     this.cam = v.mid.lerp(this.camHome(), .3); this.zk = 1.25; G.heroCast = 1; ui.float(v.top.addScaledVector(UP, .4), k.grito.replace('{criatura}', u.c.nombre), k.color); snd('jefe_carga'); fx.ring(v.pos, 2.2, 'luz', .6); fx.light(v.mid, L, 9, 3, .9);
     await this.tw(.6, t => { v.flash = Math.max(v.flash, .3 + .6 * t); const p = v.pos, g = t * 13; for (let j = 0; j < 3; j++) { const q = g + j * 2.1, r = 1.7 * (1 - t) + .4; fx.p(p.x + Math.cos(q) * r, .1 + t * 1.9, p.z + Math.sin(q) * r, { vy: 1, l: .5, s: 5, s2: 1, ramp: j % 2 ? 'luz' : rp }); } if (a === u.c.id) v.agranda(1 + (u.c.despierto.escala - 1) * easeBack(t)); });
     if (a !== u.c.id) { v.agranda(u.c.despierto.escala); this.cambiaForma(u); } const w = u.act; w.flash = 1; w.squash(.7, 1.4); snd('potenciar'); gfx.flash = .3; gfx.flashC = L; gfx.shock = { t: 0, p: w.mid, a: 6 }; gfx.shake = .2; fx.burst(w.mid, 60, rp, 5, { up: 2, l: .9 }); fx.star(w.mid, 2.4, 'luz', .4); fx.pillar(w.pos, .6, rp, 40); ui.refresh(this); await this.wait(.45); G.heroCast = 0; this.cam = null; this.zk = 0;
@@ -325,7 +326,7 @@ export class Battle {
     snd('ko'); G.slow(.25, .22); if (s.cae === 2) gfx.shake = Math.max(gfx.shake, .4); a.hit(2); await this.wait(.09); gfx.shock = { t: 0, p: a.mid, a: 8 }; gfx.ab = 2; const rj = rampOf(s.c.tipos[0]); fx.burst(a.mid, a.big ? 160 : 60, a.big ? rj : 'luz', a.big ? 7 : 4.5, { l: 1, up: 1.5 }); a.u.uFlashC.value.set(...hex(a.big ? RAMP[rj][2] : 0xffc870)); s.int = null; const T = a.big ? .9 : .3; await this.tw(T, t => { a.dis = t; a.ty = 1 + t * .25; if (a.big) { gfx.shake = .25; fx.burst(a.pos.clone().setY(Math.random() * a.h), 7, rj, 4); a.hurt = .3; } const m = a.pos; fx.p(m.x + (Math.random() - .5) * 1.2, Math.random() * a.h, m.z, { vy: 2, l: .8, s: 4, s2: 1, ramp: a.big ? rj : 'luz' }); }); a.vis = false; this.cam = null; this.zk = 0; this.dropWall(s); }
   async flee(u) { const { fx, ui } = this, a = u.act; ui.float(a.top, u.c.errante ? '¡Se escapa!' : '¡Huye con la luz!', '#b896f0'); snd('huida'); const p = a.pos.clone(); await this.tw(.5, t => { a.y = t * t * 6; a.pos.copy(p).addScaledVector(RIGHT, t * t * 5); if (Math.random() < .5) a.ghost(0x7a52c8); }); a.vis = false; }
   async end(why) {
-    const { G, ui } = this, otras = this.A.filter(u => u.c.despierto).map(u => [u, this.aspecto(u.c)]); for (const c of [...G.team, ...this.caught]) { duerme(c); this.M.devuelve(c); } for (const [u, a] of otras) { u.act.agranda(1); if (a !== u.c.id) this.cambiaForma(u); } ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;
+    const { G, ui } = this, otras = this.A.filter(u => u.c.despierto).map(u => [u, this.aspecto(u.c)]); for (const c of [...G.team, ...this.caught]) { duerme(c); this.M.devuelve(c); } for (const [u, a] of otras) { u.act.agranda(1); if (a !== traje(u.c)) this.cambiaForma(u); } ui.battle(null); if (why === 'win') for (const u of this.A) u.act.celebra = 1.6;
     if (this.tr && why === 'win') { this.tr.act.pose?.('derrota'); if (this.tr.derrota) { ui.float(this.tr.act.top, this.tr.derrota, '#ffe08a'); await this.wait(1.1); } }
     for (const u of this.all) this.dropWall(u); if (this.dark) this.setDark(false); for (const q of [this.circle, this.rA, this.rT]) q.kill = true; this.rA = null; ui.bars(false);
     const on = this.A.map(u => u.c); const at = c => on.indexOf(c) < 0 ? 9 : on.indexOf(c); G.team.sort((p, q) => at(p) - at(q)); return { why, caught: this.caught, fled: this.fled, allies: this.A, jugaron: this.jugaron, derrotadas: this.beaten.map(u => u.c).filter(c => !this.caught.includes(c)) };
