@@ -22,14 +22,14 @@ export function datos() {
   const O = {}; for (const a of [...ARCHIVOS, 'game']) O[a + '.json'] = texto(`paquetes/umbral/${a}.json`);
   O['evolutions.json'] = O['evolutions.json'].replace(/("schema_version":\s*\d+,)/, '$1\n  "own_levels": true,');
   O['settings.json'] = archivo({ ...numeros(J('combate/ajustes.json')), progreso: numeros(J('criaturas/progreso.json')) });
-  const F = { ...J('entrenadores/fichas.json'), ...J('roguelike/misiones.json').gente }; O['trainers.json'] = `{\n${Object.entries(F).map(([id, t]) => `  ${JSON.stringify(id)}: ${fila(Object.fromEntries(['nombre', 'oficio', 'descripcion', 'entrada', 'derrota'].filter(k => typeof t[k] === 'string').map(k => [k, t[k]])))}`).join(',\n')}\n}\n`;
+  const F = { ...J('entrenadores/fichas.json'), ...J('roguelike/misiones.json').gente, ...J('roguelike/trueques.json').gente }; O['trainers.json'] = `{\n${Object.entries(F).map(([id, t]) => `  ${JSON.stringify(id)}: ${fila(Object.fromEntries(['nombre', 'oficio', 'descripcion', 'entrada', 'derrota'].filter(k => typeof t[k] === 'string').map(k => [k, t[k]])))}`).join(',\n')}\n}\n`;
   O['glosario.json'] = archivo({ note: 'Las palabras del juego. Cambia lo de la derecha. Puedes añadir las que quieras, también frases enteras, escritas como salen en pantalla.', palabras: PALABRAS });
   for (const [n, r] of Object.entries(SISTEMAS)) O[`sistemas/${n}.json`] = texto(r + '.json'); for (const [n, v] of Object.entries(DE_CODIGO)) O[`sistemas/${n}.json`] = archivo(v); return O;
 }
 // Los nombres que tiene que llevar cada dibujo
 function dibujos() {
   const T = ['DIBUJOS: con qué nombre se guarda cada uno', '', 'Pon el archivo en la carpeta que dice y con ese nombre. Los que no pongas se quedan como en el juego.', '', 'CRIATURAS, en sprites/', '  <número>.gif, sin ceros delante: 1.gif, 25.gif, 150.gif. Mirando a la izquierda y con el fondo transparente.', '', 'PERSONAS, en entrenadores/', '  PNG de 256 x 64: cuatro dibujos de 64 x 64 en fila.'];
-  const F = { ...J('entrenadores/fichas.json'), ...J('roguelike/misiones.json').gente }; for (const [id, t] of Object.entries(F)) T.push(`  ${id}.png  ${t.nombre}, ${t.oficio}`);
+  const F = { ...J('entrenadores/fichas.json'), ...J('roguelike/misiones.json').gente, ...J('roguelike/trueques.json').gente }; for (const [id, t] of Object.entries(F)) T.push(`  ${id}.png  ${t.nombre}, ${t.oficio}`);
   T.push('', 'OBJETOS Y BOLAS, en iconos/', '  PNG o GIF de unos 24 x 24.'); for (const o of J('paquetes/umbral/items.json').items) T.push(`  ${o.id}.png  ${o.name}`);
   T.push('', 'MEDALLAS, en iconos/'); for (const l of J('roguelike/gimnasios.json').lideres.lista) T.push(`  ${l.id}.png  ${l.medalla.nombre}`);
   T.push('', 'LO DEMÁS, en iconos/', '  Con ese nombre, el dibujo sale solo en ese sitio. Para cambiar un dibujo suelto de la pantalla, como el de la ceniza: ui_ceniza.png, ui_llave.png, ui_hoguera.png.');
@@ -76,6 +76,7 @@ QUÉ HAY EN CADA ARCHIVO
   sistemas/poderes.json     Mechas
   sistemas/misiones.json    Misiones secundarias y quién las da
   sistemas/encuentros.json  Encuentros con tratos
+  sistemas/trueques.json    Quién cambia criaturas, dónde y cuánto se parecen en fuerza
   sistemas/mundos.json      Mundos: nombres, historia, carteles y lo que dice el profesor
   sistemas/plantas.json     Plantas: nombre, ambiente, qué números salen
   sistemas/partida.json     Tienda, precios, cofres, vasijas, cuántas salas de cada clase, dificultad

@@ -28,6 +28,7 @@ export const Trucos = {
   // ¿Se puede usar ahora una acción? Solo andando por la mazmorra o mientras eliges órdenes, para no cortar nada a medias
   puedeTruco(id) {
     if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
+    if (id === 'cambista') return anda && !this.enCamara && !this.room.zona && this.clear && !this.sala.vecino && !this.sala.cambista && this.team.length > 0;
     return id === 'ganar' ? lucha : id === 'camara' || id.startsWith('ave_') ? anda && !this.enCamara && !!(id === 'camara' ? this.guardiana : this.aveDe(id.slice(4))) && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
   },
   haceTruco(id) {
@@ -37,6 +38,7 @@ export const Trucos = {
     if (id === 'ceniza') this.run.ceniza += CENIZA;
     if (id === 'bolas') this.daBolas(BOLAS, p);
     if (id === 'mapa') this.revelaPlanta();
+    if (id === 'cambista') { const L = this.D.trueques.lista; this.sala.cambista = { id: L[Math.floor(Math.random() * L.length)].id, resto: [] }; const v = this.ponCambistaEn(this.sala, this.room); if (v) this.puntos = this.run.puntos[this.sala.id]; return !!v; }
     if (id === 'camara') { this.run.origen.fin = ''; this.entraCamara(); return true; }
     if (id.startsWith('ave_')) { const o = this.run.aves, k = id.slice(4); o.hechas = o.hechas.filter(q => q !== k); o.perdidas = (o.perdidas ?? []).filter(q => q !== k); o.armonia = false; this.entraAve(k); return true; }
     this.ui.hud(); if (this.battle) this.ui.reopen?.(); return true;
@@ -48,6 +50,7 @@ export const ACCIONES = [
   { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
   { id: 'bolas', nombre: `+${BOLAS} bolas` },
   { id: 'mapa', nombre: 'Ver el mapa entero' },
+  { id: 'cambista', nombre: 'Traer a quien cambia criaturas' },
   { id: 'camara', nombre: 'Ir a la sala sin nombre' },
   ...ORDEN.map(id => ({ id: 'ave_' + id, nombre: `Ir a la sala ${'I'.repeat(SALAS[id].cifra)}` }))
 ];

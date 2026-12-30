@@ -51,6 +51,8 @@ PERSONAS, en entrenadores/
   vecino_astrologa.png  Perseida, Astróloga
   vecino_nino.png  Pipo, Se ha perdido, pero no lo admite
   vecino_capitana.png  Capitana Brasa, Jefa de rescates
+  vecino_tasadora.png  Doña Romana, Tasadora de criaturas
+  vecino_trotamundos.png  Cambalache, Trotamundos con maleta
 
 OBJETOS Y BOLAS, en iconos/
   PNG o GIF de unos 24 x 24.

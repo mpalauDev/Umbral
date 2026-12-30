@@ -79,7 +79,7 @@ export const Encuentros = {
     const nombre = s.trueque && this.D.criaturas[s.trueque.id].nombre, txt = t => t.replace('{trueque}', nombre || 'la suya'); let hecho = false;
     for (;;) {
       const O = E.opciones.map(o => ({ ...o, texto: txt(o.texto), dice: txt(o.dice), falta: falta(o.pide, this.bolsillo()) || (o.da?.despide && !this.prescindibles().length ? 'No puedes dejar a nadie' : '') })), i = await this.ui.trato(E, O, hecho ? 'Marcharse' : E.sale || 'Seguir tu camino', s.trueque); if (!(i >= 0)) return hecho;
-      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : this.team); if (!c) continue; }
+      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : o.da?.trueque ? this.team.filter(q => q.vida > 0) : this.team); if (!c) continue; }
       this.paga(o.pide); hecho = true; if (o.azar) { const q = sale(o.azar, this.rnd); await this.ui.modal(`<h2>${E.nombre}</h2><p class="lan">${q.dice}</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); await this.recibe(q.da, c, E.nombre, s); } else await this.recibe(o.da, c, E.nombre, s);
       this.ui.hud(); if (!o.repite) return true; await this.wait(.35);
     }
@@ -96,7 +96,7 @@ export const Encuentros = {
     if (da.dano) { this.pagaVida(da.dano); await this.wait(.35); } if (da.danoElegida) { c.vida = Math.max(1, Math.round(c.vida * (1 - da.danoElegida))); if (a) this.ui.dmg(a.top, '−', '#ff8a7a'); } if (da.curaElegida) c.vida = c.vidaMax; if (da.cura) this.cura(da.cura);
     if (da.marca) { this.marca(c, sorteaMarca(this.D.marcas, this.rnd, c.marca)); const m = this.marcaDe(c.marca); brilla(m.rampa); snd('potenciar'); await this.ui.marcada(c, m); }
     if (da.despide) { brilla('fantasma'); snd('debilitado'); this.suelta(c); this.team = this.team.filter(q => q !== c); this.ordena(); this.followers(); this.ui.hud(); await this.wait(.6); }
-    if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; this.suelta(c); this.team[i] = n; const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
+    if (da.trueque && s?.trueque) { const q = s.trueque, i = this.team.indexOf(c); await necesita([q.id]); const n = this.mio(q.id, c.nivel + 1, { marca: q.marca, naturaleza: this.prog.naturalezaSalvaje(q.id, this.rnd) }); if (R.dos) n.j = c.j; n.vida = Math.max(1, Math.round(c.vida / c.vidaMax * n.vidaMax)); this.suelta(c); this.team[i] = n; /* llega igual de cansada: cambiar no cura */ const b = this.prog.base(q.id); if (!this.meta.seen.includes(b)) this.meta.seen.push(b); (R.nat[b] ||= []).push(n.naturaleza); this.save(); this.followers(); snd('mejora'); await this.ui.joined(n, this.D); }
     if (da.nivel) { await this.creceCon({ nivel: da.nivel }, c); this.mode = 'choice'; }
     if (da.ceniza) this.gana(da.ceniza, p); if (da.llaves) this.daLlaves(da.llaves, p); if (da.bolas) this.daBolas(da.bolas, p); if (da.objeto) this.item('tesoro', p);
     if (da.mapa) { this.revelaPlanta(false); snd('reliquia'); this.ui.float(p.clone().setY(2.4), 'Ves el mapa entero', '#8af0dc'); }
