@@ -32,7 +32,7 @@
  "permanentes": {
   "nota": "Lo que cuentan los talentos (talentos.json) y la ceniza que se gana. vitrina: reliquias que solo salen con el talento Vitrina.",
   "moneda": "Ceniza",
-  "ganancia": {"porSalaSuperada": 5, "porCriaturaNueva": 15, "porJefe": 30},
+  "ganancia": {"porSalaSuperada": 3, "porCriaturaNueva": 8, "porJefe": 18},
   "vitrina": ["relevo", "pulso_firme", "noche_cerrada", "carbon_negro"]
  }
 }

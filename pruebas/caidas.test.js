@@ -6,6 +6,7 @@ import { Encuentros } from '../roguelike/encuentros.js';
 import { aplicar, noSirve } from '../roguelike/objetos.js';
 import { premioCofre } from '../roguelike/cofres.js';
 import { encuentro } from '../roguelike/equilibrio.js';
+import { rng } from '../nucleo/util.js';
 import { nivelReal, ofrece, quedanMechas } from '../roguelike/mechas.js';
 import { partida } from './partida-util.js';
 import { abre, montar, resto, J } from './util.js';
@@ -29,8 +30,8 @@ test('un encuentro no puede dejarte sin nadie en pie, y cambiar la marca no leva
   const de = vidas => { const g = juego(vidas); g.suyas = () => g.team; return Encuentros.prescindibles.call(g).map(c => c.id); }; assert.deepEqual(de([50, 0, 0]), [1, 2]); assert.deepEqual(de([50, 20]), [0, 1]); assert.deepEqual(de([50]), []);
   const c = { vida: 0, vidaMax: 100 }; Encuentros.marca.call({ setLevel() { } }, c, 'x'); assert.equal(c.vida, 0);
 });
-test('cofres: con alguien debilitado, el objeto de revivir está siempre entre las tres', async () => {
-  for (let s = 0; s < 40; s++) { let L; const g = juego([50, 0], { hero: null, menu: { def: () => true, bolsa: {}, obj: {}, dar() { } }, rnd: { shuffle: l => [...l].sort(() => Math.random() - .5) }, setLevel() { }, daBolas() { }, gana() { } }); g.run = { rel: [] }; g.ui.relics = l => { L = l; return l[0].id; }; await premioCofre(g); assert.ok(L.some(p => p.ef.revive)); }
+test('cofres: el objeto de revivir solo está a veces entre las tres, haya o no alguien debilitado', async () => {
+  for (const vidas of [[50, 0], [50, 50]]) { let con = 0; const r = rng(5); for (let s = 0; s < 600; s++) { let L; const g = juego(vidas, { hero: null, menu: { def: () => true, bolsa: {}, obj: {}, dar() { } }, rnd: r, setLevel() { }, daBolas() { }, gana() { } }); g.run = { rel: [] }; g.ui.relics = l => { L = l; return l[0].id; }; await premioCofre(g); assert.equal(new Set(L).size, 3); if (L.some(p => p.ef.revive)) con++; } assert.ok(con > 50 && con < 135, `${con} de 600`); }
 });
 test('los salvajes se miden contra las que siguen en pie', () => {
   const ids = Object.keys(D.criaturas).slice(0, 3), g = partida(D, { pareja: ids, nivel: 10 }); g.team[0].vida = 0; const T = encuentro(g, { prof: 3 }); assert.equal(T.length, 2); assert.ok(T.every(Boolean));

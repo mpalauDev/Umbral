@@ -22,3 +22,13 @@ export function compra(D, meta, a) {
   if (!a || a.tuyo || a.falta || !(meta.ceniza >= a.precio)) return false; const L = a.clase === 'disco' ? meta.discos ||= [] : meta.piezas ||= []; if (L.includes(a.id)) return false;
   meta.ceniza -= a.precio; L.push(a.id); return true;
 }
+// ---------- piezas que salen en los cofres de la mazmorra
+// Las que aún no tienes y le sirven a tu equipo: piedras de alguna de tus criaturas, o de aquella en la que evolucionan, y cristales de un tipo con el que pegan. raiz: id => la primera de su familia
+export function piezasUtiles(D, meta, equipo, raiz) {
+  const mias = new Set(equipo.map(c => raiz(c.id))), tipos = new Set(equipo.flatMap(c => c.ataques.map(a => D.ataques[a]).filter(a => a && a.categoria !== 'estado').map(a => a.tipo === 'propio' ? c.tipoGolpe : a.tipo)));
+  return (D.bazar?.lista ?? []).filter(p => vale(D, p) && !meta.piezas?.includes(p.id) && (p.criatura ? mias.has(raiz(p.criatura)) : tipos.has(p.tipo)));
+}
+// Una de ellas, o null. Primero se sortea la clase, para que los muchos cristales no tapen a las piedras
+export function sorteaPieza(L, rnd) { const K = [...new Set(L.map(p => p.clase))]; if (!K.length) return null; const k = K[Math.floor(rnd() * K.length)], M = L.filter(p => p.clase === k); return M[Math.floor(rnd() * M.length)]; }
+// Te la quedas para siempre. Si aún no tienes su objeto clave, lo de esta partida (run.presta) hace sus veces
+export function hallaPieza(D, meta, run, p) { (meta.piezas ||= []).push(p.id); if (!tengoClave(D, meta, p.para) && !run.presta?.includes(p.para)) (run.presta ||= []).push(p.para); return pieza(D, p); }
