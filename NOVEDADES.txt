@@ -9,6 +9,13 @@ Los cofres ya no ofrecen siempre un objeto de revivir: está entre las tres mejo
 La clase Precisión da un 8% más de golpes críticos y luego un 16%, en vez de asegurar un 25% y un 50%. Daño en área pega al segundo rival con un 5% y luego un 10%, y los ataques que dan a los dos suben un 25% y luego un 50%.
 
 
+UMBRAL · Captura cuando quieras
+
+Ya puedes lanzar una bola en cualquier turno del combate, sin tener que dejar solo a un salvaje. Si quedan dos, eliges a cuál y ves la probabilidad de cada uno. También se puede con la vida entera, aunque cuesta mucho más.
+
+Solo se captura a uno por combate. El otro sigue peleando, y la criatura capturada se une a ti cuando ganas.
+
+
 UMBRAL · Historial con fotos
 
 «Buscar actualizaciones», en el título, tiene ahora dentro todo lo que ha cambiado en el juego desde el primer día, contado despacio y con fotos. Las actualizaciones grandes llevan una estrella, y las tres guardianas, las misiones o las zonas tienen además un pase de diapositivas.

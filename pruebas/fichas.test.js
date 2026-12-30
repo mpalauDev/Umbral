@@ -21,7 +21,7 @@ const E = editado(), P = { manifest: U.manifest, juego: U.juego, tablas: E.T }, 
 
 test('una ficha editada es correcta y vuelve igual al leerla', () => { assert.deepEqual(revisa({ ...P, avisos: [] }, ajustes).filter(a => a.nivel === 'error'), []); assert.deepEqual(aFichas(E.T).find(b => b.clave === id), JSON.parse(JSON.stringify(E.b))); });
 test('captura: la de la ficha manda, y vacía sale la de su rareza', () => {
-  const M = crearMotor(D), c = M.crear(id, 1), en = v => { c.vida = c.vidaMax * v; return M.probCaptura(c, M.campo()); }; assert.equal(en(1), 0); assert.equal(en(.5), 15); assert.equal(en(0), 0);
+  const M = crearMotor(D), c = M.crear(id, 1), en = v => { c.vida = c.vidaMax * v; return M.probCaptura(c, M.campo()); }; assert.ok(en(1) > 0 && en(1) < en(.5)); assert.equal(en(.5), 15); assert.equal(en(0), 0);
   assert.equal(capturaDe({ rareza: 'rara' }, K).base, K.base.rara); assert.equal(capturaDe({ rareza: 'comun', captura: { base: 0 } }, K).baja, 0); assert.equal(capturaDe({ rareza: 'comun', captura: { baja: 100 } }, K).tope, 100);
 });
 test('progresión propia: caramelos, IV de uno en uno y movimientos', () => {
