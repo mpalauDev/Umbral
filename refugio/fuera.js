@@ -76,7 +76,7 @@ export function enExterior(g, desde = 'casa') {
     sitios: p => { const r = p.room; return [
       { k: 'casa', p: r.casa, r: 1.5, y: 3.4, name: 'El Refugio', verb: 'Entrar', ic: 'hoguera', c: '#ffc070', solo: true, go: () => { snd('escaleras'); p.fin('casa'); } },
       { k: 'salon', p: r.salon, r: 1.5, y: 3.3, name: 'Salón de la Fama', verb: 'Entrar', ic: 'cofre', c: '#ffd45a', solo: true, go: () => { snd('escaleras'); p.fin('salon'); } },
-      { k: 'cap', p: r.muelle, r: 1.9, y: 2.5, at: r.capitan, name: g.T[CAPITAN]?.nombre ?? 'Capitán', verb: 'Hablar y ver el mapa', ic: 'escalera', c: '#8af0dc', oculto: () => !r.puenteEntero(), go: () => habla(p) },
+      { k: 'cap', p: r.muelle, r: 2.5, y: 2.5, at: r.capitan, name: g.T[CAPITAN]?.nombre ?? 'Capitán', verb: 'Hablar y ver el mapa', ic: 'escalera', c: '#8af0dc', oculto: () => !r.puenteEntero(), go: () => habla(p) },
       { k: 'oeste', p: r.oeste, r: 1.4, y: 2, name: 'Camino cerrado', verb: 'Leer el cartel', ic: 'cerradura', c: '#c8a878', go: () => cartel(p, 'Camino cortado', ['El sendero del oeste sigue en obras y nadie recuerda quién las encargó.', 'Debajo, escrito a mano: «Yo sí me acuerdo. Es que no me creéis».']) },
       { k: 'sur', p: r.sur, r: 1.4, y: 2, name: 'Embarcadero viejo', verb: 'Leer el cartel', ic: 'cerradura', c: '#c8a878', go: () => cartel(p, 'Embarcadero cerrado', ['El último barco salió hacia una costa que no viene en las cartas.', 'La fecha está borrada. Las tablas, todavía húmedas.']) }
     ]; },

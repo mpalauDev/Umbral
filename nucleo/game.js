@@ -49,7 +49,7 @@ import { alEmpezar, deCaramelos, deEntrenador, deFragua, mejora } from '../rogue
 import { panelVolumen, nivelSonido } from '../interfaz/volumen.js';
 import { enRefugio } from '../refugio/fuera.js';
 import { wear } from '../refugio/skins.js';
-import { actualizaEntrenadores, pasiva, seleccionaEntrenador } from '../roguelike/personajes.js';
+import { actualizaEntrenadores, pasiva, personajeDe, seleccionaEntrenador } from '../roguelike/personajes.js';
 import { Menu } from '../interfaz/menu.js';
 import { Mazmorra } from '../roguelike/mazmorra.js';
 import { Capturas } from '../roguelike/capturas.js';
@@ -193,11 +193,11 @@ class Game {
   level() { return 1 + (this.run.ventaja || 0) + this.run.wins * this.D.partidaDemo.nivelPorCombate; }
   // Antes de bajar se pone nombre al personaje, o a los dos. Sale escrito el de la última vez, por si se quiere repetir. Devuelve false si se echa atrás
   async pideNombres(n, volver = 'Aún no, volver al Refugio', boton = 'Bajar') {
-    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], boton, volver }); if (!t) return false; L.push(t); }
+    const L = []; for (let j = 0; j < n; j++) { const t = await this.ui.nombra({ titulo: n > 1 ? `Jugador ${j + 1}, ¿cómo te llamas?` : '¿Cómo te llamas?', texto: 'Ponle nombre a tu personaje. Quedará en los récords del Refugio.', valor: this.meta.nombres?.[j], propuesto: j ? `Jugador ${j + 1}` : personajeDe(this.meta.entrenador)?.nombre, boton, volver }); if (!t) return false; L.push(t); }
     this.meta.nombres = [...L, ...(this.meta.nombres || []).slice(n)]; this.save(); return true;
   }
   // Toda criatura capturada que se queda en el equipo recibe un nombre
-  async bautiza(c) { const q = this.D.criaturas[c.id]; c.mote = await this.ui.nombra({ titulo: `${deQuien(c, 1)}Ponle nombre`, texto: `Es ${q.nombre} y ya va contigo. ¿Cómo se llamará?`, dibujo: this.ui.dibujo(c.id), boton: 'Ponerle este nombre' }); nombra(this.D, c); }
+  async bautiza(c) { const q = this.D.criaturas[c.id]; c.mote = await this.ui.nombra({ titulo: `${deQuien(c, 1)}Ponle nombre`, texto: `Es ${q.nombre} y ya va contigo. ¿Cómo se llamará?`, dibujo: this.ui.dibujo(c.id), boton: 'Ponerle este nombre', propuesto: q.nombre }); nombra(this.D, c); }
   async fight(ambush) {
     if (this.mode !== 'explore' || !this.foe) return; this.sinEtiquetas(); this.mode = 'battle'; this.ordena(); this.followers(); this.apuntaVivas(); this.hero.visible = true; this.dash = null; this.tabla(false); if (this.room.zona) { this.antes = this.hero.position.clone(); for (const a of this.allies) a.alza = 0; this.hero.position.y = 0; } this.ui.tip(''); const segunda = this.segunda && !this.enCamara /* a quien guarda una sala secreta no se la lleva nadie */, T = this.foeT, tr = this.tr, info = tr && this.T[this.room.spec.tr], lider = tr && this.lider?.id === this.room.spec.tr ? this.lider : null, origen = this.enCamara, boss = !origen && (T[0].jefe || !!lider); for (const t of [...this.team, ...T]) this.M.entrar(this.M.recarga(t)); this.heridas(T); const duro = boss || origen || this.room.spec.kind === 'capitan';
     // Lo que las mechas hacen antes de empezar
@@ -282,7 +282,7 @@ class Game {
     addEventListener('keyup', e => { this.keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0; }); addEventListener('blur', () => { this.keys = {}; this.ptr = this.destino = null; });
     const c = $('#c'), mv = e => { if (this.ptr) this.ptr = [e.clientX, e.clientY]; }; c.addEventListener('pointerdown', e => { if (this.battle) for (const u of this.battle.all) { const q = this.gfx.project(u.act.mid), k = this.gfx.zB * 34; if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < Math.min(150, k)) { this.ui.toca(u.l, u.i); break; } } this.destino = null; this.toque = e.pointerType !== 'mouse' && this.mode === 'explore' ? [e.clientX, e.clientY, performance.now()] : null; this.ptr = [e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch { /* */ } }); c.addEventListener('pointermove', mv);
     // Un toque corto en el suelo camina hasta ese punto; mantener el dedo sigue llevando hacia él
-    c.addEventListener('pointerup', e => { const t = this.toque; this.toque = null; if (t && this.mode === 'explore' && performance.now() - t[2] < 260 && Math.hypot(e.clientX - t[0], e.clientY - t[1]) < 14) this.destino = { p: this.gfx.unproject(e.clientX, e.clientY, this.hero.position.y).setY(0) }; });
+    c.addEventListener('pointerup', e => { const t = this.toque; this.toque = null; if (t && this.mode === 'explore' && performance.now() - t[2] < 260 && Math.hypot(e.clientX - t[0], e.clientY - t[1]) < 14) { const q = this.tocado(e.clientX, e.clientY); this.destino = q ? { p: q.p.clone(), punto: q } : { p: this.gfx.unproject(e.clientX, e.clientY, this.hero.position.y).setY(0) }; } });
     for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { this.ptr = null; }); c.addEventListener('contextmenu', e => e.preventDefault());
     $('#act').addEventListener('pointerdown', e => { e.preventDefault(); this.swipe(); }); $('#esq').addEventListener('pointerdown', e => { e.preventDefault(); this.esquiva(); }); $('#mu').onclick = () => panelVolumen(this); $('#fs').onclick = () => { const d = document; d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.().catch(() => {}); }; this.pintaSonido();
   }
@@ -296,10 +296,18 @@ class Game {
     g.setAttribute('acol', new THREE.BufferAttribute(a, 4)); const m = new THREE.Mesh(g, this.hero.material.clone()), G = new THREE.Group(); G.add(m); return G;
   }
 
-  // Camina solo hasta this.destino: { p } es un punto del suelo; { sala, enlace }, la sala que hay tras esa puerta. Devuelve la dirección, o null si ya ha llegado
+  // Lo que se puede usar y queda bajo el dedo, de la base a su etiqueta. Sin esto, tocar algo alto manda al suelo que hay detrás
+  tocado(x, y) {
+    const h = this.hero.position; if (!this.pv || this.room.recto) return null; let c = null, m = 26;
+    for (const q of this.puntos) { if (!q.html || q.mudo || q.solo || Math.abs(q.p.y - h.y) > 1.1 || q.vale && !q.vale(h) || Math.hypot(q.p.x - h.x, q.p.z - h.z) > Math.max(q.cerca, 12)) continue; const [ax, ay] = this.gfx.project(q.p), by = this.gfx.project(q.p.clone().setY(q.p.y + q.y))[1], d = Math.hypot(x - ax, y > ay ? y - ay : y < by ? by - y : 0); if (d < m) { m = d; c = q; } }
+    return c;
+  }
+
+  // Camina solo hasta this.destino: { p } es un punto del suelo (con punto, algo que usar: se para a su lado y de cara); { sala, enlace }, la sala que hay tras esa puerta. Devuelve la dirección, o null si ya ha llegado
   haciaDestino(dt) {
     const D = this.destino, h = this.hero.position, pv = this.pv, fin = () => { this.destino = null; return null; }; let p = D.p;
     if (D.sala) { if (!pv) return fin(); p = pv.meta(D.sala, D.enlace); if (!p) return fin(); }
+    if (D.punto && Math.hypot(p.x - h.x, p.z - h.z) < D.punto.cerca * .94) { this.hero.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); return fin(); }
     if (Math.hypot(p.x - h.x, p.z - h.z) < .35) return fin();
     if ((D.t = (D.t || 0) - dt) <= 0) { D.t = .4; D.L = camino(h, p, (x, z) => this.pisable(x, z)); }
     if (D.x0 === undefined || Math.hypot(h.x - D.x0, h.z - D.z0) > .3) { D.x0 = h.x; D.z0 = h.z; D.q = 0; } else if ((D.q += dt) > 1.5) return fin();
