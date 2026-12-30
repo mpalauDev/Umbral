@@ -41,7 +41,7 @@ export function progresoPersonaje(meta, tipo) {
     case 'criticos': case 'partidas': return meta.hitos?.[tipo] || 0;
     case 'combates': return Math.max(meta.hitos?.combates || 0, meta.marca?.wins || 0);
     case 'especies': return Object.keys(meta.veces || {}).length;
-    case 'planta': return Math.max(meta.marca?.planta || 0, meta.partida?.run ? meta.partida.run.planta + 1 : 0);
+    case 'planta': return Math.max(meta.marca?.planta || 0, meta.partida?.run ? (meta.partida.run.puesto ?? meta.partida.run.planta) + 1 : 0);
     case 'jefe': return meta.jefe ? 1 : 0;
     case 'hurtos': return Math.min(25, meta.hitos?.rivales || 0) + Math.min(15, progresoPersonaje(meta, 'especies'));
     default: return meta.hitos?.[tipo] || 0;

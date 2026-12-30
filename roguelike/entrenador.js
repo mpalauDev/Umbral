@@ -13,7 +13,7 @@ export const Entrenador = {
   // Cuánto vale un talento de la Fragua (talentos.json)
   talento(efecto) { return valeTalento(this.D.talentos, this.meta.talentos, efecto); },
   // Lo conseguido entre todas las partidas, que es lo que abre mejoras nuevas
-  cuenta() { const m = this.meta, H = m.hitos || {}; return { combates: Math.max(H.combates || 0, m.marca?.wins || 0), criticos: H.criticos || 0, partidas: H.partidas || 0, especies: Object.keys(m.veces || {}).length, planta: Math.max(m.marca?.planta || 0, (this.run?.planta ?? -1) + 1) }; },
+  cuenta() { const m = this.meta, H = m.hitos || {}; return { combates: Math.max(H.combates || 0, m.marca?.wins || 0), criticos: H.criticos || 0, partidas: H.partidas || 0, especies: Object.keys(m.veces || {}).length, planta: Math.max(m.marca?.planta || 0, this.run ? this.puesto + 1 : 0) }; },
   anota(que, n = 1) { const H = this.meta.hitos ||= { combates: this.meta.marca?.wins || 0 }; H[que] = (H[que] || 0) + n; },
   // Mejoras que se acaban de abrir y aún no se han anunciado
   abreMejoras() { const Y = this.meta.lecciones ||= [], C = this.cuenta(), L = this.D.entrenador.lista.filter(m => m.pide && !Y.includes(m.id) && abierta(m, C)); if (L.length) { Y.push(...L.map(m => m.id)); this.save(); } return L; },

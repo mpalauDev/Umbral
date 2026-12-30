@@ -35,7 +35,7 @@ export const Encuentros = {
   },
 
   // ---------- riesgos: augurio de esta planta y sombras de la partida
-  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) : 0; },
+  riesgo(clave) { return this.run ? riesgoDe(this.D.riesgos, this.run, clave) + this.efectoDuro(clave) : 0; },
   augurio() { return augurioDe(this.D.riesgos, this.run?.augurio); },
   // Tras vencer a un jefe: tres augurios para la planta de abajo, o ninguno
   async eligeAugurio() {

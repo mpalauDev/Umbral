@@ -1,0 +1,56 @@
+{
+  "nota": "Las regiones del juego, en orden. Cada una es una partida aparte. desde y hasta: id de su primera y su última planta en plantas.json; las plantas que no están en ninguna (los mundos del montacargas) cuentan como de la primera. numeros: qué criaturas son las suyas. tras: la región que hay que completar para abrirla. ciclo: si pasa el día. iniciales: números a elegir; si falta, los de siempre. Las que llevan «misterio» solo se ven en el mapamundi, cerradas. Los id no se cambian: las partidas guardadas dependen de ellos.",
+  "lista": [
+    { "id": "region_1", "nombre": "Albor", "generacion": 1, "numeros": [1, 151], "desde": "planta_1", "hasta": "planta_2", "color": "#5fe0d0", "mapa": [0.27, 0.62], "texto": "Un valle con ocho gimnasios y una casa de cristal que nadie debió abrir." },
+    { "id": "region_2", "nombre": "Akari", "generacion": 2, "numeros": [152, 251], "desde": "akari_volador", "hasta": "akari_palacio", "tras": "region_1", "ciclo": true, "iniciales": [152, 155, 158], "color": "#ff9ac0", "mapa": [0.6, 0.38], "texto": "Islas de cerezos, faroles de papel y campanas que suenan solas." },
+    { "id": "region_3", "nombre": "Tierra sin nombre", "generacion": 3, "numeros": [252, 386], "tras": "region_2", "misterio": true, "color": "#6a8ad8", "mapa": [0.82, 0.7], "texto": "La niebla no deja ver la costa. El capitán no quiere acercarse." },
+    { "id": "region_4", "nombre": "Tierra sin nombre", "generacion": 4, "numeros": [387, 493], "tras": "region_3", "misterio": true, "color": "#8a7ab8", "mapa": [0.38, 0.17], "texto": "En las cartas solo hay una mancha de tinta." }
+  ],
+  "mezcla": {
+    "nota": "De cada cien salvajes corrientes, cuántas son de fuera de la región. Solo desde la segunda.",
+    "fuera": 5
+  },
+  "ciclo": {
+    "nota": "El paso del día en las regiones con «ciclo». salas: cuántas salas nuevas hay que superar para cambiar de fase. luz: por cuánto se multiplica cada color de la escena; sol, arriba y abajo van en [r, g, b].",
+    "salas": 3,
+    "fases": [
+      { "id": "amanecer", "nombre": "Amanecer", "icono": "luz", "color": "#ffc0a0", "sol": [1.12, 0.92, 0.86], "arriba": [1.02, 0.92, 1.0], "abajo": [1.1, 0.94, 0.94], "farol": 0.8, "tipos": { "volador": 1.8, "hada": 1.6, "planta": 1.4 } },
+      { "id": "dia", "nombre": "Día", "icono": "estrella", "color": "#ffe08a", "sol": [1.15, 1.12, 1.0], "arriba": [1.12, 1.12, 1.08], "abajo": [1.1, 1.08, 1.02], "farol": 0.5, "tipos": { "bicho": 1.7, "planta": 1.4, "normal": 1.3 } },
+      { "id": "atardecer", "nombre": "Atardecer", "icono": "fuego", "color": "#ff9a5a", "sol": [1.24, 0.82, 0.58], "arriba": [1.0, 0.8, 0.86], "abajo": [1.08, 0.78, 0.84], "farol": 1.1, "tipos": { "fuego": 1.7, "lucha": 1.4, "tierra": 1.3 } },
+      { "id": "noche", "nombre": "Noche", "icono": "ojo", "color": "#8aa0ff", "sol": [0.42, 0.52, 0.86], "arriba": [0.52, 0.6, 0.94], "abajo": [0.6, 0.64, 1.0], "farol": 1.5, "tipos": { "fantasma": 2.2, "siniestro": 2.2, "psiquico": 1.4 } }
+    ]
+  },
+  "hardcore": {
+    "nota": "Lo que cambia en Hardcore. efectos: se suman a los de los augurios, con las mismas claves que riesgos.json. curaCombate: tanto por ciento que se pierde de la cura tras cada combate. equipoLider: criaturas de más de los líderes. capitanes: salas de capitán de más por planta. avisos: lo que se cuenta antes de aceptar.",
+    "efectos": { "precio": 20, "ceniza": 75 },
+    "curaCombate": 50,
+    "equipoLider": 1,
+    "capitanes": 1,
+    "avisos": [
+      "Una criatura debilitada se pierde para el resto de la partida. Nada la revive",
+      "Los combates curan la mitad",
+      "La tienda es un 20% más cara",
+      "Los entrenadores juegan mejor y hay más capitanes",
+      "Ganas un 75% más de ceniza"
+    ]
+  },
+  "herencia": {
+    "nota": "nivel: con el que empieza la criatura heredada. rarezas: las que nunca se heredan.",
+    "nivel": 1,
+    "rarezas": ["jefe", "singular"]
+  },
+  "cadenas": {
+    "nota": "Premios por completar regiones seguidas, sin volver al Refugio. Cada uno se da una sola vez. n: cuántas seguidas; todas: todas las que se pueden jugar.",
+    "lista": [
+      { "id": "cadena_2", "n": 2, "nombre": "Dos orillas", "texto": "Completa dos regiones seguidas", "ceniza": 250 },
+      { "id": "cadena_3", "n": 3, "nombre": "Tres mareas", "texto": "Completa tres regiones seguidas", "ceniza": 400 },
+      { "id": "cadena_4", "n": 4, "nombre": "Cuatro vientos", "texto": "Completa cuatro regiones seguidas", "ceniza": 600 },
+      { "id": "cadena_todas", "todas": true, "nombre": "Maestro del Umbral", "texto": "Completa seguidas todas las regiones", "titulo": "Maestro del Umbral" }
+    ]
+  },
+  "salon": {
+    "nota": "Cuántos equipos ganadores y cuántas caídas se guardan. Al pasarse se van los más antiguos, menos el mejor de cada región y dificultad.",
+    "equipos": 40,
+    "caidas": 60
+  }
+}

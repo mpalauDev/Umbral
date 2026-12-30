@@ -208,6 +208,10 @@ LO DEMÁS, en iconos/
   partida_umbria.png  Hierba umbría
   partida_charca.png  Charca
   partida_pesca.png  Punto de pesca
+  regiones_amanecer.png  Amanecer
+  regiones_dia.png  Día
+  regiones_atardecer.png  Atardecer
+  regiones_noche.png  Noche
   dones_rompemuros.png  Mazo rompemuros
   dones_zancada.png  Botas de zancada
   dones_vista_de_cueva.png  Catalejo de cueva

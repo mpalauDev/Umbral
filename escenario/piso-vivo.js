@@ -92,7 +92,7 @@ export class PisoVivo {
     }
     for (const p of this.paso) { if (!p.pas) continue; const ve = p.abierto && limpia && (p.e.a === id || p.e.b === id); p.dis = damp(p.dis, ve ? 0 : 1, 5, dt); if (p.dis < .02) p.dis = 0; p.pas.env.uDis.value = p.dis; p.pas.group.visible = p.dis < .97; this.luces(p.pas, p.pas.group.visible, 1 - p.dis, 1); }
     // la luz general pasa poco a poco de un tema a otro
-    const g = this.gfx.th, t = this.room.th, k = 1 - Math.exp(-2.5 * dt); for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) g[c] = g[c].map((v, i) => v + (t[c][i] - v) * k); g.ray += (t.ray - g.ray) * k;
+    const g = this.gfx.th, t = this.room.th, k = 1 - Math.exp(-2.5 * dt); for (const c of ['sunC', 'aT', 'aB', 's1', 's2']) { const q = this.tinte?.[c]; g[c] = g[c].map((v, i) => v + (t[c][i] * (q ? q[i] : 1) - v) * k); } g.ray += (t.ray - g.ray) * k;
   }
   luces(q, ve, k, muro) { const L = this.gfx.lights; if (ve !== !!q.enc) { q.enc = ve; if (ve) L.push(...q.lights.filter(l => !L.includes(l))); else this.gfx.lights = L.filter(l => !q.lights.includes(l)); } if (ve) for (const l of q.lights) { const m = l.muro || l.puerta?.atras ? muro : 1, f = l.base ? l.base * (this.lampara ?? 1) * (l.slow ? .85 + .15 * Math.sin(this.t * 1.5 + l.fl) : .86 + .14 * Math.sin(this.t * 8.3 + l.fl) * Math.sin(this.t * 5.1 + l.fl * 2)) : l.puerta?.brillo || 0; l.i = f * k * m; } }
   // Llamas: todas las antorchas a la vista, en coordenadas de la sala actual

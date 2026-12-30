@@ -8,7 +8,7 @@ import { revisaClases } from '../roguelike/lecciones.js';
 
 // nombre: ruta sin .json
 export const SISTEMAS = {
-  partida: 'roguelike/partida', plantas: 'roguelike/plantas', mundos: 'roguelike/mundos', gimnasios: 'roguelike/gimnasios', dones: 'roguelike/dones',
+  partida: 'roguelike/partida', plantas: 'roguelike/plantas', mundos: 'roguelike/mundos', gimnasios: 'roguelike/gimnasios', regiones: 'roguelike/regiones', dones: 'roguelike/dones',
   entrenador: 'roguelike/entrenador', talentos: 'roguelike/talentos', mejoras: 'roguelike/mejoras', poderes: 'roguelike/poderes', objetos: 'roguelike/objetos', discos: 'roguelike/discos', claves: 'roguelike/claves', bazar: 'roguelike/bazar',
   misiones: 'roguelike/misiones', encuentros: 'roguelike/encuentros', trueques: 'roguelike/trueques', marcas: 'roguelike/marcas', lazos: 'roguelike/lazos', riesgos: 'roguelike/riesgos',
   linaje: 'criaturas/linaje', equipos: 'entrenadores/equipos'
@@ -17,7 +17,7 @@ export const SISTEMAS = {
 export const DE_CODIGO = { cofres: { lista: premios }, personajes: { lista: PERSONAJES, rasgos: RASGOS } };
 export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
-const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
+const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista', 'regiones.lista']);
 // Campos que el juego entiende aunque ninguna de sus filas los lleve: escribirlos no avisa
 const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas', 'fuerza'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto', 'icono', 'color'] };
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
