@@ -138,7 +138,7 @@ Las 326 de la base son copias de su especie con `never`. Para que una salga bast
 ```
 - `rarity`: `comun`, `rara`, `inicial`, `jefe`. Los jefes no salen salvajes. El juego ordena las demás por su total de estadísticas y reparte las más flojas en las primeras plantas y las más fuertes en las últimas: no tienes que hacer nada. Con `creature_encounters` decides tú dónde sale una.
 - `basic_type_id`: el tipo de su Golpe. `floats`: flota.
-- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con casi toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
+- `capture_rate`, `capture_rate_low`: probabilidad de captura de 0 a 100 con toda la vida y con casi nada, usando la bola más sencilla. Vacío, la de su rareza. `last_light_rate` ya no se usa: a quien cae no se le captura.
 - `flees_at_round`: huye en esa ronda.
 - Escala de las características de la base: vida entre 14 y 330 (lo normal, de 50 a 130), ataques y defensas entre 8 y 36, velocidad entre 3 y 27. Si traes cifras de otro juego, redúcelas a esa escala.
 - Una criatura nueva necesita fila en `creatures` (con `number`), `creature_stats`, `creature_types`, y al menos una habilidad y un movimiento a nivel 1.
