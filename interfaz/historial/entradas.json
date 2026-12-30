@@ -36,7 +36,7 @@
     {"tarjetas":[{"t":"Objeto de revivir","x":"Hay uno en todas las tiendas, salen en cofres y empiezas la partida con uno.","color":"#8ce06a"},{"t":"La enfermera","x":"Puede salir en una sala secreta y levanta a una.","color":"#ff9bd0"},{"t":"Un favor","x":"Algún personaje del camino te lo devuelve.","color":"#ffd83c"}]},
     {"fotos":[["muerte","Si cae todo el equipo, se acaba la partida."],["tienda","La tienda tiene siempre algo para revivir."]]},
     {"h":"Líderes más duros"},
-    "Del segundo al octavo llevan una criatura más, salvo el séptimo, que ya iba completo. Y del segundo al séptimo aguantan y pegan más. El primero sigue como estaba: es el que enseña a jugar.",
+    "Del segundo al octavo llevan una criatura más, salvo el séptimo, que sigue con cinco. Y del segundo al séptimo aguantan y pegan más. El primero sigue como estaba: es el que enseña a jugar.",
     {"tabla":[["Líder","Antes","Ahora","De más"],["Primero","3","3","Nada"],["Segundo","3","4","30% de vida y 10% de ataque"],["Tercero","3","4","30% de vida y 10% de ataque"],["Cuarto","4","5","30% de vida y 10% de ataque"],["Quinto","4","5","30% de vida y 10% de ataque"],["Sexto","4","5","30% de vida y 10% de ataque"],["Séptimo","5","5","15% de vida y 5% de ataque"],["Octavo","5","6","Una criatura más"]]},
     {"foto":"lider","pie":"Un líder en su gimnasio, con su criatura al lado."},
     {"h":"La clase «Daño en área» pegaba demasiado"},
@@ -44,7 +44,7 @@
     {"h":"El principio y el final"},
     {"lista":["La primera planta es más suave, menos su líder.","Cuando tienes más de la mitad del árbol de talentos, los rivales también crecen, poco a poco. Con sombras no se suma: cuenta lo que sea mayor.","Si ya tienes todas las mechas al máximo, la tienda deja de venderlas."]},
     "Se midió jugando partidas automáticas. Esto es cuántas se ganaban:",
-    {"tabla":[["Lo que llevas comprado","Antes","Ahora"],["Nada","25%","22%"],["La mitad","76%","79%"],["Casi todo","100%","89%"]]},
+    {"tabla":[["Lo que llevas comprado","Antes","Ahora"],["Nada","25%","22%"],["Cerca de un tercio","76%","79%"],["Casi todo","100%","89%"]]},
     "Es decir: quien empieza sigue teniendo las mismas opciones, y quien lo tiene todo ya puede volver a perder."
    ]
   },
