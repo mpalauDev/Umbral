@@ -19,10 +19,10 @@ test('cuatro salas distintas entre ocho medallas, sin una quinta en el laborator
   assert.equal(variante({desde:9,i:1}),undefined);
 });
 
-test('cuatro esculturas y doce ataques con avisos, daño y fin de patrón',()=>{
+for(const plantas of [[],[{id:'akari_volador'}]]) test((plantas.length?'Akari ':'Albor ')+'cuatro esculturas y doce ataques con avisos, daño y fin de patrón',()=>{
   const modelos=new Set([boss().geometry]), ataques=new Set();
   for(const i of [1,3,5,7]){
-    const tipo=variante({desde:0,i}), m=boss(tipo.id);
+    const tipo=variante({desde:plantas.length?13:0,i,plantas}), m=boss(tipo.id);
     modelos.add(m.geometry);
     m.pose(.016,{wind:1});m.updateMatrixWorld(true);
     assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
@@ -49,4 +49,11 @@ test('cuatro esculturas y doce ataques con avisos, daño y fin de patrón',()=>{
   }
   assert.equal(modelos.size,5);
   assert.equal(ataques.size,12);
+});
+
+test('Akari tiene cuatro guardianes y el palacio queda libre',async()=>{
+  const {J}=await import('./util.js');
+  const plantas=J('roguelike/plantas.json').lista.filter(p=>p.id.startsWith('akari_'));
+  const salas=plantas.map((_,i)=>({desde:13,i,plantas})).filter(hayGuardian);
+  assert.deepEqual(salas.map(r=>[r.i+1,variante(r).id]),[[2,'kohana'],[4,'gonta'],[6,'hayate'],[8,'mikage']]);
 });

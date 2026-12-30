@@ -1,3 +1,7 @@
+UMBRAL · Los cuatro guardianes de Akari
+
+Kohana, Gonta, Hayate y Mikage custodian cuatro cofres de Akari. Encontrarás a cada uno una vez por recorrido, en las plantas de las medallas 2, 4, 6 y 8. Cada uno tiene tres ataques propios. Esquiva las marcas y golpea al guardián cuando se canse para abrir su cofre.
+
 UMBRAL · Criaturas shiny
 
 Una de cada cien criaturas salvajes sale con otros colores: es shiny. Destella al aparecer y suelta chispas. En lo demás es igual que las otras.
