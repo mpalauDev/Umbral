@@ -24,6 +24,7 @@ PERSONAS, en entrenadores/
   alba.png  Áurea, Custodia del sol
   cuervo.png  Corva, Bruja de los cuervos
   profesor.png  Profesor Quejigo, Profesor de Pueblo Candil
+  enfermera.png  Enfermera Malva, Enfermera de camino
   lider_1.png  Berrocal, Maestra cantera
   lider_2.png  Mareta, Farera de la playa
   lider_3.png  Tía Bujía, Electricista del valle

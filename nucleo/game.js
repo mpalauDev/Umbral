@@ -12,6 +12,7 @@ import { Santuarios } from '../roguelike/santuarios.js';
 import { pasivaDe } from '../roguelike/origen.js';
 import { Trucos } from '../roguelike/trucos.js';
 import { Vasijas } from '../roguelike/vasijas.js';
+import { Secretas } from '../roguelike/secretas.js';
 import { Vecinos } from '../roguelike/vecinos.js';
 import { Cambistas } from '../roguelike/cambistas.js';
 import { deMisiones } from '../roguelike/misiones.js';
@@ -350,5 +351,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasi
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
 Object.assign(Game.prototype, Eleccion);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
-for (const M of [Capturas, Vasijas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Rarezas, Caidas]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
+for (const M of [Capturas, Vasijas, Secretas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Rarezas, Caidas]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

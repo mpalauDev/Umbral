@@ -186,6 +186,17 @@
   "sprite": "profesor.png",
   "accion": "profesor_accion.png"
  },
+ "enfermera": {
+  "id": "enfermera",
+  "nombre": "Enfermera Malva",
+  "oficio": "Enfermera de camino",
+  "descripcion": "Se escondió a dormir la siesta y se le llenó la sala de pacientes.",
+  "entrada": "Pasa, pasa. ¿Quién está peor?",
+  "derrota": "Eso se cura con reposo.",
+  "elite": false,
+  "sprite": "enfermera.png",
+  "accion": "enfermera_accion.png"
+ },
  "lider_1": {
   "id": "lider_1",
   "nombre": "Berrocal",

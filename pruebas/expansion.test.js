@@ -17,7 +17,7 @@ const RIVALES = 'ascuas escarcha bobina peste asta seta velo veta corsaria bufon
 const p = await abre('umbral'), D = montar(p, undefined, { ...resto(), plantas: J('roguelike/plantas.json').lista }), INI = D.reparto.iniciales;
 
 test('rivales: 16 con ficha, equipo y dos hojas de 256 × 64, y los de antes ya no están', () => {
-  assert.deepEqual(Object.keys(lista).sort(), RIVALES); const F = J('entrenadores/fichas.json'); assert.deepEqual(Object.keys(F).filter(k => !k.startsWith('lider_') && k !== 'profesor').sort(), RIVALES);
+  assert.deepEqual(Object.keys(lista).sort(), RIVALES); const F = J('entrenadores/fichas.json'); assert.deepEqual(Object.keys(F).filter(k => !k.startsWith('lider_') && !['profesor', 'enfermera'].includes(k)).sort(), RIVALES);
   assert.deepEqual(Object.keys(J('paquetes/umbral/game.json').trainers).sort(), RIVALES);
   for (const k of RIVALES) { for (const c of ['nombre', 'oficio', 'entrada', 'derrota']) assert.ok(F[k][c], `${k}: ${c}`); assert.ok(D.entrenadores.lista[k].criaturas.length >= 6, k); for (const s of ['', '_accion']) { const i = readFileSync(new URL(`../entrenadores/sprites/${k}${s}.png`, import.meta.url)); assert.deepEqual([i.readUInt32BE(16), i.readUInt32BE(20)], [256, 64], k + s); } }
 });
