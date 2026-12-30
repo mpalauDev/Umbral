@@ -1,3 +1,4 @@
+import { hayGuardian } from './guardianes.js';
 import { pasiva } from './personajes.js';
 import { disponible as rasgoDisponible, activa, salaRevelada } from './rasgos.js';
 // La mazmorra durante la partida: qué hay en cada sala del piso generado, cómo se entra, se sale y se viaja.
@@ -74,7 +75,7 @@ export const Mazmorra = {
     if (!continua && R.planta > R.desde) { this.suceso('planta', { rapida: R.seg - (R.entro || 0) < 480 }); const k = this.favor('fiambrera') / 100; if (k) this.cura(k); } if (!continua) R.entro = R.seg; R.puesto = this.puesto;
     if (!continua) await this.cuentaMundo(); const cartel = this.ui.bajada(); await new Promise(r => setTimeout(r, 30)); // que el cartel se pinte antes de trabajar
     if (!continua) for (const c of this.team) this.M.descansa(c); if (!continua) this.daLlaves((this.don('llave_por_planta')?.valor || 0) + (this.has('llavero_viejo') && this.puesto ? 1 : 0)); if (!continua && R.planta !== R.desde) this.daCorazones(D.piso.heroe.porPlanta); if (!continua) this.daBolas(this.don('bolas_planta')?.valor || 0); this.guardaPartida();
-    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P, D.estilos[P.estilo]), criaturas: W, guardian: this.recorrido.i % 2 === 1, guarida: this.barreraGuarida(), peleas: Kp.ritmo.entrenadores, puestos: Kp.ritmo.puestos, hierbas: Kp.ritmo.zonasConHierba, pesos, barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: this.lider ? [] : (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
+    const Kp = D.piso, piso = generarPiso({ semilla: R.seed + R.planta * 7919, ...temasDe(P, D.estilos[P.estilo]), criaturas: W, guardian: hayGuardian(this.recorrido), guarida: this.barreraGuarida(), peleas: Kp.ritmo.entrenadores, puestos: Kp.ritmo.puestos, hierbas: Kp.ritmo.zonasConHierba, pesos, barreras: Array.from({ length: Kp.atajos.cuantos }, (_, i) => (P.barreras || ['rocas'])[i % (P.barreras?.length || 1)]), secretos: [.95, .35], jefes: this.lider ? [] : (L => { const n = L.filter(i => !R.jefes.includes(i)); return n.length ? n : L; })(this.jefesAqui()) }); // sin repetir jefe mientras queden
     // En Hardcore, algún entrenador más pasa a ser de élite: los más cercanos al final
     if (this.enHardcore) for (const s of piso.salas.filter(s => s.tipo === 'entrenador' && !s.mapa && s.prof > 2).sort((a, b) => b.prof - a.prof).slice(0, D.regiones.hardcore.capitanes)) s.tipo = 'capitan';
     // El equipo se espera; el resto de criaturas del piso llegan de una en una mientras exploras

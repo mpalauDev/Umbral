@@ -2,6 +2,50 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "nombre_umbral",
+   "fecha": "2026-12-30",
+   "titulo": "El juego siempre se llama Umbral",
+   "novedad": "El juego siempre se llama Umbral",
+   "fuerte": false,
+   "resumen": "La pantalla de título pone siempre UMBRAL. Antes un mod podía cambiar el nombre del juego por otro.",
+   "bloques": [
+    {"h":"Qué pasaba"},
+    "Un mod puede traer un glosario: una lista de palabras del juego y por cuáles se cambian. Sirve, por ejemplo, para que las bolas se llamen de otra forma. El problema es que **«Umbral» también estaba en esa lista**, así que un mod podía poner su propio nombre en grande en la pantalla de título.",
+    {"h":"Qué pasa ahora"},
+    {"lista":["El título es siempre **UMBRAL**, con cualquier mod o sin ninguno.","El nombre tampoco cambia en el resto de pantallas donde sale.","Si un mod intenta cambiarlo, el juego no le hace caso y lo avisa en «Mods». Todo lo demás del mod funciona igual."]},
+    {"h":"Lo que no cambia"},
+    "Los mods siguen pudiendo cambiar las demás palabras, además de los nombres, los dibujos y los datos de las criaturas. No tienes que reinstalar nada, y tus partidas guardadas siguen igual."
+   ]
+  },
+  {
+   "id": "cuatro_guardianes",
+   "fecha": "2026-12-30",
+   "titulo": "Cuatro guardianes, doce ataques y un cofre por desafío",
+   "novedad": "Cuatro guardianes, doce ataques y un cofre por desafío",
+   "fuerte": true,
+   "foto": "guardianes",
+   "resumen": "Antes te esperaba el mismo guardián en cada sala. Ahora, en la primera región, Zarzal, Brasal, Nácar y Eclipse se reparten las ocho medallas. Cada uno aparece una sola vez por recorrido.",
+   "bloques": [
+    {"foto":"guardianes","pie":"Diseños de los cuatro guardianes de la primera región, en orden de aparición. Pulsa la imagen para ampliarla."},
+    {"h":"El combate lo libras tú"},
+    "En las plantas de las medallas **2, 4, 6 y 8** hay una sala opcional. El primer golpe despierta al guardián. Puedes dejarlo dormir y seguir tu camino. Si sales durante la pelea, recuperará toda la vida.",
+    {"pasos":["**Mira el suelo.** Los círculos de color anuncian el ataque. Cuando se ponen rojos, esa zona ya hace daño.","**Esquiva** con Espacio, B en Xbox o ○ en PlayStation. En móvil usa Esquiva.","Espera a que aparezca **¡Ahora!** y acércate. Golpea con E, A en Xbox, ✕ en PlayStation o el botón Golpear. Tras acertar, aléjate para evitar el empujón."]},
+    "Necesitas **cinco golpes** después de despertarlo. Tienes **1,6 segundos** para acertar cada vez que se cansa. Cuando le quedan dos puntos de vida o menos, encadena dos ataques antes de darte otra oportunidad.",
+    {"foto":"guardianes_0","pie":"Zarzal y Brasal. Fíjate en las ramas verdes del primero y los puños de roca del segundo."},
+    {"h":"2.ª medalla · Zarzal"},
+    {"lista":["**Raíces.** Cinco brotes recorren una línea que pasa por tus pies. Sal hacia un lado en cuanto veas el primer círculo.","**Prisión vegetal.** Las espinas te rodean y después estalla el centro. Busca la abertura del lado del guardián o sal del anillo antes de que se cierre.","**Latigazo.** Barre en abanico el terreno que tiene delante. Rodea a Zarzal o esquiva hacia la parte del barrido que ya pasó."]},
+    {"h":"4.ª medalla · Brasal"},
+    {"lista":["**Suelo ardiente.** Tres zonas se encienden y siguen quemando un rato. Espera a que desaparezcan antes de volver a pisarlas.","**Avalancha.** Caen seis impactos escalonados. El primero apunta a tu posición y los siguientes caen alrededor. Muévete hacia los huecos que van quedando libres.","**Puñetazo sísmico.** Una onda se expande en siete anillos. Esquiva hacia Brasal justo cuando te alcance para acabar cerca de él."]},
+    {"foto":"guardianes_1","pie":"Nácar y Eclipse. Las astas de coral anuncian el agua. El disco violeta anticipa la oscuridad."},
+    {"h":"6.ª medalla · Nácar"},
+    {"lista":["**Géiseres.** Dos líneas de chorros se cruzan con un breve intervalo. Busca un hueco fuera de ambos trazados.","**Maremoto.** Una pared de agua avanza por la sala. Localiza el pasillo sin círculos y colócate en él.","**Remolino.** Nácar te arrastra hacia su centro y luego golpea a su alrededor. Camina en sentido contrario y guarda la esquiva para el final."]},
+    {"h":"8.ª medalla · Eclipse"},
+    {"lista":["**Desdoblamiento.** Puede crear dos copias que golpean a su alrededor. También marca el lugar donde estás. Sal de los círculos y espera a que se disipen las sombras.","**Paso sombrío.** Se teletransporta cerca de ti y prepara una explosión. Aléjate de su nueva posición en cuanto reaparezca.","**Eclipse.** La sala se oscurece. Estalla un anillo de ocho marcas y después el centro. Cruza hacia fuera cuando se apague el anillo."]},
+    {"h":"¿Qué hay dentro de la sala?"},
+    "Cada victoria te da **el doble de ceniza que superar una sala** y deja un **cofre dorado**. Acércate y ábrelo para recoger el botín. El laboratorio final no añade un quinto guardián."
+   ]
+  },
+  {
    "id": "revivir_caro",
    "fecha": "2026-12-30",
    "titulo": "Revivir cuesta, y los cofres sorprenden",

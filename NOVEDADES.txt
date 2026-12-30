@@ -1,3 +1,19 @@
+UMBRAL · El juego siempre se llama Umbral
+
+En la pantalla de título pone siempre UMBRAL, lleves el mod que lleves. Antes un mod podía cambiar el nombre del juego por otro.
+
+Los mods siguen cambiando las demás palabras. Si uno intenta cambiar «Umbral», el juego no le hace caso y «Mods» lo avisa.
+
+
+UMBRAL · Cuatro guardianes, doce ataques y un cofre por desafío
+
+En las salas opcionales de la primera región encontrarás a Zarzal en la segunda medalla, Brasal en la cuarta, Nácar en la sexta y Eclipse en la octava. Cada uno aparece una vez y tiene tres ataques propios.
+
+Esquiva los círculos del suelo y golpea cuando veas «¡Ahora!». Con dos puntos de vida o menos encadenan dos ataques. Cada victoria deja un cofre dorado.
+
+En «Buscar actualizaciones» puedes ampliar sus ilustraciones y consultar cómo esquivar los doce ataques.
+
+
 UMBRAL · Revivir cuesta, y los cofres sorprenden
 
 El objeto de revivir de la tienda cuesta 80 de ceniza en vez de 14, y cada uno que compras en la partida sube el siguiente la mitad más. Nunca sale rebajado al azar.
