@@ -5,7 +5,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Si Marc pide cambiar... | Toca | No hace falta abrir |
 |---|---|---|
 | Cualquier cosa de una especie concreta: nombre, tipos, características, movimientos, habilidades, evolución, dibujo | Un mod, en `mods/`. Se edita dentro del juego con «Editar fichas». Formato: `MODS.md` | código |
-| Las criaturas del juego base | Las 151 primeras (nombre, cifras, tipos, qué aprenden), en `herramientas/base-151.json`; las genéricas, en `herramientas/generar-base.mjs`; los huecos de las formas alternativas, en `herramientas/formas-base.json`. Después, `node herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
+| Las criaturas del juego base | Las 251 primeras (nombre, cifras, tipos, qué aprenden), en `herramientas/base-151.json` y, desde la 152, `herramientas/base-251.json`; las genéricas, en `herramientas/generar-base.mjs`; los huecos de las formas alternativas, en `herramientas/formas-base.json`. Después, `node herramientas/generar-base.mjs`, que escribe `paquetes/umbral/` | |
 | Qué salvajes salen antes y cuáles después | Se calcula solo con el total de estadísticas de los que haya, base o mod, y con la posición de la planta en su mundo: `roguelike/zonas.js` (`PRIMERA` y `ULTIMA`). Una planta lo fija a mano con `"fuerza": [desde, hasta]` en `plantas.json`. También se aplica al equipo de los entrenadores. Cuánto se modera un jefe: `jefes.tope` en `partida.json` | |
 | Leer, juntar o validar mods / escribirlos desde el editor | `contenido/mods.js`, `mods-origen.js`, `zip.js` / `contenido/mods-escribe.js`, `editor/guardar.js` | |
 | Qué sistemas puede cambiar un mod (talentos, misiones, medallas, tienda…) y cómo se funden | `contenido/sistemas.js` | |
@@ -39,13 +39,24 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Colores, luz y ambiente del escenario; estilo nuevo | `escenario/estilos/<estilo>.json` | código |
 | Piezas de las salas: muros, suelo, vegetación, cofres | `escenario/world.js` (piezas), `escenario/salas.js` (salas y pasillos) | roguelike |
 | Plantas: cuántas, en qué orden, a qué mundo van, estilo, dificultad, barreras, qué números salen (`numeros`), jefe fijo (`jefes`) y cómo aparece (`entrada`) | `roguelike/plantas.json` | |
+| **Regiones**: cuáles hay, de qué planta a qué planta van, qué criaturas son las suyas, cuál abre cuál; qué proporción de salvajes llega de fuera; Hardcore; herencia; premios por completar varias seguidas | `roguelike/regiones.json` (su `nota` explica cada campo). Reglas, sin gráficos: `roguelike/regiones.js`. Durante la partida (completar, seguir viaje, heredar, Hardcore): `roguelike/viaje.js`. Cómo se añade una: `REGIONES.md` |  |
+| Paso del día: cada cuántas salas, luz, criaturas y ventaja de cada momento | `ciclo` en `roguelike/regiones.json`; `faseDe` y `cuentaSala` en `roguelike/regiones.js` | render |
+| El exterior del Refugio: decorado, choques, puente / casa, templete, barco y árboles | `refugio/exterior.js` / `refugio/piezas-exterior.js`. Después, `node --test pruebas/exterior.test.js` | roguelike |
+| Lo que se hace fuera: puerta del jardín, capitán, zarpar, escena del puente y del barco | `refugio/fuera.js`; caminar, etiquetas y cámara de los sitios tranquilos, `refugio/paseo.js`; estilos, `refugio/viaje.css` |  |
+| El mapa del capitán | `interfaz/mapamundi.js` (la isla de cada región se dibuja sola, con su `color` y su sitio, `mapa`) |  |
+| Salón de la Fama y memorial: cuántos equipos se guardan / la sala | `salon` en `roguelike/regiones.json` y `alSalon` en `roguelike/regiones.js` / `refugio/salon.js` |  |
+| Entrenadores y aspectos que solo se consiguen completando una región en Hardcore | `duro:<región>` en `roguelike/personajes.js` y `dura` en `refugio/vencedores.js` |  |
+| Lugares legendarios de la segunda región, errantes y jefe secreto de Hardcore. **Destripa el juego** | Reglas: `roguelike/lugares.js`. Números: `piso.lugares` en `roguelike/partida.json`. Qué se hace en cada uno: `roguelike/parajes.js`. Dibujo: `escenario/parajes.js` |  |
+| Piezas orientales: arcos, faroles, tejados | `escenario/oriental.js`; los ambientes, `escenario/estilos/akari.json` |  |
+| Dibujos de la gente de Akari | `herramientas/gente-akari.mjs`, que escribe en `entrenadores/sprites/` | código |
+| Tocar con el dedo algo que se usa: qué hay debajo y hasta dónde se camina | `tocado` y `haciaDestino` en `nucleo/game.js` |  |
 | Dónde termina una partida | `"fin": true` en una planta de `roguelike/plantas.json` (hoy, el laboratorio); `cierre`, la frase del final. Las que van detrás son otro mapa, que se abre con el montacargas. La cuenta, `recorridoDe` en `roguelike/lideres.js`; en el juego, `recorrido` de `roguelike/gimnasios.js` | |
 | Gimnasios: qué líder guarda cada planta, tipo, cuántas criaturas, cuánta vida y ataque de más (`fuerza`), medalla, qué desbloquea, ceniza al repetirla | `roguelike/gimnasios.json` (`lideres`, `medallas`). Nombre y frases: `lider_*` en `entrenadores/fichas.json`. Reglas: `roguelike/lideres.js`. En pantalla: `roguelike/gimnasios.js` | `battle.js` |
 | Qué rival toca en cada sala. El rango de élite lo da la sala (`tipo` `capitan`), no el dibujo | `roguelike/rivales.js`; se llama desde `ponEntrenadores` en `roguelike/gimnasios.js`. Equipos del juego base: `TEMAS` en `herramientas/generar-base.mjs` | |
 | Qué salvajes salen según la fuerza de tu pareja: fases, topes y daño máximo | `roguelike/equilibrio.js` (`fase`, `fuerza`, `amenaza`, `encuentro`); se usa en `salvajes` de `roguelike/mazmorra.js`. Ensayo: `node pruebas/balance.mjs [mods/mi_mod]` | |
 | Poder salir de una sala de hierba sin combatir | `piso.captura.opcional` en `roguelike/partida.json`. Con `true`, las criaturas cambian al salir (`renueva` en `roguelike/mazmorra.js`) | |
 | Mejoras de cofre, las que se eligen entre tres | `roguelike/cofres.js`. Lo que dura toda la partida va en `run.bonus` | |
-| Evoluciones de las 151 del juego base: en qué y a qué nivel / qué pasa al evolucionar | `evoluciona` y `evoluciones` en `herramientas/base-151.json` y después `node herramientas/generar-base.mjs` / `evoluciona` y `alcanza` en `roguelike/crecer.js` | |
+| Evoluciones de las 251 primeras del juego base: en qué y a qué nivel / qué pasa al evolucionar | `evoluciona` y `evoluciones` en `herramientas/base-151.json` y `base-251.json`, y después `node herramientas/generar-base.mjs` / `evoluciona` y `alcanza` en `roguelike/crecer.js` | |
 | Elegir entre varias evoluciones | `ramas` en `criaturas/progreso.js`; pantalla, `rama` en `interfaz/ui.js` | |
 | Dibujo de un entrenador o de un líder | `entrenadores/sprites/<id>.png` y `<id>_accion.png`; un mod, `entrenadores/<id>.png` | código |
 | Cómo ilumina el juego a las personas (sin trama, con menos tinte y sin resplandor encima) | `per` y `halo` en `LIGHT`, en `render/gfx.js`; sus identificadores, 251 a 254, en `criaturas/actor.js` | |
