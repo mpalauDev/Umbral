@@ -1,4 +1,5 @@
 // Dos escenas de la partida: la ruleta que descubre lo que hay en la hierba alta y la entrega de una medalla. Los estilos, en escenas.css.
+import { traje } from '../criaturas/trajes.js';
 import { icon, TC, TN } from './icons.js';
 import { cargada, fullPortrait } from '../criaturas/actor.js';
 import { arte, hayArte } from './menu-arte.js';
@@ -14,8 +15,8 @@ export const medalla = (l, s = 3, tuya = true, dura = false) => tuya && dura ? `
 // L: [{ c: criatura, nueva, marca }]. suerte: fila de gimnasios.json. todas: ids que podrían haber salido, para las siluetas que pasan
 export function ruleta(g, L, suerte, todas) {
   const D = g.D, P = todas.filter(cargada), sil = id => `<img src="${fullPortrait(id)}" alt="">`, N = 14, azar = () => P[Math.random() * P.length | 0];
-  const tira = q => { const ids = Array.from({ length: N }, () => azar() ?? q.c.id); return ids.map(sil).join('') + sil(q.c.id); };
-  const e = document.createElement('div'); e.className = 'rul'; e.innerHTML = `<div class="rt"></div><div class="rv">${L.map((q, i) => { const c = D.criaturas[q.c.id]; return `<figure style="--c:${TC[c.tipos[0]]};--t:${GIRO + i * SIGUE}ms;--n:${N}"><div class="vn"><div class="ti">${tira(q)}</div></div><figcaption><b>${c.nombre}</b><span>${c.tipos.map(t => `<i style="--c:${TC[t]}">${icon(t, TC[t])}${TN[t]}</i>`).join('')}</span><em>${[q.nueva ? '<u class="nv">¡Nueva!</u>' : '', RAREZA[c.rareza] ? `<u>${RAREZA[c.rareza]}</u>` : '', q.marca ? `<u style="--c:${q.marca.color}">${q.marca.nombre}</u>` : ''].join('')}</em></figcaption></figure>`; }).join('')}</div>`;
+  const tira = q => { const ids = Array.from({ length: N }, () => azar() ?? q.c.id); return ids.map(sil).join('') + sil(traje(q.c)); };
+  const e = document.createElement('div'); e.className = 'rul'; e.innerHTML = `<div class="rt"></div><div class="rv">${L.map((q, i) => { const c = D.criaturas[q.c.id]; return `<figure style="--c:${TC[c.tipos[0]]};--t:${GIRO + i * SIGUE}ms;--n:${N}"><div class="vn"><div class="ti">${tira(q)}</div></div><figcaption><b>${c.nombre}</b><span>${c.tipos.map(t => `<i style="--c:${TC[t]}">${icon(t, TC[t])}${TN[t]}</i>`).join('')}</span><em>${[q.nueva ? '<u class="nv">¡Nueva!</u>' : '', traje(q.c) === q.c.id ? '' : '<u style="--c:#fff2a0">¡Shiny!</u>', RAREZA[c.rareza] ? `<u>${RAREZA[c.rareza]}</u>` : '', q.marca ? `<u style="--c:${q.marca.color}">${q.marca.nombre}</u>` : ''].join('')}</em></figcaption></figure>`; }).join('')}</div>`;
   document.body.append(e); const F = [...e.querySelectorAll('figure')], ts = []; let listo = false, ya = false;
   return new Promise(ok => {
     const luego = (f, ms) => ts.push(setTimeout(f, ms)), cierra = () => { if (ya) return; ya = true; ts.forEach(clearTimeout); if (g.ui.key === tecla) g.ui.key = null; e.classList.add('out'); setTimeout(() => e.remove(), 200); ok(); };

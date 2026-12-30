@@ -14,7 +14,7 @@ export class Progreso {
   junta() {
     for (const id of Object.keys(this.meta.especies)) {
       const b = this.base(id); if (b === id) continue; const e = this.meta.especies[id]; if ('xp' in e) this.convierte(e); delete this.meta.especies[id];
-      const d = this.datos(b); d.c += (e.c || 0) + (e.gasto || 0); d.nat = [...new Set([...d.nat, ...(e.nat || [])])]; if (this.meta.veces?.[id]) { this.meta.veces[b] = (this.meta.veces[b] || 0) + this.meta.veces[id]; delete this.meta.veces[id]; }
+      const d = this.datos(b); d.c += (e.c || 0) + (e.gasto || 0); d.nat = [...new Set([...d.nat, ...(e.nat || [])])]; if (e.shiny) d.shiny = 1; if (this.meta.veces?.[id]) { this.meta.veces[b] = (this.meta.veces[b] || 0) + this.meta.veces[id]; delete this.meta.veces[id]; }
       if (this.meta.seen?.includes(id) && !this.meta.seen.includes(b)) this.meta.seen.push(b);
     }
   }
@@ -82,6 +82,11 @@ export class Progreso {
   naturalezaInicial(id, rnd = Math.random) { const n = this.naturalezaSalvaje(id, rnd); return n ? { naturaleza: n } : {}; }
   // Fija la habilidad o la naturaleza. Repetir la elección la quita, y vuelve a salir al azar
   elegir(id, t, v) { const d = this.datos(id); if (!(t === 'habilidad' ? this.habilidades(id) : this.naturalezas(id)).includes(v)) return false; d[t] = (t === 'habilidad' ? this.elegida(id) : d[t]) === v ? null : v; return true; }
+  // Shiny: el otro color de la familia. Se desbloquea cuando sale una, y entonces se elige: datos.shiny, desbloqueado; datos.traje, el que se ponen las próximas
+  shiny(id) { return !!this.datos(id).shiny; }
+  abreShiny(id) { const d = this.datos(id); if (d.shiny) return false; d.shiny = 1; return true; }
+  traje(id) { const d = this.datos(id); return d.shiny && d.traje || null; }
+  ponTraje(id, v) { const d = this.datos(id); if (v && !d.shiny) return false; if (v) d.traje = v; else delete d.traje; return true; }
   // Con qué nace una criatura tuya. Sin mejoras: IV a 0, naturaleza neutra y una habilidad de serie
   genes(id, rnd = Math.random) { const h = this.elegida(id), H = this.habilidades(id); return { ivs: Object.fromEntries(STATS.map(s => [s, this.iv(id, s)])), naturaleza: this.naturaleza(id) ?? 'seria', habilidad: H.includes(h) ? h : H[rnd() * H.length | 0] ?? null }; }
   // Al pasar de una forma a otra: movimientos comprados que solo trae la nueva y que ya le tocan por nivel, y la habilidad comprada que le toca (hab: la que lleva; pasa a ser la de la forma nueva)

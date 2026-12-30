@@ -1,5 +1,6 @@
 // Lo que da vida a cada partida fuera del combate: encuentros, criaturas marcadas, lazos, hoguera, augurios, sombras e historia de cada mundo.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas, sin gráficos, están en lances.js; los datos, en los .json de esta carpeta.
+import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { icon } from '../interfaz/icons.js';
 import { RIGHT, BACK } from '../render/gfx.js';
@@ -110,7 +111,7 @@ export const Encuentros = {
   async huevos() {
     const R = this.run; for (const h of [...R.huevos || []]) if (--h.faltan <= 0) {
       R.huevos.splice(R.huevos.indexOf(h), 1); const W = this.pesosSalvajes(), T = this.team.map(c => this.prog.base(c.id)), L = Object.keys(W).filter(i => !T.includes(this.prog.base(i))), id = sortea(L.length ? L : Object.keys(W), W, this.rnd); await necesita([id]); snd('reliquia');
-      const c = this.mk(id, Math.max(1, Math.round(this.team.reduce((s, q) => s + q.nivel, 0) / this.team.length)), { marca: h.marca, naturaleza: this.prog.naturalezaSalvaje(id, this.rnd) }); await this.ui.modal(`<h2>El huevo se abre</h2><div class="nace">${this.ui.dibujo(id)}</div><p>Es ${c.nombre}, y te mira como si llevaras toda la vida juntos.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); if (R.dos) c.j = await this.ui.quien(c); await this.join(c);
+      const c = this.mk(id, Math.max(1, Math.round(this.team.reduce((s, q) => s + q.nivel, 0) / this.team.length)), { marca: h.marca, naturaleza: this.prog.naturalezaSalvaje(id, this.rnd) }); this.sorteaShiny([c]); await necesita([traje(c)]); if (traje(c) !== id) this.prog.abreShiny(id); await this.ui.modal(`<h2>El huevo se abre</h2><div class="nace">${this.ui.dibujo(traje(c))}</div><p>Es ${c.nombre}${traje(c) === id ? '' : ', ¡y es shiny!'}, y te mira como si llevaras toda la vida juntos.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); if (R.dos) c.j = await this.ui.quien(c); await this.join(c);
     } this.ui.hud();
   },
 

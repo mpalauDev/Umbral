@@ -5,6 +5,7 @@ import { clamp, damp, lerp, hex } from '../nucleo/util.js';
 import { TC } from '../interfaz/icons.js';
 import { leerGif, mideGif, tira } from './gif.js';
 import { crearRecursos } from '../motor/recursos.js';
+import { SHINY, MARCA, conShiny } from './trajes.js';
 // Lo que brilla solo en un dibujo: lista "glow" de su recurso. Vale la primera regla que cumple el píxel (r, g, b, x, y)
 const deReglas = L => (r, g, b, x, y) => { const p = { r, g, b, x, y }; for (const q of L) if (Object.entries(q.above || {}).every(([k, v]) => p[k] > v) && Object.entries(q.below || {}).every(([k, v]) => p[k] < v)) return q.v; return 0; }, GLOW = {};
 const BASE = { fija: 1, celda: 64, pies: 61, alto: 55, ancho: 52, cara: [32, 30] };   // para lo que no es un bicho (entrenadores)
@@ -16,10 +17,12 @@ const PUNTO = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAI
 // variantes: { especie: variante } que se quiere ver; sin ella, el dibujo normal
 export function registra(D, recursos, carpeta, variantes = {}) {
   R = crearRecursos(recursos); base = carpeta;
-  for (const id of [...Object.keys(D.criaturas), ...D.formas]) {
-    const { num, tipos, formaDe } = D.criaturas[id], op = { especie: formaDe, variante: variantes?.[formaDe ?? id] }, L = R.candidatos(id, 'idle', op), s = { aura: TC[tipos[0]] || '#ffffff', ...L[0]?.meta };
-    SPR[id] = { ...s, num, op, L, foto: L[0] ?? R.silueta, falta: !L.length };
-    if (s.glow) GLOW[id] = deReglas(s.glow); if (s.luz) { AURA[id] = s.luz; continue; } const c = hex(parseInt(s.aura.slice(1), 16)), m = Math.max(...c); AURA[id] = c.map(v => v / m * 1.15); GLOW[id] ||= brillo(c);
+  // Las que traen dibujo shiny se apuntan dos veces: "id" y "id*"
+  const T = new Set(recursos.filter(a => a.variant === SHINY && a.creature_id && !a.form_id).map(a => a.creature_id).filter(id => D.criaturas[id])); conShiny(T);
+  for (const clave of [...Object.keys(D.criaturas), ...D.formas, ...[...T].map(id => id + MARCA)]) {
+    const shiny = clave.endsWith(MARCA), id = shiny ? clave.slice(0, -1) : clave, { num, tipos, formaDe } = D.criaturas[id], op = { especie: formaDe, variante: shiny ? SHINY : variantes?.[formaDe ?? id] }, L = R.candidatos(id, 'idle', op), s = { aura: TC[tipos[0]] || '#ffffff', ...L[0]?.meta };
+    SPR[clave] = { ...s, num, op, L, id, shiny, foto: L[0] ?? R.silueta, falta: !L.length };
+    if (s.glow) GLOW[clave] = deReglas(s.glow); if (s.luz) { AURA[clave] = s.luz; continue; } const c = hex(parseInt(s.aura.slice(1), 16)), m = Math.max(...c); AURA[clave] = c.map(v => v / m * 1.15); GLOW[clave] ||= brillo(c);
   }
 }
 // Lo que brilla solo en las criaturas nuevas: lo muy vivo que se parece al color de su aura
@@ -45,7 +48,7 @@ export const loadCreature = id => cola[id] ||= (async () => {
   // El cuerpo se mide siempre en el propio dibujo: así pisa el suelo y se ve entero tenga el tamaño que tenga, que es como llegan los de los mods. De la ficha solo se aprovecha dónde está la cara, y si habla de este dibujo
   const m = mideGif(f); if (!s.cara || Math.abs((s.pies ?? m.pies) - m.pies) > 2 || s.cara[0] > f.w || s.cara[1] > f.h) s.cara = m.cara; Object.assign(s, { celdaX: m.celdaX, celda: m.celda, pies: m.pies, alto: m.alto, ancho: m.ancho, quieto: m.quieto }); imgs[id] = tira(f); hoja(id, imgs[id], g, s.pies, f); if (s.falta) return;
   const hechas = new Map(), H = s.hojas = {};
-  for (const p of ['attack', 'hurt', 'victory', 'back']) { const [q, d] = await primero(R.candidatos(id, p, s.op)); if (!d) continue; const k = `${id}|${rutaDe(q)}`; if (!hechas.has(k)) { await new Promise(r => setTimeout(r, 0)); hoja(k, tira(d), g, d.h === f.h ? s.pies : mideGif(d).pies, d); hechas.set(k, 1); } H[p] = { s: sheets[k], f: q.frames?.map(i => d.orden[Math.min(i, d.orden.length - 1)][0]) }; }
+  for (const p of ['attack', 'hurt', 'victory', 'back']) { const [q, d] = await primero(R.candidatos(s.id, p, s.op).filter(q => !s.shiny || q.variant === SHINY)); if (!d) continue; /* una shiny sin dibujo de ataque se queda en reposo: con el normal cambiaría de color al atacar */ const k = `${id}|${rutaDe(q)}`; if (!hechas.has(k)) { await new Promise(r => setTimeout(r, 0)); hoja(k, tira(d), g, d.h === f.h ? s.pies : mideGif(d).pies, d); hechas.set(k, 1); } H[p] = { s: sheets[k], f: q.frames?.map(i => d.orden[Math.min(i, d.orden.length - 1)][0]) }; }
 })();
 export const necesita = ids => Promise.all([...new Set(ids.filter(Boolean))].map(loadCreature));
 export const cargada = id => !!imgs[id];
@@ -85,6 +88,7 @@ export class Actor {
     { u.uFrame.value = al ? al.f ? al.f[Math.floor(this.t * 9) % al.f.length] : cuadro(al.s, this.t) : S?.orden ? cuadro(S, this.t) : Math.floor(this.t * this.fps) % 4; u.uFlip.value = dorso ? 0 : this.flip; u.uXf.value.set(this.sx * this.esc, this.sy * this.esc, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
     const s = this.sh; s.m.position.set(this.pos.x, this.alza + .035, this.pos.z); const k = this.rs * clamp(1 - this.y * .16, .35, 1) * (this.fly ? .8 : 1); s.m.scale.set(k, k, k); s.o.a = this.vis ? 1 - this.dis : 0;
     this.light.p.copy(this.mid); if (!this.big) this.light.p.addScaledVector(BACK, -.4).addScaledVector(RIGHT, (this.flip ? -1 : 1) * (this.md.light_side || 0)); this.light.i = this.vis ? (this.big ? 1.3 : this.md.light_power ?? .55) * (1 - this.dis) * this.lit * (.92 + .08 * Math.sin(this.t * 11)) : 0;
+    if (this.md.shiny && this.vis && this.dis < .1 && Math.random() < dt * 1.6) { const a = Math.random() * 6.28, p = this.mid; this.g.fx.p(p.x + Math.cos(a) * this.w * .5, p.y + (Math.random() - .4) * this.h * .8, p.z + Math.sin(a) * this.w * .5, { vy: .25, l: .6, s: 3, s2: 1, ramp: 'luz' }); }
     if (this.md.embers && this.vis && this.dis < .1 && Math.random() < dt * 9) { const p = this.m.position.clone().addScaledVector(RIGHT, (this.flip ? -1 : 1) * .6); this.g.fx.p(p.x, p.y + 1.1 + Math.random() * .5, p.z, { vy: .8, vx: (Math.random() - .5) * .5, l: .7, s: 2, s2: 1, ramp: this.md.embers, sw: 3 }); }
   }
   dispose() { if (this.off) return; this.off = true; this.g.actors.delete(this); this.g.gfx.scene.remove(this.m); this.sh.kill = true; const L = this.g.gfx.lights, i = L.indexOf(this.light); if (i >= 0) L.splice(i, 1); this.m.geometry.dispose(); this.m.material.dispose(); }

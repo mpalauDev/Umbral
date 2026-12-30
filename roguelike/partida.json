@@ -1,6 +1,10 @@
 {
  "piso": {
   "nivelRival": "combates ganados + 1",
+  "shiny": {
+   "nota": "Criaturas de otro color. suerte: la de cada salvaje (y la de un huevo) de salir shiny, de 0 a 1: 0.01 es una de cada cien. Solo cuentan las que tienen dibujo en sprites/shiny de un mod.",
+   "suerte": 0.01
+  },
   "heroe": {
    "nota": "Tu personaje. corazones: los que tiene, para toda la partida; hoguera: los que devuelve descansar; porPlanta: los que se recuperan al bajar; intocable: segundos sin daño tras un golpe. esquiva: segundos que dura, distancia (una loseta mide 2), segundos hasta la siguiente y a qué distancia se oye.",
    "corazones": 5, "hoguera": 2, "porPlanta": 1, "intocable": 1.2,

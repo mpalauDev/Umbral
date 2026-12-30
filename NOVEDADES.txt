@@ -1,3 +1,14 @@
+UMBRAL · Criaturas shiny
+
+Una de cada cien criaturas salvajes sale con otros colores: es shiny. Destella al aparecer y suelta chispas. En lo demás es igual que las otras.
+
+En cuanto te sale una, su color queda desbloqueado para siempre en toda su familia, la captures o no. Desde entonces eliges si la tuya va normal o shiny: al conseguirla, al escogerla de inicial, en Equipo (Rasgos) y en el Umbrario. Si evoluciona, sigue siendo shiny.
+
+Solo salen shiny las que tienen ese dibujo en el mod: van en «sprites/shiny», con el mismo número que el normal. El mod de ejemplo ya trae los de sus 38 criaturas.
+
+En el modo trucos, «Salvajes shiny» hace que salgan todas así.
+
+
 UMBRAL · Akari, la segunda región
 
 Al completar la primera región, que ahora se llama Albor, se abre la puerta del jardín del Refugio. Fuera hay un puente, un puerto y el barco del capitán Brea, que te lleva a Akari. Si ya te habías pasado el juego, la encuentras abierta.

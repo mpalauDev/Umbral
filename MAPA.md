@@ -28,6 +28,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Dibujo de la hierba alta / de las charcas y el embarcadero / qué pasa al entrar en un sitio | `escenario/mata.js` / `escenario/charca.js` / `asalta` en `roguelike/mazmorra.js` | |
 | Habilidades | `paquetes/umbral/abilities.json`; un gancho nuevo, en `motor/habilidades.js` | |
 | Dibujo de un bicho / silueta de los que no tienen | `sprites/<número>.gif` del mod / `criaturas/sprites/0.gif` | código |
+| Shiny: con qué suerte salen / qué dibujo toca y el sorteo / la escena de encontrarse una y elegir color / los botones de elegir | `piso.shiny` en `roguelike/partida.json` / `criaturas/trajes.js` / `roguelike/shiny.js` / `trajes` y `conTrajes` en `interfaz/ui.js`. Lo desbloqueado, `shiny` y `traje` en `criaturas/progreso.js`. Para pintar a una criatura concreta se pide el dibujo con `traje(c)`, no con `c.id` | |
 | Cómo se mueve o brilla un bicho en pantalla | `criaturas/actor.js` | combate |
 | Potencia, PP, efecto o texto de un ataque; estados alterados | `paquetes/umbral/moves.json`; una clase de efecto nueva, en `motor/efectos.js` | `battle.js` |
 | Tabla de 18 tipos, su color y su icono | `paquetes/umbral/types.json` | |
