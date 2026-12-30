@@ -35,10 +35,10 @@ test('rivales: con salas de varios, ninguno sale dos veces en la misma planta en
     } assert.equal(new Set(usados.slice(0, 16)).size, 16);
   }
 });
-const falsa = () => { const g = { run: { rel: [], ceniza: 0 }, bolas: 0, team: [], menu: { def: () => true, bolsa: {}, obj: {}, dar: () => { } }, rnd: { shuffle: l => l }, ui: { relics: l => l[0].id, hud: () => { } }, daBolas: n => { g.bolas += n; }, gana: n => { g.run.ceniza += n; } }; return g; };
+const falsa = () => { const g = { run: { rel: [], ceniza: 0 }, objetoRevivir: { id: 'revive' }, caidas: [], bolas: 0, team: [], menu: { def: () => true, bolsa: {}, obj: {}, dar(id, n) { this.bolsa[id] = (this.bolsa[id] || 0) + n; } }, rnd: { shuffle: l => l }, ui: { relics: l => l[0].id, hud: () => { } }, daBolas: n => { g.bolas += n; }, gana: n => { g.run.ceniza += n; } }; return g; };
 test('cofres: cada mejora se ofrece una sola vez y da lo que dice', async () => {
-  const g = falsa(); for (let i = 0; i < 12; i++) await premioCofre(g); assert.equal(g.run.rel.length, premios.length); assert.equal(new Set(g.run.rel).size, premios.length);
-  assert.equal(g.bolas, 2); assert.equal(g.run.ceniza, 30); assert.equal(g.run.reroll, true); assert.deepEqual(g.run.bonus, { salud: .18, fuerza: .16, exp: .25, cura: .08, revive: .25 });
+  const g = falsa(); for (let i = 0; i < 30; i++) await premioCofre(g); assert.equal(g.run.rel.length, premios.length - 1); assert.equal(new Set(g.run.rel).size, premios.length - 1); assert.ok(g.menu.bolsa.revive > 0); assert.ok(!g.run.rel.includes('tesoro_rescate'));
+  assert.equal(g.bolas, 2); assert.equal(g.run.ceniza, 30); assert.equal(g.run.reroll, true); assert.deepEqual(g.run.bonus, { salud: .18, fuerza: .16, exp: .25, cura: .08 });
 });
 test('cofres: la vida y el ataque de más se conservan al subir de nivel, y se suman a lo de las repetidas', () => {
   const g = partida(D, { pareja: INI.slice(0, 2) }); Object.assign(g, { mecha: () => 0, talento: () => 0, crecida: Crecer.crecida, setLevel: Crecer.setLevel }); const [c] = g.team, sin = g.mk(c.id, 5, { ivs: c.ivs, naturaleza: c.naturaleza });

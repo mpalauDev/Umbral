@@ -3,6 +3,8 @@ UMBRAL · Salas secretas con premio
 Las salas secretas ya no parecen vacías. Antes, en la mitad de ellas el premio se te daba solo al entrar y no quedaba nada a la vista. Ahora siempre hay algo dentro: una enfermera que levanta a una criatura caída, un cofre, un objeto de mochila, uno de revivir, uno bueno para equipar (como mucho, uno por partida), provisiones, un altar de mechas o un trato. Nunca sale lo mismo en dos secretas seguidas.
 
 La enfermera ayuda una sola vez. Si nadie ha caído puede curar un poco al equipo, o esperarte en su sala por si luego hace falta.
+
+
 UMBRAL · Menos números en pantalla
 
 Al elegir un ataque ya no se ve cuánto daño hará ni si es eficaz. La eficacia sale al elegir a qué rival va; el daño, nunca antes del golpe.
@@ -91,6 +93,7 @@ Todos los objetos para equipar tienen ahora rareza, y sale con su color en la mo
 
 Los de un solo uso se recuperan en cada combate.
 
+
 UMBRAL · Movimientos con más miga
 
 Los movimientos pueden hacer cosas nuevas: retirarse después de pegar para que salga otra criatura, sembrar trampas que hieren a quien entra, protegerse una ronda entera, encadenar golpes sin poder parar, quitar el objeto del rival o pegar con otra característica. La ficha de cada movimiento lo cuenta.
@@ -103,6 +106,7 @@ El juego base trae los mismos movimientos y evoluciones que antes: esto lo aprov
 UMBRAL · Entrenadores con definición
 
 La luz de las salas ya no les come el contorno ni les mete grano: se les ve la cara y la ropa con sus colores. En reposo respiran más despacio y casi sin encogerse. Vale para los rivales, los líderes, el profesor y los vecinos.
+
 
 UMBRAL · Más reto
 
@@ -176,9 +180,11 @@ UMBRAL · Rivales nítidos
 
 Los 16 rivales ya no se ven borrosos al moverse. Todos sus fotogramas, en reposo, al mandar a su criatura y al perder, tienen ahora la misma definición que el dibujo original.
 
+
 UMBRAL · Golpes que tumban
 
 Cuando algo cae, su barra de vida se pone roja entera y se vacía de golpe antes de que desaparezca. Si cae de un solo golpe, la placa pega además un salto, tiembla y brilla. La vida baja ahora justo al recibir el daño, no al acabar el ataque.
+
 
 UMBRAL · Vasijas
 
@@ -204,6 +210,7 @@ UMBRAL · Pueblo Candil
 La aventura empieza en un pueblo. El Profesor Quejigo te recibe en su laboratorio, te cuenta que hay ocho medallas y te manda a por la primera, la de Berrocal. Puedes volver a hablar con él: te dice algo distinto según las medallas que lleves. Al ganar la primera te llama por la bola de la vara.
 
 La medalla que te falta sale siempre arriba, junto a la planta. La historia de la primera vez, la del valle y varias inscripciones son nuevas.
+
 
 UMBRAL · Rarezas
 
@@ -231,6 +238,7 @@ UMBRAL · Cofres
 Abrir un cofre es una fiesta: cae, tiembla, cambia de color según lo bueno que es y revienta en luz, rayos, estrellas y monedas. Una ruleta va parando en cada cosa que lleva dentro. El de madera acaba en oro, el de hierro en azul, el maldito en rojo y el dorado en todos los colores.
 
 Las reliquias, las mechas y las mejoras de cofre giran antes de enseñarse, también las que te dan al vencer a un rival o a un líder. Un toque o una tecla lo acelera.
+
 
 UMBRAL · Nombres
 

@@ -166,7 +166,6 @@
   "enemigos": {"crece": {"vida": 0.3, "ataque": 0.15}, "eliteDesde": 2, "nota": "crece: por cada planta ya superada en la partida, cuánto suben la vida y el ataque de todos los rivales, en tanto por uno de los de la primera; un catálogo o un mod lo cambia con rival_growth en su game.json. eliteDesde: desde qué planta de la partida lleva también las suyas de más el rival de élite. Criaturas de más de un entrenador según lo cerca que esté la sala del jefe: [[desde, cuántos]], con 0 la entrada y 1 el jefe. entrenador: criaturas por encima de su equipo. vidaPorExtra: por cuánto se multiplica la vida de todos por cada una de más. Los salvajes son siempre dos.", "entrenador": [[0, 0], [0.6, 1]], "vidaPorExtra": 0.9},
   "sinCaidas": 15,
   "curaTrasCombate": 0.2,
-  "vidaAlRevivir": 0.25,
   "curaHoguera": 0.4,
   "nivelPorCombate": 1,
   "elite": {

@@ -1,5 +1,6 @@
 // OJO, DESTRIPA: lo que pasa en la misión secreta de los ocho gimnasios. Reglas y textos, en origen.js; las salas y sus muebles, en escenario/camara.js; las cápsulas, en interfaz/capsulas.js.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las salas no son del piso: se añaden al entrar y se quitan al salir, así que ni el mapa ni la cuenta de salas las conocen.
+import { enPie } from './caidas.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { necesita } from '../criaturas/actor.js';
@@ -148,22 +149,22 @@ export const Camara = {
   },
   // Ella, con los movimientos que más te duelen, y ecos de tus propias criaturas
   equipoOrigen() {
-    const K = this.D.piso.origen, id = this.guardiana, mias = this.team.slice(0, 3), lv = Math.max(this.nivelSala(), Math.round(mias.reduce((n, c) => n + c.nivel, 0) / mias.length) - K.distancia), v = this.dureza() * (1 + this.riesgo('vida_jefe') / 100), b = this.brio(), campo = this.M.campo(), c = this.mk(id, lv + K.jefe.nivel, { multVida: K.jefe.multVida * v, multAtaque: K.jefe.multAtaque * b, jefe: true, elite: true, ...this.M.tirarGenes(K.jefe.ivs, false) });
+    const K = this.D.piso.origen, id = this.guardiana, vivas = this.team.filter(enPie), mias = vivas.slice(0, 3), lv = Math.max(this.nivelSala(), Math.round(mias.reduce((n, c) => n + c.nivel, 0) / mias.length) - K.distancia), v = this.dureza() * (1 + this.riesgo('vida_jefe') / 100), b = this.brio(), campo = this.M.campo(), c = this.mk(id, lv + K.jefe.nivel, { multVida: K.jefe.multVida * v, multAtaque: K.jefe.multAtaque * b, jefe: true, elite: true, ...this.M.tirarGenes(K.jefe.ivs, false) });
     const L = movimientos(K, this.D.ataques, this.D.basico, mias, c.tipos, (t, q) => this.M.dano(c, t, q, campo, { azar: false }) / t.vidaMax); if (L.length > 1) { c.ataques = L; this.M.descansa(c); }
-    return [c, ...this.team.slice(0, K.cuantosEcos).map(t => { const e = this.mk(t.id, lv, { multVida: K.ecos.multVida * v, multAtaque: K.ecos.multAtaque * b, entrenador: true }); e.nombre = `Eco de ${t.nombre}`; e.eco = 1; return e; })];
+    return [c, ...vivas.slice(0, K.cuantosEcos).map(t => { const e = this.mk(t.id, lv, { multVida: K.ecos.multVida * v, multAtaque: K.ecos.multAtaque * b, entrenador: true }); e.nombre = `Eco de ${t.nombre}`; e.eco = 1; return e; })];
   },
 
   // ---------- cómo acaba. Los llama fight() (nucleo/game.js)
   // Perder no acaba la partida: se aburre, y despiertas donde estaba la grieta. En esta partida ya no hay más
   async caeOrigen() {
-    const ave = this.sala.ave, o = this.run.aves, nombre = ave && esc(this.D.criaturas[this.aveDe(ave)].nombre); if (ave) (o.perdidas ??= []).push(ave); else this.run.origen.fin = 'perdida'; this.mode = 'trans'; this.gfx.sat = .3; await this.wait(.6); this.ui.banner(ave ? `${nombre} ha podido contigo` : 'Se ha aburrido', ave ? 'Levanta el vuelo sin mirar atrás' : 'Hoy no quiere jugar más', ave ? SALAS[ave].rampa : 'psiquico', true); await this.wait(1.4); for (const c of this.team) { this.M.entrar(c); c.vida = Math.max(1, Math.round(c.vidaMax * (ave ? this.D.piso.aves.combate : this.D.piso.origen).derrota)); } this.clearActors(); this.foeT = this.nuevas = null; this.antes = null; this.lampMul = 1; this.gfx.dim = this.base = 1;
+    const ave = this.sala.ave, o = this.run.aves, nombre = ave && esc(this.D.criaturas[this.aveDe(ave)].nombre); if (ave) (o.perdidas ??= []).push(ave); else this.run.origen.fin = 'perdida'; this.mode = 'trans'; this.gfx.sat = .3; await this.wait(.6); this.ui.banner(ave ? `${nombre} ha podido contigo` : 'Se ha aburrido', ave ? 'Levanta el vuelo sin mirar atrás' : 'Hoy no quiere jugar más', ave ? SALAS[ave].rampa : 'psiquico', true); await this.wait(1.4); this.reponVivas((ave ? this.D.piso.aves.combate : this.D.piso.origen).derrota); this.clearActors(); this.foeT = this.nuevas = null; this.antes = null; this.lampMul = 1; this.gfx.dim = this.base = 1;
     this.followers(); await this.dejaCamara(); this.gfx.sat = 1.08; this.mode = 'choice'; await this.ui.modal('<h2>Despiertas junto a la grieta</h2>' + (ave ? `<p>El muro está entero y al otro lado no se oye nada. ${nombre} se ha ido.</p><p>En esta partida ya no va a volver. En la próxima, su sala te estará esperando.</p>` : '<p>El muro está entero, como si nunca se hubiera roto. Alguien se ríe al otro lado.</p><p>En esta partida ya no se va a abrir. En la próxima, quién sabe.</p>') + '<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'); this.ui.hud(); this.open();
   },
   // La máquina de cápsulas: una criatura por rangos y una pasiva. pasiva(): la que toca; menos: el número que no puede salir; ivs, extra: genes perfectos y fuerza de más; prefiere(id): cuántas veces más sale
   async maquina({ pasiva, menos = 0, ivs, extra, prefiere }) {
     const W = premios(this.D.piso.origen.premio, this.D.criaturas, this.team.map(c => this.prog.base(c.id)), menos, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id, rango } = sorteaPremio(W, this.rnd, prefiere), pas = pasiva(); await necesita([id]);
     const c = this.mk(id, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(ivs, false)); c.extra = extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
-    this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia) mia.vida = mia.vidaMax; this.followers();
+    this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia && enPie(mia)) mia.vida = mia.vidaMax; this.followers();
   },
   async premiaOrigen() {
     if (this.sala.ave) return this.premiaAve(this.sala, this.room, this.room.S);

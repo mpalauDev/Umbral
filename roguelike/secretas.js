@@ -70,8 +70,8 @@ export const Secretas = {
   async atiende(K) {
     const a = this.actorEnfermera, C = this.caidas, dice = L => dialogo(this, K.id, L), carta = (v, c, pie) => `<button class="card" data-v="${v}" data-k="${v + 1}" ${v ? '' : 'data-enter'}><kbd>${v + 1}</kbd>${this.ui.dibujo(c.id)}<b>${c.nombre}</b><span>Nv ${c.nivel}</span><span>${pie}</span></button>`; if (a && !a.off) { a.face(this.hero.position.clone().sub(a.pos).dot(RIGHT)); a.pose('manda'); }
     if (C.length) {
-      await dice(K.dice.caida); const pie = `vuelve con ${Math.round(K.vida * 100)}% de vida`, i = C.length > 1 ? +await this.ui.modal(`<h2>¿A quién levanta?</h2><p>Solo puede con una.</p><div class="cards el">${C.map((c, i) => carta(i, c, pie)).join('')}</div>`) : 0;
-      const v = this.levanta(C[i], K.vida); snd('curar'); this.fx.ring(this.hero.position, 2.4, 'planta'); this.ui.float(this.hero.position.clone().setY(2.3), `${C[i].nombre} se levanta, +${v} de vida`, '#c9ec74'); await dice(K.dice.adios); return true;
+      await dice(K.dice.caida); const pie = `vuelve con ${Math.round(this.alLevantar(K.vida) * 100)}% de vida`, i = C.length > 1 ? +await this.ui.modal(`<h2>¿A quién levanta?</h2><p>Solo puede con una.</p><div class="cards el">${C.map((c, i) => carta(i, c, pie)).join('')}</div>`) : 0;
+      const v = this.levanta(C[i], K.vida); this.followers(); snd('curar'); this.fx.ring(this.hero.position, 2.4, 'planta'); this.ui.float(this.hero.position.clone().setY(2.3), `${C[i].nombre} se levanta, +${v} de vida`, '#c9ec74'); await dice(K.dice.adios); return true;
     }
     if (this.team.every(c => c.vida >= c.vidaMax)) { await dice(K.dice.sanas); return false; }
     await dice(K.dice.heridas); if (await this.ui.modal(`<h2>Nadie ha caído</h2><p>Solo puede ayudarte una vez en esta sala.</p><button class="go" data-v="cura" data-k="1" data-enter>Que cure al equipo un ${Math.round(K.cura * 100)}%</button><button class="lnk" data-v="no" data-k="2">Volver cuando haga falta (2)</button>`) !== 'cura') return false;
