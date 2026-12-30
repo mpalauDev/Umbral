@@ -26,7 +26,7 @@ export const Farol = {
   luzFarol() { const K = this.D.poderes, P = this.run ? prendidas(K, this.run.pod) : [], u = K.lista.find(m => m.id === this.run?.ultima)?.llama, l = P.includes(u) ? u : P[0]; this.lamp.c = (l ? K.llamas[l].luz : skinOf(this.run ? (this.run.skin || this.meta.skinAnterior || 'farolera') : this.meta.skin).luz).slice(); },
   // Elegir una mecha. Barajar cuesta ceniza, cada vez más. Devuelve si se ha llevado alguna
   async eligeMecha(titulo = 'Elige una mecha') {
-    const R = this.run, K = this.D.poderes, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
+    const R = this.run, T = this.D.poderes, K = this.enHardcore ? { ...T, lista: T.lista.filter(m => m.efecto !== 'rescate') } : T, n = 3 + (this.has('cuarta_mecha') ? 1 : 0); let L = ofrece(K, R.pod, n, this.rnd), precio = K.barajar.precio;
     if (!L.length) { this.gana(25, this.hero.position); this.ui.float(this.hero.position.clone().setY(2.4), 'No te caben más mechas', '#ffe08a'); return false; }
     snd('reliquia', { gain: .5 }); let id; for (;;) {
       const P = prendidas(K, R.pod), F = L.map(m => { const t = { ...R.pod, [m.id]: (R.pod[m.id] || 0) + 1 }, a = nivelReal(K, R.pod, m), d = nivelReal(K, t, m); return { ...m, tengo: R.pod[m.id] || 0, max: K.max, antes: a ? textoDe(m, a) : '', dice: textoDe(m, d), F: K.llamas[m.llama], prende: !P.includes(m.llama) && prendidas(K, t).includes(m.llama) }; });

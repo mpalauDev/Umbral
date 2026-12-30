@@ -80,5 +80,11 @@ export const Viaje = {
     if (!this.enHardcore) return 0; const L = entierra(this.run, this.team); if (!L.length) return 0; for (const c of L) this.suelta(c); this.team = this.team.filter(c => !c.muerta); this.save();
     this.ui.banner(L.map(c => c.nombre).join(', '), L.length === 1 ? 'Se pierde para siempre' : 'Se pierden para siempre', 'fantasma', true); return L.length;
   },
+  // En cuanto cae, también se borra de la partida guardada: cerrar el juego a mitad de un combate no la devuelve
+  apuntaMuerte(c) {
+    if (!this.enHardcore) return; const q = this.meta.partida; if (!q) return; const b = id => this.prog.base(id), i = q.team.findIndex(o => b(o.id) === b(c.id) && (o.j ?? 0) === (c.j ?? 0));
+    if (i >= 0) q.team.splice(i, 1); (q.run.caidas ||= []).push({ id: c.id, nivel: c.nivel, ...(c.mote ? { mote: c.mote } : {}), planta: this.run.planta });
+    if (!q.team.length) q.team = JSON.parse(JSON.stringify(this.team.filter(o => o !== c && o.vida > 0).map(({ mods, ...o }) => o))); this.save();
+  },
   memorial() { if (this.enHardcore) { entierra(this.run, this.team); alMemorial(this.D.regiones, this.meta, this.region.id, this.run, Date.now()); } }
 };

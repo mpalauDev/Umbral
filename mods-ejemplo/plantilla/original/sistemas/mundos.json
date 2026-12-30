@@ -319,7 +319,7 @@
     "id": "enfermera",
     "sitio": "La casa de té",
     "recibe": [
-     "¡{nombre}! Pasa, que has traído medio mar en las botas. {profesor} me pidió que cruzara antes que tú, por si te mareabas.",
+     "¡{nombre}! Pasa, que has traído medio mar en las botas. El profesor de Candil me pidió que cruzara antes que tú, por si te mareabas.",
      "Aquí las criaturas no se guardan en cápsulas. Se quedan junto al farol y esperan a que alguien les caiga bien.",
      "Estas tres llevan toda la mañana mirando el muelle. Elige a una. O deja que te elija, que es más rápido."
     ],

@@ -10,7 +10,8 @@ export const RASGOS = {
   astra: { nombre: 'Lectura del laberinto', efecto: 'revela', ambito: 'planta', texto: 'Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta).' },
   rix: { nombre: 'Hurto espectral', efecto: 'hurto', ambito: 'partida', valor: 1, texto: 'Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.' },
   bruna: { nombre: 'Cerrajera maestra', efecto: 'cerrajera', ambito: 'planta', valor: 1, texto: 'Abre el primer cofre con cerradura de cada planta sin gastar llave.' },
-  naia: { nombre: 'Regreso del más allá', efecto: 'regreso', ambito: 'partida', valor: .25, texto: 'Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.' },
+  naia: { nombre: 'Regreso del más allá', efecto: 'regreso', ambito: 'partida', valor: .25, texto: 'Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.',
+    duro: { nombre: 'Último aliento', efecto: 'salva', texto: 'En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS.' } },
   taro: { nombre: 'Ritmo de guerra', efecto: 'ritmo', ambito: 'continuo', valor: .15, texto: 'Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.' },
   luma: { nombre: 'Alquimia avanzada', efecto: 'alquimia', ambito: 'continuo', valor: .2, texto: 'Los objetos de curación restauran un 20% más de vida.' },
   basal: { nombre: 'Fortaleza ancestral', efecto: 'fortaleza', ambito: 'combate', valor: .2, texto: 'Reduce un 20% el primer golpe recibido por el equipo en cada combate.' },
@@ -22,9 +23,11 @@ export const RASGOS = {
   morvan: { nombre: 'Toxina espectral', efecto: 'residual', ambito: 'combate', valor: .50, estados: ['quema', 'veneno', 'veneno_grave'], texto: 'El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).' }
 };
 export const rasgoDe = id => Object.hasOwn(RASGOS, id) ? RASGOS[id] : null;
+// El rasgo que vale en una partida: algunos cambian en Hardcore, donde nada revive
+export function rasgoEn(r) { const q = rasgoDe(r?.entrenador); return q?.duro && r.hardcore ? { ...q, ...q.duro } : q; }
 const clave = (r, q) => q.ambito === 'partida' ? 0 : q.ambito === 'planta' ? r.planta : r.combateRasgo;
 export function disponible(r, efecto) {
-  const q = rasgoDe(r?.entrenador);
+  const q = rasgoEn(r);
   return q?.ambito !== "continuo" && q?.efecto === efecto && clave(r, q) !== undefined && r.rasgos?.[efecto] !== clave(r, q) ? q : null;
 }
 export function consume(r, efecto) {

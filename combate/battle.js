@@ -96,7 +96,7 @@ export class Battle {
   bench(i) { const on = this.A.map(u => u.c); return this.G.suyas(i).filter(c => c.vida > 0 && !on.includes(c)); }
   drop(u) { this.dropWall(u); this.put(u.l, u.i, null); u.act.vis = false; const a = u.act; a.dispose(); this.ui.refresh(this); }
   async fallen() { for (const u of this.all) if (u.c.vida <= 0) { await this.ko(u); if (u.l) this.beaten.push(u);
-      else { this.huboBaja = true; (this.bajas ||= new Set()).add(u.i); } this.drop(u); } }
+      else { this.huboBaja = true; (this.bajas ||= new Set()).add(u.i); this.G.apuntaMuerte(u.c); } this.drop(u); } }
   async tick(e) {
     const u = this.L[e.lado]?.[e.hueco]; if (!u) return; const { fx, ui } = this;
     if (e.tipo === 'aplazado') return this.bolt(u, e);

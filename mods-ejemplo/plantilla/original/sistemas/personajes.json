@@ -16,7 +16,7 @@
     { "id":"morvan","nombre":"Morvan","titulo":"Médico de las Sombras","color":"#99ec92","coste":160,"pide":{"tipo":"combates","n":50,"texto":"Supera 50 combates"},"pasiva":"Toxina espectral","texto":"El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).","efecto":"residual","valor":0.5 },
     { "id":"rix","nombre":"Rix","titulo":"Ladrón del velo","color":"#61ff9a","coste":350,"pide":{"tipo":"hurtos","n":40,"texto":"Vence a 25 entrenadores y consigue 15 especies"},"pasiva":"Hurto espectral","texto":"Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.","efecto":"hurto","valor":1 },
     { "id":"bruna","nombre":"Bruna","titulo":"Herrera errante","color":"#ff9f28","coste":120,"pide":{"tipo":"cofres","n":20,"texto":"Abre 20 cofres"},"pasiva":"Cerrajera maestra","texto":"Abre el primer cofre con cerradura de cada planta sin gastar llave.","efecto":"cerrajera","valor":1 },
-    { "id":"naia","nombre":"Naia","titulo":"Guía de almas","color":"#49ffed","coste":300,"pide":{"tipo":"solitario","n":3,"texto":"Gana 3 combates con una sola criatura en pie"},"pasiva":"Regreso del más allá","texto":"Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.","efecto":"regreso","valor":0.25 },
+    { "id":"naia","nombre":"Naia","titulo":"Guía de almas","color":"#49ffed","coste":300,"pide":{"tipo":"solitario","n":3,"texto":"Gana 3 combates con una sola criatura en pie"},"pasiva":"Regreso del más allá","texto":"Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda. En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS.","efecto":"regreso","valor":0.25 },
     { "id":"taro","nombre":"Taro","titulo":"Tambor de guerra","color":"#ff7546","coste":180,"pide":{"tipo":"invicto","n":5,"texto":"Gana 5 combates seguidos sin bajas en una partida"},"pasiva":"Ritmo de guerra","texto":"Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.","efecto":"ritmo","valor":0.15 },
     { "id":"luma","nombre":"Luma","titulo":"Alquimista","color":"#c7ff77","coste":100,"pide":{"tipo":"curativos","n":25,"texto":"Usa 25 objetos curativos"},"pasiva":"Alquimia avanzada","texto":"Los objetos de curación restauran un 20% más de vida.","efecto":"alquimia","valor":0.2 },
     { "id":"basal","nombre":"Basal","titulo":"Guardián de piedra","color":"#ff9517","coste":200,"pide":{"tipo":"elites","n":10,"texto":"Vence a 10 entrenadores de élite"},"pasiva":"Fortaleza ancestral","texto":"Reduce un 20% el primer golpe recibido por el equipo en cada combate.","efecto":"fortaleza","valor":0.2 },
@@ -92,7 +92,12 @@
       "efecto": "regreso",
       "ambito": "partida",
       "valor": 0.25,
-      "texto": "Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda."
+      "texto": "Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.",
+      "duro": {
+        "nombre": "Último aliento",
+        "efecto": "salva",
+        "texto": "En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS."
+      }
     },
     "taro": {
       "nombre": "Ritmo de guerra",

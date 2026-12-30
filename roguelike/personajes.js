@@ -5,7 +5,7 @@ import { rasgoDe } from './rasgos.js';
 function portador(id, nombre, titulo, color, coste, tipo, n, objetivo) {
   const r = rasgoDe(id);
   return { id, nombre, titulo, color, coste, pide: { tipo, n, texto: objetivo },
-    pasiva: r.nombre, texto: r.texto, efecto: r.efecto, valor: r.valor ?? 1 };
+    pasiva: r.nombre, texto: r.duro ? `${r.texto} ${r.duro.texto}` : r.texto, efecto: r.efecto, valor: r.valor ?? 1 };
 }
 export const PERSONAJES = [
   { id: 'nexo', nombre: 'Nexo', titulo: 'Domador de ecos', pasiva: 'Lazo de luz', texto: '+15 puntos base de captura, antes del multiplicador de la bola y respetando el tope.', efecto: 'captura', valor: 15, color: '#67e7c6' },

@@ -42,7 +42,7 @@ export class Menu {
   get bolsa() { const r = this.g.run; return r ? r.bolsa ||= {} : {}; }
   empezar() { const r = this.g.run; if (!r) return; r.bolsa = {}; for (const id of this.g.D.deSalida || []) this.dar(id); }
   // Un objeto al azar según los pesos de cada uno (items.json), o null si no toca
-  sortear(sitio, rnd = Math.random, filtro = () => true) { const k = this.obj.probabilidadPorSala?.[sitio]; if (k !== undefined && rnd() >= k) return null; return sorteaObjeto(this.g.D.objetos, this.obj, sitio, rnd, o => filtro(o) && (!o.pide || this.g.team.some(c => cumple(o.pide, { self: c })))); }
+  sortear(sitio, rnd = Math.random, filtro = () => true) { const k = this.obj.probabilidadPorSala?.[sitio]; if (k !== undefined && rnd() >= k) return null; return sorteaObjeto(this.g.D.objetos, this.obj, sitio, rnd, o => filtro(o) && !(o.revive && this.g.run?.hardcore) && (!o.pide || this.g.team.some(c => cumple(o.pide, { self: c })))); }
   // Rareza de un objeto para equipar: { nombre, color, prob }, o null
   rareza(o) { const r = o?.rareza && this.obj.rarezas?.[o.rareza]; return r ? { ...r, prob: probRareza(this.obj, o.rareza) } : null; }
   def(id) { return (this.ix ||= new Map(this.g.D.objetos.map(o => [o.id, o]))).get(id); }

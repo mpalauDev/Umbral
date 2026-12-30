@@ -26,7 +26,9 @@ export const Gimnasios = {
   // Se elige al generar la planta: quién la guarda y con qué equipo
   ponLider(piso) {
     const l = this.lider, s = piso.salas.find(q => q.tipo === 'jefe'); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
-    return s.equipo = equipoDe(l, this.censo, this.pesosPlanta(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice()));
+    const de = q => equipoDe(q, this.censo, this.pesosPlanta(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice())), E = de(l); if (!this.enHardcore) return s.equipo = E;
+    // En Hardcore lleva alguna más, de otra familia, delante de su as
+    const raiz = id => this.prog.base(id), { criaturas, companera, ...suelto } = l, mas = de({ ...suelto, equipo: 6 }).reverse().filter(id => !E.some(q => raiz(q) === raiz(id))).slice(0, Math.max(0, Math.min(this.D.regiones.hardcore.equipoLider, 6 - E.length))); return s.equipo = [...E.slice(0, -1), ...mas, E.at(-1)];
   },
   rivales_lider(s, r) {
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), [masVida, masAtaque] = l.fuerza ?? [1, 1], duro = this.dureza('lider') * (1 + this.riesgo('vida_jefe') / 100) * masVida, brio = this.brio('lider') * masAtaque;
