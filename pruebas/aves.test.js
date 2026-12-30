@@ -105,6 +105,9 @@ test('aves: la máquina prefiere los tipos de la sala y casi nunca da un legenda
   const W = premios(PISO.origen.premio, C, [], 0, LEG, i => i === id), rnd = rng(8), n = { suyos: 0, igual: 0, leg: 0 }, N = 8000; for (let i = 0; i < N; i++) { const a = sorteaPremio(W, rnd, prefiere), b = sorteaPremio(W, rnd); if (prefiere(a.id) > 1) n.suyos++; if (prefiere(b.id) > 1) n.igual++; if (a.rango.id === 'legendario') { n.leg++; assert.equal(a.id, id); } else assert.ok(!LEG.includes(C[a.id].num)); }
   assert.ok(n.suyos > n.igual * 1.8, `${n.suyos} contra ${n.igual}`); assert.ok(n.leg > 0 && n.leg < N * .03, `${n.leg} legendarios`);
 });const DP = montar(await abre('umbral'), undefined, { ...resto(), plantas: J('roguelike/plantas.json').lista });
+test('aves: la que acabas de vencer no sale en su propia máquina, pero sí en las siguientes', () => {
+  for (const k of ORDEN) { const n = K.salas[k].numero, i = ave(k), hay = menos => premios(PISO.origen.premio, C, [], menos, LEG, () => true).some(r => r.ids.includes(i)); assert.equal(hay(n), false); assert.equal(hay(0), true); }
+});
 test('aves: en la hierba un legendario ocupa como mucho un sitio, y solo si se le pasa', () => {
   assert.ok(PISO.legendarios.salvaje > 0 && PISO.legendarios.salvaje <= .005); const INI = DP.reparto.iniciales, g = partida(DP, { pareja: [INI[0], INI[1]], nivel: 14, planta: 3 }), pesos = Object.fromEntries(Object.entries(g.pesosSalvajes()).filter(([i]) => !LEG.includes(C[i].num))); g.pesosSalvajes = () => pesos;
   for (let k = 0; k < 40; k++) { const L = encuentro(g, { prof: 5 }, { i: 5, legendaria: k % 2 ? id : null }); assert.equal(L.filter(c => LEG.includes(C[c.id].num)).length, k % 2, 'uno justo, y sin él ninguno'); }
