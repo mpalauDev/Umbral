@@ -1,0 +1,36 @@
+{
+ "nota": "Gente que cambia una de tus criaturas por otra al azar de fuerza parecida. tramos: en cada uno sale una persona de la lista, en un gimnasio al azar entre esos dos (contando desde 0), así que hay tantos cambios por partida como tramos. banda: cuánto puede apartarse la que recibes de la fuerza buscada (0.1 es un 10%). empuje: si la que entregas está por debajo de la media de tu equipo, cuánto se acerca la buscada a esa media como mucho. minimo: con menos candidatas en la banda, entran también las más cercanas. compensa: si no hay ninguna tan fuerte como la que entregas, hasta cuánto se le sube la vida y el ataque a la que recibes. lista: quien (de 'gente'), color, saluda (la primera vez), propone (cada vez que le hablas), rechaza, entrega (antes del cambio), hecho (después) y adios (si vuelves). gente: nombre y oficio; su dibujo, entrenadores/sprites/<id>.png. Reglas, en roguelike/trueques.js; en la partida, roguelike/cambistas.js.",
+ "tramos": [[1, 3], [4, 7]],
+ "banda": 0.1,
+ "empuje": 0.08,
+ "minimo": 6,
+ "compensa": 0.6,
+ "gente": {
+  "vecino_tasadora": {"nombre": "Doña Romana", "oficio": "Tasadora de criaturas"},
+  "vecino_trotamundos": {"nombre": "Cambalache", "oficio": "Trotamundos con maleta"}
+ },
+ "lista": [
+  {
+   "id": "balanza",
+   "quien": "vecino_tasadora",
+   "color": "#6ad8d0",
+   "saluda": ["Quieto ahí, que se me mueve el platillo. Así. Perfecto.", "Llevo cincuenta años pesando criaturas y esta balanza no se ha equivocado nunca. Yo, dos veces."],
+   "propone": ["Tú me dejas una de las tuyas y yo te doy otra que pese lo mismo. En fuerza, no en kilos.", "Cuál te toca no lo elijo yo: lo elige la balanza. ¿Hacemos el cambio?"],
+   "rechaza": ["Sin prisa. La balanza y yo no nos movemos de aquí."],
+   "entrega": ["Déjala en el platillo. Con cuidado, que tiene cosquillas."],
+   "hecho": ["Clavado. Ni una pluma de diferencia.", "La tuya estará bien. Aquí se merienda dos veces."],
+   "adios": ["Un cambio por persona, que luego la balanza se marea."]
+  },
+  {
+   "id": "maleta",
+   "quien": "vecino_trotamundos",
+   "color": "#f4c84c",
+   "saluda": ["¡Eh, compañía! No te asustes si la maleta parpadea. Es que hay alguien dentro.", "He dado tres vueltas al mundo cambiando de compañeros. Así se conoce a todo el mundo."],
+   "propone": ["Te cambio una de las tuyas por quien vaya dentro. No sé quién es: ha entrado mientras dormía.", "Pero sé que está más o menos a la altura de la que me des. ¿Te atreves?"],
+   "rechaza": ["Te entiendo. Cuesta. Si te lo piensas, sigo aquí un rato."],
+   "entrega": ["¡Trato hecho! A la de tres abrimos. Una, dos..."],
+   "hecho": ["¡Mira qué cara de susto! La suya, digo. Bueno, y la tuya.", "A la tuya le voy a enseñar el mar. Te mandaré una postal."],
+   "adios": ["Maleta llena, corazón contento. ¡Buen viaje!"]
+  }
+ ]
+}
