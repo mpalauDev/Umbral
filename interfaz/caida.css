@@ -1,5 +1,5 @@
 /* El final de la partida (caida.js): la muerte y el recuento */
-body.muerte :is(#top,#team,#act,#dock,#mini,.door){opacity:0!important;pointer-events:none!important;transition:opacity .3s}
+body.muerte :is(#top,#team,#act,#dock,#mini,#mismi,.door){opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 .cai{position:fixed;inset:0;z-index:40;text-align:center;overflow:hidden;pointer-events:none}.cai::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 24%,#0c0612d9 78%);animation:fd 1.6s both}.cai.out{opacity:0;transition:opacity .4s}
 .cai h2{position:absolute;left:0;right:0;top:9vh;margin:0;font-weight:400;font-size:clamp(58px,13vw,136px);line-height:1;white-space:nowrap;color:#5c4a70}.cai h2 span{display:inline-block;opacity:0;text-shadow:0 5px 0 #1c1028,0 10px 0 #0c0612}
 /* Cada letra cae encendida y se queda en ascua; al final se enfrían todas, una a una */

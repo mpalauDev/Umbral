@@ -26,6 +26,32 @@
    ]
   },
   {
+   "id": "zarzas",
+   "fecha": "2026-12-30",
+   "titulo": "Zarzas, misiones a la vista y fondo despejado",
+   "novedad": "Zarzas, misiones a la vista y fondo despejado",
+   "fuerte": false,
+   "foto": "zarzas",
+   "resumen": "Las zarzas ya no se saltan: hace falta una criatura de tipo fuego. Hay un botón de misiones debajo del mapa, y las criaturas enormes ya no cruzan volando el fondo.",
+   "bloques": [
+    {"h":"Zarzas: o fuego, o rodeo"},
+    "Esquivar justo delante de unas zarzas te dejaba pasar por encima, así que no cerraban nada. Ahora **no hay salto que valga**: o las quemas, o vas por otro lado. Con las rocas de dentro de las salas pasaba lo mismo y también está arreglado.",
+    "Para quemarlas necesitas llevar en el equipo **una criatura de tipo fuego**. Da igual en qué puesto vaya, y vale desde la primera partida. Acércate, golpea y ella las prende.",
+    {"foto":"zarzas","pie":"Con una criatura de fuego en el equipo, el cartel dice «préndelas»."},
+    {"lista":["Si no llevas fuego, el cartel te lo dice.","Nunca te quedas atascado: detrás de las zarzas hay atajos, cofres o la guarida de los bandidos, pero el camino hasta el líder siempre está libre.","En la sala del Zarzal, sin fuego se pasa venciendo a los entrenadores."]},
+    {"h":"Lo que antes las quemaba"},
+    "Había un objeto clave y una mecha que quemaban zarzas sin ayuda de nadie. Ahora hacen otra cosa:",
+    {"tabla":[["","Antes","Ahora"],["Yesquero quemazarzas","Quemaba las zarzas","Cada vez que quemas unas zarzas, el equipo recupera un 20% de la vida"],["Llama de paso, nivel 1","Zarzas","Rocas"],["Llama de paso, nivel 2","Zarzas, rocas y rejas","Rocas y rejas"],["Llama de paso, nivel 3","Lo anterior y sellos gratis","Lo anterior y sellos gratis"],["Llama de paso, nivel 4","Todo","Todo menos las zarzas"]]},
+    {"h":"Tus misiones, debajo del mapa"},
+    "Antes había que abrir el menú para recordar qué te habían pedido. Ahora, debajo del mapa, un botón dice cuántas misiones llevas. Al pulsarlo se abre la lista con lo que pide cada una y por dónde vas, y el juego sigue.",
+    {"foto":"misiones_boton","pie":"La lista abierta. Se actualiza sola mientras juegas."},
+    "Pulsa una misión para verla entera en el diario. Vuelve a pulsar el botón para cerrar la lista.",
+    {"h":"El fondo, sin gigantes"},
+    "Por detrás del mapa pasaban a veces sombras enormes y criaturas muy grandes que asomaban por encima de las salas. Ya no salen. Se quedan las pequeñas que cruzan volando, las bandadas y las que viven en los islotes.",
+    {"foto":"fondo","pie":"Los islotes y sus vecinos siguen ahí."}
+   ]
+  },
+  {
    "id": "captura_libre",
    "fecha": "2026-12-30",
    "titulo": "Captura cuando quieras",
