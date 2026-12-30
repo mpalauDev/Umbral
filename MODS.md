@@ -206,7 +206,7 @@ Tipos: `normal` `lucha` `volador` `veneno` `tierra` `roca` `bicho` `fantasma` `a
   "evolution_conditions": [{ "evolution_id": "lumino_evo", "kind": "level", "value": 5 }]
 }
 ```
-`own_levels`: los niveles de este archivo son los que quieres. Sin él, un nivel más bajo que el del juego base para la misma evolución se da por antiguo, se usa el del juego y el panel «Mods» avisa. El editor de fichas lo pone solo.
+`own_levels`: los niveles de este archivo son los que quieres. Sin él, un nivel más bajo que el del juego base para la misma evolución, o un objeto donde el juego pide un nivel, se da por antiguo: se usa el nivel del juego y el panel «Mods» avisa. El editor de fichas lo pone solo.
 
 `kind`: `level`, `item` (el `id` del objeto), `knows_move`, `condition`. Para `item` hace falta un objeto con `"evolves": true` en `items.json`: la tienda lo ofrece cuando alguien del equipo lo necesita, y los rivales cambian a partir del nivel `progreso.partida.nivelObjeto` de los ajustes. Al evolucionar se le ofrecen los dos últimos movimientos que la forma nueva ya sabría. Toda la familia comparte caramelos, IV y desafíos. Lo que una evolución trae en `species_unlock` o con `slot: unlock` se puede comprar después de alcanzarla una vez. Las evoluciones no salen salvajes. Las 151 primeras de la base ya traen las suyas: un mod que no las nombre las conserva.
 
