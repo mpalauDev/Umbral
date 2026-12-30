@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { conShiny, sorteaShiny, traje, vestida, sinTraje, tieneShiny } from '../criaturas/trajes.js';
 import { Progreso } from '../criaturas/progreso.js';
-import { leeMod } from '../contenido/mods.js';
+import { leeMod, aplicaMods } from '../contenido/mods.js';
 import { deMemoria } from '../contenido/mods-origen.js';
+import { abre, ajustes } from './util.js';
+import { pegaTruco } from '../roguelike/trucos.js';
 import { crearRecursos } from '../motor/recursos.js';
 
 const partida = JSON.parse(readFileSync(new URL('../roguelike/partida.json', import.meta.url)));
@@ -33,4 +35,12 @@ test('un mod trae los shiny en sprites/shiny o en shiny, y el resto de archivos 
 test('el dibujo shiny no se cuela en la normal', () => {
   const R = crearRecursos([{ id: '1', role: 'idle', creature_id: 'a', path: 'n' }, { id: '2', role: 'idle', variant: 'shiny', creature_id: 'a', path: 's' }]);
   assert.deepEqual(R.candidatos('a', 'idle').map(q => q.path), ['n']); assert.deepEqual(R.candidatos('a', 'idle', { variante: 'shiny' }).map(q => q.path), ['s', 'n']);
+});
+test('el truco avisa cuando ningún mod trae dibujos shiny', () => {
+  conShiny([]); assert.match(pegaTruco('shiny'), /mods/); assert.equal(pegaTruco('dano'), ''); conShiny(['a']); assert.equal(pegaTruco('shiny'), '');
+});
+test('un mod que solo trae shiny se suma a otro que solo trae los normales', async () => {
+  const p = await abre('umbral'), n = p.tablas.creatures[0].number, id = p.tablas.creatures[0].id, t = s => new TextEncoder().encode(s), M = q => t(JSON.stringify({ id: q, name: q, version: '1', schema_version: 1, game: false }));
+  const base = await leeMod(deMemoria({ nombre: 'base', archivos: { 'manifest.json': M('base'), [`sprites/${n}.gif`]: t('GIF') } })), color = await leeMod(deMemoria({ nombre: 'color', archivos: { 'manifest.json': M('color'), [`sprites/shiny/${n}.gif`]: t('GIF') } }));
+  const L = aplicaMods(p, [base, color], { ...ajustes, progreso: JSON.parse(readFileSync(new URL('../criaturas/progreso.json', import.meta.url))) }); assert.deepEqual(L.mods.map(m => m.errores), [[], []]); const A = L.p.tablas.assets.filter(a => a.creature_id === id && a.role === 'idle'); assert.equal(A.filter(a => !a.variant).length, 1); assert.equal(A.filter(a => a.variant === 'shiny').length, 1);
 });

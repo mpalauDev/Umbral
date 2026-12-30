@@ -6,6 +6,7 @@ export const SHINY = 'shiny', MARCA = '*';
 const hay = new Set();
 export const conShiny = ids => { hay.clear(); for (const id of ids) hay.add(id); };
 export const tieneShiny = id => hay.has(id);
+export const cuantasShiny = () => hay.size;
 export const vestida = (id, variante) => variante === SHINY && hay.has(id) ? id + MARCA : id;
 export const traje = c => vestida(c.id, c.variante);
 export const sinTraje = clave => clave.endsWith(MARCA) ? clave.slice(0, -1) : clave;
