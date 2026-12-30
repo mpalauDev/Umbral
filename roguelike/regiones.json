@@ -11,13 +11,13 @@
     "fuera": 5
   },
   "ciclo": {
-    "nota": "El paso del día en las regiones con «ciclo». salas: cuántas salas nuevas hay que superar para cambiar de fase. luz: por cuánto se multiplica cada color de la escena; sol, arriba y abajo van en [r, g, b].",
+    "nota": "El paso del día en las regiones con «ciclo». salas: cuántas salas nuevas hay que superar para cambiar de fase. luz: por cuánto se multiplica cada color de la escena; sol, arriba y abajo van en [r, g, b]. farol: cuánto alumbra el tuyo. tipos: por cuánto se multiplica la probabilidad de las salvajes de ese tipo. efectos: con las mismas claves que riesgos.json. secretos: si se ven los muros huecos.",
     "salas": 3,
     "fases": [
-      { "id": "amanecer", "nombre": "Amanecer", "icono": "luz", "color": "#ffc0a0", "sol": [1.12, 0.92, 0.86], "arriba": [1.02, 0.92, 1.0], "abajo": [1.1, 0.94, 0.94], "farol": 0.8, "tipos": { "volador": 1.8, "hada": 1.6, "planta": 1.4 } },
-      { "id": "dia", "nombre": "Día", "icono": "estrella", "color": "#ffe08a", "sol": [1.15, 1.12, 1.0], "arriba": [1.12, 1.12, 1.08], "abajo": [1.1, 1.08, 1.02], "farol": 0.5, "tipos": { "bicho": 1.7, "planta": 1.4, "normal": 1.3 } },
-      { "id": "atardecer", "nombre": "Atardecer", "icono": "fuego", "color": "#ff9a5a", "sol": [1.24, 0.82, 0.58], "arriba": [1.0, 0.8, 0.86], "abajo": [1.08, 0.78, 0.84], "farol": 1.1, "tipos": { "fuego": 1.7, "lucha": 1.4, "tierra": 1.3 } },
-      { "id": "noche", "nombre": "Noche", "icono": "ojo", "color": "#8aa0ff", "sol": [0.42, 0.52, 0.86], "arriba": [0.52, 0.6, 0.94], "abajo": [0.6, 0.64, 1.0], "farol": 1.5, "tipos": { "fantasma": 2.2, "siniestro": 2.2, "psiquico": 1.4 } }
+      { "id": "amanecer", "nombre": "Amanecer", "cuando": "al amanecer", "icono": "luz", "color": "#ffc0a0", "texto": "Salen más voladoras, hadas y plantas. Dan más caramelos", "sol": [1.45, 1.12, 1.0], "arriba": [1.4, 1.12, 1.2], "abajo": [1.45, 1.12, 1.15], "farol": 0.8, "tipos": { "volador": 1.8, "hada": 1.6, "planta": 1.4 }, "efectos": { "caramelos": 0.5 } },
+      { "id": "dia", "nombre": "Día", "cuando": "de día", "icono": "estrella", "color": "#ffe08a", "texto": "Salen más bichos, plantas y normales. Las tiendas hacen un 10% de descuento", "sol": [1.85, 1.72, 1.45], "arriba": [1.85, 1.85, 1.65], "abajo": [1.8, 1.75, 1.6], "farol": 0.55, "tipos": { "bicho": 1.7, "planta": 1.4, "normal": 1.3 }, "efectos": { "precio": -10 } },
+      { "id": "atardecer", "nombre": "Atardecer", "cuando": "al atardecer", "icono": "fuego", "color": "#ff9a5a", "texto": "Salen más de fuego, lucha y tierra. Se gana un 15% más de ceniza", "sol": [1.75, 0.9, 0.5], "arriba": [1.4, 0.8, 0.8], "abajo": [1.5, 0.8, 0.75], "farol": 1.05, "tipos": { "fuego": 1.7, "lucha": 1.4, "tierra": 1.3 }, "efectos": { "ceniza": 15 } },
+      { "id": "noche", "nombre": "Noche", "cuando": "de noche", "icono": "noche", "color": "#8aa0ff", "texto": "Salen más fantasmas, siniestras y psíquicas, y el doble de marcadas. La luna descubre los muros huecos", "sol": [0.28, 0.38, 0.72], "arriba": [0.4, 0.5, 0.95], "abajo": [0.42, 0.5, 0.95], "farol": 1.35, "tipos": { "fantasma": 2.2, "siniestro": 2.2, "psiquico": 1.4 }, "efectos": { "marcadas": 1 }, "secretos": true }
     ]
   },
   "hardcore": {

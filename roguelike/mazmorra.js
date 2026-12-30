@@ -141,7 +141,7 @@ export const Mazmorra = {
   luz(r, p, c, radio, base, fl) { const l = { p: p.clone(), p0: p.clone(), c, r: radio, i: 0, base, fl }; r.lights.push(l); if (r === this.room && this.pv.sala[this.pv.actual].room.enc) this.gfx.lights.push(l); return l; },
   // Mechas que actúan al pisar una sala nueva
   pasoAPaso() { const k = this.mecha('cura_sala') / 100; if (!k) return; let n = 0; for (const c of this.team) if (c.vida > 0 && c.vida < c.vidaMax) { const v = c.vida; c.vida = Math.min(c.vidaMax, Math.ceil(v + c.vidaMax * k)); n += c.vida - v; } if (n) { this.ui.float(this.hero.position.clone().setY(2.3), `+${n} de vida`, '#c9ec74'); snd('curar', { gain: .35 }); } },
-  escucha(r) { const L = r.doors.filter(d => d.tapa && !this.pv.paso[d.puerta.enlace].abierto); if (!L.length || !this.mecha('oido')) return; const m = this.run.mapa; for (const d of L) if (!m.conocidas.includes(d.puerta.destino)) m.conocidas.push(d.puerta.destino); this.ui.float(this.hero.position.clone().setY(2.6), 'Aquí hay un muro hueco', '#b896f0'); },
+  escucha(r) { const L = r.doors.filter(d => d.tapa && !this.pv.paso[d.puerta.enlace].abierto); if (!L.length || !(this.mecha('oido') || this.fase?.secretos)) return; const m = this.run.mapa; for (const d of L) if (!m.conocidas.includes(d.puerta.destino)) m.conocidas.push(d.puerta.destino); this.ui.float(this.hero.position.clone().setY(2.6), this.mecha('oido') ? 'Aquí hay un muro hueco' : 'La luz se cuela por una grieta del muro', '#b896f0'); },
   quita(s) { this.run.puntos[s.id] = this.puntos = (this.run.puntos[s.id] || []).filter(q => q.fijo); this.sinEtiquetas(); },
   // Un cofre de la clase dada (piso.cofres en partida.json). El de madera se abre al acercarse; los que piden algo, al usarlos
   cofre(s, r, clase) {

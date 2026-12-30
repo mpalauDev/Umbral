@@ -51,6 +51,8 @@ export function migra(K, meta, plantas, lideres = []) {
 }
 
 // ---------- el paso del día
+// «al amanecer o de día»: v es el id de una fase o una lista
+export const cuando = (K, v) => v ? K.ciclo.fases.filter(f => [].concat(v).includes(f.id)).map(f => f.cuando).join(' o ') : '';
 // salas: ids de sala ya contadas en la partida. Cada una cuenta una sola vez, así que volver a entrar no mueve el día
 export const faseDe = (K, n) => { const C = K.ciclo; return C.fases[Math.floor(n / C.salas) % C.fases.length]; };
 export function cuentaSala(K, run, clave) { const D = run.dia ||= { n: 0, vistas: [] }; if (D.vistas.includes(clave)) return null; const antes = faseDe(K, D.n); D.vistas.push(clave); D.n++; const f = faseDe(K, D.n); return f === antes ? null : f; }

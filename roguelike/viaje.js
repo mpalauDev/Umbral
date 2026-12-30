@@ -63,7 +63,9 @@ export const Viaje = {
   // Una sala superada por primera vez acerca la fase siguiente
   pasaDia(id) { if (!this.region.ciclo) return; const f = cuentaSala(this.D.regiones, this.run, `${this.planta.id}:${id}`); if (f) { this.ponFase(); this.ui.banner(f.nombre, 'El cielo cambia sobre las islas', '', true); this.suceso('fase', { fase: f.id }); } this.ui.hud(); },
   // La luz de la fase, que piso-vivo.js mezcla poco a poco con la de cada sala
-  ponFase() { const f = this.fase; if (this.pv) this.pv.tinte = f && { sunC: f.sol, aT: f.arriba, aB: f.abajo, s1: f.abajo, s2: f.arriba }; document.body.dataset.fase = f?.id ?? ''; },
+  ponFase() { const f = this.fase; this.prog.fase = f?.id ?? ''; if (this.pv) this.pv.tinte = f && { sunC: f.sol, aT: f.arriba, aB: f.abajo, s1: f.abajo, s2: f.arriba }; document.body.dataset.fase = f?.id ?? ''; },
+  // Lo que suma la hora, con las mismas claves que riesgos.json
+  efectoFase(clave) { return this.fase?.efectos?.[clave] || 0; },
   // Las salvajes de una región con ciclo: casi todas suyas, alguna de fuera, y según la hora
   pesosRegion(P) {
     const r = this.region; if (this.enPrimera) return P; const K = this.D.regiones, de = primera(K).numeros, F = pesosDe(this.censo, { ...this.planta, numeros: de }, idZona(this.planta, this.run.planta), this.D.captura, this.avance), suya = id => { const n = this.D.criaturas[id].num; return n >= r.numeros[0] && n <= r.numeros[1]; };

@@ -396,6 +396,11 @@ LO DEMÁS, en iconos/
   encuentros_cerero.png  El cerero
   encuentros_puerta.png  La puerta con tres ojos
   encuentros_cuidadora.png  La guardería de abajo
+  encuentros_alba.png  La red del alba
+  encuentros_dulces.png  El carrito de dulces
+  encuentros_farolero.png  Quien enciende los faroles
+  encuentros_desfile.png  El desfile sin música
+  encuentros_deseos.png  El árbol de los deseos
   marcas_feroz.png  Feroz
   marcas_enorme.png  Enorme
   marcas_blindada.png  Blindada
