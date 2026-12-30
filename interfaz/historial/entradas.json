@@ -2,6 +2,22 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "nombre_umbral",
+   "fecha": "2026-12-30",
+   "titulo": "El juego siempre se llama Umbral",
+   "novedad": "El juego siempre se llama Umbral",
+   "fuerte": false,
+   "resumen": "La pantalla de título pone siempre UMBRAL. Antes un mod podía cambiar el nombre del juego por otro.",
+   "bloques": [
+    {"h":"Qué pasaba"},
+    "Un mod puede traer un glosario: una lista de palabras del juego y por cuáles se cambian. Sirve, por ejemplo, para que las bolas se llamen de otra forma. El problema es que **«Umbral» también estaba en esa lista**, así que un mod podía poner su propio nombre en grande en la pantalla de título.",
+    {"h":"Qué pasa ahora"},
+    {"lista":["El título es siempre **UMBRAL**, con cualquier mod o sin ninguno.","El nombre tampoco cambia en el resto de pantallas donde sale.","Si un mod intenta cambiarlo, el juego no le hace caso y lo avisa en «Mods». Todo lo demás del mod funciona igual."]},
+    {"h":"Lo que no cambia"},
+    "Los mods siguen pudiendo cambiar las demás palabras, además de los nombres, los dibujos y los datos de las criaturas. No tienes que reinstalar nada, y tus partidas guardadas siguen igual."
+   ]
+  },
+  {
    "id": "cuatro_guardianes",
    "fecha": "2026-12-30",
    "titulo": "Cuatro guardianes, doce ataques y un cofre por desafío",

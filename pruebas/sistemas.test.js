@@ -31,6 +31,10 @@ test('de un mod hecho con la plantilla solo cuenta lo que cambia', async () => {
   const s = JSON.stringify(S.talentos), m = await leeMod(fuente({ 'manifest.json': MAN, 'sistemas/talentos.json': s, 'original/sistemas/talentos.json': s, 'sistemas/dones.json': '{"lista":[{"id":"tabla","nombre":"Balsa"}]}', 'glosario.json': '{"palabras":{"bola":"canica","ceniza":"ceniza"}}' }));
   assert.deepEqual(m.errores, []); assert.deepEqual(m.avisos, []); assert.deepEqual(Object.keys(m.sistemas), ['dones']); assert.deepEqual(m.glosario, { bola: 'canica' });
 });
+test('ningún mod cambia el nombre del juego', () => {
+  const avisos = [], G = leeGlosario({ palabras: { Umbral: 'Otro', UMBRAL: 'OTRO', ' umbral ': 'otro', Umbrario: 'Cuaderno' } }, t => avisos.push(t)); assert.deepEqual(G, { Umbrario: 'Cuaderno' }); assert.equal(avisos.length, 3); assert.equal(creaGlosario(G)('Umbral, UMBRAL y Umbrario'), 'Umbral, UMBRAL y Cuaderno');
+  assert.deepEqual(leeGlosario({ palabras: { Umbral: 'Umbral' } }, t => avisos.push(t)), {}); assert.equal(avisos.length, 3);
+});
 test('el glosario cambia palabras enteras, con sus mayúsculas, y una sola vez', () => {
   const f = creaGlosario({ bola: 'canica', 'el Umbrario': 'la libreta', Umbrario: 'libreta', ceniza: 'bola' }); assert.equal(f('Una bola, BOLA y Bola. Bolas no'), 'Una canica, CANICA y Canica. Bolas no'); assert.equal(f('Mira el Umbrario. El Umbrario. Umbrario'), 'Mira la libreta. La libreta. libreta'); assert.equal(f('ceniza'), 'bola'); assert.equal(f('umbrario'), 'umbrario');
   assert.equal(creaGlosario({}), null); const A = []; assert.deepEqual(leeGlosario({ palabras: { a: 'b', hola: 3, si: 'no' } }, t => A.push(t)), { si: 'no' }); assert.equal(A.length, 2);
