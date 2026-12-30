@@ -1,3 +1,16 @@
+UMBRAL · Partidas más equilibradas
+
+Una criatura debilitada ya no vuelve con ninguna cura, solo con un objeto de revivir, con la enfermera de una sala secreta o con el favor de algún personaje. Hay uno en todas las tiendas, salen en cofres y empiezas la partida con uno.
+
+Daño en área hace menos al segundo rival: un 10% de la potencia en vez del 25%, y un 20% en vez del 50% con la mejora.
+
+Del segundo líder al octavo llevan una criatura más, salvo el séptimo, y del segundo al séptimo aguantan y pegan más. El primero sigue igual.
+
+La primera planta es más suave, menos su líder. Cuando tienes más de la mitad del árbol de talentos, los rivales también se hacen más fuertes, poco a poco. Con sombras no se suma: cuenta lo que sea mayor.
+
+Si ya tienes todas las mechas al máximo, la tienda deja de venderlas.
+
+
 UMBRAL · Salas secretas con premio
 
 Las salas secretas ya no parecen vacías. Antes, en la mitad de ellas el premio se te daba solo al entrar y no quedaba nada a la vista. Ahora siempre hay algo dentro: una enfermera que levanta a una criatura caída, un cofre, un objeto de mochila, uno de revivir, uno bueno para equipar (como mucho, uno por partida), provisiones, un altar de mechas o un trato. Nunca sale lo mismo en dos secretas seguidas.

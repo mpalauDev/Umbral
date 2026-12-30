@@ -19,9 +19,9 @@ export const NOMBRES = [...Object.keys(SISTEMAS), ...Object.keys(DE_CODIGO)];
 // Listas a las que no se les puede añadir ni quitar filas: el juego cuenta con las que hay
 const FIJAS = new Set(['plantas.lista', 'mundos.lista', 'gimnasios.lideres.lista', 'personajes.lista']);
 // Campos que el juego entiende aunque ninguna de sus filas los lleve: escribirlos no avisa
-const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto', 'icono', 'color'] };
+const OPCIONALES = { 'gimnasios.lideres.lista': ['companera', 'criaturas', 'fuerza'], 'bazar.lista': ['nombre', 'texto', 'tipos', 'habilidad', 'aspecto', 'icono', 'color'] };
 // Comprobaciones propias de un sistema: { nombre: datos => [errores en texto] }. Si alguna falla, ese archivo del mod no se aplica
-export const REVISA = { entrenador: datos => revisaClases(datos.lista) };
+export const REVISA = { entrenador: datos => revisaClases(datos.lista), gimnasios: datos => datos.lideres.lista.filter(l => l.fuerza !== undefined && !(Array.isArray(l.fuerza) && l.fuerza.length === 2 && l.fuerza.every(n => n >= .1 && n <= 10))).map(l => `${l.id}: "fuerza" lleva dos números de 0.1 a 10, la vida y el ataque`) };
 
 const objeto = v => !!v && typeof v === 'object' && !Array.isArray(v), clase = v => v === null ? 'null' : Array.isArray(v) ? 'lista' : typeof v, J = JSON.stringify;
 const DICE = { lista: 'una lista [ … ]', object: 'un grupo { … }', string: 'un texto', number: 'un número', boolean: 'true o false' };
