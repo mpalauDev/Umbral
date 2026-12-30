@@ -472,6 +472,17 @@
   "sprite": "lider_17.png",
   "accion": "lider_17_accion.png"
  },
+ "sombra": {
+  "id": "sombra",
+  "nombre": "Quien apaga",
+  "oficio": "La sombra del farolero",
+  "descripcion": "Lleva un farol como el tuyo, pero apagado. Va siempre una sala por delante y nadie le ha visto la cara.",
+  "entrada": "Tú enciendes. Yo apago. Alguien tiene que hacerlo.",
+  "derrota": "Entonces... déjalo encendido.",
+  "elite": true,
+  "sprite": "sombra.png",
+  "accion": "sombra_accion.png"
+ },
  "capitan": {
   "id": "capitan",
   "nombre": "Capitán Brea",

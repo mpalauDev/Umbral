@@ -9,6 +9,7 @@ import { Guardian } from '../roguelike/guardian.js';
 import { Guarida } from '../roguelike/guarida.js';
 import { Camara } from '../roguelike/camara.js';
 import { Santuarios } from '../roguelike/santuarios.js';
+import { Parajes } from '../roguelike/parajes.js';
 import { pasivaDe } from '../roguelike/origen.js';
 import { Trucos } from '../roguelike/trucos.js';
 import { Vasijas } from '../roguelike/vasijas.js';
@@ -56,7 +57,7 @@ import { Crecer } from '../roguelike/crecer.js';
 import { Farol } from '../roguelike/farol.js';
 import { Caidas, enPie, delante } from '../roguelike/caidas.js';
 import { Viaje } from '../roguelike/viaje.js';
-import { migra as migraRegiones, regionEn, primera } from '../roguelike/regiones.js';
+import { migra as migraRegiones, regionEn, primera, completada } from '../roguelike/regiones.js';
 import { Linaje, deLinaje } from '../roguelike/linaje.js';
 import { Entrenador } from '../roguelike/entrenador.js';
 import { deSalida } from '../roguelike/bolas.js';
@@ -103,7 +104,7 @@ class Game {
     this.lamp = { p: V(0, 0, 0), c: [1.25, .82, .42], r: 6.8, i: 1.5, pri: 9 }; this.gfx.lights.push(this.lamp);
     this.prog = new Progreso(D, this.meta); this.prog.extra = id => this.discosDe(id); if (repasaClaves(D, this.meta).length) this.save();
     if (!this.meta.entrenador) { this.meta.skinAnterior = this.meta.skin; actualizaEntrenadores(this.meta); seleccionaEntrenador(this.meta, this.meta.entrenador); this.save(); } wear(this, this.meta.skin); this.ui = new UI(this); this.menu = new Menu(this); preparaTrucos(this); preparaRarezas(this); this.input(); this.leeMando = conectarMando(this); Au.load(() => { if (this.pendingMusic) Au.music(this.pendingMusic); if (this.touched) Au.unlock(); if (this.meta.mute) Au.mute(true); }); bar(1);
-    this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
+    addEventListener('pagehide', () => this.cierraEnCombate()); this.loop = this.loop.bind(this); this.last = performance.now(); if (!window.__manual) requestAnimationFrame(this.loop); $('#ld').remove(); if (venias() === 'refugio') { this.gfx.wipe = 0; this.toHub(); } else this.title();
   }
   leeMeta() { try { this.meta = JSON.parse(localStorage.getItem(this.clave) || 'null'); } catch { /* */ } this.meta = { ceniza: 0, buy: [], seen: [], ...(this.meta || {}) }; }
   // Un mod puede traer con otro id criaturas que ya tenías ("former_ids"): su progreso se pasa al nombre nuevo. La primera vez se guarda una copia de la partida
@@ -198,7 +199,7 @@ class Game {
   // Toda criatura capturada que se queda en el equipo recibe un nombre
   async bautiza(c) { const q = this.D.criaturas[c.id]; c.mote = await this.ui.nombra({ titulo: `${deQuien(c, 1)}Ponle nombre`, texto: `Es ${q.nombre} y ya va contigo. ¿Cómo se llamará?`, dibujo: this.ui.dibujo(c.id), boton: 'Ponerle este nombre' }); nombra(this.D, c); }
   async fight(ambush) {
-    if (this.mode !== 'explore' || !this.foe) return; this.sinEtiquetas(); this.mode = 'battle'; this.ordena(); this.followers(); this.apuntaVivas(); this.hero.visible = true; this.dash = null; this.tabla(false); if (this.room.zona) { this.antes = this.hero.position.clone(); for (const a of this.allies) a.alza = 0; this.hero.position.y = 0; } this.ui.tip(''); const segunda = this.segunda && !this.enCamara /* a quien guarda una sala secreta no se la lleva nadie */, T = this.foeT, tr = this.tr, info = tr && this.T[this.room.spec.tr], lider = tr && this.lider?.id === this.room.spec.tr ? this.lider : null, origen = this.enCamara, boss = !origen && (T[0].jefe || !!lider); for (const t of [...this.team, ...T]) this.M.entrar(this.M.recarga(t)); const duro = boss || origen || this.room.spec.kind === 'capitan';
+    if (this.mode !== 'explore' || !this.foe) return; this.sinEtiquetas(); this.mode = 'battle'; this.ordena(); this.followers(); this.apuntaVivas(); this.hero.visible = true; this.dash = null; this.tabla(false); if (this.room.zona) { this.antes = this.hero.position.clone(); for (const a of this.allies) a.alza = 0; this.hero.position.y = 0; } this.ui.tip(''); const segunda = this.segunda && !this.enCamara /* a quien guarda una sala secreta no se la lleva nadie */, T = this.foeT, tr = this.tr, info = tr && this.T[this.room.spec.tr], lider = tr && this.lider?.id === this.room.spec.tr ? this.lider : null, origen = this.enCamara, boss = !origen && (T[0].jefe || !!lider); for (const t of [...this.team, ...T]) this.M.entrar(this.M.recarga(t)); this.heridas(T); const duro = boss || origen || this.room.spec.kind === 'capitan';
     // Lo que las mechas hacen antes de empezar
     { const menos = (1 - this.mecha('vida_rival') / 100) * (duro && this.has('vela_de_vigilia') ? .88 : 1), mas = duro ? this.mecha('pp_dura') : 0, facil = segunda ? 100 : this.punteria().puntos; for (const c of T) { if (menos < 1) c.vida = Math.max(1, Math.round(c.vida * menos)); if (facil) c.facil = facil; } if (mas) for (const c of this.team) this.M.daPP(c, mas); }
     this.preparaEquipo(T); if (tr) this.aparta(tr, true);
@@ -207,7 +208,7 @@ class Game {
     if (tr) { tr.pose('manda'); this.foes = T.slice(0, 2).map((c, i) => { const a = this.spawnAct(c.id); a.pos.copy(tr.pos).addScaledVector(RIGHT, i ? .5 : -.5); a.squash(.5, 1.6); a.flash = 1; return a; }); snd('cambio'); }
     for (const i of [0, 1]) if (this.team[i] && !enPie(this.team[i])) this.allies[i]?.dispose(); // con dos jugadores, uno puede haberse quedado sin nadie en pie
     const b = this.battle = new Battle(this, { aliadas: this.team.slice(0, 2).map((c, i) => enPie(c) ? { c, act: this.allies[i] } : null), rivales: T.slice(0, 2).map((c, i) => ({ c, act: this.foes[i] })), reserva: T.slice(2), entrenador: tr && { act: tr, nombre: info.nombre, entrada: info.entrada, derrota: info.derrota, lider: !!lider }, ambush }), r = await b.start(); this.battle = null; if (segunda && r.why !== 'lose' && !r.caught.length) { r.caught.push(T[0]); this.ui.banner(T[0].nombre, 'Se rinde y quiere ir contigo', T[0].tipos[0], true); await this.wait(1.2); } // la primera sala siempre te da compañía
-    this.ordena(); for (const c of this.team) if (c.formaBase) { this.M.cambiarForma(c, c.formaBase); nombra(this.D, c); } this.lastRes = r; const R = this.run, enteras = duro && !this.huboCaidas; for (const c of this.team) if (c.marca) this.setLevel(c, c.nivel); if (!origen) R.first = segunda && r.why === 'lose'; Au.setDark(false);
+    this.ordena(); for (const c of this.team) if (c.formaBase) { this.M.cambiarForma(c, c.formaBase); nombra(this.D, c); } this.lastRes = r; this.apuntaErrantes(T, r); const R = this.run, enteras = duro && !this.huboCaidas; for (const c of this.team) if (c.marca) this.setLevel(c, c.nivel); if (!origen) R.first = segunda && r.why === 'lose'; Au.setDark(false);
     this.foes = []; this.foe = null; Au.endCombat(r.why === 'lose' ? 'derrota' : r.caught.length ? 'captura' : r.why === 'flee' ? 'huida' : 'victoria'); const cap = tr && this.room.spec.kind === 'capitan', nivelRival = T.reduce((s, c) => s + c.nivel, 0) / T.length; this.premiaCombate(r.derrotadas); if (r.why !== 'lose') this.premiaMarcadas([...r.derrotadas, ...r.caught]); this.run.vencidos += r.derrotadas.length; this.sucesoCombate(r, { tr, cap, boss, lider });
     registraDuelo(this, r, b, { tr, cap });
     if (boss && this.final && this.recorrido.desde === 0 && r.why === 'win') this.anota('historia');
@@ -358,5 +359,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Gimnasi
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
 Object.assign(Game.prototype, Eleccion);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
-for (const M of [Capturas, Vasijas, Secretas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Rarezas, Caidas, Viaje]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
+for (const M of [Capturas, Vasijas, Secretas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Parajes, Rarezas, Caidas, Viaje]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

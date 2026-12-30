@@ -50,6 +50,7 @@ PERSONAS, en entrenadores/
   lider_15.png  Yukiko, Dama del lago helado
   lider_16.png  Abuela Escama, Guardiana del valle
   lider_17.png  Amaterra, Señora del Palacio Celestial
+  sombra.png  Quien apaga, La sombra del farolero
   capitan.png  Capitán Brea, Capitán del barco de línea
   vecino_pescador.png  Abuelo Sedal, Pescador sin caña
   vecino_topera.png  Galería, Topera

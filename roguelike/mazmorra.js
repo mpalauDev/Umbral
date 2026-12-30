@@ -26,7 +26,7 @@ import { quedanMechas } from './mechas.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'Rival de élite', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián dormido', guarida: 'Guarida de bandidos', origen: 'Esto no sale en el mapa', ave: 'Esto no sale en el mapa' };
+const NOMBRE = { inicio: 'Entrada', captura: 'Sala de captura', entrenador: 'Entrenador', capitan: 'Rival de élite', tesoro: 'Cámara del tesoro', tienda: 'Tienda', hoguera: 'Hoguera', jefe: 'Sala del jefe', secreta: 'Sala secreta', altar: 'Altar de las mechas', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián dormido', guarida: 'Guarida de bandidos', origen: 'Esto no sale en el mapa', ave: 'Esto no sale en el mapa', lugar: 'Esto no sale en el mapa', sombra: 'Esto no sale en el mapa' };
 const PUERTA = { inicio: 'Entrada', captura: 'Captura', entrenador: 'Entrenador', capitan: 'Élite', tesoro: 'Tesoro', tienda: 'Tienda', hoguera: 'Hoguera', secreta: 'Secreta', altar: 'Altar', boveda: 'Cámara sellada', encuentro: 'Encuentro', zona: 'Zona', guardian: 'Guardián', guarida: 'Guarida' };
 const ICONO = { inicio: 'bola', captura: 'planta', entrenador: 'combate', capitan: 'elite', tesoro: 'cofre', tienda: 'ceniza', secreta: 'ojo', altar: 'mecha', boveda: 'cerradura', encuentro: 'ojo', zona: 'escalera', guardian: 'jefe', guarida: 'jaula' };
 const MAPA = { tienda: 1, hoguera: 2, altar: 2, tesoro: 3, jefe: 3 }; // desde qué nivel del talento «Buen mapa» se sabe dónde está cada sala
@@ -209,11 +209,11 @@ export const Mazmorra = {
     this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(c.id), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.mode = 'explore'; return this.fight(golpe);
   },
   // Los salvajes de la sala, elegidos a la medida de tu pareja (equilibrio.js). Se rehacen si ha cambiado tu equipo, para que lo que se enseña sea lo que sale
-  firmaSalvaje() { return JSON.stringify([this.run.wins, !!this.run.first, ...this.team.map(c => [c.id, c.vida > 0, c.nivel, c.vidaMax, c.atk, c.ate, c.def, c.dfe, c.vel, c.habilidad, c.objeto])]); },
+  firmaSalvaje() { return JSON.stringify([this.run.lugares?.n ?? 0, this.run.wins, !!this.run.first, ...this.team.map(c => [c.id, c.vida > 0, c.nivel, c.vidaMax, c.atk, c.ate, c.def, c.dfe, c.vel, c.habilidad, c.objeto])]); },
   salvajes(s) {
     const R = this.run, firma = this.firmaSalvaje(); if (s.grupoSalvaje && s.firma === firma) return s.criaturas;
     const P = this.D.partidaDemo.starters, entre = R.first ? R.sts.flatMap(id => P[id]?.primera ?? []) : [];
-    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2, legendaria: this.segunda ? null : this.legendariaSalvaje() }); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
+    s.grupoSalvaje = encuentro(this, s, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), marca: this.marcaSala(s), rara: !!this.suerte(s).raras, entre, cuantos: this.segunda ? 3 : 2, legendaria: this.segunda ? null : this.enPrimera ? this.legendariaSalvaje() : this.erranteEn(s) }); if (s.grupoSalvaje[0]?.id === this.erranteEn(s)) this.marcaErrante(s.grupoSalvaje[0]); s.criaturas = s.grupoSalvaje.map(c => c.id); s.firma = firma; return s.criaturas;
   },
   // Al salir de una sala de hierba sin combatir, las criaturas cambian. Solo pasa si esas salas se dejan abiertas (piso.captura.opcional en partida.json)
   renueva(s) { const R = this.run, a = R.hierba; if (a && a !== s && !R.hecho[a.id]) { a.anteriores = a.criaturas; a.firma = null; if (a.sitios) for (const q of a.sitios) q.anteriores = q.grupo?.map(c => c.id); else this.salvajes(a); } R.hierba = s.tipo === 'captura' ? s : null; },

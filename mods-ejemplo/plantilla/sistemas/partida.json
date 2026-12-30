@@ -30,6 +30,18 @@
     {"id": "legendario", "nombre": "Legendario", "color": "#ffb84a", "peso": 1, "legendarios": true}
    ]}
   },
+  "lugares": {
+   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno, qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: asoma, en cuántas salas con hierba se esconde una de las que suelta la torre, de 0 a 1; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
+   "salas": {
+    "pagoda": {"plantas": ["akari_normal"], "numero": 250, "tipos": ["fuego", "volador"]},
+    "remolino": {"plantas": ["akari_lucha"], "numero": 249, "tipos": ["psiquico", "agua", "volador"]},
+    "torre": {"plantas": ["akari_fantasma"], "numeros": [243, 244, 245]},
+    "santuario": {"plantas": ["akari_bicho", "akari_hielo"], "numero": 251, "tipos": ["psiquico", "planta"]}
+   },
+   "preferencia": 4, "ivs": 4, "extra": 0.1,
+   "errantes": {"asoma": 0.3, "huye": 3, "vida": 1.6, "ataque": 1.05},
+   "sombra": {"equipo": 6, "nivel": 1, "vida": 1.1, "ataque": 1.05, "ceniza": 300}
+  },
   "aves": {
    "nota": "OJO, DESTRIPA: las tres salas de las aves (roguelike/aves.js). plantas: en cuántas de las primeras pueden salir. salas: la grieta de cada una aparece desde la planta 'desde', contando desde 0, y espera en las siguientes si se te pasa; numero: la criatura que hay dentro y que se desbloquea; tipos: los que salen más en su máquina. preferencia: cuántas veces más. combate: el ave se mide contra tu equipo al empezar; distancia, movimientos, potencia y derrota, como en piso.origen. nivel: niveles de más. ganas: cuántas veces de cada una tiene que poder ganarle tu equipo, sin mejoras, y lo que se suma con el árbol de talentos completo. Menos, más difícil. Para dar con ello se ensaya el combate (roguelike/ensayo.js) tantas veces como ensayos, con alguien que elige un golpe cualquiera en parte de sus turnos (descuido). rondas y margen: de dónde parte el ensayo (mide, en roguelike/aves.js): las rondas que aguantaría tu equipo, unas fijas y otras por criatura, y cuántas veces tiene ella de vida lo que le quitas en ellas. La máquina usa los rangos de piso.origen.premio. ivs: genes perfectos; extra: parte de vida y ataque de más. armonia: lo que lleva la tercera si se han hecho en orden.",
    "plantas": 8,

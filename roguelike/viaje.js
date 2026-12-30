@@ -84,9 +84,11 @@ export const Viaje = {
   },
   // En cuanto cae, también se borra de la partida guardada: cerrar el juego a mitad de un combate no la devuelve
   apuntaMuerte(c) {
-    if (!this.enHardcore) return; const q = this.meta.partida; if (!q) return; const b = id => this.prog.base(id), i = q.team.findIndex(o => b(o.id) === b(c.id) && (o.j ?? 0) === (c.j ?? 0));
+    if (!this.enHardcore || this.apuntadas?.has(c)) return; (this.apuntadas ||= new WeakSet()).add(c); const q = this.meta.partida; if (!q) return; const b = id => this.prog.base(id), i = q.team.findIndex(o => b(o.id) === b(c.id) && (o.j ?? 0) === (c.j ?? 0));
     if (i >= 0) q.team.splice(i, 1); (q.run.caidas ||= []).push({ id: c.id, nivel: c.nivel, ...(c.mote ? { mote: c.mote } : {}), planta: this.run.planta });
     if (!q.team.length) q.team = JSON.parse(JSON.stringify(this.team.filter(o => o !== c && o.vida > 0).map(({ mods, ...o }) => o))); this.save();
   },
+  // Al cerrar la página en pleno golpe, antes de que se vea caer
+  cierraEnCombate() { if (this.enHardcore && this.battle) for (const c of this.team) if (c.vida <= 0) this.apuntaMuerte(c); },
   memorial() { if (this.enHardcore) { entierra(this.run, this.team); alMemorial(this.D.regiones, this.meta, this.region.id, this.run, Date.now()); } }
 };
