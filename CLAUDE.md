@@ -7,4 +7,4 @@
 - El código no nombra criaturas, movimientos ni habilidades concretos. Los `id` de `paquetes/` no se cambian: las partidas guardadas dependen de ellos.
 - Un mod es solo datos e imágenes. Nunca ejecutes nada que venga de uno, y escapa sus textos antes de ponerlos en HTML.
 - Textos y comentarios, en español.
-- Cada cambio que se note al jugar se cuenta en `NOVEDADES.txt` y, con más detalle y con fotos del juego base, en el historial: `interfaz/historial/entradas.json`. Si es grande, más trabajado. Cómo se hace, en `COLABORAR.md`, «Contarlo en el historial». `npm test` falla si una novedad no tiene su entrada.
+- Cada cambio que se note al jugar se cuenta en `NOVEDADES.txt` y, con más detalle, en el historial: `interfaz/historial/entradas.json`. Las básicas van sin fotos, con el texto bien explicado. Las grandes (cambios en el mapa, mecánicas nuevas) van más trabajadas y con fotos del juego base. Cómo se hace, en `COLABORAR.md`, «Contarlo en el historial». `npm test` falla si una novedad no tiene su entrada.

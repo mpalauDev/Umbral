@@ -15,18 +15,18 @@ test('cada novedad de NOVEDADES.txt tiene su entrada en el historial', () => {
   for (const e of E) if (e.novedad !== null) assert.ok(TITULOS.includes(e.novedad), `${e.id}: no hay ninguna novedad que se llame «${e.novedad}»`);
 });
 
-test('las entradas están completas y en orden, de la más nueva a la más antigua', () => {
+test('las entradas están completas y en orden, de la más nueva a la más antigua. Solo las grandes tienen que llevar fotos', () => {
   assert.equal(new Set(E.map(e => e.id)).size, E.length, 'hay un id repetido');
   E.forEach((e, i) => {
     assert.match(e.id, /^[a-z0-9_]+$/); assert.match(e.fecha, /^\d{4}-\d\d-\d\d$/, e.id); if (i) assert.ok(e.fecha <= E[i - 1].fecha, `${e.id}: está fuera de orden`);
-    for (const k of ['titulo', 'resumen', 'foto']) assert.ok(e[k], `${e.id}: falta ${k}`); assert.ok(e.bloques?.length, `${e.id}: no cuenta nada`);
+    for (const k of ['titulo', 'resumen', ...(e.fuerte ? ['foto'] : [])]) assert.ok(e[k], `${e.id}: falta ${k}`); assert.ok(e.bloques?.length, `${e.id}: no cuenta nada`);
     for (const b of aplana(e.bloques)) { assert.ok(typeof b === 'string' || CLASES.some(k => b[k]), `${e.id}: bloque que no se sabe pintar, ${JSON.stringify(b).slice(0, 80)}`); if (b.tabla) assert.ok(b.tabla.every(f => f.length === b.tabla[0].length), `${e.id}: una tabla con filas desiguales`); }
     if (e.fuerte) assert.ok(new Set(fotosDe(e)).size >= 3, `${e.id}: una actualización grande lleva al menos tres fotos distintas`);
   });
 });
 
 test('las fotos existen, se usan todas y pesan poco', () => {
-  const usa = new Set(E.flatMap(e => [e.foto, ...fotosDe(e)])); let total = 0;
+  const usa = new Set(E.flatMap(e => [e.foto, ...fotosDe(e)]).filter(Boolean)); let total = 0;
   for (const f of usa) assert.ok(archivos.includes(f + '.webp'), `falta interfaz/historial/fotos/${f}.webp`);
   for (const a of archivos) {
     assert.ok(usa.has(a.replace(/\.webp$/, '')), `nadie usa la foto ${a}: bórrala`); const d = readFileSync(new URL(a, FOTOS)); total += d.length;
