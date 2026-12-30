@@ -1,6 +1,6 @@
-UMBRAL · Ordenar el equipo
+UMBRAL · Evoluciones con objeto, más tarde
 
-En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
+Las criaturas que evolucionaban con una piedra lo hacían nada más comprarla, aunque fueran de nivel muy bajo. Ahora ninguna necesita piedra: evolucionan por nivel, unos 15 niveles después de su evolución anterior, o al 30 si es la primera. Si hay varias formas posibles, llegan todas al mismo nivel y eliges cuál. Las tiendas ya no venden piedras de evolución, salvo que un mod las pida.
 
 
 UMBRAL · Lo que dan los entrenadores
@@ -8,6 +8,11 @@ UMBRAL · Lo que dan los entrenadores
 Los entrenadores ya no dan reliquias: esas mejoras quedan para los cofres y los jefes. Al vencer a uno eliges una carta entre tres. Una siempre sube de nivel a la criatura que quieras, 1, 2 o 3 niveles. Las otras pueden ser bolas de captura de varias clases, llaves o, muy pocas veces, el plano de la planta, que enseña todas sus salas en el mapa.
 
 Los rivales de élite dan lo mismo, pero lo bueno sale más a menudo, y siguen soltando su llave.
+
+
+UMBRAL · Ordenar el equipo
+
+En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
 
 
 UMBRAL · Iniciales con naturaleza
