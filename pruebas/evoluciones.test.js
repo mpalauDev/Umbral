@@ -16,6 +16,13 @@ test('las iniciales del juego base evolucionan dos veces, sin mods', () => {
   }
 });
 
+test('en el juego base todas evolucionan por nivel, cada una más tarde que la anterior, y las ramas de una misma criatura a la vez', () => {
+  const nivel = e => e.condiciones.find(q => q.kind === 'level')?.value, T = J('herramientas/base-151.json').evoluciones, entra = {};
+  for (const [id, c] of Object.entries(D.criaturas)) for (const e of c.evoluciones) { assert.ok(nivel(e) > 0, id); if (c.previa) assert.ok(nivel(e) > nivel(D.criaturas[c.previa].evoluciones.find(q => q.a === id)), id); }
+  for (const [k, n] of Object.entries(T)) { assert.ok(Number.isInteger(n), k); const [a, b] = k.split('>'); entra[b] = n; (entra['de' + a] ??= new Set()).add(n); }
+  for (const [k, n] of Object.entries(T)) { const a = k.split('>')[0]; assert.ok(!(entra[a] >= n), k); if (Object.keys(T).filter(q => q.startsWith(a + '>')).length > 1 && a !== '265') assert.equal(entra['de' + a].size, 1, k); }
+});
+
 test('ninguna evolución deja a la criatura más débil, ni es la segunda del equipo', () => {
   const suma = c => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((s, k) => s + c[k], 0);
   for (const [id, c] of Object.entries(D.criaturas)) for (const e of c.evoluciones) assert.ok(suma(D.criaturas[e.a]) > suma(c), id);

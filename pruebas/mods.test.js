@@ -50,9 +50,10 @@ test('dos mods: manda el último, y el orden lo eliges tú', async () => {
   assert.deepEqual(ordena(['z', 'mis_fichas', 'b', 'a'], { orden: ['b'] }), ['b', 'a', 'z', 'mis_fichas']); assert.match(pon(a, a).mods[1].errores[0], /Ya hay otro mod/);
 });
 test('niveles de evolución: los antiguos de un mod se ponen al día, salvo que diga que son suyos', async () => {
-  const evo = (value, x) => ({ 'evolutions.json': { ...x, evolutions: [{ id: 'e', from_creature_id: 'bicho_001', to_creature_id: 'bicho_002' }], evolution_conditions: [{ evolution_id: 'e', kind: 'level', value }] } });
+  const evo = (value, x) => ({ 'evolutions.json': { ...x, evolutions: [{ id: 'e', from_creature_id: 'bicho_001', to_creature_id: 'bicho_002' }], evolution_conditions: [{ evolution_id: 'e', kind: typeof value === 'number' ? 'level' : 'item', value }] } });
   const nivel = r => r.p.tablas.evolution_conditions.filter(c => c.evolution_id === 'e').map(c => [c.kind, c.value]), sale = async (id, value, x) => { const r = pon(await mod(id, evo(value, x))); return [nivel(r), r.mods[0].avisos.length]; };
   assert.deepEqual(await sale('a', 5), [[['level', 16]], 1]); assert.deepEqual(await sale('a', 20), [[['level', 20]], 0]);
+  assert.deepEqual(await sale('a', 'piedra_evolucion'), [[['level', 16]], 1]); assert.deepEqual(await sale('a', 'piedra_evolucion', { own_levels: true }), [[['item', 'piedra_evolucion']], 0]);
   assert.deepEqual(await sale('a', 5, { own_levels: true }), [[['level', 5]], 0]); assert.deepEqual(await sale('mis_fichas', 5), [[['level', 5]], 0]);
 });
 test('dos versiones del mismo mod: vale la más nueva, estén en el orden que estén', async () => {

@@ -96,11 +96,11 @@ export function ajusta(A, S, avisa = () => { }, ruta = '') {
   const N = { ...A }; for (const [k, v] of Object.entries(S)) { const r = ruta + k; if (k === 'note') continue; if (!Object.hasOwn(A, k)) avisa(`settings.json: "${r}" no existe y no se usa`); else if (objeto(A[k])) { if (objeto(v)) N[k] = ajusta(A[k], v, avisa, r + '.'); else avisa(`settings.json: "${r}" tiene que ser un grupo { … }`); } else if (typeof v === typeof A[k] && (typeof v !== 'number' || Number.isFinite(v)) && Array.isArray(v) === Array.isArray(A[k]) && (!Array.isArray(v) || v.every(Number.isFinite)) && typeof v !== 'string') N[k] = v; else avisa(`settings.json: "${r}" no vale`); } return N;
 }
 const cuenta = a => `${a.tabla === 'manifest' || !a.tabla ? '' : a.tabla}${a.id ? ` (${a.id})` : ''}${a.tabla ? ': ' : ''}${a.texto}`;
-// Los niveles de evolución del juego han subido. Un mod hecho antes los trae más bajos: valen los de "evolution_levels" (game.json, por número de criatura), y si ahí pone un objeto, ese.
+// Los niveles de evolución del juego han subido. Un mod hecho antes los trae más bajos: valen los de "evolution_levels" (game.json, por número de criatura), y si ahí pone un objeto, ese. Tampoco vale el objeto que pida un mod si el juego pone ahí un nivel.
 // No se tocan los de mis_fichas ni los de un mod que lleve "own_levels": true en evolutions.json. Devuelve las condiciones y cuántas han cambiado
 export function alDia(T, json, niveles = {}) {
   const suyas = new Set((json.evolutions?.evolutions ?? []).map(e => e.from_creature_id)), num = new Map(T.creatures.map(c => [c.id, c.number])), pide = new Map(T.evolutions.filter(e => suyas.has(e.from_creature_id)).map(e => [e.id, niveles[`${num.get(e.from_creature_id)}>${num.get(e.to_creature_id)}`]])); let n = 0;
-  return { L: T.evolution_conditions.map(c => { const v = pide.get(c.evolution_id); if (v === undefined || c.kind !== 'level' || c.value >= v) return c; n++; return { ...c, kind: typeof v === 'number' ? 'level' : 'item', value: v }; }), n };
+  return { L: T.evolution_conditions.map(c => { const v = pide.get(c.evolution_id); if (v === undefined || !(c.kind === 'level' ? !(c.value >= v) : c.kind === 'item' && typeof v === 'number')) return c; n++; return { ...c, kind: typeof v === 'number' ? 'level' : 'item', value: v }; }), n };
 }
 const masNueva = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
 // Pone los mods sobre el paquete p, en orden: el último manda. El que no vale se queda fuera entero y se dice por qué.
@@ -113,7 +113,7 @@ export function aplicaMods(p, mods, reglas) {
     if (vistos.has(m.id)) { e.errores.push(`Ya hay otro mod con el id "${m.id}"`); continue; }
     try {
       const avisa = t => e.avisos.push(t), T = funde(p.tablas, m.json, avisa), dia = m.id === PROPIO || m.json.evolutions?.own_levels ? null : alDia(T, m.json, p.juego.evolution_levels), g = m.json.game ? Object.fromEntries(Object.entries(m.json.game).filter(([k]) => !['note', 'schema_version'].includes(k))) : {}, juego = { ...p.juego, ...g }, muchas = (m.json.creatures?.creatures?.length ?? 0) * 2 >= p.tablas.creatures.length, nr = m.json.settings ? ajusta(R, Object.fromEntries(Object.entries(m.json.settings).filter(([k]) => k !== 'schema_version')), avisa) : R;
-      if (dia?.n) { T.evolution_conditions = dia.L; avisa(`${dia.n} evoluciones llevaban niveles antiguos y usan los de ahora. Para dejar los del mod, pon "own_levels": true en evolutions.json`); }
+      if (dia?.n) { T.evolution_conditions = dia.L; avisa(`${dia.n} evoluciones llevaban niveles u objetos antiguos y usan los niveles de ahora. Para dejar los del mod, pon "own_levels": true en evolutions.json`); }
       // rival_growth va a medida de las criaturas de su catálogo: si el mod trae las suyas (la mitad o más) y no dice otra cosa, vale lo normal (partida.json)
       if (muchas && !('rival_growth' in g)) delete juego.rival_growth;
       // Un nombre de base que cambia de número o dos criaturas con el mismo número: se explica mejor aquí que en el validador
