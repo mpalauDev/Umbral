@@ -20,6 +20,7 @@ import { BARRERA } from './farol.js';
 import { encuentro, durezaEn } from './equilibrio.js';
 import { sorteaBola } from './bolas.js';
 import { ofrece as ofreceDiscos } from './discos.js';
+import { quedanMechas } from './mechas.js';
 import { snd, setDark } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -156,7 +157,7 @@ export const Mazmorra = {
     r.tick = dt => { const t = this.time; viva += ((this.run?.hecho?.[s.id + '_ara'] ? 0 : 1) - viva) * Math.min(1, dt * 4); a.llamas.forEach((m, i) => { const g = t * 1.1 + i / a.llamas.length * 6.283, k = a.llamas.length > 1 ? .62 : 0; m.position.set(Math.cos(g) * k, 1.95 + Math.sin(t * 2.2 + i) * .12, Math.sin(g) * k); m.rotation.y = t * 2; m.scale.setScalar(Math.max(.001, viva)); }); l.base = .8 * viva; };
     this.run.puntos[s.id] = [{ p, y: 2.9, cerca: 2.3, lejos: 7, html, go: async () => { this.mode = 'choice'; const ok = await usar(p); if (ok) { this.run.hecho[s.id + '_ara'] = 1; this.quita(s); } this.ui.hud(); this.mode = 'explore'; } }];
   },
-  monta_altar(s, r) { const K = this.D.poderes.llamas; this.ara(s, r, Object.values(K).map(q => q.color), () => `${icon('mecha', '#ffe08a', 2)}<b>Altar</b><span>elige una mecha</span>`, () => this.eligeMecha()); this.ensenaAviso('altar', 'Las mechas son poderes para esta partida. Dos de la misma llama la prenden, y valen un nivel más.'); },
+  monta_altar(s, r) { const K = this.D.poderes.llamas; this.ara(s, r, Object.values(K).map(q => q.color), () => `${icon('mecha', '#ffe08a', 2)}<b>Altar</b><span>elige una mecha</span>`, async () => { await this.eligeMecha(); return true; }); this.ensenaAviso('altar', 'Las mechas son poderes para esta partida. Dos de la misma llama la prenden, y valen un nivel más.'); },
   monta_hoguera(s, r) {
     const p = V(0, 0, 0), b = bonfire(r.group); b.position.copy(p); r.colliders.push({ x: 0, z: 0, r: .9 }); r.torches.push({ p: V(0, .25, 0), s: 2.4 }); this.luz(r, V(0, 1.1, 0), [1.5, .8, .3], 9, 2.2, 2);
     this.run.puntos[s.id] = [{ p, y: 2.1, cerca: 2.1, html: () => `${icon('hoguera', '#ffb35c', 2)}<b>Hoguera</b><span>descansar, entrenar o aprender</span>`, go: () => this.hoguera(p) }];
@@ -174,14 +175,15 @@ export const Mazmorra = {
     const T = this.D.piso.tienda, m = this.hero.material, malla = L => { const g = new THREE.Group(); for (const q of L) g.add(new THREE.Mesh(q, m.clone())); return g; }, B = (w, h, y, c, e) => pieza(new THREE.BoxGeometry(w, h, w), c, e, y), giro = (g, f) => { f(g); return g; };
     const objeto = ob => ({ n: ob.nombre, dib: arte(dibujoDe(ob), 1.5), rz: this.menu.rareza(ob), precio: ob.precio, ic: ['cofre', '#c9ec74'], d: ob.texto.toLowerCase(), g: malla([pieza(new THREE.CylinderGeometry(.2, .27, .4, 8), 0x7ab85a, .5, 0), pieza(new THREE.CylinderGeometry(.1, .1, .16, 8), 0x8a4a2c, 0, .27)]), da: p => { if (this.menu.dar(ob.id)) { snd('recoger'); return true; } this.ui.float(p.clone().setY(1.8), 'No te caben más', '#ffb0a0'); snd('ui_error'); return false; } });
     // Si alguien de tu equipo evoluciona con un objeto, la tienda lo tiene
-    const piedras = this.rnd.shuffle([...new Set(this.team.flatMap(c => this.prog.conObjeto(c.id).map(q => q.objeto)))].filter(o => this.menu.def(o) && !this.menu.bolsa[o]));
-    const obs = piedras.slice(0, 1); for (let k = 0; k < 12 && obs.length < 1; k++) { const id = this.menu.sortear('tienda'); if (id && !obs.includes(id)) obs.push(id); }
+    const rev = this.objetoRevivir, piedras = this.rnd.shuffle([...new Set(this.team.flatMap(c => this.prog.conObjeto(c.id).map(q => q.objeto)))].filter(o => this.menu.def(o) && !this.menu.bolsa[o]));
+    const obs = piedras.slice(0, 1); for (let k = 0; k < 12 && obs.length < 1; k++) { const id = this.menu.sortear('tienda', undefined, o => o.id !== rev?.id); if (id && !obs.includes(id)) obs.push(id); }
     // Un lote de la bola más sencilla y otra mejor, según la planta
     const A = this.D.bolas[0], mejor = A && sorteaBola(this.D.bolas, 'tienda', this.run.planta, this.rnd, [A.id]), enVenta = [...(A?.pesos.tienda > 0 ? [[A.id, T.lote]] : []), ...(mejor ? [[mejor, 1]] : [])];
     const L = [
       ...enVenta.map(([id, n]) => { const b = this.bola(id), g = this.bolaMesh(id); g.scale.setScalar(1.25); return { n: n > 1 ? `${n} × ${b.nombre}` : b.nombre, precio: b.precio * n, dib: this.ui.dibBola(id, 1.5), d: b.segura ? 'captura sin fallar' : b.potencia > 1 ? `captura ×${String(b.potencia).replace('.', ',')}` : 'para capturar', g, da: () => { this.ponBola(id, n); snd('recoger'); return true; } }; }),
       { n: 'Llave', precio: T.llave, ic: ['llave', '#ffd45a'], d: 'abre cofres de hierro y cámaras', g: malla([giro(pieza(new THREE.TorusGeometry(.17, .06, 6, 12), 0xffc84a, .4, .22), () => { }), B(.09, .5, -.12, 0xf0b840, .3), giro(pieza(new THREE.BoxGeometry(.2, .08, .08), 0xf0b840, .3, -.32), g => g.translate(.1, 0, 0))]), da: () => { this.run.llaves++; snd('recoger'); return true; } },
-      { n: 'Mecha', precio: T.mecha, ic: ['mecha', '#ff9a5a'], d: 'un poder para esta partida', g: malla([pieza(new THREE.ConeGeometry(.2, .5, 7), 0xff8a3c, 1, .12), pieza(new THREE.SphereGeometry(.2, 8, 6), 0xffc84a, 1, -.14), pieza(new THREE.SphereGeometry(.1, 6, 5), 0xffffff, 1, -.1)]), da: () => this.eligeMecha('Elige tu compra') },
+      ...(rev ? [objeto(rev)] : []), // siempre hay con qué levantar a una debilitada
+      ...(quedanMechas(this.D.poderes, this.run.pod) ? [{ n: 'Mecha', precio: T.mecha, ic: ['mecha', '#ff9a5a'], d: 'un poder para esta partida', g: malla([pieza(new THREE.ConeGeometry(.2, .5, 7), 0xff8a3c, 1, .12), pieza(new THREE.SphereGeometry(.2, 8, 6), 0xffc84a, 1, -.14), pieza(new THREE.SphereGeometry(.1, 6, 5), 0xffffff, 1, -.1)]), da: () => this.eligeMecha('Elige tu compra') }] : []),
       { n: 'Reliquia', precio: T.reliquia.precio, ic: ['reliquia', '#ffd45a'], d: `eliges 1 de ${T.reliquia.opciones}`, g: malla([pieza(new THREE.OctahedronGeometry(.34), 0xffd45a, .7, 0), pieza(new THREE.OctahedronGeometry(.17), 0xffffff, 1, 0)]), da: async () => { await this.relic('Elige tu compra'); return true; } },
       { n: 'Corazón', precio: T.corazon, ic: ['corazon', '#ff5a6a'], d: 'recupera uno de los tuyos', g: malla([pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(-.12, 0, 0), pieza(new THREE.SphereGeometry(.17, 8, 6), 0xff5a6a, .7, .08).translate(.12, 0, 0), pieza(new THREE.ConeGeometry(.27, .38, 8).rotateX(Math.PI), 0xe83a50, .6, -.12)]), da: p => { if (this.daCorazones(1, this.hero.position)) return true; this.ui.float(p.clone().setY(1.8), 'Los tienes todos', '#ff8a9a'); snd('ui_error'); return false; } },
       // El último pedestal, a suertes: un objeto o caldo para el equipo
@@ -194,8 +196,8 @@ export const Mazmorra = {
       go: async () => { const v = precio(o); if (this.run.ceniza < v) { snd('ui_error'); this.ui.float(p.clone().setY(1.8), `Te faltan ${v - this.run.ceniza} de ceniza`, '#ffb0a0'); return; } this.mode = 'choice'; this.run.ceniza -= v; const ok = await o.da(p, v); if (ok) { this.anota('compras'); this.run.puntos[s.id] = this.puntos = this.puntos.filter(z => z !== u); this.fx.burst(o.g.position.clone(), 40, 'luz', 3, { up: 1 }); r.group.remove(o.g); this.sinEtiquetas(); } else this.run.ceniza += v; this.ui.hud(); this.mode = 'explore'; } }; return u; });
     r.tick = dt => { for (const u of this.run?.puntos?.[s.id] || []) { if (!u.g) continue; u.g.rotation.y += dt * 1.2; u.g.position.y = u.p.y + 1.24 + Math.sin(this.time * 2 + u.p.x) * .07; } };
   },
-  // Cura a todo el equipo; devuelve false si no hacía falta
-  cura(k, p) { k *= 1 - this.riesgo('cura') / 100; let n = 0; for (const [i, t] of this.team.entries()) { const v = t.vida; t.vida = Math.min(t.vidaMax, Math.round(v + t.vidaMax * k)); n += t.vida - v; const a = this.allies[i]; if (a && t.vida > v) this.ui.dmg(a.top, `+${t.vida - v}`, '#c9ec74'); } if (!n && p) { this.ui.float(p.clone().setY(1.8), 'Tu equipo está sano', '#c9ec74'); snd('ui_error'); return false; } snd('curar'); return true; },
+  // Cura a las que siguen en pie; devuelve false si no hacía falta. A una debilitada solo la levanta un objeto (caidas.js)
+  cura(k, p) { k *= 1 - this.riesgo('cura') / 100; let n = 0; for (const [i, t] of this.team.entries()) { const v = t.vida; if (v <= 0) continue; t.vida = Math.min(t.vidaMax, Math.round(v + t.vidaMax * k)); n += t.vida - v; const a = this.allies[i]; if (a && t.vida > v) this.ui.dmg(a.top, `+${t.vida - v}`, '#c9ec74'); } if (!n && p) { this.ui.float(p.clone().setY(1.8), 'Tu equipo está sano', '#c9ec74'); snd('ui_error'); return false; } snd('curar'); return true; },
 
   rivales_captura(s, r) {
     if (!this.segunda && this.ponSitios(s, r)) return; // en la primera sala, una sola mata y tres para elegir
@@ -211,7 +213,7 @@ export const Mazmorra = {
     this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(c.id), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.mode = 'explore'; return this.fight(golpe);
   },
   // Los salvajes de la sala, elegidos a la medida de tu pareja (equilibrio.js). Se rehacen si ha cambiado tu equipo, para que lo que se enseña sea lo que sale
-  firmaSalvaje() { return JSON.stringify([this.run.wins, !!this.run.first, ...this.team.map(c => [c.id, c.nivel, c.vidaMax, c.atk, c.ate, c.def, c.dfe, c.vel, c.habilidad, c.objeto])]); },
+  firmaSalvaje() { return JSON.stringify([this.run.wins, !!this.run.first, ...this.team.map(c => [c.id, c.vida > 0, c.nivel, c.vidaMax, c.atk, c.ate, c.def, c.dfe, c.vel, c.habilidad, c.objeto])]); },
   salvajes(s) {
     const R = this.run, firma = this.firmaSalvaje(); if (s.grupoSalvaje && s.firma === firma) return s.criaturas;
     const P = this.D.partidaDemo.starters, entre = R.first ? R.sts.flatMap(id => P[id]?.primera ?? []) : [];

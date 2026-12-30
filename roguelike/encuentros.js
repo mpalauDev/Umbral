@@ -79,13 +79,13 @@ export const Encuentros = {
     const nombre = s.trueque && this.D.criaturas[s.trueque.id].nombre, txt = t => t.replace('{trueque}', nombre || 'la suya'); let hecho = false;
     for (;;) {
       const O = E.opciones.map(o => ({ ...o, texto: txt(o.texto), dice: txt(o.dice), falta: falta(o.pide, this.bolsillo()) || (o.da?.despide && !this.prescindibles().length ? 'No puedes dejar a nadie' : '') })), i = await this.ui.trato(E, O, hecho ? 'Marcharse' : E.sale || 'Seguir tu camino', s.trueque); if (!(i >= 0)) return hecho;
-      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : o.da?.trueque ? this.team.filter(q => q.vida > 0) : this.team); if (!c) continue; }
+      const o = O[i]; let c = null; if (o.elige) { c = await this.ui.elige(o.elige, o.da?.despide ? this.prescindibles() : o.da?.curaElegida || o.da?.danoElegida || o.da?.trueque ? this.team.filter(q => q.vida > 0) : this.team); if (!c) continue; }
       this.paga(o.pide); hecho = true; if (o.azar) { const q = sale(o.azar, this.rnd); await this.ui.modal(`<h2>${E.nombre}</h2><p class="lan">${q.dice}</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`, 0, 'enc'); await this.recibe(q.da, c, E.nombre, s); } else await this.recibe(o.da, c, E.nombre, s);
       this.ui.hud(); if (!o.repite) return true; await this.wait(.35);
     }
   },
   // Con dos jugadores nadie puede quedarse sin criaturas
-  prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1); },
+  prescindibles() { return this.team.filter(c => this.suyas(c.j).length > 1 && this.team.some(q => q !== c && q.vida > 0)); }, // y tiene que quedar alguna en pie
   paga(p) {
     if (!p) return; const R = this.run; R.ceniza -= p.ceniza || 0; R.llaves -= p.llaves || 0; this.pagaBolas(p.bolas || 0);
     for (let i = 0; i < (p.mecha || 0); i++) { const L = Object.keys(R.pod), id = L[Math.floor(this.rnd() * L.length)]; if (!--R.pod[id]) delete R.pod[id]; } if (p.mecha) { for (const c of this.team) this.setLevel(c, c.nivel); this.luzFarol(); } this.ui.hud();
@@ -105,7 +105,7 @@ export const Encuentros = {
   },
   // Todas las salas de la planta pasan a verse en el mapa. secretas: también las que están tras un muro hueco
   revelaPlanta(secretas = true) { const R = this.run, m = R.mapa; R.vista = R.planta; m.conocidas = [...new Set([...m.conocidas, ...m.piso.salas.filter(q => (secretas || q.tipo !== 'secreta') && !m.visitadas.includes(q.id)).map(q => q.id)])]; },
-  marca(c, id) { const k = c.vida / c.vidaMax; c.marca = id; this.setLevel(c, c.nivel); c.vida = Math.max(1, Math.round(k * c.vidaMax)); },
+  marca(c, id) { const k = c.vida / c.vidaMax; c.marca = id; this.setLevel(c, c.nivel); c.vida = k > 0 ? Math.max(1, Math.round(k * c.vidaMax)) : 0; },
   // Tras cada combate ganado, los huevos están un poco más cerca de abrirse
   async huevos() {
     const R = this.run; for (const h of [...R.huevos || []]) if (--h.faltan <= 0) {

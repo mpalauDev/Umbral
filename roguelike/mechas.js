@@ -7,6 +7,8 @@ export function nivelReal(K, tengo, m) { const n = tengo[m.id] || 0; return n ? 
 // Cuánto vale ahora un efecto; 0 si no tienes su mecha
 export function valorDe(K, tengo, efecto) { const m = K.lista.find(m => m.efecto === efecto), n = m ? nivelReal(K, tengo, m) : 0; return n ? m.valores[n - 1] : 0; }
 export const textoDe = (m, nivel) => m.textos ? m.textos[Math.min(nivel, m.textos.length) - 1] : m.texto.replace('{v}', m.valores[Math.min(nivel, m.valores.length) - 1]);
+// ¿Queda alguna por subir?
+export const quedanMechas = (K, tengo) => K.lista.some(m => (tengo[m.id] || 0) < K.max);
 // n mechas distintas para elegir, sin las que ya están al máximo. Si llevas alguna, una de las ofrecidas es de una llama que ya tienes, para poder prenderla
 export function ofrece(K, tengo, n, rnd, fuera = []) {
   const baraja = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

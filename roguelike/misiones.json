@@ -83,7 +83,7 @@
    "encuentro": ["Eran seis. Cinco, si no cuentas al que lloraba. Los tenía donde quería, pero gracias."],
    "pide": ["Dirijo los rescates de estas plantas. Bajo a por los que se quedan sin luz.", "Pero solo bajo a por quien cuida de los suyos. Gana cinco combates seguidos sin que caiga nadie y tendrás mi palabra."],
    "pasos": [{"que": "combate", "si": {"caidas": false}, "n": 5, "rompe": {"que": "combate", "si": {"caidas": true}}, "texto": "Gana 5 combates seguidos sin que caiga ninguna de tus criaturas", "cumple": ["Cinco. Y todos en pie. Así se hace.", "Si un día te quedas sin luz, espera un momento. Ya estaré bajando."]}],
-   "premio": {"efecto": "socorro", "valor": 1, "nombre": "La palabra de la capitana", "texto": "Una vez por partida, si cae todo tu equipo, se levanta con la mitad de la vida", "icono": "luz"}
+   "premio": {"efecto": "socorro", "valor": 1, "nombre": "La palabra de la capitana", "texto": "Una vez por partida, si cae todo tu equipo, las que empezaron el combate se levantan con la mitad de la vida", "icono": "luz"}
   },
   {
    "id": "bolero", "nombre": "Control de calidad", "vecino": "vecino_bolero", "escena": "rescate", "plazo": "partida", "quedan": 1,
