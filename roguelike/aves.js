@@ -110,12 +110,14 @@ export function chorro(c, t) { const F = FUEGO, T = F.tiempo * 3, f = ((t - (c.n
 export const teQuema = (C, u, v, t) => C.find(c => Math.hypot(c.u - u, c.v - v) < FUEGO.radio && chorro(c, t) === 'fuego') ?? null;
 
 // ---------- el combate
-// Cuánta vida y cuánto ataque lleva el ave según cómo llegas, en multiplicadores sobre lo que ya tiene. C: piso.aves.combate; ave: { vida }; mejoras: qué parte del árbol de talentos tienes, de 0 a 1; equipo: [{ vida, vidaMax, da, recibe }], con lo que cada criatura le quita al ave y el ave a ella de un golpe
-// Tu equipo aguantaría unas 'rondas' y el ave, 'margen' veces lo que le quitas en ellas con golpes normales. El margen crece con las mejoras porque muchas no se ven en un golpe suelto: curas, críticos, turnos de más
-export function mide(C, ave, equipo, mejoras = 0) {
+// Un ataque que te deja sin actuar (confundir, dormir, congelar...) a menudo: ninguna los lleva, porque con poco equipo no hay respuesta
+export const estorba = a => (a.efectos ?? []).some(e => e.effect === 'apply_status' && e.target === 'target' && (e.chance ?? 1) > .3);
+// Con qué empieza el ensayo: cuánta vida y cuánto ataque lleva el ave según cómo llegas, en multiplicadores sobre lo que ya tiene. C: piso.aves.combate; ave: { vida }; equipo: [{ vida, vidaMax, da, recibe }], con lo que cada criatura le quita al ave y el ave a ella de un golpe
+// Tu equipo aguantaría unas 'rondas' y el ave, 'margen' veces lo que le quitas en ellas con golpes normales.
+export function mide(C, ave, equipo) {
   const n = equipo.length, media = k => equipo.reduce((s, c) => s + c[k], 0) / n, da = media('da') * Math.min(2, n), recibe = media('recibe'); if (!n || !(da > 0) || !(recibe > 0) || !(ave.vida > 0)) return { vida: 1, ataque: 1 };
-  const [fijas, cada] = C.rondas, margen = C.margen[0] + C.margen[1] * mejoras, R = fijas + cada * n, aguante = equipo.reduce((s, c) => s + Math.max(c.vida, c.vidaMax / 2), 0), solas = n > 1 ? 1 - .5 / n : C.sola; // al final te queda una sola en pie
-  return { vida: da * R * solas * margen / ave.vida, ataque: aguante / (recibe * R) };
+  const [fijas, cada] = C.rondas, R = fijas + cada * n, aguante = equipo.reduce((s, c) => s + Math.max(c.vida, c.vidaMax / 2), 0), solas = n > 1 ? 1 - .5 / n : 1; // al final te queda una sola en pie
+  return { vida: da * R * solas * C.margen / ave.vida, ataque: aguante / (recibe * R) };
 }
 
 // Distancia al borde de una lista de rectángulos: negativa dentro. Es lo que las salas usan de suelo
