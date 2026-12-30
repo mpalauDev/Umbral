@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { arte } from './menu-arte.js';
 import { barra } from './ficha-ui.js';
 import { fullPortrait, portrait } from '../criaturas/actor.js';
+import { snd } from '../audio/audio.js';
 import { donDe, misionDe, pasoDe } from '../roguelike/misiones.js';
 
 const ORO = '#ffd45a';
@@ -32,6 +33,21 @@ export function avisoMision(g, m, paso, van, rota = false) {
 // Misión cumplida: lo que ya es tuyo para siempre
 export function premioMision(g, m, premio) {
   return g.ui.modal(`<div class="mray"></div><small class="mk1">Misión cumplida</small><h2>${m.nombre}</h2><div class="mgana">${cara(m.vecino, 'fiesta')}<div class="mico">${icon(premio.icono, ORO, 8)}</div></div><b class="mnom">${premio.nombre}</b><p>${premio.texto}</p><em class="msi">Tuyo para siempre, en todas las partidas</em><button class="go" data-v="ok" data-k="1" data-enter>Me lo quedo</button>`, 0, 'mis fin');
+}
+
+// El botón de debajo del minimapa: cuántas misiones llevas y, al pulsarlo, cuáles son y cómo van, sin parar el juego. Pulsar una la abre en el diario
+export class BotonMisiones {
+  constructor(padre, g) {
+    this.g = g; this.abierto = false; const e = this.el = document.createElement('div'); e.id = 'mismi'; e.innerHTML = '<button type="button" class="mmb" aria-expanded="false" aria-controls="mmlis"></button><div id="mmlis" hidden></div>'; padre.append(e); [this.b, this.l] = e.children;
+    e.addEventListener('click', v => { v.stopPropagation(); const b = v.target.closest('button'); if (!b) return; b.blur(); if (b === this.b) { this.abierto = !this.abierto; snd(this.abierto ? 'ui_confirmar' : 'ui_cancelar'); this.pintar(); } else if (g.menu.puede()) { if (b.dataset.v) g.menu.sel.mision = b.dataset.v; g.menu.open('misiones'); } }); // sin foco: el espacio es para esquivar
+  }
+  // Se llama en cada fotograma: solo toca la página si ha cambiado algo
+  pintar() {
+    const g = this.g, L = Object.entries(g.activas).map(([id, e]) => [misionDe(g.D.misiones, id), e]).filter(q => q[0]), k = this.abierto + L.map(([m, e]) => `|${m.id},${e.paso},${e.van}`).join(''); if (k === this.k) return; this.k = k;
+    this.b.innerHTML = `${arte('misiones', 1)}<span>Misiones</span><b>${L.length}</b><i>${this.abierto ? '▴' : '▾'}</i>`; this.b.setAttribute('aria-expanded', this.abierto); this.b.setAttribute('aria-label', `Misiones activas: ${L.length}`); this.l.hidden = !this.abierto; if (!this.abierto) return;
+    this.l.innerHTML = L.map(([m, e]) => { const p = pasoDe(m, e); return `<button type="button" data-v="${m.id}"><img src="${portrait('t_' + m.vecino)}" alt=""><span><b>${m.nombre}</b><small>${p.texto}</small><span class="bm"><i style="width:${e.van / p.n * 100}%"></i></span></span><em>${e.van}/${p.n}</em></button>`; }).join('') || '<p>No llevas ninguna. Te las encarga la gente que te encuentras por el camino.</p>'; this.l.insertAdjacentHTML('beforeend', '<button type="button" class="mmd">Abrir el diario</button>');
+  }
+  mostrar(si) { this.el.hidden = !si; }
 }
 
 // La sección Misiones del menú: [página izquierda, página derecha]. M es el menú; M.sel.mision, la que se está mirando

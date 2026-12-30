@@ -1,3 +1,14 @@
+UMBRAL · Zarzas, misiones a la vista y fondo despejado
+
+Las zarzas solo se queman si llevas en el equipo una criatura de tipo fuego, y ya no se pueden saltar esquivando. Las rocas tampoco. Si no llevas fuego, siempre hay otro camino.
+
+Debajo del mapa hay un botón que dice cuántas misiones llevas. Púlsalo y verás cuáles son y cómo van, sin parar el juego.
+
+Las criaturas que cruzan volando el fondo son ahora siempre pequeñas: las enormes, que se metían encima del mapa, ya no salen.
+
+El Yesquero quemazarzas cura un 20% al equipo cada vez que quemas unas zarzas, y la mecha Llama de paso empieza por las rocas.
+
+
 UMBRAL · Captura cuando quieras
 
 Ya puedes lanzar una bola en cualquier turno del combate, sin tener que dejar solo a un salvaje. Si quedan dos, eliges a cuál y ves la probabilidad de cada uno. También se puede con la vida entera, aunque cuesta mucho más.
