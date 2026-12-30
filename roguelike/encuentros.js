@@ -47,7 +47,7 @@ export const Encuentros = {
   // Apunta un uso del fuego de esta sala; se apaga con el último
   gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
   // Parte de la vida que cura descansar, antes de los riesgos
-  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + this.talento('hoguera') / 100); },
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.don('hoguera_mas')?.valor ?? 0)) / 100); },
   async hoguera(p) {
     const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {

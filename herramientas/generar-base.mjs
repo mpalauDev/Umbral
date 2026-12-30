@@ -1,5 +1,5 @@
-// Genera las criaturas del juego base: 1025 especies y, detrás, un hueco por cada forma alternativa. Las 151 primeras salen de base-151.json, con nombre, características y movimientos propios;
-// las demás son genéricas ("Bicho 152" a "Bicho 1025") y con la misma semilla sale siempre lo mismo.
+// Genera las criaturas del juego base: 1025 especies y, detrás, un hueco por cada forma alternativa. Las 251 primeras salen de base-151.json y base-251.json, con nombre, características y movimientos propios;
+// las demás son genéricas ("Bicho 252" a "Bicho 1025") y con la misma semilla sale siempre lo mismo.
 // Escribe creatures.json, learnsets.json, evolutions.json, game.json, assets.json (solo las animaciones y el marcador) y la parte de abilities.json
 // que dice qué habilidad tiene cada una. No toca movimientos, tipos, habilidades, naturalezas ni objetos.
 // Las formas alternativas (formas-base.json) van del número 10001 en adelante: son copias de su especie, sin dibujo, que no salen en la partida (appears: never)
@@ -11,7 +11,7 @@ const N = +(process.argv[2] ?? 1025), S = +(process.argv[3] ?? 2026), B = new UR
 const rnd = (s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(S);
 const ent = (a, b) => a + Math.floor(rnd() * (b - a + 1)), uno = A => A[Math.floor(rnd() * A.length)];
 export const idDe = n => 'bicho_' + String(n).padStart(3, '0');
-const M = L('moves'), T = L('types').types.map(t => t.id), H = L('abilities').abilities, R = L('assets').assets, X = vacias(), F = JSON.parse(readFileSync(new URL('base-151.json', import.meta.url), 'utf8'));
+const M = L('moves'), T = L('types').types.map(t => t.id), H = L('abilities').abilities, R = L('assets').assets, X = vacias(), F = JSON.parse(readFileSync(new URL('base-151.json', import.meta.url), 'utf8')), F2 = JSON.parse(readFileSync(new URL('base-251.json', import.meta.url), 'utf8'));
 
 // Estadísticas dentro de lo que ya usaba el juego. Se reparten en puestos para que ninguna salga claramente mejor que otra
 const RANGO = { hp: [72, 113], attack: [14, 30], defense: [14, 22], sp_attack: [10, 27], sp_defense: [14, 21], speed: [4, 20] }, RANGO_JEFE = { hp: [94, 94], attack: [17, 20], defense: [16, 18], sp_attack: [18, 20], sp_defense: [16, 18], speed: [7, 15] };
@@ -30,14 +30,14 @@ for (let n = 1; n <= N; n++) {
   pon(LISTA.filter(m => m.type_id === t1 && hace(m.id) && barato(m))); if (!suyos.length) pon(LISTA.filter(m => hace(m.id) && barato(m))); pon(de.filter(m => !suyos.includes(m)).length ? de : LISTA); while (suyos.length < 7) pon(rnd() < .5 && de.some(m => !suyos.includes(m)) ? de : LISTA);
   suyos.forEach((m, i) => X.learnsets.push({ id: `${id}.${m.id}${i < 4 ? '' : '.unlock'}`, creature_id: id, move_id: m.id, ...(i < 4 ? { acquisition_method: 'level_up', acquisition_level: [1, 1, 2, 3][i] } : { acquisition_method: 'species_unlock', acquisition_level: [4, 5, 6][i - 4], additional_conditions: { points: [2, 5, 9][i - 4] } }) }));
 }
-// Las 151 primeras: su ficha sustituye a la genérica. Se hace al final para no mover el sorteo de las demás
-for (const f of F.criaturas.filter(f => f.n <= N)) {
+// Las 251 primeras: su ficha sustituye a la genérica. Se hace al final para no mover el sorteo de las demás
+for (const f of [...F.criaturas, ...F2.criaturas].filter(f => f.n <= N)) {
   const id = idDe(f.n), cambia = (t, L) => { const i = X[t].findIndex(r => r.creature_id === id), n = X[t].filter(r => r.creature_id === id).length; X[t].splice(i, n, ...L.map(r => ({ creature_id: id, ...r }))); }, c = X.creatures[f.n - 1], K = Object.keys(RANGO);
   X.creatures[f.n - 1] = { id, number: f.n, name: f.nombre, description: f.texto, rarity: f.rareza, basic_type_id: f.golpe, ...(f.flota ? { floats: true } : {}), ...(c.traits ? { traits: c.traits } : {}) };
   cambia('creature_stats', [{ id: id + '.stats', ...Object.fromEntries(K.map((k, i) => [k, f.cifras[i]])) }]); cambia('creature_types', f.tipos.map((type_id, i) => ({ id: `${id}.${type_id}`, type_id, slot: i + 1 })));
   cambia('creature_abilities', [...f.natural.map(h => ({ id: `${id}.${h}`, ability_id: h, slot: 'natural' })), ...f.compraHab.map(([h, points]) => ({ id: `${id}.${h}.unlock`, ability_id: h, slot: 'unlock', points }))]);
   cambia('learnsets', [...f.nivel.map(([m, n]) => ({ id: `${id}.${m}`, move_id: m, acquisition_method: 'level_up', acquisition_level: n })), ...f.compra.map(([m, n, points]) => ({ id: `${id}.${m}.unlock`, move_id: m, acquisition_method: 'species_unlock', acquisition_level: n, additional_conditions: { points } })), ...f.puede.map(m => ({ id: `${id}.${m}.puede`, move_id: m, acquisition_method: 'learnable' }))]);
-  for (const a of (f.evoluciona ?? []).filter(a => a <= N)) { const v = `${id}.${idDe(a)}`, pide = F.evoluciones[`${f.n}>${a}`], kind = typeof pide === 'number' ? 'level' : 'item'; X.evolutions.push({ id: v, from_creature_id: id, to_creature_id: idDe(a) }); X.evolution_conditions.push({ id: `${v}.${kind}`, evolution_id: v, kind, value: pide }); }
+  for (const a of [...(f.evoluciona ?? []), ...(F2.siguen[f.n] ?? [])].filter(a => a <= N)) { const v = `${id}.${idDe(a)}`, pide = F.evoluciones[`${f.n}>${a}`], kind = typeof pide === 'number' ? 'level' : 'item'; X.evolutions.push({ id: v, from_creature_id: id, to_creature_id: idDe(a) }); X.evolution_conditions.push({ id: `${v}.${kind}`, evolution_id: v, kind, value: pide }); }
 }
 // Un hueco por forma alternativa: la especie de la que es forma cada número, desde el primero
 const FO = JSON.parse(readFileSync(new URL('formas-base.json', import.meta.url), 'utf8')), van = {};
@@ -54,11 +54,13 @@ const crecidas = new Set(X.evolutions.map(e => e.to_creature_id));
 const ini = INICIALES.map(idDe), todos = Array.from({ length: Math.min(N, 151) }, (_, i) => i + 1).filter(n => !JEFES.includes(n) && !INICIALES.includes(n)), tanda = (a, k) => todos.filter(n => n % k === a % k).map(idDe).filter(id => !crecidas.has(id));
 // Equipo de cada rival: las criaturas de las 151 que tengan alguno de sus tipos
 const TEMAS = { ascuas: ['fuego'], escarcha: ['hielo', 'agua'], bobina: ['electrico', 'acero'], peste: ['veneno'], asta: ['acero', 'roca'], seta: ['planta', 'bicho'], velo: ['siniestro', 'volador'], veta: ['roca', 'tierra'], corsaria: ['agua', 'volador'], bufon: ['hada', 'normal'], orbita: ['psiquico'], lobo: ['normal'], marea: ['agua'], ronin: ['lucha', 'tierra'], alba: ['dragon', 'fuego'], cuervo: ['fantasma', 'volador'] };
-const de = L => todos.map(idDe).filter(id => X.creature_types.some(t => t.creature_id === id && L.includes(t.type_id)));
+// Los de la segunda región llevan las suyas, de la 152 a la 251
+const TEMAS_2 = { akari_monje: ['normal', 'psiquico'], akari_miko: ['hada', 'psiquico', 'fantasma'], akari_samurai: ['acero', 'lucha', 'siniestro'], akari_pescadora: ['agua'], akari_buhonero: ['normal', 'electrico'], akari_ninja: ['siniestro', 'veneno', 'bicho'], akari_anciano: ['planta', 'tierra', 'roca'], akari_domador: ['dragon', 'fuego', 'volador', 'hielo'] }, dos = F2.criaturas.filter(f => f.n <= N && f.rareza === 'comun').map(f => idDe(f.n));
+const de = (L, M = todos.map(idDe)) => M.filter(id => X.creature_types.some(t => t.creature_id === id && L.includes(t.type_id)));
 const juego = {
   note: 'Quién sale en la partida. Lo que falte se deduce de las criaturas del catálogo.', starters: ini, default_starters: ini.slice(0, 2), later_starters: Object.fromEntries(Object.entries(LUEGO).map(([m, L]) => [m, L.filter(n => n <= N).map(idDe)])), title_creature: ini[0],
   first_encounters: Object.fromEntries(ini.map((i, k) => [i, tanda(k, 3)])), bosses: Object.fromEntries(JEFES.map((n, k) => [idDe(n), { multVida: 2.5 + k * .3, escolta: [idDe(20 + k * 7), idDe(23 + k * 7)] }])),
-  trainers: Object.fromEntries(Object.entries(TEMAS).map(([t, L]) => [t, de(L)])), starting_items: ['unguento', 'unguento', 'mecha'], rival_growth: { life: .2, attack: .08 }, evolution_levels: F.evoluciones
+  trainers: Object.fromEntries([...Object.entries(TEMAS).map(([t, L]) => [t, de(L)]), ...Object.entries(TEMAS_2).map(([t, L]) => [t, de(L, dos)])]), starting_items: ['unguento', 'unguento', 'mecha'], rival_growth: { life: .2, attack: .08 }, evolution_levels: F.evoluciones
 };
 writeFileSync(new URL('game.json', B), '{\n' + Object.entries(juego).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 console.log(`${X.creatures.length} criaturas, ${X.learnsets.length} movimientos aprendidos`);

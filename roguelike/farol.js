@@ -38,7 +38,7 @@ export const Farol = {
   },
 
   // ---------- llaves y ceniza
-  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0) + (this.don('ceniza_palacio')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
   daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
 
   // ---------- bolas de captura. Las reglas, en bolas.js; cuáles hay, en items.json del catálogo
@@ -47,7 +47,7 @@ export const Farol = {
   // Las que te quedan, de peor a mejor
   get misBolas() { return quedan(this.D.bolas, this.run.bolas); },
   // Lo que ayudan a capturar las mejoras. Una mejora nueva de entrenador se suma aquí. salida: bolas de más al empezar; puntos: los que se suman al porcentaje
-  punteria() { return { salida: this.talento('bolas_salida'), puntos: this.mecha('captura') + this.entrena('captura') }; },
+  punteria() { return { salida: this.talento('bolas_salida'), puntos: this.mecha('captura') + this.entrena('captura') + (this.don('captura')?.valor ?? 0) }; },
   ponBola(id, n = 1) { const T = this.run.bolas; T[id] = (T[id] || 0) + n; this.ui.hud(); },
   // Encuentras n bolas: cada una se sortea según la planta
   daBolas(n, p) { if (!n) return; const T = {}; for (let i = 0; i < n; i++) { const id = sorteaBola(this.D.bolas, 'hallazgo', this.puesto, this.rnd); if (id) T[id] = (T[id] || 0) + 1; } for (const [id, k] of Object.entries(T)) { this.ponBola(id, k); if (p) this.ui.float(p.clone().setY(2.2), `${this.ui.dibBola(id, 1.5)} +${k} ${this.bola(id).nombre}`, '#8af0dc'); } return T; },

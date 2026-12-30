@@ -13,13 +13,13 @@ import { Crecer } from '../roguelike/crecer.js';
 import { Progreso } from '../criaturas/progreso.js';
 import { rng } from '../nucleo/util.js';
 
-const RIVALES = 'ascuas escarcha bobina peste asta seta velo veta corsaria bufon orbita lobo marea ronin alba cuervo'.split(' ').sort(), lista = J('entrenadores/equipos.json').lista;
+const RIVALES = 'ascuas escarcha bobina peste asta seta velo veta corsaria bufon orbita lobo marea ronin alba cuervo'.split(' ').sort(), todos = J('entrenadores/equipos.json').lista, lista = Object.fromEntries(Object.entries(todos).filter(([, t]) => !t.region)), RIVALES_2 = Object.keys(todos).filter(k => todos[k].region === 'region_2').sort();
 const p = await abre('umbral'), D = montar(p, undefined, { ...resto(), plantas: J('roguelike/plantas.json').lista }), INI = D.reparto.iniciales;
 
-test('rivales: 16 con ficha, equipo y dos hojas de 256 × 64, y los de antes ya no están', () => {
-  assert.deepEqual(Object.keys(lista).sort(), RIVALES); const F = J('entrenadores/fichas.json'); assert.deepEqual(Object.keys(F).filter(k => !k.startsWith('lider_') && !['profesor', 'enfermera'].includes(k)).sort(), RIVALES);
-  assert.deepEqual(Object.keys(J('paquetes/umbral/game.json').trainers).sort(), RIVALES);
-  for (const k of RIVALES) { for (const c of ['nombre', 'oficio', 'entrada', 'derrota']) assert.ok(F[k][c], `${k}: ${c}`); assert.ok(D.entrenadores.lista[k].criaturas.length >= 6, k); for (const s of ['', '_accion']) { const i = readFileSync(new URL(`../entrenadores/sprites/${k}${s}.png`, import.meta.url)); assert.deepEqual([i.readUInt32BE(16), i.readUInt32BE(20)], [256, 64], k + s); } }
+test('rivales: 16 en la primera región y 8 en la segunda, con ficha, equipo y dos hojas de 256 × 64, y los de antes ya no están', () => {
+  assert.deepEqual(Object.keys(lista).sort(), RIVALES); const F = J('entrenadores/fichas.json'); assert.deepEqual(Object.keys(F).filter(k => !k.startsWith('lider_') && !['profesor', 'enfermera', 'capitan'].includes(k)).sort(), [...RIVALES, ...RIVALES_2].sort()); assert.equal(RIVALES_2.length, 8);
+  assert.deepEqual(Object.keys(J('paquetes/umbral/game.json').trainers).sort(), [...RIVALES, ...RIVALES_2].sort());
+  for (const k of [...RIVALES, ...RIVALES_2]) { for (const c of ['nombre', 'oficio', 'entrada', 'derrota']) assert.ok(F[k][c], `${k}: ${c}`); assert.ok(D.entrenadores.lista[k].criaturas.length >= 6, k); for (const s of ['', '_accion']) { const i = readFileSync(new URL(`../entrenadores/sprites/${k}${s}.png`, import.meta.url)); assert.deepEqual([i.readUInt32BE(16), i.readUInt32BE(20)], [256, 64], k + s); } }
 });
 test('rivales: nadie repite hasta que han salido los 16, y todos pueden ser de élite', () => {
   const elite = new Set(); for (let s = 0; s < 500; s++) {

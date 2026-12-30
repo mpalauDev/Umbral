@@ -284,5 +284,203 @@
   "elite": true,
   "sprite": "lider_8.png",
   "accion": "lider_8_accion.png"
+ },
+ "akari_monje": {
+  "id": "akari_monje",
+  "nombre": "Tarugo",
+  "oficio": "Monje de la flauta",
+  "descripcion": "Lleva un cesto en la cabeza para no distraerse. Se distrae igual.",
+  "entrada": "Pasa. No te veo, pero te oigo dudar.",
+  "derrota": "He desafinado. Vuelvo a empezar.",
+  "elite": false,
+  "sprite": "akari_monje.png",
+  "accion": "akari_monje_accion.png"
+ },
+ "akari_miko": {
+  "id": "akari_miko",
+  "nombre": "Hinata",
+  "oficio": "Sacerdotisa del santuario",
+  "descripcion": "Barre pétalos todo el día. Por la noche caen otros.",
+  "entrada": "Este suelo está recién barrido. Vas a pelear descalzo.",
+  "derrota": "Bueno, toca barrer otra vez.",
+  "elite": false,
+  "sprite": "akari_miko.png",
+  "accion": "akari_miko_accion.png"
+ },
+ "akari_samurai": {
+  "id": "akari_samurai",
+  "nombre": "Don Nabo",
+  "oficio": "Samurái sin señor",
+  "descripcion": "Desenvainó una vez y se cortó el flequillo.",
+  "entrada": "Mi honor me obliga. Mi madre también.",
+  "derrota": "Hoy ceno sopa de humildad.",
+  "elite": false,
+  "sprite": "akari_samurai.png",
+  "accion": "akari_samurai_accion.png"
+ },
+ "akari_pescadora": {
+  "id": "akari_pescadora",
+  "nombre": "Wakame",
+  "oficio": "Pescadora de la bahía",
+  "descripcion": "El pez más grande se le escapó. Mide más cada vez que lo cuenta.",
+  "entrada": "¡Silencio, que pican! Ah, no, eres tú.",
+  "derrota": "Así de grande era el que me has ganado.",
+  "elite": false,
+  "sprite": "akari_pescadora.png",
+  "accion": "akari_pescadora_accion.png"
+ },
+ "akari_buhonero": {
+  "id": "akari_buhonero",
+  "nombre": "Trasto",
+  "oficio": "Buhonero de las islas",
+  "descripcion": "Vende de todo menos lo que necesitas.",
+  "entrada": "¿Un peine? ¿Una tetera? ¿Una paliza?",
+  "derrota": "Sin devoluciones, por favor.",
+  "elite": false,
+  "sprite": "akari_buhonero.png",
+  "accion": "akari_buhonero_accion.png"
+ },
+ "akari_ninja": {
+  "id": "akari_ninja",
+  "nombre": "Nadie",
+  "oficio": "Ninja del bambú",
+  "descripcion": "Lleva tres días escondido aquí. No le buscaba nadie.",
+  "entrada": "No me has visto. Repito: no me has visto.",
+  "derrota": "¿Cómo me has visto?",
+  "elite": false,
+  "sprite": "akari_ninja.png",
+  "accion": "akari_ninja_accion.png"
+ },
+ "akari_anciano": {
+  "id": "akari_anciano",
+  "nombre": "Abuelo Musgo",
+  "oficio": "Jardinero de arena",
+  "descripcion": "Rastrilla la misma arena desde hace cuarenta años. Va por la mitad.",
+  "entrada": "Cuidado con las rayas. Me han costado una vida.",
+  "derrota": "Has pisado una raya.",
+  "elite": false,
+  "sprite": "akari_anciano.png",
+  "accion": "akari_anciano_accion.png"
+ },
+ "akari_domador": {
+  "id": "akari_domador",
+  "nombre": "Rugo",
+  "oficio": "Domador del valle",
+  "descripcion": "Le han mordido todas las criaturas que ha domado. Las quiere igual.",
+  "entrada": "¡Atrás! No se lo digo a ellas, te lo digo a ti.",
+  "derrota": "Tranquilas, tranquilas, que solo he perdido.",
+  "elite": false,
+  "sprite": "akari_domador.png",
+  "accion": "akari_domador_accion.png"
+ },
+ "lider_9": {
+  "id": "lider_9",
+  "nombre": "Koi Aozora",
+  "oficio": "Cometera de la ciudad",
+  "descripcion": "Hace cometas desde los cuatro años. La más grande se la llevó volando a la escuela, y llegó tarde.",
+  "entrada": "¿Sientes la brisa? Pues agárrate, que ahora viene la de verdad.",
+  "derrota": "Se me ha enredado el hilo. Te la has ganado, ¡que vuele contigo!",
+  "elite": true,
+  "sprite": "lider_9.png",
+  "accion": "lider_9_accion.png"
+ },
+ "lider_10": {
+  "id": "lider_10",
+  "nombre": "Grillo",
+  "oficio": "Cuidador de grillos",
+  "descripcion": "Conoce a cada grillo del bosque por su nombre. Les presenta a las visitas una por una.",
+  "entrada": "Chist. Están cantando. Peleamos bajito, ¿vale?",
+  "derrota": "Han dejado de cantar para mirarte. Eso no lo hacen con cualquiera.",
+  "elite": true,
+  "sprite": "lider_10.png",
+  "accion": "lider_10_accion.png"
+ },
+ "lider_11": {
+  "id": "lider_11",
+  "nombre": "Doña Calderilla",
+  "oficio": "Dueña del mercado",
+  "descripcion": "Compró la ciudad moneda a moneda. Aún guarda la primera, por si hay que devolverla.",
+  "entrada": "Aquí todo tiene un precio, cariño. Esta medalla vale seis disgustos.",
+  "derrota": "Mal negocio he hecho hoy. Quédatela, y no digas que te la he regalado.",
+  "elite": true,
+  "sprite": "lider_11.png",
+  "accion": "lider_11_accion.png"
+ },
+ "lider_12": {
+  "id": "lider_12",
+  "nombre": "Hermano Candil",
+  "oficio": "Farolero de las ánimas",
+  "descripcion": "Enciende un farol por cada alma que se pierde. Hace años que no duerme.",
+  "entrada": "Hay alguien detrás de ti. No, no te gires. Ya se va.",
+  "derrota": "Dicen que te deje pasar. Ellos nunca piden nada.",
+  "elite": true,
+  "sprite": "lider_12.png",
+  "accion": "lider_12_accion.png"
+ },
+ "lider_13": {
+  "id": "lider_13",
+  "nombre": "Mama Oleaje",
+  "oficio": "Campeona del remolino",
+  "descripcion": "Aprendió a pelear contra la corriente. La corriente ya no se acerca a su isla.",
+  "entrada": "¡Pies en la arena y barriga firme! ¡Que vengo con la marea!",
+  "derrota": "¡JA! ¡Me has sacado del círculo! ¡Eso merece medalla y comida!",
+  "elite": true,
+  "sprite": "lider_13.png",
+  "accion": "lider_13_accion.png"
+ },
+ "lider_14": {
+  "id": "lider_14",
+  "nombre": "Tetsu",
+  "oficio": "Maestra herrera",
+  "descripcion": "Perdió la mano en un horno y se hizo otra mejor. Aprieta demasiado al saludar.",
+  "entrada": "El metal bueno se nota al golpearlo. A ver tú.",
+  "derrota": "No te has doblado. Llévate esto, aún está caliente.",
+  "elite": true,
+  "sprite": "lider_14.png",
+  "accion": "lider_14_accion.png"
+ },
+ "lider_15": {
+  "id": "lider_15",
+  "nombre": "Yukiko",
+  "oficio": "Dama del lago helado",
+  "descripcion": "El lago se puso rojo el otoño en que ella llegó. Nadie se atreve a preguntar.",
+  "entrada": "No tengas prisa. Aquí el frío llega antes que yo.",
+  "derrota": "Vaya. Me has hecho sudar. No me pasaba desde hace tres inviernos.",
+  "elite": true,
+  "sprite": "lider_15.png",
+  "accion": "lider_15_accion.png"
+ },
+ "lider_16": {
+  "id": "lider_16",
+  "nombre": "Abuela Escama",
+  "oficio": "Guardiana del valle",
+  "descripcion": "Crió dragones cuando eran del tamaño de un gato. Ellos siguen durmiendo a los pies de su cama.",
+  "entrada": "Ponte derecho, criatura, que te van a mirar los mayores.",
+  "derrota": "Hm. Tu abuela me ganó igual, y también vino sin merendar.",
+  "elite": true,
+  "sprite": "lider_16.png",
+  "accion": "lider_16_accion.png"
+ },
+ "lider_17": {
+  "id": "lider_17",
+  "nombre": "Amaterra",
+  "oficio": "Señora del Palacio Celestial",
+  "descripcion": "Nadie la ha vencido en doce años. Se levanta la primera para que salga el sol, y dice que no son cosas distintas.",
+  "entrada": "Ocho medallas y los zapatos llenos de barro. Así llegué yo. Ven, que amanezca en condiciones.",
+  "derrota": "Doce años esperando a que alguien me dejara dormir hasta tarde. Gracias.",
+  "elite": true,
+  "sprite": "lider_17.png",
+  "accion": "lider_17_accion.png"
+ },
+ "capitan": {
+  "id": "capitan",
+  "nombre": "Capitán Brea",
+  "oficio": "Capitán del barco de línea",
+  "descripcion": "Conoce todas las costas menos dos. De esas no habla.",
+  "entrada": "¿Has visto alguna vez una isla que no sale en los mapas?",
+  "derrota": "Buena travesía.",
+  "elite": false,
+  "sprite": "capitan.png",
+  "accion": "capitan_accion.png"
  }
 }

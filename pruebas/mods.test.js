@@ -29,9 +29,9 @@ function zip(L) {
   } const i = Buffer.concat(C), f = Buffer.alloc(22); f.writeUInt32LE(0x06054b50, 0); f.writeUInt16LE(L.length, 8); f.writeUInt16LE(L.length, 10); f.writeUInt32LE(i.length, 12); f.writeUInt32LE(en, 16); return new Uint8Array(Buffer.concat([...T, i, f]));
 }
 
-test('la base: 151 bichos con nombre propio y el resto genéricos, solo el jefe del laboratorio con dibujo, y todos empiezan con algún movimiento', () => {
-  const C = U.tablas.creatures; const N = 1025, F = C.slice(N); assert.ok(C.slice(0, N).every((c, i) => c.number === i + 1 && (i < 151 ? !/^Bicho \d/.test(c.name) : c.name === `Bicho ${i + 1}`) && c.id === 'bicho_' + String(i + 1).padStart(3, '0'))); assert.equal(new Set(C.map(c => c.name)).size, C.length); assert.equal(F.length, 326); assert.ok(F.every((c, i) => c.number === 10001 + i && c.id === 'bicho_' + c.number && c.appears === 'never' && C.findIndex(q => q.id === c.variant_of) < N)); assert.equal(C[149].name, 'Noveno'); assert.deepEqual(readdirSync(new URL('criaturas/sprites/', R)).sort(), ['0.gif', '150.gif', '150_accion.gif']);
-  const G = new Progreso({ ...montar(U), progreso: reglas.progreso }, {}); for (const c of C) { const n = G.ataques(c.id, 1).length; assert.ok(c.number <= 151 || c.number > 1025 ? n >= 2 && n <= 5 : n === 3 && G.ataques(c.id, 3).length === 5, c.id); }
+test('la base: 251 bichos con nombre propio y el resto genéricos, solo el jefe del laboratorio con dibujo, y todos empiezan con algún movimiento', () => {
+  const C = U.tablas.creatures; const N = 1025, F = C.slice(N); assert.ok(C.slice(0, N).every((c, i) => c.number === i + 1 && (i < 251 ? !/^Bicho \d/.test(c.name) : c.name === `Bicho ${i + 1}`) && c.id === 'bicho_' + String(i + 1).padStart(3, '0'))); assert.equal(new Set(C.map(c => c.name)).size, C.length); assert.equal(F.length, 326); assert.ok(F.every((c, i) => c.number === 10001 + i && c.id === 'bicho_' + c.number && c.appears === 'never' && C.findIndex(q => q.id === c.variant_of) < N)); assert.equal(C[149].name, 'Noveno'); assert.deepEqual(readdirSync(new URL('criaturas/sprites/', R)).sort(), ['0.gif', '150.gif', '150_accion.gif']);
+  const G = new Progreso({ ...montar(U), progreso: reglas.progreso }, {}); for (const c of C) { const n = G.ataques(c.id, 1).length; assert.ok(c.number <= 251 || c.number > 1025 ? n >= 2 && n <= 5 : n === 3 && G.ataques(c.id, 3).length === 5, c.id); }
 });
 test('juntar: el mod cambia lo que nombra y lo demás se queda', async () => {
   const B4 = U.tablas.creatures[3].name;

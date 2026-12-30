@@ -33,6 +33,24 @@ PERSONAS, en entrenadores/
   lider_6.png  Duermevela, Sonámbula
   lider_7.png  Maese Yesca, Forjador de bolas
   lider_8.png  Don Barbecho, Dueño de las tierras
+  akari_monje.png  Tarugo, Monje de la flauta
+  akari_miko.png  Hinata, Sacerdotisa del santuario
+  akari_samurai.png  Don Nabo, Samurái sin señor
+  akari_pescadora.png  Wakame, Pescadora de la bahía
+  akari_buhonero.png  Trasto, Buhonero de las islas
+  akari_ninja.png  Nadie, Ninja del bambú
+  akari_anciano.png  Abuelo Musgo, Jardinero de arena
+  akari_domador.png  Rugo, Domador del valle
+  lider_9.png  Koi Aozora, Cometera de la ciudad
+  lider_10.png  Grillo, Cuidador de grillos
+  lider_11.png  Doña Calderilla, Dueña del mercado
+  lider_12.png  Hermano Candil, Farolero de las ánimas
+  lider_13.png  Mama Oleaje, Campeona del remolino
+  lider_14.png  Tetsu, Maestra herrera
+  lider_15.png  Yukiko, Dama del lago helado
+  lider_16.png  Abuela Escama, Guardiana del valle
+  lider_17.png  Amaterra, Señora del Palacio Celestial
+  capitan.png  Capitán Brea, Capitán del barco de línea
   vecino_pescador.png  Abuelo Sedal, Pescador sin caña
   vecino_topera.png  Galería, Topera
   vecino_pajarera.png  Pluma, Pajarera
@@ -186,6 +204,15 @@ MEDALLAS, en iconos/
   lider_6.png  Medalla Duermevela
   lider_7.png  Medalla Yesca
   lider_8.png  Medalla Barbecho
+  lider_9.png  Medalla Cometa
+  lider_10.png  Medalla Élitro
+  lider_11.png  Medalla Koban
+  lider_12.png  Medalla Candela
+  lider_13.png  Medalla Vorágine
+  lider_14.png  Medalla Yunque
+  lider_15.png  Medalla Carámbano
+  lider_16.png  Medalla Escama
+  lider_17.png  Medalla Celestial
 
 LO DEMÁS, en iconos/
   Con ese nombre, el dibujo sale solo en ese sitio. Para cambiar un dibujo suelto de la pantalla, como el de la ceniza: ui_ceniza.png, ui_llave.png, ui_hoguera.png.
@@ -229,6 +256,13 @@ LO DEMÁS, en iconos/
   dones_brazalete_cenit.png  Brazalete del cénit
   dones_cinto_coloso.png  Cinto del coloso
   dones_pulsera_fulgor.png  Pulsera de fulgor
+  dones_gato_suerte.png  Gato de la suerte
+  dones_incienso.png  Incienso de vela larga
+  dones_faja.png  Faja del remolino
+  dones_iman.png  Imán de fundición
+  dones_brasero.png  Brasero de las termas
+  dones_amuleto.png  Escama de la abuela
+  dones_cosecha_akari.png  Sello celestial
   entrenador_agilidad.png  Agilidad
   entrenador_elemental.png  Elemental
   entrenador_bufos.png  Bufos
