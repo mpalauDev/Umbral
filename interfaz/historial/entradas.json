@@ -2,6 +2,50 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "guardianes_akari",
+   "fecha": "2026-12-31",
+   "titulo": "Los cuatro guardianes de Akari",
+   "novedad": "Los cuatro guardianes de Akari",
+   "fuerte": true,
+   "foto": "kohana",
+   "resumen": "Kohana, Gonta, Hayate y Mikage custodian cuatro cofres de Akari. Encontrarás a cada uno una vez por recorrido, en las plantas de las medallas 2, 4, 6 y 8.",
+   "bloques": [
+    "Puedes pasar de largo. Si quieres el cofre, despierta al guardián de un golpe. Esquiva las marcas antes de que se vuelvan rojas y ataca cuando se canse. Si sales de la sala recuperará toda la vida.",
+    {
+     "h": "2 · Kohana"
+    },
+    {
+     "foto": "kohana",
+     "pie": "Las tres colas anuncian un ataque en tres direcciones."
+    },
+    "Tres colas abre tres líneas de fuego. Lumbres deja tres focos encendidos. En Flor de fuego, sal del centro y busca el hueco entre los cinco pétalos.",
+    {
+     "h": "4 · Gonta"
+    },
+    {
+     "foto": "gonta",
+     "pie": "El oni marca el ritmo con sus mazas."
+    },
+    "Doble maza golpea primero un lado y después el otro. Redoble avanza en línea recta. Tambor de trueno lanza ondas desde Gonta que puedes atravesar con una esquiva.",
+    {
+     "h": "6 · Hayate"
+    },
+    {
+     "foto": "hayate",
+     "pie": "El tengu abre cinco ráfagas con su abanico."
+    },
+    "Aléjate para encontrar más espacio entre las ráfagas de Abanico. Tijera cruza dos diagonales a destiempo. En Vendaval, sigue el pasillo que queda entre las marcas.",
+    {
+     "h": "8 · Mikage"
+    },
+    {
+     "foto": "mikage",
+     "pie": "El dragón del torii encierra al portador."
+    },
+    "Espiral se abre desde tu posición. Puerta velada levanta dos barreras y golpea el centro cuando desaparecen. En Anillo lunar, cruza el primer círculo en cuanto se apague para escapar del cierre."
+   ]
+  },
+  {
    "id": "shiny_aviso",
    "fecha": "2026-12-30",
    "titulo": "El truco de los shiny avisa si faltan dibujos",
