@@ -1,16 +1,16 @@
 // OJO, DESTRIPA: los lugares legendarios de la segunda región y la sombra del Hardcore. Si quieres descubrirlos jugando, no sigas leyendo.
 // Reglas y textos, sin DOM ni gráficos. Lo que pasa en pantalla, en roguelike/parajes.js; las salas, en escenario/parajes.js; los números, en 'lugares' de partida.json.
 // Todo lo de una partida vive en run.lugares:
-//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, n: cuántas veces ha cambiado lo de las errantes }
+//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, n: cuántas veces ha cambiado lo de las errantes, vista: id de la última planta en la que te has cruzado con una }
 import { rng } from '../nucleo/util.js';
 import { porGancho } from '../motor/habilidades.js';
 import { isla } from './aves.js';
 
-// salas: los temas de sus salas, en orden; en la última se pelea. oculto: no se ve la entrada, solo una grieta. fases: horas a las que cede
+// salas: los temas de sus salas, en orden; en la última se pelea. oculto: no se ve la entrada, solo una grieta. fases: horas a las que cede. tras: medallas de la región con las que se entra solo, sin buscarlo, nada más bajar a la planta siguiente
 export const LUGARES = {
   pagoda: { nombre: 'La pagoda dorada', rampa: 'fuego', color: '#ffd06a', icono: 'fuego', salas: ['akari.palacio', 'akari.palacio', 'akari.palacio', 'akari.palacio'], entrada: 'Tres pisos de campanas y, arriba, el cielo', lee: ['La primera campana', 'Cada piso guarda una melodía. Escúchala y mira qué campanas brillan; luego tócalas en el mismo orden. Con cada nota buena se enciende un fuego, y con todos encendidos se abre la escalera. Si te equivocas, los fuegos se apagan y vuelve a sonar. El gong del centro la repite cuantas veces quieras.'], salida: 'Se aleja dejando un arcoíris sobre los tejados', pasiva: 'ascua' },
   remolino: { nombre: 'Las cuevas del remolino', rampa: 'agua', color: '#6ad0ff', icono: 'agua', salas: ['akari.remolino', 'akari.remolino'], entrada: 'El mar entra, da vueltas y no vuelve a salir', lee: ['Una tablilla mojada', 'Aquí no se nada: se elige corriente. Acércate al borde de una roca y el agua te llevará a la siguiente, siempre hacia donde empuja. Las caracolas dan la vuelta a las corrientes de su color; las blancas no cambian nunca. El remolino del fondo es la única salida hacia abajo.'], salida: 'El mar se abre para dejarle paso', pasiva: 'marea' },
-  torre: { nombre: 'La torre incendiada', rampa: 'fuego', color: '#ff8a5a', icono: 'quemado', salas: ['akari.espiritus'], entrada: 'Ardió hace mucho y todavía está caliente', lee: ['Lo que queda de la torre', 'Dicen que aquí murieron tres criaturas la noche del incendio, y que nadie se atrevió a retirar las cenizas. Hay tres montones. Los tres siguen tibios.'] },
+  torre: { nombre: 'La torre incendiada', rampa: 'fuego', color: '#ff8a5a', icono: 'quemado', salas: ['akari.espiritus'], tras: 1, entrada: 'Ardió hace mucho y todavía está caliente', lee: ['Lo que queda de la torre', 'Dicen que aquí murieron tres criaturas la noche del incendio, y que nadie se atrevió a retirar las cenizas. Hay tres montones. Los tres siguen tibios.'] },
   santuario: { nombre: 'El santuario del tiempo', rampa: 'planta', color: '#a8f08a', icono: 'planta', salas: ['akari.bambu', 'akari.bambu'], oculto: true, fases: ['amanecer', 'atardecer'], pista: 'El musgo de este muro crece hacia atrás', cerrado: 'El muro solo cede cuando el día cambia de manos: al amanecer o al atardecer', entrada: 'Aquí las hojas caen hacia arriba', lee: ['Cuatro faroles sin hora', 'Cada farol guarda un momento del día, y en su peana está grabado cuál le toca. Al girar uno avanza su hora, pero arrastra también a la del siguiente. Cuando los cuatro digan la verdad, el bosque recordará en qué momento estaba.'], salida: 'Se marcha a un día que aún no ha llegado', pasiva: 'hora' }
 };
 export const ORDEN = Object.keys(LUGARES);
@@ -23,7 +23,10 @@ export const nuevo = () => ({ hechos: [], perdidos: [], libres: false, errantes:
 export const pasivasLugares = o => (o?.hechos ?? []).filter(id => LUGARES[id]?.pasiva).map(id => ({ id: LUGARES[id].pasiva, ...PASIVAS[LUGARES[id].pasiva] }));
 export function ganchosLugares(o) { const G = {}; for (const p of pasivasLugares(o)) for (const [h, L] of Object.entries(porGancho('lugares.' + p.id, p.efectos))) (G[h] ??= []).push(...L); return G; }
 // Los que se pueden encontrar en una planta. K: piso.lugares
-export const enPlanta = (K, o, planta) => !K ? [] : ORDEN.filter(id => K.salas[id]?.plantas.includes(planta) && !o?.hechos.includes(id) && !o?.perdidos.includes(id));
+export const enPlanta = (K, o, planta) => !K ? [] : ORDEN.filter(id => !LUGARES[id].tras && K.salas[id]?.plantas.includes(planta) && !o?.hechos.includes(id) && !o?.perdidos.includes(id));
+
+// El que empieza solo: el que pide medallas que ya llevas (puesto: el de la planta en su región, desde 0) y aún no has hecho. Si se cierra el juego a medias, vuelve a empezar
+export const empiezaSolo = (K, o, puesto) => ORDEN.find(id => K?.salas[id] && LUGARES[id].tras <= puesto && !o?.hechos.includes(id)) ?? null;
 
 // ---------- la pagoda: campanas y fuego
 export const PISOS = [{ campanas: 3, notas: 3 }, { campanas: 4, notas: 4 }, { campanas: 5, notas: 5 }];
@@ -79,7 +82,11 @@ export function faroles(semilla) { const r = rng(semilla + 607); for (;;) { cons
 export const sueltas = (o, ids) => { o.libres = true; o.n++; for (const id of ids) o.errantes[id] ??= { vida: 1 }; return o; };
 export const libres = o => !o?.libres ? [] : Object.keys(o.errantes).filter(id => !o.errantes[id].fuera);
 // Cuál se esconde en una sala, si hay alguna. Siempre la misma para la misma sala: entrar y salir no cambia nada
-export const erranteDe = (K, o, semilla) => { const L = libres(o), r = rng((semilla ^ 0x2f6e2b1) + 13); return L.length && r() < K.errantes.asoma ? L[Math.floor(r() * L.length)] : null; };
+// Hasta que te cruzas con una en la planta, hay una en todas las salas con hierba: la más herida, para poder acabar con ella. Después, solo a veces (asoma) y cualquiera
+export function erranteDe(K, o, semilla, planta) {
+  const L = libres(o), r = rng((semilla ^ 0x2f6e2b1) + 13), azar = r(), una = M => M[Math.floor(r() * M.length)]; if (!L.length) return null;
+  if (o.vista !== planta) { const m = Math.min(...L.map(id => o.errantes[id].vida)); return una(L.filter(id => o.errantes[id].vida === m)); } return azar < K.errantes.asoma ? una(L) : null;
+}
 // Al acabar un combate con una. fuera: capturada o vencida; si no, se guarda la vida que le queda
 export function apunta(o, id, { vida, vidaMax }, capturada) { const q = o.errantes[id]; if (!q) return; o.n++; if (capturada || vida <= 0) q.fuera = capturada ? 'capturada' : 'vencida'; else q.vida = Math.max(.01, vida / vidaMax); }
 

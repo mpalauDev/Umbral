@@ -18,7 +18,7 @@ export const Capturas = {
   llenaSitios(s, firma) {
     if (s.firma === firma) return; const raro = this.suerte(s), marca = this.marcaSala(s);
     // la marca y el rastro raro de la sala son del primer sitio, que siempre es una hierba
-    s.sitios.forEach((q, i) => { q.grupo = this.grupoSitio(s, q.clase, { marca: i ? '' : marca, rara: !i && !!raro.raras, anteriores: q.anteriores, errante: i ? null : this.erranteEn(s) }); });
+    const suya = this.erranteEn(s), donde = s.sitios.findIndex(q => q.clase.forma === 'hierba'); s.sitios.forEach((q, i) => { q.grupo = this.grupoSitio(s, q.clase, { marca: i ? '' : marca, rara: !i && !!raro.raras, anteriores: q.anteriores, errante: i === donde ? suya : null }); });
     s.criaturas = s.sitios.flatMap(q => q.grupo.map(c => c.id)); s.firma = firma;
   },
   // Los dos salvajes de un sitio de esa clase, a la medida de tu pareja
@@ -39,7 +39,7 @@ export const Capturas = {
     });
     // se pesca desde la orilla, y sin la habilidad el agua no se pisa
     for (const m of r.sitios) { const cierra = m.clase.forma === 'pesca' || m.clase.forma === 'agua' && this.sitioCerrado(m.clase), i = r.colliders.indexOf(m.tope); if (cierra && i < 0) r.colliders.push(m.tope); if (!cierra && i >= 0) r.colliders.splice(i, 1); }
-    const luce = (m, c, i) => { r.luzMarca ||= this.luz(r, m.p.clone().setY(1), c, 4.5, i, 2); }, marca = this.marcaDe(r.sitios[0].sitio.grupo[0].marca), su = this.suerte(s); if (marca) luce(r.sitios[0], tono(marca.color), 1.3); if (su.color) luce(r.sitios[0], tono(su.color), 1.5);
+    const hu = r.sitios.find(m => m.sitio.grupo[0].errante), luce = (m, c, i) => { r.luzMarca ||= this.luz(r, m.p.clone().setY(1), c, 4.5, i, 2); }, marca = this.marcaDe(r.sitios[0].sitio.grupo[0].marca), su = this.suerte(s); if (hu) luce(hu, tono(TC[this.D.criaturas[hu.sitio.grupo[0].id].tipos[0]]), 1.6); if (marca) luce(r.sitios[0], tono(marca.color), 1.3); if (su.color) luce(r.sitios[0], tono(su.color), 1.5);
     this.quitaCarteles(); this.puntos.push(...r.sitios.map(m => this.puntoSitio(m)));
     if (marca) this.ensenaAviso('marca', 'Una de las hierbas echa chispas: hay una criatura marcada. Es más dura, pero si la capturas conserva su ventaja.');
     this.ensenaAviso('sitios', 'Zona de captura. Elige bien dónde probar suerte: en cuanto empiece un combate, los demás sitios se vacían.'); return true;
@@ -51,8 +51,9 @@ export const Capturas = {
   // El cartel de un sitio: su nombre, qué tipos salen o qué te falta para usarlo. El de pesca es además donde se pulsa
   puntoSitio(m) {
     const c = m.clase, cerrado = this.sitioCerrado(c), pesca = c.forma === 'pesca', don = cerrado && this.D.dones.find(d => d.efecto === c.don), sale = c.tipos ? c.tipos.map(t => icon(t, TC[t], 1)).join('') + `<span>${c.tipos.length > 2 ? '' : c.tipos.map(t => TN[t]).join(' ')}</span>` : `<span>${c.pista}</span>`;
+    const de = () => m.sitio.grupo[0], huellas = () => { const q = this.D.criaturas[de().id]; return `${icon(q.tipos[0], TC[q.tipos[0]], 2)}<b>Huellas recientes</b><span>${String(q.nombre).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)} está aquí</span>`; }; // las errantes sí se anuncian: hay que poder ir a por ellas
     const html = `${icon(c.icono, c.tinte, 2)}<b>${c.nombre}</b>${cerrado ? `<span>Te falta «${don.nombre}»</span>` : sale}`;
-    return { sitio: true, p: m.p, y: pesca ? 1.5 : 2, cerca: pesca && !cerrado ? c.radio + 1.1 : 0, lejos: tactil() ? 20 : c.radio + 3.4, html: () => html, go: () => { if (!m.quieta) this.entraSitio(m, false, pesca); } };
+    return { sitio: true, p: m.p, y: pesca ? 1.5 : 2, cerca: pesca && !cerrado ? c.radio + 1.1 : 0, lejos: tactil() ? 20 : c.radio + 3.4, html: () => de()?.errante ? huellas() : html, go: () => { if (!m.quieta) this.entraSitio(m, false, pesca); } };
   },
   // El sitio que tienes más cerca de los que se pisan pasa a ser la mata de la sala, con lo que esconde
   eligeSitio() {
