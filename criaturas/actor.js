@@ -1,11 +1,13 @@
 // Actores: sprites de las criaturas con vida propia, y el jefe esculpido con la misma interfaz
 import * as THREE from '../vendor/three.module.min.js';
-import { U, sheet, sprite, RIGHT, BACK } from '../render/gfx.js';
+import { U, sheet, sprite, RIGHT, UP, BACK } from '../render/gfx.js';
 import { clamp, damp, lerp, hex } from '../nucleo/util.js';
 import { TC } from '../interfaz/icons.js';
 import { leerGif, mideGif, tira } from './gif.js';
 import { crearRecursos } from '../motor/recursos.js';
 import { SHINY, MARCA, conShiny } from './trajes.js';
+// Colores de las chispas que sueltan las shiny (RAMP, en render/fx.js)
+const BRILLOS = ['luz', 'luz', 'hada', 'vinculo', 'electrico'];
 // Lo que brilla solo en un dibujo: lista "glow" de su recurso. Vale la primera regla que cumple el píxel (r, g, b, x, y)
 const deReglas = L => (r, g, b, x, y) => { const p = { r, g, b, x, y }; for (const q of L) if (Object.entries(q.above || {}).every(([k, v]) => p[k] > v) && Object.entries(q.below || {}).every(([k, v]) => p[k] < v)) return q.v; return 0; }, GLOW = {};
 const BASE = { fija: 1, celda: 64, pies: 61, alto: 55, ancho: 52, cara: [32, 30] };   // para lo que no es un bicho (entrenadores)
@@ -62,7 +64,7 @@ let vacia; const blanco = () => vacia ||= (() => { const c = document.createElem
 let nid = 200, pid = 250; // identificador de cada dibujo para la luz: 201 a 250, bichos; 251 a 254, personas
 export class Actor {
   constructor(game, id, def) {
-    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.alza = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0;
+    this.g = game; this.id = id; this.def = def; this.big = def.rareza === 'jefe'; this.medir(); this.hurt = 0; this.pos = new THREE.Vector3(); this.y = 0; this.alza = 0; this.flip = 0; this.t = Math.random() * 4; this.sx = 1; this.sy = 1; this.tx = 1; this.ty = 1; this.shear = 0; this.rot = 0; this.flash = 0; this.dis = 0; this.fps = 5; this.wind = 0; this.hitp = 0; this.cast = 0; this.vis = true; this.lit = 1; this.tint = [1, 1, 1]; this.hopT = 9; this.celebra = 0; this.wob = 0; this.brillo = .15;
     this.m = sprite(sheets[id] || blanco(), nid = nid >= 250 ? 201 : nid + 1); if (!sheets[id]) loadCreature(id).then(() => this.viste()); // si aún no ha llegado su hoja, aparece en cuanto llegue
     this.u = this.m.material.uniforms; game.gfx.scene.add(this.m); this.sh = game.fx.quad(7, { p: this.pos, s: this.rs, flat: 1, d: 1e9, ramp: 'polvo', order: -1 });
     this.light = { p: new THREE.Vector3(), c: AURA[id] || [1, .8, .5], r: this.big ? 7 : 3.8, i: 0, pri: 2 }; game.gfx.lights.push(this.light);
@@ -88,7 +90,9 @@ export class Actor {
     { u.uFrame.value = al ? al.f ? al.f[Math.floor(this.t * 9) % al.f.length] : cuadro(al.s, this.t) : S?.orden ? cuadro(S, this.t) : Math.floor(this.t * this.fps) % 4; u.uFlip.value = dorso ? 0 : this.flip; u.uXf.value.set(this.sx * this.esc, this.sy * this.esc, this.shear, 0); u.uRot.value = this.rot; u.uTint.value.set(...this.tint); }
     const s = this.sh; s.m.position.set(this.pos.x, this.alza + .035, this.pos.z); const k = this.rs * clamp(1 - this.y * .16, .35, 1) * (this.fly ? .8 : 1); s.m.scale.set(k, k, k); s.o.a = this.vis ? 1 - this.dis : 0;
     this.light.p.copy(this.mid); if (!this.big) this.light.p.addScaledVector(BACK, -.4).addScaledVector(RIGHT, (this.flip ? -1 : 1) * (this.md.light_side || 0)); this.light.i = this.vis ? (this.big ? 1.3 : this.md.light_power ?? .55) * (1 - this.dis) * this.lit * (.92 + .08 * Math.sin(this.t * 11)) : 0;
-    if (this.md.shiny && this.vis && this.dis < .1 && Math.random() < dt * 1.6) { const a = Math.random() * 6.28, p = this.mid; this.g.fx.p(p.x + Math.cos(a) * this.w * .5, p.y + (Math.random() - .4) * this.h * .8, p.z + Math.sin(a) * this.w * .5, { vy: .25, l: .6, s: 3, s2: 1, ramp: 'luz' }); }
+    if (this.md.shiny && this.vis && this.dis < .1 && Math.random() < dt * 4) { const a = Math.random() * 6.28, p = this.mid; this.g.fx.p(p.x + Math.cos(a) * this.w * .5, p.y + (Math.random() - .4) * this.h * .8, p.z + Math.sin(a) * this.w * .5, { vy: .35, l: .8, s: 3, s2: 1, ramp: BRILLOS[Math.random() * BRILLOS.length | 0] }); }
+    // Al salir da un destello, y luego otro cada par de segundos en un punto de su cuerpo
+    if (this.md.shiny && this.vis && this.dis < .1 && this.tint[0] > .5 && (this.brillo -= dt) < 0) { const p = this.mid.addScaledVector(UP, (Math.random() - .5) * this.h * .7).addScaledVector(RIGHT, (Math.random() - .5) * this.w * .7); this.g.fx.star(p, this.brilla ? .6 : 1.5, 'luz', .4); if (!this.brilla) this.g.fx.burst(this.mid, 22, 'luz', 2.6, { up: 1.4, l: .8 }); this.brilla = true; this.brillo = 1.6 + Math.random() * 1.6; }
     if (this.md.embers && this.vis && this.dis < .1 && Math.random() < dt * 9) { const p = this.m.position.clone().addScaledVector(RIGHT, (this.flip ? -1 : 1) * .6); this.g.fx.p(p.x, p.y + 1.1 + Math.random() * .5, p.z, { vy: .8, vx: (Math.random() - .5) * .5, l: .7, s: 2, s2: 1, ramp: this.md.embers, sw: 3 }); }
   }
   dispose() { if (this.off) return; this.off = true; this.g.actors.delete(this); this.g.gfx.scene.remove(this.m); this.sh.kill = true; const L = this.g.gfx.lights, i = L.indexOf(this.light); if (i >= 0) L.splice(i, 1); this.m.geometry.dispose(); this.m.material.dispose(); }

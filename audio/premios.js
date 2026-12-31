@@ -82,3 +82,17 @@ export const ruleta = (d, malo) => pista(() => {
 export const pasa = k => nota(700 + 500 * k, 0, .03, { g: .04 });
 // La ruleta se para en algo. i: cuántas van; ultima: la que cierra
 export const encaja = (i, ultima) => { const f = sube(523, Math.min(i, 7)); nota(150, 0, .16, { g: .24, tipo: 'sine', hasta: 50 }); [1, 1.25, 1.5, ...(ultima ? [2, 3] : [])].forEach((k, j) => nota(f * k, j * .03, ultima ? .5 : .25, { g: .06 })); metal(f * 4, .01, .1); };
+
+// ---------- una shiny
+// Antes de verla: un zumbido que sube, brillos sueltos cada vez más seguidos y un silencio justo al final. d, segundos
+export const cargaShiny = d => { nota(70, 0, d * .92, { g: .09, tipo: 'sawtooth', hasta: 520, ataque: d * .75 }); aire(0, d * .92, .1, 400, 7000); for (let t = 0, p = .2, i = 0; t < d * .9; t += p, p = Math.max(.04, p * .84), i++) metal(sube(1400, i % 11), t, .02 + .05 * t / d); };
+// Y sale: golpe grave, coro, una escalera de brillos que sube tres octavas y, la primera vez, una melodía corta
+export const estallaShiny = nueva => {
+  nota(160, 0, .9, { g: .4, tipo: 'sine', hasta: 28 }); aire(0, .7, .28, 7000, 400); coro([349, 440, 523, 698, 880], .04, nueva ? 3 : 1.8, .02);
+  for (let i = 0; i < 20; i++) { nota(sube(698, i), .05 + i * .032, .3, { g: .034, tipo: i % 2 ? 'sine' : 'square' }); if (i % 4 === 0) metal(sube(1397, i % 10), .05 + i * .032, .07); }
+  const M = nueva ? [[698, .78, .1], [880, .9, .1], [1047, 1.02, .1], [1397, 1.14, .26], [1175, 1.42, .12], [1397, 1.56, .12], [1760, 1.7, 1]] : [[1047, .72, .1], [1397, .84, .1], [1760, .96, .7]];
+  for (const [f, t, l] of M) { nota(f, t, l + .06, { g: .075 }); nota(f * .75, t, l + .06, { g: .035 }); nota(f / 2, t, l + .06, { g: .09, tipo: 'triangle' }); }
+  for (let i = 0; i < 14; i++) metal(1700 + Math.random() * 2600, 1 + i * .11, .03);
+};
+// Un brillo pequeño, para avisar sin decir qué es
+export const titilo = () => { [1568, 2093, 2637].forEach((f, i) => metal(f, i * .07, .09)); };
