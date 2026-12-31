@@ -4,11 +4,13 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT, BACK } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
+import { encuentro } from './equilibrio.js';
+import { traje } from '../criaturas/trajes.js';
 import { icon } from '../interfaz/icons.js';
 import * as escena from '../escenario/parajes.js';
 import { deUV, aUV } from '../escenario/santuarios.js';
 import { easeOut, rng } from '../nucleo/util.js';
-import { LUGARES, PASIVAS, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, libres, erranteDe, apunta, equipoSombra, esperaSombra } from './lugares.js';
+import { LUGARES, PASIVAS, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, erranteDe, asalta, apunta, equipoSombra, esperaSombra } from './lugares.js';
 import { snd, callaMusica } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -26,7 +28,7 @@ export const Parajes = {
   async llegaLugares() {
     const o = this.run.lugares, K = this.D.piso.lugares; if (!K || !o || this.enPrimera) return; const R = this.run, id = empiezaSolo(K, o, this.puesto);
     if (id && this.hayLugar(id)) { this.mode = 'trans'; snd('sacudida', { gain: .6 }); this.gfx.shake = .25; this.diceHeroe('El suelo tiembla. ¡Algo arde ahí al lado!', 2); await this.wait(2); return this.run === R && this.entraLugar(id); }
-    if (libres(o).length && o.vista !== this.planta.id) this.diceHeroe('Hay huellas recientes. Una de las errantes anda por aquí', 3.5);
+    if (this.errante) this.diceHeroe(asalta(this.puesto) ? 'Se oye un rugido lejano. Una de las errantes me sigue la pista' : 'Huele a tormenta. Una de las errantes descansa junto a la hoguera', 3.5);
   },
   // Si esa grieta tiene que esperar a otra hora, lo que dice
   grietaCerrada(q) { const f = q.lugar && LUGARES[q.lugar].fases; return f && this.fase && !f.includes(this.fase.id) ? LUGARES[q.lugar].cerrado : ''; },
@@ -89,7 +91,7 @@ export const Parajes = {
     this.ui.banner('Las tres han despertado', ids.map(i => D[i].nombre).join(' · '), 'fuego', true); await this.wait(1.6); for (const a of A) a.squash(.8, 1.25); snd('jefe_carga', { gain: .6 }); await this.wait(.8);
     // Se marchan cada una por un lado. Se apunta antes de verlo, por si se cierra el juego
     sueltas(o, ids); if (!o.hechos.includes('torre')) o.hechos.push('torre'); const va = [deUV(-13, 5), deUV(1, 15), deUV(13, 5)]; await Promise.all(A.map(async (a, i) => { await this.wait(i * .28); const p = a.pos.clone(); snd('huida', { rate: 1 + i * .1 }); await this.tween(.8, t => { a.pos.lerpVectors(p, va[i], t * t); a.alza = Math.sin(t * Math.PI) * 3; if (Math.random() < .7) a.ghost([0xffe05a, 0xff7a3c, 0x6ac8ff][i]); }); a.dispose(); }));
-    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>En cada planta que te quede te cruzarás al menos con una: busca sus huellas en la hierba alta. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Se pueden vencer y capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
+    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>En cada planta que te quede aparecerá una: en unas te asalta tras vencer a un entrenador, y en otras espera junto a la hoguera. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Se pueden vencer y capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
     await this.dejaCamara(); this.save(); this.open();
   },
 
@@ -132,8 +134,29 @@ export const Parajes = {
   },
 
   // ---------- las errantes
-  // Cuál se esconde en la primera hierba de una sala de estas islas
-  erranteEn(s) { const K = this.D.piso.lugares, o = this.run.lugares; if (!K || !o || this.enPrimera) return null; const id = erranteDe(K, o, s.semilla, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
+  // Una por planta y no más, para que no se haga pesado: en una te asalta tras un entrenador y en la siguiente espera en la hoguera (esperaHoguera). No sale en la hierba: no quita ninguna captura
+  get errante() { const R = this.run, o = R?.lugares; if (!o || !this.D.piso.lugares || this.enPrimera || this.enCamara) return null; const id = erranteDe(o, R.seed + R.planta * 101, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
+  equipoErrante(id) { const T = encuentro(this, { prof: 99 }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), cuantos: 1, legendaria: id }); if (T[0].id !== id) return null; this.marcaErrante(T[0]); this.sorteaShiny(T); return T; },
+  comoSigue(id) { const v = this.run.lugares.errantes[id].vida; return v < 1 ? `Sigue herida: le queda un ${Math.max(1, Math.round(v * 100))}% de vida` : ''; },
+  retaErrante(a, T) { this.foeT = T; this.foes = [a]; this.foe = a; this.tr = null; this.visto(); this.mode = 'explore'; return this.fight(false); },
+  // En la hoguera, a la vista: vas a por ella cuando quieras, o la dejas. También espera aquí si en una planta de asalto has esquivado a todos los entrenadores. Por la hoguera se pasa siempre
+  async ponErrante(s, r) {
+    const L = this.run.puntos[s.id] ||= []; for (let i = L.length - 1; i >= 0; i--) if (L[i].errante) L.splice(i, 1); const id = s.tipo === 'hoguera' && this.errante; if (!id) return; const R = this.run, T = this.equipoErrante(id); if (!T) return; await necesita(T.map(traje)); if (this.run !== R || this.room !== r || this.errante !== id || L.some(q => q.errante)) return;
+    const h = this.hero.position; let p = null, m = -1e9; const az = rng(s.semilla + 53); for (let k = 0; k < 200; k++) { const x = az.r(-s.w, s.w), z = az.r(-s.h, s.h); if (!r.free(x, z, .7) || r.doors.some(d => Math.hypot(d.pos.x - x, d.pos.z - z) < 2) || L.some(c => Math.hypot(c.p.x - x, c.p.z - z) < 2.4)) continue; const d = Math.min(4, Math.hypot(h.x - x, h.z - z)) - Math.hypot(x, z) * .2; if (d > m) { m = d; p = V(x, 0, z); } } if (!p) p = this.enfrente(r, 2.4);
+    const D = this.D.criaturas[id], ra = D.tipos[0], a = this.spawnAct(traje(T[0])); a.pos.copy(p); a.face(h.clone().sub(p).dot(RIGHT)); this.aparece(a); snd('jefe_carga', { gain: .35 }); this.fx.ring(p, 2, ra);
+    L.push({ errante: true, p, y: 2.4, cerca: 1.9, lejos: 8, vale: () => !a.off && this.errante === id, html: () => `${icon(ra, '#ffd06a', 2)}<b>${esc(D.nombre)}</b><span>${this.comoSigue(id) || 'pelear'}</span>`, go: () => { if (this.mode === 'explore') return this.retaErrante(a, T); } }); this.puntos = L;
+  },
+  // Al vencer a un entrenador
+  async asaltoErrante() {
+    const R = this.run, s = this.sala, id = this.mode === 'explore' && asalta(this.puesto) && this.errante; if (!id) return; const T = this.equipoErrante(id); if (!T) return;
+    this.mode = 'trans'; this.heroSpd = 0; this.destino = this.dash = this.ptr = null; this.hero.visible = true; this.sinEtiquetas(); this.ui.tip(''); const vivo = () => this.run === R && this.sala === s, D = this.D.criaturas[id], ra = D.tipos[0], g = this.gfx; await necesita(T.map(traje)); if (!vivo()) return;
+    snd('sacudida', { gain: .6 }); this.diceHeroe('¿Qué ha sido eso?', 1.2); await this.tween(1.1, t => { g.shake = .06 + t * .14; }); if (!vivo()) return;
+    // Cae de un salto a un lado de tu personaje, donde haya suelo
+    const h = this.hero.position, p = [2.6, 2, 1.5].flatMap(d => Array.from({ length: 12 }, (_, k) => V(h.x + Math.cos(k * Math.PI / 6) * d, 0, h.z + Math.sin(k * Math.PI / 6) * d))).filter(q => this.room.free(q.x, q.z, .5)).sort((a, b) => b.dot(RIGHT) - a.dot(RIGHT))[0] ?? V(h.x, 0, h.z).addScaledVector(RIGHT, 2), a = this.spawnAct(traje(T[0])), lado = p.clone().sub(h).dot(RIGHT) < 0 ? -1 : 1, de = p.clone().addScaledVector(RIGHT, lado * 7); this.aparta(null, true); a.face(-lado); a.pos.copy(de); snd('huida', { rate: .8 });
+    await this.tween(.55, t => { a.pos.lerpVectors(de, p, t); a.alza = Math.sin(t * Math.PI) * 2.6; if (Math.random() < .6) this.fx.burst(a.mid, 2, ra, 1.5); }); if (!vivo()) return; a.alza = 0; a.home = p.clone(); a.squash(1.3, .7); g.flash = .5; g.flashC = [1, 1, .9]; g.shake = .35; snd('derrumbe_fuerte', { gain: .5 }); this.fx.ring(p, 3, ra); this.fx.burst(a.mid, 50, ra, 4, { up: 2 }); this.fx.dust(p, 20, 3);
+    this.ui.banner(esc(D.nombre), `¡Te asalta! ${this.comoSigue(id)}`, ra, true); await this.wait(1.3); if (!vivo()) return;
+    return this.retaErrante(a, T);
+  },
   marcaErrante(c) { const K = this.D.piso.lugares.errantes; c.errante = true; c.huyeEn = K.huye; for (const [k, m] of [['vidaMax', K.vida], ['atk', K.ataque], ['ate', K.ataque]]) c[k] = Math.round(c[k] * m); c.vida = c.vidaMax; return c; },
   // Al empezar el combate, con la vida que le quedaba
   heridas(T) { for (const c of T) if (c.errante) { const q = this.run.lugares.errantes[c.id]; if (q && !q.fuera) c.vida = Math.max(1, Math.round(c.vidaMax * q.vida)); } },

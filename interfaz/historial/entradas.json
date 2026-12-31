@@ -2,6 +2,38 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "errantes_sin_hierba",
+   "fecha": "2026-12-31",
+   "titulo": "Las errantes ya no se esconden en la hierba",
+   "novedad": "Las errantes ya no se esconden en la hierba",
+   "fuerte": false,
+   "resumen": "Las tres errantes de Akari dejan libre la hierba alta. Sale una por planta: en unas te asalta tras un entrenador y en otras te espera junto a la hoguera.",
+   "destripa": "Cuenta qué hay en uno de los lugares legendarios de Akari.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Desde la última actualización, en cada planta había una errante segura en la hierba alta. Pero en una sala de captura solo se pelea en un sitio, así que ir a por ella te costaba la captura de esa sala.",
+    {
+     "h": "Una por planta, de dos maneras"
+    },
+    "La torre sigue empezando sola con la primera medalla. Desde ahí, {bicho:243}, {bicho:244} y {bicho:245} aparecen **una vez por planta**, alternando:",
+    {
+     "lista": [
+      "**Te asalta.** En la planta de la segunda medalla, y luego una planta sí y otra no, salta sobre ti justo después de vencer a tu primer entrenador y recoger su premio. Peleas con el equipo tal como haya quedado.",
+      "**Te espera en la hoguera.** En las demás plantas está a la vista en la sala de la hoguera, por la que siempre se pasa. Puedes descansar antes, ir a por ella o dejarla en paz.",
+      "Si en una planta de asalto esquivas a todos los entrenadores, no la pierdes: la encuentras en la hoguera."
+     ]
+    },
+    "Al llegar a la planta, tu personaje te dice cuál de las dos toca.",
+    {
+     "h": "Lo que no cambia"
+    },
+    "Sale sola, sin otra criatura al lado. Escapa en la tercera ronda y conserva las heridas, y siempre aparece **la más herida** para que puedas acabar con ella. También se puede capturar. Si pierdes contra ella y tu equipo se levanta, vuelve a aparecer en esa planta.",
+    "En la hierba, las charcas y la pesca ya solo salen las criaturas de siempre."
+   ]
+  },
+  {
    "id": "hoguera_una_vez",
    "fecha": "2026-12-31",
    "titulo": "La hoguera de antes del líder, una sola vez",
