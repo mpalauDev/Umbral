@@ -9,12 +9,20 @@ const tipos = [
   ['eclipse','Eclipse','fantasma',[1,.28,.88],['Desdoblamiento','Paso sombrío','Eclipse']]
 ].map(([id,nombre,rampa,color,ataques])=>({id,nombre,rampa,color,ataques}));
 
+const akari = [
+  ['kohana','Kohana','fuego',[1,.29,.57],['Tres colas','Lumbres','Flor de fuego']],
+  ['gonta','Gonta','piedra',[1,.62,.16],['Doble maza','Redoble','Tambor de trueno']],
+  ['hayate','Hayate','planta',[.22,1,.75],['Abanico','Tijera','Vendaval']],
+  ['mikage','Mikage','fantasma',[.84,.35,1],['Espiral','Puerta velada','Anillo lunar']]
+].map(([id,nombre,rampa,color,ataques])=>({id,nombre,rampa,color,ataques}));
+
 // Índices desde cero. El laboratorio queda fuera y otros recorridos conservan su guardián.
-export function variante({desde,i}) {
+export function variante({desde,i,plantas}) {
+  if (plantas?.[0]?.id === 'akari_volador') return akari[(i-1)/2];
   return desde === 0 && i % 2 === 1 ? tipos[(i-1)/2] : undefined;
 }
 export function hayGuardian(recorrido) {
-  return recorrido.desde === 0 ? !!variante(recorrido) : recorrido.i % 2 === 1;
+  return recorrido.desde === 0 || recorrido.plantas?.[0]?.id === 'akari_volador' ? !!variante(recorrido) : recorrido.i % 2 === 1;
 }
 
 const punto = (p,x,z) => new Vector3(p.x+x,.08,p.z+z);
@@ -36,7 +44,48 @@ export function preparaPatron(g,G) {
     G.zonas.push({pos,radio,desde,hasta});
     duracion = Math.max(duracion,hasta);
   };
+  const rayos=(centro,dirs,n,radio,inicio,paso)=>{
+    for(let j=1;j<=n;j++) for(const d of dirs) zona(radial(centro,d,j*1.25),radio,inicio+j*paso);
+  };
   switch (a) {
+    case 'Tres colas': rayos(p,[ang-.63,ang,ang+.63],6,.72,.76,.13); break;
+    case 'Lumbres':
+      for(let j=-1;j<=1;j++) zona(radial(h,ang+Math.PI/2,j*2.7),1.18,.92,2.1);
+      break;
+    case 'Flor de fuego':
+      zona(punto(h,0,0),1.31,.91);
+      for(let j=0;j<5;j++) zona(radial(h,j*2*Math.PI/5,2.5),1,1.52);
+      break;
+    case 'Doble maza':
+      for(const q of [-1,1]) zona(radial(h,ang+Math.PI/2,q*1.25),1.85,1.18+q*.3);
+      break;
+    case 'Redoble':
+      for(let j=0;j<7;j++) zona(radial(h,ang,(j-3)*1.46),1.06,.83+j*.16);
+      break;
+    case 'Tambor de trueno':
+      for(const j of [1,2,3,4,5]) for(let i=1;i<j*6;i++)
+        zona(radial(p,ang+Math.PI+i*Math.PI/(3*j),j*1.25),.76,.75+j*.21);
+      break;
+    case 'Abanico': rayos(p,[-2,-1,0,1,2].map(n=>ang+n*.37),5,.67,.84,.16); break;
+    case 'Tijera':
+      for(const q of [-1,1]) for(let j=-4;j<=4;j++) zona(punto(h,j,q*j),.8,1.28+q*.32);
+      break;
+    case 'Vendaval':
+      for(let i=-3;i<=3;i++) for(let j=-4;j<=4;j++)
+        if(Math.abs(j-Math.sign(i))>1) zona(punto(h,i*1.35,j*1.35),.81,1.7+i*.22);
+      break;
+    case 'Espiral':
+      for(let j=0;j<24;j++) zona(radial(h,j*.6,j*.22),.93,.89+j*.078);
+      break;
+    case 'Puerta velada':
+      for(const q of [-1,1]) for(let j=-4;j<=4;j++) zona(punto(h,q*2.2,j*1.4),.84,.86,1.47);
+      zona(punto(h,0,0),1.6,1.98);
+      break;
+    case 'Anillo lunar':
+      for(let j=0;j<16;j++) zona(radial(h,j*Math.PI/8,3),.79,.94);
+      for(let j=0;j<8;j++) zona(radial(h,j*Math.PI/4,1.5),.79,1.48);
+      zona(punto(h,0,0),1,2.01);
+      break;
     case 'Raíces':
       for(let i=0;i<5;i++) zona(radial(h,ang,(i-2)*1.3),.95,1+i*.11);
       break;

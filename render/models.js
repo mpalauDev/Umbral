@@ -1,3 +1,4 @@
+import { kami, esculpeKami } from './kami.js';
 import { adorna } from './guardianes.js';
 // Modelos propios esculpidos: la farolera (jugadora) y el jefe
 import * as THREE from '../vendor/three.module.min.js';
@@ -56,6 +57,8 @@ export function boss(id = null) {
     const brillo = { zarzal:0xb8ed45, brasal:0xff7822, nacar:0x60ffe8, eclipse:0xff64d4 }[id];
     const luz = brillo ?? 0xff5a7a;
     const s = new Sculpt(FB), A = 0x4c3078, B = 0x6a44a0, D = 0x32205c, H = 0xf4e8d0, H2 = 0xccb098;
+    if (kami.has(id)) esculpeKami(s,id);
+    else {
     s.cone('chest', [0, 2.55, .05], .62, [0, 1.6, -.05], .72, A, .3).cone('body', [0, 1.6, -.05], .74, [0, .7, -.1], .98, A, .3).cone('h1', [0, .8, -.25], .95, [0, .25, -.45], 1.1, D, .25)
       .ball('chest', [.5, 2.62, .05], [.48, .36, .48], B, .2).ball('chest', [0, 2.72, -.25], [.6, .45, .5], B, .25).cone('neck', [0, 2.7, .3], .36, [0, 2.98, .72], .24, D, .2)
       .ball('head', [0, 3.14, .8], [.34, .32, .38], H, .1).cone('head', [0, 3.06, 1.0], .23, [0, 2.86, 1.5], .13, H, .12).cone('jaw', [0, 2.86, .95], .13, [0, 2.7, 1.38], .08, H2, .06);
@@ -68,6 +71,7 @@ export function boss(id = null) {
     s.spot([0, 3.42, .95], [.09, .22, .3], luz, false, .9).spot([0, 2.1, .72], [.1, .34, .3], luz, false, .9).spot([.2, 1.85, .72], [.05, .22, .3], brillo ?? 0xd8407a, true, .8).spot([.4, 1.5, .8], [.05, .3, .4], brillo ?? 0xd8407a, true, .7);
     const lan = (b, x, y, z) => { for (const q of [1, -1]) { const bb = b + (q > 0 ? 'L' : 'R'), P = (g, dy, c, e) => { g.translate(x * q, y + dy, z); s.geo(bb, g, c, e); }; P(new THREE.CylinderGeometry(.018, .018, .3, 4), -.15, 0x3a2030, 0); P(new THREE.ConeGeometry(.2, .14, 6), -.34, 0x3a2030, 0); P(new THREE.CylinderGeometry(.14, .14, .3, 6), -.55, brillo ?? 0xff8a5a, 1); P(new THREE.CylinderGeometry(.06, .06, .31, 5), -.55, 0xfff0d0, 1); P(new THREE.CylinderGeometry(.18, .16, .06, 6), -.72, 0x3a2030, 0); } };
     if (!brillo) lan('l1', .98, 4.45, .55); lan('l2', 1.45, id === 'brasal' ? 3.49 : 3.98, .7);
+    }
     guardianes.set(id,s.build(.05));
   }
   const m = rig(guardianes.get(id), FB, mat({}, 20)); m.st = { t: 0, a: 0 };
