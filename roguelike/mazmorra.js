@@ -165,7 +165,7 @@ export const Mazmorra = {
   },
   monta_altar(s, r) { const K = this.D.poderes.llamas; this.ara(s, r, Object.values(K).map(q => q.color), () => `${icon('mecha', '#ffe08a', 2)}<b>Altar</b><span>elige una mecha</span>`, async () => { await this.eligeMecha(); return true; }); this.ensenaAviso('altar', 'Las mechas son poderes para esta partida. Dos de la misma llama la prenden, y valen un nivel más.'); },
   monta_hoguera(s, r) {
-    const p = V(0, 0, 0), b = bonfire(r.group); b.position.copy(p); r.colliders.push({ x: 0, z: 0, r: .9 }); r.torches.push({ p: V(0, .25, 0), s: 2.4 }); this.luz(r, V(0, 1.1, 0), [1.5, .8, .3], 9, 2.2, 2);
+    const p = V(0, 0, 0), b = bonfire(r.group); b.position.copy(p); r.colliders.push({ x: 0, z: 0, r: .9 }); const t = { p: V(0, .25, 0), s: 2.4 }; r.torches.push(t); r.fuego = { t, l: this.luz(r, V(0, 1.1, 0), [1.5, .8, .3], 9, 2.2, 2) };
     this.run.puntos[s.id] = [{ p, y: 2.1, cerca: 2.1, html: () => `${icon('hoguera', '#ffb35c', 2)}<b>Hoguera</b><span>descansar, entrenar o aprender</span>`, go: () => this.hoguera(p) }];
   },
   // Pedestales: se compran una vez cada uno, con la ceniza de la partida. Cada tienda rebaja algo al azar. Los discos van al final y no se rebajan

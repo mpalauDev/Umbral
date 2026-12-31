@@ -44,15 +44,16 @@ export const Encuentros = {
     this.fx.ring(this.hero.position, 3, 'fantasma'); await this.recibe(a.da, null, 'Lo que trae el augurio');
   },
 
-  // ---------- hoguera: una cosa de tres, o dos con la habilidad hoguera_doble
-  // Apunta un uso del fuego de esta sala; se apaga con el último
-  gastaHoguera() { this.suceso('hoguera'); const s = this.sala; s.fuego = (s.fuego || 0) + 1; if (s.fuego > (this.don('hoguera_doble') ? 1 : 0)) this.quita(s); },
-  // Parte de la vida que cura descansar, antes de los riesgos
-  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.don('hoguera_mas')?.valor ?? 0)) / 100); },
+  // ---------- hoguera: una cosa de tres, una sola vez
+  // Gasta el fuego de esta sala: se queda sin llamas, sin luz y sin nada que usar
+  gastaHoguera() { this.suceso('hoguera'); const s = this.sala, r = this.room, F = r?.fuego; s.fuego = 1; this.quita(s); if (!F) return; r.torches = r.torches.filter(t => t !== F.t); F.l.base = F.l.i = 0; this.fx.dust(F.t.p, 16, 1.4); this.ui.float(F.t.p.clone().setY(1.8), 'La hoguera se apaga', '#d8cfe8'); },
+  // Parte de la vida que cura descansar, antes de los riesgos. Los objetos clave con hoguera_mas se suman
+  curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.D.dones || []).reduce((n, d) => n + (d.efecto === 'hoguera_mas' && this.meta.dones?.includes(d.id) ? d.valor : 0), 0)) / 100); },
   async hoguera(p) {
+    if (this.sala.fuego) return;
     const cura = Math.round(this.curaFuego() * (100 - this.riesgo('cura'))), frio = this.riesgo('sin_hoguera'), sabe = this.team.some(c => this.prestados(c).length); this.mode = 'choice';
     for (;;) {
-      const v = await this.ui.cartas('El fuego aún calienta', this.don('hoguera_doble') && !this.sala.fuego ? 'Da para dos cosas' : 'Solo da para una cosa', [
+      const v = await this.ui.cartas('El fuego aún calienta', 'Solo da para una cosa y después se apaga', [
         { v: 'cura', icono: 'hoguera', color: '#ffb35c', nombre: 'Descansar', texto: frio ? 'Las brasas están frías' : `Cura un ${cura}% a todo el equipo y recupera sus PP`, no: frio }, { v: 'nivel', icono: 'sube', color: '#c9ec74', nombre: 'Entrenar', texto: 'Una criatura sube dos niveles' },
         { v: 'ensena', icono: 'cambio', color: '#8af0dc', nombre: 'Contarse trucos', texto: sabe ? 'Una criatura aprende un movimiento de otra del equipo' : 'Nadie tiene nada que enseñar', no: !sabe }], 'Ahora no');
       if (v === '-1') { this.mode = 'explore'; return; } if (v === 'cura') { this.gastaHoguera(); return this.rest(p); }
