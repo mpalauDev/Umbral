@@ -205,7 +205,7 @@ class Game {
     if (this.mode !== 'explore' || !this.foe) return; this.sinEtiquetas(); this.mode = 'battle'; this.ordena(); this.followers(); this.apuntaVivas(); this.hero.visible = true; this.dash = null; this.tabla(false); if (this.room.zona) { this.antes = this.hero.position.clone(); for (const a of this.allies) a.alza = 0; this.hero.position.y = 0; } this.ui.tip(''); const segunda = this.segunda && !this.enCamara /* a quien guarda una sala secreta no se la lleva nadie */, T = this.foeT, tr = this.tr, info = tr && this.T[this.room.spec.tr], lider = tr && this.lider?.id === this.room.spec.tr ? this.lider : null, origen = this.enCamara, boss = !origen && (T[0].jefe || !!lider); for (const t of [...this.team, ...T]) this.M.entrar(this.M.recarga(t)); this.heridas(T); const duro = boss || origen || this.room.spec.kind === 'capitan';
     // Lo que las mechas hacen antes de empezar
     { const menos = (1 - this.mecha('vida_rival') / 100) * (duro && this.has('vela_de_vigilia') ? .88 : 1), mas = duro ? this.mecha('pp_dura') : 0, facil = segunda ? 100 : this.punteria().puntos; for (const c of T) { if (menos < 1) c.vida = Math.max(1, Math.round(c.vida * menos)); if (facil) c.facil = facil; } if (mas) for (const c of this.team) this.M.daPP(c, mas); }
-    this.preparaEquipo(T); if (tr) this.aparta(tr, true);
+    this.preparaEquipo(T); if (tr) this.aparta(tr, true); else this.velaShiny(T);
     if (!tr && !boss && this.nuevas?.length) { await necesita(this.nuevas); await this.ui.primera(this.nuevas.map(id => ({ id }))); } this.nuevas = null;
     if (!tr) await this.asomaShiny(T);
     this.acompana?.dispose(); this.acompana = null;
