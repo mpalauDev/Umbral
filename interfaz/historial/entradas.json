@@ -30,6 +30,46 @@
    ]
   },
   {
+   "id": "shiny_escena",
+   "fecha": "2026-12-31",
+   "titulo": "Encontrarse una shiny ahora es un momentazo",
+   "novedad": "Encontrarse una shiny ahora es un momentazo",
+   "fuerte": false,
+   "resumen": "Cuando sale una criatura shiny, la sala se apaga, su silueta tiembla y estalla con sus colores entre rayos, estrellas y una fanfarria propia.",
+   "bloques": [
+    "Una shiny sale **una vez de cada cien**, y hasta ahora se notaba poco: un destello, un cartel normal y a pelear. Ahora el juego se para a celebrarlo.",
+    {
+     "h": "Lo que ves, paso a paso"
+    },
+    {
+     "pasos": [
+      "**La pista.** La ruleta de la hierba enseña a la criatura con sus colores de siempre y un aviso: «Algo brilla…». No te dice que es shiny.",
+      "**El suspense.** Sale como una silueta negra. La música calla, la sala se queda a oscuras y la cámara se acerca mientras la luz se junta a su alrededor y la silueta tiembla.",
+      "**El estallido.** Aparece con sus colores entre rayos de arcoíris, anillos de luz y estrellas. Arriba se lee «¡SHINY!», letra a letra, con su nombre.",
+      "**La celebración.** Da un par de saltos mientras suena una melodía que solo tienen las shiny. Luego empieza el combate."
+     ]
+    },
+    {
+     "h": "La primera vez dura más"
+    },
+    "La primera shiny de cada familia tiene un suspense más largo y la melodía entera, y te avisa de que **has desbloqueado su color**. Las siguientes de esa familia van más rápido. En cualquier caso, un toque o una tecla corta el final. Si salen dos shiny a la vez, estallan juntas.",
+    {
+     "h": "Después del encuentro"
+    },
+    {
+     "lista": [
+      "Al **capturarla**, la escena pone «¡Shiny capturado!», con rayos de todos los colores y varias tandas de estrellas.",
+      "Si nace de un **huevo**, también hay estrellas y suena la melodía.",
+      "Las shiny, tuyas o salvajes, sueltan más chispas que antes y son de varios colores. Cada par de segundos les brilla un punto del cuerpo."
+     ]
+    },
+    {
+     "h": "Si te molestan los destellos"
+    },
+    "Con la opción «menos movimiento» de tu ordenador o tu móvil, no hay fogonazo, temblor ni estrellas: solo se oscurece un momento y sale el cartel quieto."
+   ]
+  },
+  {
    "id": "guardianes_akari",
    "fecha": "2026-12-31",
    "titulo": "Los cuatro guardianes de Akari",
