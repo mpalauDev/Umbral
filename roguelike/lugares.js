@@ -1,7 +1,7 @@
 // OJO, DESTRIPA: los lugares legendarios de la segunda región y la sombra del Hardcore. Si quieres descubrirlos jugando, no sigas leyendo.
 // Reglas y textos, sin DOM ni gráficos. Lo que pasa en pantalla, en roguelike/parajes.js; las salas, en escenario/parajes.js; los números, en 'lugares' de partida.json.
 // Todo lo de una partida vive en run.lugares:
-//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, vista: id de la última planta en la que te has cruzado con una }
+//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, vista: id de la última planta en la que te has cruzado con una, ganadas: [pasivas que han dejado las errantes vencidas] }
 import { rng } from '../nucleo/util.js';
 import { porGancho } from '../motor/habilidades.js';
 import { isla } from './aves.js';
@@ -17,10 +17,15 @@ export const ORDEN = Object.keys(LUGARES);
 export const PASIVAS = {
   ascua: { nombre: 'Ascua dorada', icono: 'fuego', color: '#ffd06a', texto: 'Una vez por combate, cuando a una criatura tuya le queda poca vida, recupera un 20%', efectos: [{ hook: 'low_hp', when: { 'self.hp': { lt: .34 } }, heal_fraction: .2, uses: 1 }] },
   marea: { nombre: 'Marea en calma', icono: 'agua', color: '#6ad0ff', texto: 'Tus criaturas recuperan un 3% de su vida al acabar cada ronda', efectos: [{ hook: 'round_end', heal_fraction: .03 }] },
-  hora: { nombre: 'Hora prestada', icono: 'planta', color: '#a8f08a', texto: 'Tu equipo es un 10% más rápido y tiene un 5% más de golpes críticos', efectos: [{ hook: 'stat', stat: 'speed', multiply: 1.1 }, { hook: 'crit_chance', add: .05 }] }
+  hora: { nombre: 'Hora prestada', icono: 'planta', color: '#a8f08a', texto: 'Tu equipo es un 10% más rápido y tiene un 5% más de golpes críticos', efectos: [{ hook: 'stat', stat: 'speed', multiply: 1.1 }, { hook: 'crit_chance', add: .05 }] },
+  trueno: { nombre: 'Paso del trueno', icono: 'electrico', color: '#ffe05a', texto: 'Tu equipo tiene un 8% más de golpes críticos', efectos: [{ hook: 'crit_chance', add: .08 }] },
+  volcan: { nombre: 'Corazón de volcán', icono: 'fuego', color: '#ff7a3c', texto: 'Tus criaturas hacen un 8% más de daño', efectos: [{ hook: 'damage_dealt', multiply: 1.08 }] },
+  manantial: { nombre: 'Agua clara', icono: 'agua', color: '#6ac8ff', texto: 'Tus criaturas reciben un 8% menos de daño', efectos: [{ hook: 'damage_taken', multiply: .92 }] }
 };
+// La que deja cada errante al vencerla, en el orden de sus números en partida.json
+export const DE_ERRANTES = ['trueno', 'volcan', 'manantial'];
 export const nuevo = () => ({ hechos: [], perdidos: [], libres: false, errantes: {} });
-export const pasivasLugares = o => (o?.hechos ?? []).filter(id => LUGARES[id]?.pasiva).map(id => ({ id: LUGARES[id].pasiva, ...PASIVAS[LUGARES[id].pasiva] }));
+export const pasivasLugares = o => [...(o?.hechos ?? []).map(id => LUGARES[id]?.pasiva), ...(o?.ganadas ?? [])].filter(p => PASIVAS[p]).map(p => ({ id: p, ...PASIVAS[p] }));
 export function ganchosLugares(o) { const G = {}; for (const p of pasivasLugares(o)) for (const [h, L] of Object.entries(porGancho('lugares.' + p.id, p.efectos))) (G[h] ??= []).push(...L); return G; }
 // Los que se pueden encontrar en una planta. K: piso.lugares
 export const enPlanta = (K, o, planta) => !K ? [] : ORDEN.filter(id => !LUGARES[id].tras && K.salas[id]?.plantas.includes(planta) && !o?.hechos.includes(id) && !o?.perdidos.includes(id));
@@ -85,6 +90,12 @@ export const libres = o => !o?.libres ? [] : Object.keys(o.errantes).filter(id =
 export function erranteDe(o, semilla, planta) { const L = libres(o); if (!L.length || o.vista === planta) return null; const m = Math.min(...L.map(id => o.errantes[id].vida)), M = L.filter(id => o.errantes[id].vida === m); return M[Math.floor(rng((semilla ^ 0x2f6e2b1) + 13)() * M.length)]; }
 // Cómo aparece: en una planta asalta tras un entrenador y en la siguiente espera en la hoguera. puesto: el de la planta en su región, desde 0
 export const asalta = puesto => puesto % 2 === 1;
+// Lo que puede salir en la máquina que deja una errante: { rangos } como los de premios() (origen.js), pero a la medida de tu equipo, para no romper la partida. K: errantes.premio; C: las del juego; equipo: ids de los tuyos
+// Un rango con de y a coge a quien tenga esa parte de las estadísticas que suma, de media, tu equipo; con minimo, si faltan, las más cercanas. num: la que lo deja. vale(id): forma que toca a ese nivel. Una legendaria, solo en su rango y si abierta(id)
+export function premiosErrante(K, C, { equipo, raiz, num, legendaria, abierta, vale }) {
+  const suma = id => ['vida', 'ataque', 'defensa', 'ataqueEsp', 'defensaEsp', 'velocidad'].reduce((n, k) => n + C[id][k], 0), media = equipo.reduce((n, id) => n + suma(id), 0) / equipo.length, mias = new Set(equipo.map(raiz)), F = Object.keys(C).filter(id => { const c = C[id]; return c.rareza !== 'jefe' && c.sale !== 'nunca' && !c.formaDe && !c.varianteDe && c.num !== num && !mias.has(raiz(id)); }), N = F.filter(id => !legendaria(id) && vale(id)).map(id => [id, suma(id) / media]);
+  return K.rangos.map(r => { let ids = r.legendarios ? F.filter(id => legendaria(id) && abierta(id)) : N.filter(q => q[1] >= r.de && q[1] <= r.a).map(q => q[0]); if (r.minimo && ids.length < r.minimo) ids = [...N].sort((a, b) => Math.abs(a[1] - 1) - Math.abs(b[1] - 1)).slice(0, r.minimo).map(q => q[0]); return { ...r, ids }; }).filter(r => r.ids.length);
+}
 // Al acabar un combate con una. fuera: capturada o vencida; si no, se guarda la vida que le queda
 export function apunta(o, id, { vida, vidaMax }, capturada) { const q = o.errantes[id]; if (!q) return; if (capturada || vida <= 0) q.fuera = capturada ? 'capturada' : 'vencida'; else q.vida = Math.max(.01, vida / vidaMax); }
 

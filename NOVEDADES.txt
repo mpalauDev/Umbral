@@ -1,3 +1,12 @@
+UMBRAL · Vencer a una errante tiene premio
+
+Si vences a una de las tres errantes de Akari, reconoce tu fuerza, como las aves de la primera región. Te deja una máquina de cápsulas con una criatura y una pasiva para toda la partida, y queda desbloqueada para siempre.
+
+La criatura que sale va a la altura del equipo que llevas, para que ayude sin romper la partida. Con muy poca suerte puede ser una muy buena, o una legendaria que ya hayas desbloqueado.
+
+Cada una deja una pasiva distinta: más golpes críticos, más daño o menos daño recibido. Capturarlas sigue igual: se vienen contigo, pero no dejan máquina.
+
+
 UMBRAL · Las errantes ya no se esconden en la hierba
 
 Las tres errantes de Akari dejan de ocupar la hierba alta: ahora puedes capturar en ella con normalidad.

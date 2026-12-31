@@ -165,9 +165,9 @@ export const Camara = {
     this.followers(); await this.dejaCamara(); this.gfx.sat = 1.08; this.mode = 'choice'; await this.ui.modal('<h2>Despiertas junto a la grieta</h2>' + (ave ? `<p>El muro está entero y al otro lado no se oye nada. ${nombre} se ha ido.</p><p>En esta partida ya no va a volver. En la próxima, su sala te estará esperando.</p>` : '<p>El muro está entero, como si nunca se hubiera roto. Alguien se ríe al otro lado.</p><p>En esta partida ya no se va a abrir. En la próxima, quién sabe.</p>') + '<button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>'); this.ui.hud(); this.open();
   },
   // La máquina de cápsulas: una criatura por rangos y una pasiva. pasiva(): la que toca; menos: el número que no puede salir; ivs, extra: genes perfectos y fuerza de más; prefiere(id): cuántas veces más sale
-  async maquina({ pasiva, menos = 0, ivs, extra, prefiere }) {
-    const W = premios(this.D.piso.origen.premio, this.D.criaturas, this.team.map(c => this.prog.base(c.id)), menos, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id, rango } = sorteaPremio(W, this.rnd, prefiere), pas = pasiva(); await necesita([id]);
-    const c = this.mk(id, Math.max(...this.team.map(t => t.nivel)), this.M.tirarGenes(ivs, false)); c.extra = extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
+  async maquina({ pasiva, menos = 0, ivs, extra, prefiere, rangos = null, nivel = Math.max(...this.team.map(t => t.nivel)) }) { // rangos: los que se sortean, si no son los de siempre
+    const W = rangos ?? premios(this.D.piso.origen.premio, this.D.criaturas, this.team.map(c => this.prog.base(c.id)), menos, this.D.piso.legendarios.numeros, i => this.legendarioAbierto(i)), { id, rango } = sorteaPremio(W, this.rnd, prefiere), pas = pasiva(); await necesita([id]);
+    const c = this.mk(id, nivel, this.M.tirarGenes(ivs, false)); c.extra = extra; if (this.run.dos) c.j = this.rnd() < .5 ? 0 : 1; this.mode = 'choice'; this.ui.hasModal = true; await escenaCapsulas(this, { c, rango, rangos: W, pasiva: pas }); this.ui.hasModal = false;
     this.ponMejoras(); await this.join(c); const mia = this.team.find(q => this.prog.base(q.id) === this.prog.base(c.id)); if (mia && enPie(mia)) mia.vida = mia.vidaMax; this.followers();
   },
   async premiaOrigen() {

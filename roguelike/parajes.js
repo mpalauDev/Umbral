@@ -6,11 +6,12 @@ import { RIGHT, BACK } from '../render/gfx.js';
 import { Trainer, necesita } from '../criaturas/actor.js';
 import { encuentro } from './equilibrio.js';
 import { traje } from '../criaturas/trajes.js';
+import { deSuNivel } from './trueques.js';
 import { icon } from '../interfaz/icons.js';
 import * as escena from '../escenario/parajes.js';
 import { deUV, aUV } from '../escenario/santuarios.js';
 import { easeOut, rng } from '../nucleo/util.js';
-import { LUGARES, PASIVAS, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, erranteDe, asalta, apunta, equipoSombra, esperaSombra } from './lugares.js';
+import { LUGARES, PASIVAS, DE_ERRANTES, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, erranteDe, asalta, premiosErrante, apunta, equipoSombra, esperaSombra } from './lugares.js';
 import { snd, callaMusica } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -91,7 +92,7 @@ export const Parajes = {
     this.ui.banner('Las tres han despertado', ids.map(i => D[i].nombre).join(' · '), 'fuego', true); await this.wait(1.6); for (const a of A) a.squash(.8, 1.25); snd('jefe_carga', { gain: .6 }); await this.wait(.8);
     // Se marchan cada una por un lado. Se apunta antes de verlo, por si se cierra el juego
     sueltas(o, ids); if (!o.hechos.includes('torre')) o.hechos.push('torre'); const va = [deUV(-13, 5), deUV(1, 15), deUV(13, 5)]; await Promise.all(A.map(async (a, i) => { await this.wait(i * .28); const p = a.pos.clone(); snd('huida', { rate: 1 + i * .1 }); await this.tween(.8, t => { a.pos.lerpVectors(p, va[i], t * t); a.alza = Math.sin(t * Math.PI) * 3; if (Math.random() < .7) a.ghost([0xffe05a, 0xff7a3c, 0x6ac8ff][i]); }); a.dispose(); }));
-    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>En cada planta que te quede aparecerá una: en unas te asalta tras vencer a un entrenador, y en otras espera junto a la hoguera. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Se pueden vencer y capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
+    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>En cada planta que te quede aparecerá una: en unas te asalta tras vencer a un entrenador, y en otras espera junto a la hoguera. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Si vences a una, reconocerá tu fuerza y te dejará una cápsula. También se pueden capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
     await this.dejaCamara(); this.save(); this.open();
   },
 
@@ -152,7 +153,7 @@ export const Parajes = {
     this.mode = 'trans'; this.heroSpd = 0; this.destino = this.dash = this.ptr = null; this.hero.visible = true; this.sinEtiquetas(); this.ui.tip(''); const vivo = () => this.run === R && this.sala === s, D = this.D.criaturas[id], ra = D.tipos[0], g = this.gfx; await necesita(T.map(traje)); if (!vivo()) return;
     snd('sacudida', { gain: .6 }); this.diceHeroe('¿Qué ha sido eso?', 1.2); await this.tween(1.1, t => { g.shake = .06 + t * .14; }); if (!vivo()) return;
     // Cae de un salto a un lado de tu personaje, donde haya suelo
-    const h = this.hero.position, p = [2.6, 2, 1.5].flatMap(d => Array.from({ length: 12 }, (_, k) => V(h.x + Math.cos(k * Math.PI / 6) * d, 0, h.z + Math.sin(k * Math.PI / 6) * d))).filter(q => this.room.free(q.x, q.z, .5)).sort((a, b) => b.dot(RIGHT) - a.dot(RIGHT))[0] ?? V(h.x, 0, h.z).addScaledVector(RIGHT, 2), a = this.spawnAct(traje(T[0])), lado = p.clone().sub(h).dot(RIGHT) < 0 ? -1 : 1, de = p.clone().addScaledVector(RIGHT, lado * 7); this.aparta(null, true); a.face(-lado); a.pos.copy(de); snd('huida', { rate: .8 });
+    const h = this.hero.position, p = this.junto(h), a = this.spawnAct(traje(T[0])), lado = p.clone().sub(h).dot(RIGHT) < 0 ? -1 : 1, de = p.clone().addScaledVector(RIGHT, lado * 7); this.aparta(null, true); a.face(-lado); a.pos.copy(de); snd('huida', { rate: .8 });
     await this.tween(.55, t => { a.pos.lerpVectors(de, p, t); a.alza = Math.sin(t * Math.PI) * 2.6; if (Math.random() < .6) this.fx.burst(a.mid, 2, ra, 1.5); }); if (!vivo()) return; a.alza = 0; a.home = p.clone(); a.squash(1.3, .7); g.flash = .5; g.flashC = [1, 1, .9]; g.shake = .35; snd('derrumbe_fuerte', { gain: .5 }); this.fx.ring(p, 3, ra); this.fx.burst(a.mid, 50, ra, 4, { up: 2 }); this.fx.dust(p, 20, 3);
     this.ui.banner(esc(D.nombre), `¡Te asalta! ${this.comoSigue(id)}`, ra, true); await this.wait(1.3); if (!vivo()) return;
     return this.retaErrante(a, T);
@@ -160,7 +161,20 @@ export const Parajes = {
   marcaErrante(c) { const K = this.D.piso.lugares.errantes; c.errante = true; c.huyeEn = K.huye; for (const [k, m] of [['vidaMax', K.vida], ['atk', K.ataque], ['ate', K.ataque]]) c[k] = Math.round(c[k] * m); c.vida = c.vidaMax; return c; },
   // Al empezar el combate, con la vida que le quedaba
   heridas(T) { for (const c of T) if (c.errante) { const q = this.run.lugares.errantes[c.id]; if (q && !q.fuera) c.vida = Math.max(1, Math.round(c.vidaMax * q.vida)); } },
-  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { if (r.why !== 'lose') this.run.lugares.vista = this.planta.id; /* si pierdes y te levantas, sigue ahí */ const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose') this.ui.banner(esc(n), c.vida > 0 ? `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida` : 'Se desvanece. No volverás a verla en esta partida', this.D.criaturas[c.id].tipos[0], true); } },
+  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { if (r.why !== 'lose') this.run.lugares.vista = this.planta.id; /* si pierdes y te levantas, sigue ahí */ const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, r.why === 'lose' ? { vida: Math.max(1, c.vida), vidaMax: c.vidaMax } /* si caéis a la vez, no se va sin su premio */ : c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose' && c.vida > 0) this.ui.banner(esc(n), `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida`, this.D.criaturas[c.id].tipos[0], true); } },
+  // Vencida, como las aves: vuelve en pie, reconoce tu fuerza y se marcha. Queda desbloqueada para siempre y deja una cápsula y su pasiva
+  async premiaErrante(c) {
+    const K = this.D.piso.lugares, o = this.run.lugares, D = this.D.criaturas[c.id], ra = D.tipos[0], g = this.gfx, h = this.hero.position, cual = DE_ERRANTES[K.salas.torre.numeros.indexOf(D.num)] ?? DE_ERRANTES[0], p = this.junto(h); this.mode = 'trans'; this.heroSpd = 0; this.destino = this.ptr = null;
+    // Se apunta todo antes de enseñar nada
+    if (!(o.ganadas ??= []).includes(cual)) o.ganadas.push(cual); const estrena = this.abreLegendario(c.id), a = this.spawnAct(traje(c)); a.pos.copy(p); a.face(p.clone().sub(h).dot(RIGHT) < 0 ? 1 : -1); this.aparece(a); const t0 = g.target.clone(), m = p.clone().lerp(h, .4).setY(1.2); this.hero.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); await this.tween(.7, t => { g.target.lerpVectors(t0, m, easeOut(t)); }); a.squash(1.2, .85); snd('jefe_carga', { gain: .4 }); this.ui.banner(esc(D.nombre), 'Reconoce tu fuerza', ra, true); await this.wait(1.6);
+    this.ui.banner(esc(D.nombre), 'Se marcha corriendo y deja algo en el suelo', ra, true); snd('huida', { rate: .8 }); snd('reliquia', { gain: .6 }); const lado = p.clone().sub(h).dot(RIGHT) < 0 ? -1 : 1; await this.tween(1.1, t => { a.pos.copy(p).addScaledVector(RIGHT, lado * t * t * 8); a.alza = Math.abs(Math.sin(t * Math.PI * 2)) * 1.4; a.dis = Math.max(0, t * 1.8 - .8); this.fx.burst(a.mid, 2, ra, 2, { l: .9 }); }); a.dispose();
+    // La criatura, a la altura del equipo que llevas y a su nivel medio
+    const nivel = Math.round(this.team.reduce((n, t) => n + t.nivel, 0) / this.team.length), P = K.errantes.premio, rangos = P && premiosErrante(P, this.D.criaturas, { equipo: this.team.map(t => t.id), raiz: i => this.prog.base(i), num: D.num, legendaria: i => this.legendarias.has(this.D.criaturas[i].num), abierta: i => this.legendarioAbierto(i), vale: i => deSuNivel(this.D, this.prog, i, nivel) });
+    await this.maquina({ ...(rangos?.length ? { rangos, nivel } : {}), menos: D.num, pasiva: () => ({ id: cual, ...PASIVAS[cual] }), ivs: K.ivs, extra: K.extra, prefiere: i => this.D.criaturas[i].tipos.some(t => D.tipos.includes(t)) ? K.preferencia : 1 });
+    this.ui.hud(); if (estrena) { this.mode = 'choice'; snd('mejora'); await this.ui.modal(`<h2>Has desbloqueado a ${esc(D.nombre)}</h2><div class="nace">${this.ui.dibujo(c.id)}</div><p>Desde ahora puede salir en las máquinas de cápsulas, en esta partida y en todas las que vengan.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`); } this.save();
+  },
+  // Un sitio con suelo al lado de h, mejor hacia la derecha de la pantalla
+  junto(h) { return [2.6, 2, 1.5].flatMap(d => Array.from({ length: 12 }, (_, k) => V(h.x + Math.cos(k * Math.PI / 6) * d, 0, h.z + Math.sin(k * Math.PI / 6) * d))).filter(q => this.room.free(q.x, q.z, .5)).sort((a, b) => b.dot(RIGHT) - a.dot(RIGHT))[0] ?? V(h.x, 0, h.z).addScaledVector(RIGHT, 2); },
 
   // ---------- la sombra: solo en Hardcore, en la última planta de cada región
   async entraSombra(q = null) { const s = escena.salaSombra(this.run.seed); this.meteSalas([s], q); callaMusica(); await this.pasaA(s.id, deUV(-3.2, -1.2)); },
