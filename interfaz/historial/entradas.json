@@ -2,6 +2,57 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "hoguera_una_vez",
+   "fecha": "2026-12-31",
+   "titulo": "La hoguera de antes del líder, una sola vez",
+   "novedad": "La hoguera de antes del líder, una sola vez",
+   "fuerte": false,
+   "resumen": "Cada hoguera da para una sola cosa y después se apaga. El Fuelle de hoguera ya no permite repetir: ahora hace que descansar cure más.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "La hoguera es la parada que hay siempre antes de la sala del líder. Con el **Fuelle de hoguera**, el objeto clave de la misión «Que no se apague», se podía usar dos veces en cada planta: curarte y además subir dos niveles, o curarte dos veces seguidas. Y como el fuego seguía ardiendo igual después de gastarlo, no había forma de saber si aún quedaba algo.",
+    {
+     "h": "Una vez por hoguera"
+    },
+    "Ahora eliges **una** de estas tres cosas, y no hay más hasta la hoguera de la planta siguiente:",
+    {
+     "lista": [
+      "**Descansar**: cura un 40% a todo el equipo, recupera sus PP y te devuelve corazones.",
+      "**Entrenar**: una criatura sube dos niveles.",
+      "**Contarse trucos**: una criatura aprende un movimiento de otra del equipo."
+     ]
+    },
+    "En cuanto eliges, las llamas se apagan, la sala se queda más oscura y solo quedan las brasas. Aunque salgas y vuelvas a entrar, sigue apagada. Si te acercas y eliges «Ahora no», no se gasta: puedes volver más tarde.",
+    {
+     "h": "El Fuelle cambia"
+    },
+    "Si ya lo tienes, lo conservas. En vez de un segundo uso, hace que descansar cure **un 30% más**, y se suma a lo que da el **Brasero de las termas**:",
+    {
+     "tabla": [
+      [
+       "Llevas",
+       "Descansar cura"
+      ],
+      [
+       "Nada",
+       "40%"
+      ],
+      [
+       "Fuelle de hoguera",
+       "70%"
+      ],
+      [
+       "Fuelle y Brasero",
+       "85%"
+      ]
+     ]
+    },
+    "El talento «Buena lumbre» también se suma, hasta un máximo del 100%. La misión para conseguirlo es la misma: usar tres hogueras."
+   ]
+  },
+  {
    "id": "errantes_seguras",
    "fecha": "2026-12-31",
    "titulo": "Las tres errantes de Akari, siempre",
