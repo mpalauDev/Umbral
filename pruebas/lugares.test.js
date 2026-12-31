@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rng } from '../nucleo/util.js';
-import { LUGARES, ORDEN, PASIVAS, PISOS, HORAS, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, estudia, nuevoMar, salidas, giraCaracola, RED, faroles, gira, giros, enHora, sueltas, libres, erranteDe, asalta, apunta, ganchosLugares, equipoSombra, esperaSombra } from '../roguelike/lugares.js';
+import { LUGARES, ORDEN, PASIVAS, DE_ERRANTES, PISOS, HORAS, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, estudia, nuevoMar, salidas, giraCaracola, RED, faroles, gira, giros, enHora, sueltas, libres, erranteDe, asalta, premiosErrante, apunta, ganchosLugares, equipoSombra, esperaSombra } from '../roguelike/lugares.js';
 
 const lee = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8')), piso = lee('roguelike/partida.json').piso, K = piso.lugares, plantas = lee('roguelike/plantas.json').lista, N = 200;
 
@@ -46,6 +46,15 @@ test('en cada planta asalta una errante, la más herida, y una sola vez', () => 
 });
 test('las errantes alternan: tras la primera medalla asaltan, y en la planta siguiente esperan en la hoguera', () => { assert.deepEqual([1, 2, 3, 4].map(asalta), [true, false, true, false]); });
 test('lo que dejan los lugares llega al combate, y sin ninguno no hay nada', () => { assert.deepEqual(ganchosLugares(nuevo()), {}); const G = ganchosLugares({ ...nuevo(), hechos: ['pagoda', 'torre', 'remolino', 'santuario'] }); assert.ok(G.low_hp && G.round_end && G.stat && G.crit_chance); });
+test('cada errante vencida deja su pasiva, que llega al combate y sobrevive a guardar', () => {
+  assert.equal(DE_ERRANTES.length, K.salas.torre.numeros.length); assert.equal(new Set(DE_ERRANTES).size, 3); for (const p of DE_ERRANTES) { assert.ok(PASIVAS[p]); assert.equal(Object.keys(ganchosLugares({ ...nuevo(), ganadas: [p] })).length, 1); }
+  const G = ganchosLugares(JSON.parse(JSON.stringify({ ...nuevo(), hechos: ['torre', 'santuario'], ganadas: [...DE_ERRANTES] }))); assert.equal(G.crit_chance.length, 2); assert.ok(G.damage_dealt && G.damage_taken && G.stat);
+});
+test('la máquina de una errante da algo a la altura del equipo, y casi nunca algo muy bueno o una legendaria', () => {
+  const C = Object.fromEntries(Array.from({ length: 100 }, (_, i) => ['x' + i, { num: i, vida: 30 + i, ataque: 30 + i, defensa: 30 + i, ataqueEsp: 30 + i, defensaEsp: 30 + i, velocidad: 30 + i, rareza: 'comun' }])), P = K.errantes.premio, con = (equipo, mas = {}) => premiosErrante(P, C, { equipo, raiz: i => i, num: 99, legendaria: i => C[i].num > 94, abierta: () => true, vale: i => i !== 'x41', ...mas }), v = i => C[i].vida;
+  for (const n of [10, 40, 70]) { const R = con(['x' + n, 'x' + (n + 2)]), m = 31 + n, [a, b] = R; assert.equal(a.id, 'altura'); assert.ok(a.ids.length >= P.rangos[0].minimo); assert.ok(a.ids.every(i => v(i) < m * 1.2), 'floja con floja, fuerte con fuerte'); assert.ok(!a.ids.includes('x' + n) && !a.ids.includes('x41')); if (b.id === 'muy_bueno') assert.ok(b.ids.every(i => v(i) >= m * 1.15 && v(i) <= m * 1.4)); }
+  const L = con(['x40']).find(r => r.legendarios); assert.deepEqual(L.ids, ['x95', 'x96', 'x97', 'x98']); assert.ok(!con(['x40'], { abierta: () => false }).some(r => r.legendarios)); assert.ok(P.rangos.filter(r => r.id !== 'altura').reduce((n, r) => n + r.peso, 0) / P.rangos.reduce((n, r) => n + r.peso, 0) < .05);
+});
 test('la sombra lleva criaturas fuertes de su región, sin repetir familia ni legendarias', () => {
   const C = Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['x' + i, { num: 150 + i, vida: 50 + i, ataque: 50, defensa: 50, ataqueEsp: 50, defensaEsp: 50, velocidad: 50, rareza: 'comun' }])), base = id => 'x' + (Math.floor(id.slice(1) / 2) * 2), E = equipoSombra(C, [152, 251], base, new Set([209, 208]), 6, rng(3));
   assert.equal(E.length, 6); assert.equal(new Set(E.map(base)).size, 6); assert.ok(E.every(id => C[id].num >= 152 && C[id].num < 208)); assert.ok(C[E[5]].vida >= C[E[0]].vida);

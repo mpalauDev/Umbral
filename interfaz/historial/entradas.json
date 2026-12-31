@@ -2,6 +2,86 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "errantes_premio",
+   "fecha": "2026-12-31",
+   "titulo": "Vencer a una errante tiene premio",
+   "novedad": "Vencer a una errante tiene premio",
+   "fuerte": false,
+   "resumen": "Al vencer a una de las tres errantes de Akari, reconoce tu fuerza y te deja una máquina de cápsulas, igual que las aves de la primera región.",
+   "destripa": "Cuenta qué dan las criaturas de uno de los lugares legendarios de Akari.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Al vencer a {bicho:243}, {bicho:244} o {bicho:245} se desvanecían y solo te llevabas la experiencia y la ceniza de un combate normal. Solo compensaba capturarlas.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "La errante vuelve a ponerse en pie, reconoce tu fuerza y se marcha. Te llevas tres cosas:",
+    {
+     "lista": [
+      "**Una criatura al azar** de la máquina de cápsulas, a la altura del equipo que llevas. Trae cuatro genes perfectos y un 10% más de vida y ataque, y las del tipo de la errante salen cuatro veces más.",
+      "**Su pasiva**, que dura hasta el final de la partida.",
+      "**La errante, desbloqueada para siempre.** Desde ese momento puede salir en las máquinas de cápsulas, en esa partida y en las siguientes. En la máquina que deja ella misma no sale."
+     ]
+    },
+    {
+     "tabla": [
+      [
+       "Errante",
+       "Pasiva",
+       "Qué hace"
+      ],
+      [
+       "{bicho:243}",
+       "Paso del trueno",
+       "Un 8% más de golpes críticos"
+      ],
+      [
+       "{bicho:244}",
+       "Corazón de volcán",
+       "Un 8% más de daño"
+      ],
+      [
+       "{bicho:245}",
+       "Agua clara",
+       "Un 8% menos de daño recibido"
+      ]
+     ]
+    },
+    "Las tres pasivas se suman, así que acabar con las tres deja a tu equipo bastante más fuerte. Las tienes a la vista en el menú, en «Lo que dejaron las islas».",
+    {
+     "h": "Una criatura a la altura de tu equipo"
+    },
+    "La máquina mira las estadísticas de las criaturas que llevas y saca a alguien parecido, al nivel medio del equipo y con la evolución que le toca a ese nivel. Así ayuda, pero no te da la partida hecha.",
+    {
+     "tabla": [
+      [
+       "Qué sale",
+       "Probabilidad"
+      ],
+      [
+       "A tu altura",
+       "96%"
+      ],
+      [
+       "Muy bueno, entre un 15% y un 40% mejor que tu media",
+       "3%"
+      ],
+      [
+       "Una legendaria que ya hayas desbloqueado",
+       "1%"
+      ]
+     ]
+    },
+    "Si aún no hay ninguna legendaria que pueda salir, su parte se reparte entre las demás.",
+    {
+     "h": "¿Vencer o capturar?"
+    },
+    "Si la capturas, se viene contigo y también queda desbloqueada, pero no deja máquina ni pasiva. Lo demás no cambia: sale una por planta, escapa en la tercera ronda y conserva las heridas."
+   ]
+  },
+  {
    "id": "errantes_sin_hierba",
    "fecha": "2026-12-31",
    "titulo": "Las errantes ya no se esconden en la hierba",

@@ -35,7 +35,7 @@
    ]}
   },
   "lugares": {
-   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno (la torre no lleva: empieza sola al bajar con la primera medalla), qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: sale una por planta, que en unas te asalta tras vencer a un entrenador y en otras espera en la hoguera; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
+   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno (la torre no lleva: empieza sola al bajar con la primera medalla), qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: sale una por planta, que en unas te asalta tras vencer a un entrenador y en otras espera en la hoguera; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos; premio, lo que sale en la máquina que dejan al vencerlas: peso de cada rango, y de y a, qué parte de las estadísticas medias de tu equipo tiene que sumar la criatura. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
    "salas": {
     "pagoda": {"plantas": ["akari_normal"], "numero": 250, "tipos": ["fuego", "volador"]},
     "remolino": {"plantas": ["akari_lucha"], "numero": 249, "tipos": ["psiquico", "agua", "volador"]},
@@ -43,7 +43,7 @@
     "santuario": {"plantas": ["akari_bicho", "akari_hielo"], "numero": 251, "tipos": ["psiquico", "planta"]}
    },
    "preferencia": 4, "ivs": 4, "extra": 0.1,
-   "errantes": {"huye": 3, "vida": 1.6, "ataque": 1.05},
+   "errantes": {"huye": 3, "vida": 1.6, "ataque": 1.05, "premio": {"rangos": [{"id": "altura", "nombre": "A tu altura", "color": "#8ce06a", "peso": 96, "de": 0.88, "a": 1.08, "minimo": 8}, {"id": "muy_bueno", "nombre": "Muy bueno", "color": "#d08aff", "peso": 3, "de": 1.15, "a": 1.4}, {"id": "legendario", "nombre": "Legendario", "color": "#ffb84a", "peso": 1, "legendarios": true}]}},
    "sombra": {"equipo": 6, "nivel": 1, "vida": 1.1, "ataque": 1.05, "ceniza": 300}
   },
   "aves": {
