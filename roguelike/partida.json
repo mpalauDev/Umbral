@@ -35,11 +35,11 @@
    ]}
   },
   "lugares": {
-   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno, qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: asoma, en cuántas salas con hierba se esconde una de las que suelta la torre, de 0 a 1; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
+   "nota": "OJO, DESTRIPA: los lugares legendarios de la segunda región (roguelike/lugares.js). salas: en qué plantas puede salir cada uno (la torre no lleva: empieza sola al bajar con la primera medalla), qué criatura guarda (numero, o numeros si son varias) y de qué tipos son sus movimientos y los que más salen en su máquina. El combate se mide como el de piso.aves. errantes: en cada planta sale una seguro en la primera hierba donde mires; asoma, en cuántas de las demás salas con hierba se esconde otra, de 0 a 1; huye, a partir de qué ronda se escapa; vida y ataque, por cuánto se multiplican los suyos. sombra: quien espera al final de cada región en Hardcore: cuántas criaturas lleva, sus niveles y fuerza de más, y la ceniza que da la primera vez en cada región.",
    "salas": {
     "pagoda": {"plantas": ["akari_normal"], "numero": 250, "tipos": ["fuego", "volador"]},
     "remolino": {"plantas": ["akari_lucha"], "numero": 249, "tipos": ["psiquico", "agua", "volador"]},
-    "torre": {"plantas": ["akari_fantasma"], "numeros": [243, 244, 245]},
+    "torre": {"plantas": [], "numeros": [243, 244, 245]},
     "santuario": {"plantas": ["akari_bicho", "akari_hielo"], "numero": 251, "tipos": ["psiquico", "planta"]}
    },
    "preferencia": 4, "ivs": 4, "extra": 0.1,

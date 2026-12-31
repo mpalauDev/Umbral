@@ -2,6 +2,42 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "errantes_seguras",
+   "fecha": "2026-12-31",
+   "titulo": "Las tres errantes de Akari, siempre",
+   "novedad": "Las tres errantes de Akari, siempre",
+   "fuerte": false,
+   "resumen": "La torre incendiada empieza sola con la primera medalla de Akari y, desde entonces, en cada planta te espera una de las tres criaturas errantes.",
+   "destripa": "Cuenta qué hay en uno de los lugares legendarios de Akari.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Para soltar a {bicho:243}, {bicho:244} y {bicho:245} había que encontrar la torre incendiada, que solo salía en la planta de la cuarta medalla. Si pasabas de largo, te quedabas sin ellas. Y aun soltándolas, solo había una en tres de cada diez salas con hierba, escondida y sin ningún aviso: podías terminar la región sin ver a ninguna.",
+    {
+     "h": "La torre empieza sola"
+    },
+    "Ahora, al ganar la **primera medalla** de Akari y bajar a la planta siguiente, el suelo tiembla y entras en la torre. Aparta los tres montones de ceniza y las tres despiertan. No se puede salir sin hacerlo.",
+    "Si tienes una partida a medias en Akari y no habías hecho la torre, empieza en cuanto la continúes, estés en la planta que estés.",
+    {
+     "h": "Una segura en cada planta"
+    },
+    {
+     "lista": [
+      "Al llegar a una planta, tu personaje avisa si alguna de las que quedan anda cerca.",
+      "Una de las hierbas de la sala de captura brilla y pone **Huellas recientes**, con el nombre de quien está ahí. Entra en esa hierba para pelear con ella.",
+      "Si eliges otro sitio, no la pierdes: sus huellas vuelven a salir en la siguiente sala con hierba de la planta, si queda alguna.",
+      "Cuando ya te has cruzado con una, puede salir otra en las demás hierbas de la planta, con un 30% de probabilidad en cada sala, como antes."
+     ]
+    },
+    {
+     "h": "Cómo acabar con ellas"
+    },
+    "Siguen escapando en la tercera ronda y conservan las heridas. Por eso la que sale segura es siempre **la que menos vida tiene**: lo que le quitas en una planta te sirve en la siguiente. Se pueden vencer o capturar. Cuando cae una, pasa a salir otra, hasta que no quede ninguna.",
+    "Si pierdes contra una y tu equipo se levanta, sus huellas siguen en esa planta."
+   ]
+  },
+  {
    "id": "guardianes_akari",
    "fecha": "2026-12-31",
    "titulo": "Los cuatro guardianes de Akari",
