@@ -165,6 +165,34 @@
    ]
   },
   {
+   "id": "ordenar_equipo",
+   "fecha": "2026-12-31",
+   "titulo": "Ordena el equipo arrastrando",
+   "novedad": "Ordenar el equipo",
+   "fuerte": false,
+   "resumen": "En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio, con el ratón o con el dedo.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Para cambiar el orden había que elegir una criatura y buscar abajo el botón «Cambiar por». Además, solo servía para pasar criaturas entre las que salen a combatir y la reserva: **no podías cambiar entre sí a las dos primeras**, ni ordenar la reserva.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    {
+     "lista": [
+      "**Con el ratón**: arrastra una criatura y suéltala encima de otra. Las dos se cambian de sitio.",
+      "**Con el dedo**: mantenla pulsada un momento, hasta que se levante, y arrástrala. Si deslizas sin esperar, la lista se mueve como siempre.",
+      "La criatura sobre la que vas a soltar se marca con un borde azul. Si sueltas fuera, no cambia nada."
+     ]
+    },
+    {
+     "h": "Lo que no cambia"
+    },
+    "Las dos primeras siguen siendo las que salen a combatir, y los botones de antes siguen ahí. En pleno combate no se puede arrastrar: para eso está el botón Criaturas. A dos jugadores, cada uno ordena solo las suyas."
+   ]
+  },
+  {
    "id": "errantes_seguras",
    "fecha": "2026-12-31",
    "titulo": "Las tres errantes de Akari, siempre",
