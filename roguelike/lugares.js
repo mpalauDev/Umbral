@@ -1,7 +1,7 @@
 // OJO, DESTRIPA: los lugares legendarios de la segunda región y la sombra del Hardcore. Si quieres descubrirlos jugando, no sigas leyendo.
 // Reglas y textos, sin DOM ni gráficos. Lo que pasa en pantalla, en roguelike/parajes.js; las salas, en escenario/parajes.js; los números, en 'lugares' de partida.json.
 // Todo lo de una partida vive en run.lugares:
-//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, n: cuántas veces ha cambiado lo de las errantes, vista: id de la última planta en la que te has cruzado con una }
+//   { hechos: [id] los ya vencidos, perdidos: [id] los que te han ganado, libres: si has soltado a las errantes, errantes: { especie: { vida: 0 a 1, fuera } }, vista: id de la última planta en la que te has cruzado con una }
 import { rng } from '../nucleo/util.js';
 import { porGancho } from '../motor/habilidades.js';
 import { isla } from './aves.js';
@@ -19,7 +19,7 @@ export const PASIVAS = {
   marea: { nombre: 'Marea en calma', icono: 'agua', color: '#6ad0ff', texto: 'Tus criaturas recuperan un 3% de su vida al acabar cada ronda', efectos: [{ hook: 'round_end', heal_fraction: .03 }] },
   hora: { nombre: 'Hora prestada', icono: 'planta', color: '#a8f08a', texto: 'Tu equipo es un 10% más rápido y tiene un 5% más de golpes críticos', efectos: [{ hook: 'stat', stat: 'speed', multiply: 1.1 }, { hook: 'crit_chance', add: .05 }] }
 };
-export const nuevo = () => ({ hechos: [], perdidos: [], libres: false, errantes: {}, n: 0 });
+export const nuevo = () => ({ hechos: [], perdidos: [], libres: false, errantes: {} });
 export const pasivasLugares = o => (o?.hechos ?? []).filter(id => LUGARES[id]?.pasiva).map(id => ({ id: LUGARES[id].pasiva, ...PASIVAS[LUGARES[id].pasiva] }));
 export function ganchosLugares(o) { const G = {}; for (const p of pasivasLugares(o)) for (const [h, L] of Object.entries(porGancho('lugares.' + p.id, p.efectos))) (G[h] ??= []).push(...L); return G; }
 // Los que se pueden encontrar en una planta. K: piso.lugares
@@ -79,16 +79,14 @@ export function faroles(semilla) { const r = rng(semilla + 607); for (;;) { cons
 
 // ---------- las errantes
 // Las suelta la torre. Vagan por el resto de la región con la vida que les quedaba la última vez que las viste
-export const sueltas = (o, ids) => { o.libres = true; o.n++; for (const id of ids) o.errantes[id] ??= { vida: 1 }; return o; };
+export const sueltas = (o, ids) => { o.libres = true; for (const id of ids) o.errantes[id] ??= { vida: 1 }; return o; };
 export const libres = o => !o?.libres ? [] : Object.keys(o.errantes).filter(id => !o.errantes[id].fuera);
-// Cuál se esconde en una sala, si hay alguna. Siempre la misma para la misma sala: entrar y salir no cambia nada
-// Hasta que te cruzas con una en la planta, hay una en todas las salas con hierba: la más herida, para poder acabar con ella. Después, solo a veces (asoma) y cualquiera
-export function erranteDe(K, o, semilla, planta) {
-  const L = libres(o), r = rng((semilla ^ 0x2f6e2b1) + 13), azar = r(), una = M => M[Math.floor(r() * M.length)]; if (!L.length) return null;
-  if (o.vista !== planta) { const m = Math.min(...L.map(id => o.errantes[id].vida)); return una(L.filter(id => o.errantes[id].vida === m)); } return azar < K.errantes.asoma ? una(L) : null;
-}
+// Cuál te asalta en esta planta: la más herida, para poder acabar con ella, y si empatan, al azar. null si ya te has cruzado con una aquí o no queda ninguna
+export function erranteDe(o, semilla, planta) { const L = libres(o); if (!L.length || o.vista === planta) return null; const m = Math.min(...L.map(id => o.errantes[id].vida)), M = L.filter(id => o.errantes[id].vida === m); return M[Math.floor(rng((semilla ^ 0x2f6e2b1) + 13)() * M.length)]; }
+// Cómo aparece: en una planta asalta tras un entrenador y en la siguiente espera en la hoguera. puesto: el de la planta en su región, desde 0
+export const asalta = puesto => puesto % 2 === 1;
 // Al acabar un combate con una. fuera: capturada o vencida; si no, se guarda la vida que le queda
-export function apunta(o, id, { vida, vidaMax }, capturada) { const q = o.errantes[id]; if (!q) return; o.n++; if (capturada || vida <= 0) q.fuera = capturada ? 'capturada' : 'vencida'; else q.vida = Math.max(.01, vida / vidaMax); }
+export function apunta(o, id, { vida, vidaMax }, capturada) { const q = o.errantes[id]; if (!q) return; if (capturada || vida <= 0) q.fuera = capturada ? 'capturada' : 'vencida'; else q.vida = Math.max(.01, vida / vidaMax); }
 
 // ---------- la sombra: quien espera al final de cada región en Hardcore
 // Las más fuertes de la región, de familias distintas, y la última la mejor. C: criaturas; base: especie raíz; fuera: ids que no puede llevar
