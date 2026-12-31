@@ -8,7 +8,7 @@ import { icon } from '../interfaz/icons.js';
 import * as escena from '../escenario/parajes.js';
 import { deUV, aUV } from '../escenario/santuarios.js';
 import { easeOut, rng } from '../nucleo/util.js';
-import { LUGARES, PASIVAS, RED, nuevo, enPlanta, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, erranteDe, apunta, equipoSombra, esperaSombra } from './lugares.js';
+import { LUGARES, PASIVAS, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, libres, erranteDe, apunta, equipoSombra, esperaSombra } from './lugares.js';
 import { snd, callaMusica } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -22,6 +22,12 @@ export const Parajes = {
   hayLugar(id) { return id === 'torre' ? this.bestias().every(Boolean) : !!this.aveDe(id); },
   // Lo que se esconde en esta planta, para ponOrigen (camara.js)
   lugaresAqui() { const o = this.run.lugares ??= nuevo(), K = this.D.piso.lugares, L = enPlanta(K, o, this.planta.id).filter(id => this.hayLugar(id)).map(id => ({ que: 'lugar', lugar: id })); if (esperaSombra(K, o, this.region, this.planta.id, this.enHardcore)) L.push({ que: SOMBRA }); return L; },
+  // Al llegar a una planta. Con la primera medalla de la región se despierta a las errantes sin tener que buscar nada; en las siguientes, se avisa de que hay una cerca
+  async llegaLugares() {
+    const o = this.run.lugares, K = this.D.piso.lugares; if (!K || !o || this.enPrimera) return; const R = this.run, id = empiezaSolo(K, o, this.puesto);
+    if (id && this.hayLugar(id)) { this.mode = 'trans'; snd('sacudida', { gain: .6 }); this.gfx.shake = .25; this.diceHeroe('El suelo tiembla. ¡Algo arde ahí al lado!', 2); await this.wait(2); return this.run === R && this.entraLugar(id); }
+    if (libres(o).length && o.vista !== this.planta.id) this.diceHeroe('Hay huellas recientes. Una de las errantes anda por aquí', 3.5);
+  },
   // Si esa grieta tiene que esperar a otra hora, lo que dice
   grietaCerrada(q) { const f = q.lugar && LUGARES[q.lugar].fases; return f && this.fase && !f.includes(this.fase.id) ? LUGARES[q.lugar].cerrado : ''; },
   // Los que se ven tienen un arco en medio de la sala. Al fondo, para que no tape nada
@@ -72,7 +78,7 @@ export const Parajes = {
   // ---------- la torre: tres montones de ceniza
   lugar_torre(s, r) {
     const S = r.S = escena.torre(r, s), leidos = new Set(), T = ['Al apartar la ceniza saltan chispas. Algo late debajo, muy deprisa.', 'Quema. No como quema un fuego viejo: como si alguien respirara.', 'Está fría y húmeda, en mitad de una torre quemada. El agua sube en vez de caer.'];
-    this.run.puntos[s.id] = [this.cuerdaLugar(s, S), ...S.montones.map((q, i) => ({ p: q.p, y: 1.5, cerca: 1.7, lejos: 5, vale: () => !leidos.has(i), html: () => `${icon('quemado', '#ff8a5a', 2)}<b>Un montón de ceniza</b><span>apartarla</span>`, go: async () => {
+    this.run.puntos[s.id] = [{ ...this.cuerdaLugar(s, S), go: () => this.diceHeroe('Algo late bajo la ceniza. No me voy sin saber qué es', 2.5) }, ...S.montones.map((q, i) => ({ p: q.p, y: 1.5, cerca: 1.7, lejos: 5, vale: () => !leidos.has(i), html: () => `${icon('quemado', '#ff8a5a', 2)}<b>Un montón de ceniza</b><span>apartarla</span>`, go: async () => {
       this.mode = 'choice'; await this.ui.lee({ titulo: 'Un montón de ceniza', texto: T[i] }, { color: ['#ffe05a', '#ff7a3c', '#6ac8ff'][i] }); leidos.add(i); q.on.visible = true; snd('llamarada', { gain: .5 }); this.fx.burst(q.p.clone().setY(.4), 40, escena.BESTIAS[i].r, 3, { up: 2 }); this.gfx.shake = .1 * leidos.size; this.mode = 'explore'; if (leidos.size === 3) this.sueltaBestias(s, r, S);
     } }))];
     r.tick = dt => { S.tick(dt); if (Math.random() < dt * 12) this.fx.p((Math.random() - .5) * 11, .2, (Math.random() - .5) * 11, { vy: 1, l: 2.4, s: 3, s2: 1, ramp: 'fuego', sw: 2 }); S.montones.forEach((q, i) => { if (q.on.visible && Math.random() < dt * 16) this.fx.flame(q.p.clone().setY(.5), .4, 1, escena.BESTIAS[i].r, .7); }); };
@@ -83,7 +89,7 @@ export const Parajes = {
     this.ui.banner('Las tres han despertado', ids.map(i => D[i].nombre).join(' · '), 'fuego', true); await this.wait(1.6); for (const a of A) a.squash(.8, 1.25); snd('jefe_carga', { gain: .6 }); await this.wait(.8);
     // Se marchan cada una por un lado. Se apunta antes de verlo, por si se cierra el juego
     sueltas(o, ids); if (!o.hechos.includes('torre')) o.hechos.push('torre'); const va = [deUV(-13, 5), deUV(1, 15), deUV(13, 5)]; await Promise.all(A.map(async (a, i) => { await this.wait(i * .28); const p = a.pos.clone(); snd('huida', { rate: 1 + i * .1 }); await this.tween(.8, t => { a.pos.lerpVectors(p, va[i], t * t); a.alza = Math.sin(t * Math.PI) * 3; if (Math.random() < .7) a.ghost([0xffe05a, 0xff7a3c, 0x6ac8ff][i]); }); a.dispose(); }));
-    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>Desde aquí hasta el final de la región pueden esconderse en la hierba alta. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Se pueden capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
+    g.shake = 0; await this.wait(.4); this.mode = 'choice'; await this.ui.modal(`<h2>Tres criaturas errantes</h2><p>${ids.map(i => esc(D[i].nombre)).join(', ').replace(/, ([^,]*)$/, ' y $1')} vagan ahora por las islas.</p><p>En cada planta que te quede te cruzarás al menos con una: busca sus huellas en la hierba alta. Escapan a las pocas rondas, pero conservan las heridas: si vuelves a cruzarte con una, tendrá la vida que le dejaste. Se pueden vencer y capturar.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`);
     await this.dejaCamara(); this.save(); this.open();
   },
 
@@ -127,11 +133,11 @@ export const Parajes = {
 
   // ---------- las errantes
   // Cuál se esconde en la primera hierba de una sala de estas islas
-  erranteEn(s) { const K = this.D.piso.lugares, o = this.run.lugares; if (!K || !o || this.enPrimera) return null; const id = erranteDe(K, o, s.semilla); return id && this.D.criaturas[id] ? id : null; },
+  erranteEn(s) { const K = this.D.piso.lugares, o = this.run.lugares; if (!K || !o || this.enPrimera) return null; const id = erranteDe(K, o, s.semilla, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
   marcaErrante(c) { const K = this.D.piso.lugares.errantes; c.errante = true; c.huyeEn = K.huye; for (const [k, m] of [['vidaMax', K.vida], ['atk', K.ataque], ['ate', K.ataque]]) c[k] = Math.round(c[k] * m); c.vida = c.vidaMax; return c; },
   // Al empezar el combate, con la vida que le quedaba
   heridas(T) { for (const c of T) if (c.errante) { const q = this.run.lugares.errantes[c.id]; if (q && !q.fuera) c.vida = Math.max(1, Math.round(c.vidaMax * q.vida)); } },
-  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose') this.ui.banner(esc(n), c.vida > 0 ? `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida` : 'Se desvanece. No volverás a verla en esta partida', this.D.criaturas[c.id].tipos[0], true); } },
+  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { if (r.why !== 'lose') this.run.lugares.vista = this.planta.id; /* si pierdes y te levantas, sigue ahí */ const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose') this.ui.banner(esc(n), c.vida > 0 ? `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida` : 'Se desvanece. No volverás a verla en esta partida', this.D.criaturas[c.id].tipos[0], true); } },
 
   // ---------- la sombra: solo en Hardcore, en la última planta de cada región
   async entraSombra(q = null) { const s = escena.salaSombra(this.run.seed); this.meteSalas([s], q); callaMusica(); await this.pasaA(s.id, deUV(-3.2, -1.2)); },

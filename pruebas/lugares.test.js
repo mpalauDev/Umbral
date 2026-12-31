@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rng } from '../nucleo/util.js';
-import { LUGARES, ORDEN, PASIVAS, PISOS, HORAS, nuevo, enPlanta, melodia, nota, cuevas, estudia, nuevoMar, salidas, giraCaracola, RED, faroles, gira, giros, enHora, sueltas, libres, erranteDe, apunta, ganchosLugares, equipoSombra, esperaSombra } from '../roguelike/lugares.js';
+import { LUGARES, ORDEN, PASIVAS, PISOS, HORAS, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, estudia, nuevoMar, salidas, giraCaracola, RED, faroles, gira, giros, enHora, sueltas, libres, erranteDe, apunta, ganchosLugares, equipoSombra, esperaSombra } from '../roguelike/lugares.js';
 
 const lee = f => JSON.parse(readFileSync(new URL('../' + f, import.meta.url), 'utf8')), piso = lee('roguelike/partida.json').piso, K = piso.lugares, plantas = lee('roguelike/plantas.json').lista, N = 200;
 
 test('cada lugar está en plantas que existen y guarda a una legendaria de la segunda región', () => {
   const ids = new Set(plantas.map(p => p.id)); for (const id of ORDEN) {
-    const q = K.salas[id]; assert.ok(q.plantas.length && q.plantas.every(p => ids.has(p)), id); for (const n of q.numeros ?? [q.numero]) { assert.ok(n > 151 && n < 252, id); assert.ok(piso.legendarios.numeros.includes(n), `${n} se podría heredar o salir como una cualquiera`); }
+    const q = K.salas[id]; assert.ok((q.plantas.length || LUGARES[id].tras) && q.plantas.every(p => ids.has(p)), id); for (const n of q.numeros ?? [q.numero]) { assert.ok(n > 151 && n < 252, id); assert.ok(piso.legendarios.numeros.includes(n), `${n} se podría heredar o salir como una cualquiera`); }
     if (LUGARES[id].pasiva) assert.ok(PASIVAS[LUGARES[id].pasiva]); for (const f of LUGARES[id].fases ?? []) assert.ok(HORAS.includes(f));
   }
 });
@@ -31,10 +31,19 @@ test('el santuario: siempre se puede poner en hora, y no viene ya resuelto', () 
   assert.deepEqual(gira([0, 0, 0, 0], 3), [1, 0, 0, 1]); assert.ok(enHora([0, 1, 2, 3])); for (let i = 0; i < 4; i++) { let e = faroles(5); const a = [...e]; for (let k = 0; k < 4; k++) e = gira(e, i); assert.deepEqual(e, a); } // cuatro vueltas, como estaba
 });
 test('las errantes solo salen tras la torre, guardan la vida que les quedaba y no vuelven si caen', () => {
-  const o = nuevo(); assert.equal(erranteDe(K, o, 5), null); sueltas(o, ['a', 'b', 'c']); assert.equal(libres(o).length, 3);
-  const L = Array.from({ length: 2000 }, (_, s) => erranteDe(K, o, s * 31)), n = L.filter(Boolean).length / 2000; assert.ok(Math.abs(n - K.errantes.asoma) < .05, `sale en ${n}`); assert.deepEqual(new Set(L.filter(Boolean)), new Set(['a', 'b', 'c'])); assert.equal(erranteDe(K, o, 31), erranteDe(K, o, 31));
+  const o = nuevo(); assert.equal(erranteDe(K, o, 5, 'p'), null); o.vista = 'p'; sueltas(o, ['a', 'b', 'c']); assert.equal(libres(o).length, 3);
+  const L = Array.from({ length: 2000 }, (_, s) => erranteDe(K, o, s * 31, 'p')), n = L.filter(Boolean).length / 2000; assert.ok(Math.abs(n - K.errantes.asoma) < .05, `sale en ${n}`); assert.deepEqual(new Set(L.filter(Boolean)), new Set(['a', 'b', 'c'])); assert.equal(erranteDe(K, o, 31, 'p'), erranteDe(K, o, 31, 'p'));
   apunta(o, 'a', { vida: 30, vidaMax: 120 }, false); assert.equal(o.errantes.a.vida, .25); sueltas(o, ['a', 'b', 'c']); assert.equal(o.errantes.a.vida, .25, 'volver a la torre no la cura');
   apunta(o, 'a', { vida: 0, vidaMax: 120 }, false); apunta(o, 'b', { vida: 50, vidaMax: 100 }, true); assert.deepEqual(libres(o), ['c']); assert.equal(JSON.parse(JSON.stringify(o)).errantes.a.fuera, 'vencida');
+});
+test('la torre empieza sola desde la primera medalla, también en partidas ya empezadas, y una sola vez', () => {
+  const o = nuevo(); assert.equal(empiezaSolo(K, o, 0), null); for (let p = 1; p < 9; p++) assert.equal(empiezaSolo(K, o, p), 'torre'); for (const p of plantas) assert.ok(!enPlanta(K, o, p.id).includes('torre'));
+  o.hechos.push('torre'); assert.equal(empiezaSolo(K, o, 1), null); assert.equal(empiezaSolo(null, nuevo(), 1), null);
+});
+test('en cada planta sale una errante seguro hasta que te cruzas con ella, y es la más herida', () => {
+  const o = sueltas(nuevo(), ['a', 'b', 'c']); assert.deepEqual(new Set(Array.from({ length: 300 }, (_, s) => erranteDe(K, o, s * 31, 'p1'))), new Set(['a', 'b', 'c']));
+  apunta(o, 'b', { vida: 40, vidaMax: 100 }, false); o.vista = 'p1'; for (let s = 0; s < 300; s++) assert.equal(erranteDe(K, o, s * 31, 'p2'), 'b');
+  for (const id of ['a', 'b', 'c']) apunta(o, id, { vida: 0, vidaMax: 100 }, false); assert.equal(erranteDe(K, o, 31, 'p3'), null);
 });
 test('lo que dejan los lugares llega al combate, y sin ninguno no hay nada', () => { assert.deepEqual(ganchosLugares(nuevo()), {}); const G = ganchosLugares({ ...nuevo(), hechos: ['pagoda', 'torre', 'remolino', 'santuario'] }); assert.ok(G.low_hp && G.round_end && G.stat && G.crit_chance); });
 test('la sombra lleva criaturas fuertes de su región, sin repetir familia ni legendarias', () => {
