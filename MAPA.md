@@ -77,7 +77,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Encuentros: textos, precios y premios | `roguelike/encuentros.json`; qué hace cada premio, `recibe` en `roguelike/encuentros.js` | |
 | Criaturas marcadas, lazos del equipo | `roguelike/marcas.json`, `roguelike/lazos.json`. Reglas: `roguelike/lances.js` | |
 | Augurios entre plantas y sombras (dificultad tras terminar) | `roguelike/riesgos.json`. Un efecto nuevo se consulta con `riesgo(clave)` | |
-| Hoguera: descansar, entrenar, aprender | `hoguera` en `roguelike/encuentros.js` | |
+| Hoguera: descansar, entrenar, aprender. Da para una cosa y se apaga | `hoguera` y `gastaHoguera` en `roguelike/encuentros.js`; cuánto cura, `curaFuego` | |
 | Presentación del jefe y salida del tanque | `presentaJefe` en `roguelike/encuentros.js` | |
 | Noveno, el jefe del laboratorio (número 150) | Ficha: `herramientas/base-151.json`. Dibujo: `criaturas/sprites/150.gif` y `150_accion.gif` | |
 | Cuántas criaturas de más lleva un entrenador según la cercanía al jefe | `enemigos`, en `roguelike/partida.json`; la cuenta, `refuerzo` en `roguelike/mazmorra.js` | |

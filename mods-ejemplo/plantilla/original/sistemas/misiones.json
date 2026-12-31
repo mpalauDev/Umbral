@@ -172,9 +172,9 @@
   {
    "id": "fuelle", "nombre": "Que no se apague", "vecino": "vecino_cocinero", "escena": "cocina",
    "encuentro": ["¡Sopla, sopla! ... Nada. Se me ha vuelto a morir el fuego con el guiso a medias."],
-   "pide": ["Una hoguera bien llevada da para cenar y para desayunar. La gente enciende y se va.", "Siéntate en tres hogueras y no tengas prisa. Te enseñaré a sacarles la segunda llama."],
-   "pasos": [{"que": "hoguera", "n": 3, "texto": "Usa 3 hogueras", "cumple": ["Hueles a humo del bueno. Eso no se finge.", "Este fuelle era de mi maestra. Dos soplidos y la hoguera vuelve a empezar."]}],
-   "premio": {"don": "buen_fuego", "nombre": "El fuelle de la maestra", "texto": "Cada hoguera te da para dos cosas en vez de una, en todas tus partidas", "icono": "hoguera"}
+   "pide": ["Una hoguera bien llevada calienta hasta los huesos. La gente enciende y se va.", "Siéntate en tres hogueras y no tengas prisa. Te enseñaré a sacarles todo el calor."],
+   "pasos": [{"que": "hoguera", "n": 3, "texto": "Usa 3 hogueras", "cumple": ["Hueles a humo del bueno. Eso no se finge.", "Este fuelle era de mi maestra. Dos soplidos y la hoguera calienta como es debido."]}],
+   "premio": {"don": "buen_fuego", "nombre": "El fuelle de la maestra", "texto": "Descansar en una hoguera cura un 30% más, en todas tus partidas", "icono": "hoguera"}
   },
   {
    "id": "fulgor", "nombre": "Un golpe de luz", "vecino": "vecino_maestro", "escena": "entreno", "grande": true,

@@ -1,3 +1,10 @@
+UMBRAL · La hoguera de antes del líder, una sola vez
+
+Cada hoguera se usa una vez: descansas, entrenas o aprendes un movimiento, y se apaga. Verás cómo se quedan solo las brasas.
+
+El Fuelle de hoguera ya no te deja usarla dos veces. Ahora, descansar cura un 30% más, y se suma al Brasero de las termas.
+
+
 UMBRAL · Ordenar el equipo
 
 En Equipo puedes arrastrar una criatura sobre otra para cambiarlas de sitio. En el móvil, mantenla pulsada un momento y arrástrala.
