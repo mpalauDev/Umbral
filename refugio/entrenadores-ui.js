@@ -6,7 +6,7 @@ import { jugables, disponible, progresoPersonaje, compraEntrenador, seleccionaEn
 import { rasgoDe } from '../roguelike/rasgos.js';
 import { skinGeo } from './skins.js';
 
-const ICONO = { cazador: 'bola', reves: 'flechas', rebobina: 'reloj', cria: 'huevo', explora: 'lupa', hurto: 'ganzua', baraja_salvajes: 'dado', botiquin: 'botiquin' };
+const ICONO = { cazador: 'sinfin', reves: 'flechas', rebobina: 'reloj', cria: 'huevo', explora: 'lupa', hurto: 'ganzua', baraja_salvajes: 'dado', botiquin: 'botiquin' };
 const CUANDO = { continuo: 'Siempre activa', combate: 'Se recarga en cada combate', planta: 'Se recarga en cada planta', partida: 'Una vez por partida' };
 // Lo que dice si es una habilidad que se pulsa, o que pasa sola
 const USO = { cria: 'Al empezar la partida', explora: 'Al llegar a cada planta' };
@@ -37,7 +37,7 @@ export function eligeEntrenador(g, { alMirar, alGastar }) {
     const pj = e.querySelector('.pj'), tira = [...e.querySelectorAll('.tira button')];
     const pinta = () => {
       const p = L[i], q = rasgoDe(p.id), o = disponible(m, p.id), es = p.id === m.entrenador, llega = !!p.coste && m.ceniza >= p.coste; e.style.setProperty('--c', p.color); e.querySelector('.ce').innerHTML = `${icon('ceniza', '#ffc94a', 2)}${m.ceniza}`;
-      pj.innerHTML = `<p class="quien">${p.nombre}, ${p.titulo.toLowerCase()}</p><h3>${p.oficio}</h3><div class="hb"><span class="ico">${icon(ICONO[q?.efecto] ?? 'farol', p.color, 7)}</span><div><b>${p.pasiva}</b><i>${USO[q?.efecto] ?? CUANDO[q?.ambito] ?? 'Siempre activa'}</i></div></div><p class="tx">${p.texto}</p>${o ? '' : `<div class="fa">${falta(m, p).map(([a, b, t]) => `<span>${icon('cerradura', '#ffd45a', 2)}${t}<u><s style="width:${Math.round(a / b * 100)}%"></s></u>${a}/${b}</span>`).join('')}</div>`}<button class="go" ${o || llega ? '' : 'disabled'}>${es && m.skin === p.id ? 'Seguir con este' : o ? 'Elegir' : !p.coste ? 'Bloqueado' : seguro ? `¿Seguro? Gastar ${p.coste} de ceniza` : llega ? `Comprar ahora por ${icon('ceniza', '#7a3a10', 2)}${p.coste}` : `O cómpralo: te faltan ${p.coste - m.ceniza} de ceniza`}</button>`;
+      pj.innerHTML = `<p class="nom">${p.nombre}, ${p.titulo.toLowerCase()}</p><h3>${p.oficio}</h3><div class="hb"><span class="ico">${icon(ICONO[q?.efecto] ?? 'farol', p.color, 7)}</span><div><b>${p.pasiva}</b><i>${USO[q?.efecto] ?? CUANDO[q?.ambito] ?? 'Siempre activa'}</i></div></div><p class="tx">${p.texto}</p>${o ? '' : `<div class="fa">${falta(m, p).map(([a, b, t]) => `<span>${icon('cerradura', '#ffd45a', 2)}${t}<u><s style="width:${Math.round(a / b * 100)}%"></s></u>${a}/${b}</span>`).join('')}</div>`}<button class="go" ${o || llega ? '' : 'disabled'}>${es && m.skin === p.id ? 'Seguir con este' : o ? 'Elegir' : !p.coste ? 'Bloqueado' : seguro ? `¿Seguro? Gastar ${p.coste} de ceniza` : llega ? `Comprar ahora por ${icon('ceniza', '#7a3a10', 2)}${p.coste}` : `O cómpralo: te faltan ${p.coste - m.ceniza} de ceniza`}</button>`;
       pj.querySelector('.go').onclick = ok; tira.forEach((b, j) => { const r = L[j]; b.setAttribute('aria-selected', j === i); b.classList.toggle('no', !disponible(m, r.id)); b.classList.toggle('es', r.id === m.entrenador); }); tira[i].scrollIntoView({ block: 'nearest', inline: 'center' });
     };
     const mira = j => { j = (j + L.length) % L.length; if (j === i) return; i = j; seguro = false; snd('cambio', { gain: .5 }); pinta(); pj.classList.remove('entra'); void pj.offsetWidth; pj.classList.add('entra'); alMirar(L[i].id); };

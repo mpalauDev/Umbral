@@ -21,14 +21,15 @@ export function familiasFuertes(criaturas, legendaria, fuerza) {
 export function mediaPlanta(salas, inicio, parte, semilla) {
   const L = salas.filter(s => s.id !== inicio && s.tipo !== 'secreta' && !s.oculta).map(s => s.id); return rng(semilla).shuffle(L).slice(0, Math.ceil(L.length * parte));
 }
-// Cómo estaban las criaturas antes de un combate, y cómo se dejan igual. Se cambian por dentro: el resto del juego las tiene cogidas. "mods" es de la partida y no se toca
-export function foto(criaturas) { const copia = structuredClone(criaturas.map(({ mods, ...c }) => c)); return { criaturas: [...criaturas], copia }; }
-export function revela({ criaturas, copia }) {
-  const de = new Map(copia.map((q, i) => [q, criaturas[i]])); criaturas.forEach((c, i) => {
-    const mods = c.mods; for (const k of Object.keys(c)) delete c[k]; Object.assign(c, copia[i]); if (mods) c.mods = mods;
-    for (const e of Object.values(c.estados ?? {})) if (e?.de && de.has(e.de)) e.de = de.get(e.de); // quién le puso el estado
-  });
+// Cómo estaban las criaturas antes de un combate, y cómo se dejan igual. Se cambian por dentro: el resto del juego las tiene cogidas. Lo que apunta a otra criatura (quién le puso un estado) sigue apuntando a ella. "mods" es de la partida y no se toca
+export function foto(criaturas) {
+  const vistas = new Map(criaturas.map(c => [c, c])), igual = v => {
+    if (!v || typeof v !== 'object' || ![Object.prototype, Array.prototype].includes(Object.getPrototypeOf(v))) return v; if (vistas.has(v)) return vistas.get(v);
+    const q = Array.isArray(v) ? [] : {}; vistas.set(v, q); for (const k of Object.keys(v)) q[k] = igual(v[k]); return q;
+  };
+  return { criaturas: [...criaturas], copia: criaturas.map(({ mods, ...c }) => igual(c)) };
 }
+export function revela({ criaturas, copia }) { criaturas.forEach((c, i) => { const mods = c.mods; for (const k of Object.keys(c)) delete c[k]; Object.assign(c, copia[i]); if (mods) c.mods = mods; }); }
 
 export const Oficios = {
   get oficio() { return rasgoDe(this.run?.entrenador)?.efecto ?? ''; },

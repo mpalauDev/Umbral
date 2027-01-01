@@ -53,7 +53,7 @@ test('una habilidad de planta se gasta, aguanta al guardar y vuelve en la siguie
   for (const [id, e] of [['kairos', 'rebobina'], ['sira', 'baraja_salvajes'], ['rix', 'hurto'], ['morvan', 'botiquin']]) { const r = { entrenador: id, planta: 3, rasgos: {} }; assert.ok(disponible(r, e)); r.rasgos[e] = 3; assert.equal(disponible(JSON.parse(JSON.stringify(r)), e), null); r.planta = 4; assert.ok(disponible(r, e)); }
 });
 test('Viajero: tras repetir, las criaturas están como al empezar y siguen siendo las mismas', () => {
-  const { M, A, B, campo } = duelo('kairos'); A.mods = { x: 1 }; const mods = A.mods; M.estados.pon(A, 'quema', B); const antes = JSON.stringify(Object.entries({ ...A, estados: null, mods: null }).sort()), vida = B.vida, f = foto([A, B]);
+  const { M, A, B, campo } = duelo('kairos'); A.mods = { x: 1 }; const mods = A.mods; M.estados.pon(A, 'quema', B); A.estados.quema.de = B; const antes = JSON.stringify(Object.entries({ ...A, estados: null, mods: null }).sort()), vida = B.vida, f = foto([A, B]);
   M.nucleo.actuar(A, B, D.basico, campo); M.nucleo.finRonda([A], [B], campo); A.vida = 0; A.nuevo = 1; M.estados.quita(A); revela(f);
   assert.equal(JSON.stringify(Object.entries({ ...A, estados: null, mods: null }).sort()), antes); assert.equal(B.vida, vida); assert.equal(A.mods, mods); assert.equal(A.estados.quema.de, B, 'quien le puso el estado es la de verdad, no la copia'); assert.ok(!('nuevo' in A));
 });
