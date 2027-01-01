@@ -7,7 +7,7 @@ import { articulos } from '../roguelike/bazar.js';
 import { probRareza } from '../roguelike/objetos.js';
 import { liderDe } from '../roguelike/lideres.js';
 import { disponible } from '../roguelike/personajes.js';
-import { cuando, regionDe, tramoDe, puestoEn, conseguido, abierta as regionAbierta } from '../roguelike/regiones.js';
+import { oculta, cuando, regionDe, tramoDe, puestoEn, conseguido, abierta as regionAbierta } from '../roguelike/regiones.js';
 
 const num = v => String(Math.round(v * 100) / 100).replace('.', ','), pct = v => `${num(v * 100)}%`, pon = (o, ...L) => L.reduce((s, [k, v]) => (v === undefined || v === null || v === '' || v === false ? s : [...s, [k, v]]), o);
 const SITIO = { tesoro: 'cofres', entrenador: 'entrenadores', vasijas: 'vasijas', tienda: 'tiendas', hallazgo: 'por el camino' };
@@ -23,6 +23,8 @@ const dice = o => Object.entries(o ?? {}).map(([k, v]) => DA[k]?.(v) ?? `${k} ${
  * tuyo: true o false si es algo que se consigue para siempre; sin él, no se guarda. dibujo: id de un dibujo de la mochila.
  * reliquias y premios: las listas enteras. aspectos: [{ id, nombre, texto, coste, falta, tuyo }]. fichas: las de los entrenadores. */
 export function enciclopedia(D, { meta = {}, run = null, reliquias = [], premios = [], personajes = [], aspectos = [], fichas = {}, cuenta = null } = {}) {
+  // Lo de una región aún cerrada no se cuenta
+  { const no = D.plantas.filter(p => D.regiones && oculta(D.regiones, D.plantas, p)), ids = no.map(p => p.id), R = new Set((D.regiones?.lista ?? []).filter(r => r.misterio).map(r => r.id)); if (no.length) D = { ...D, plantas: D.plantas.filter(p => !no.includes(p)), dones: D.dones?.filter(d => !ids.includes(d.planta)), gimnasios: { ...D.gimnasios, lideres: { ...D.gimnasios.lideres, lista: D.gimnasios.lideres.lista.filter(l => !ids.includes(l.planta)) } }, entrenadores: { ...D.entrenadores, lista: Object.fromEntries(Object.entries(D.entrenadores.lista).filter(([, t]) => !R.has(t.region))) } }; }
   const S = [], sec = (grupo, id, nombre, icono, de, filas) => S.push({ grupo, id, nombre, icono, de, filas }), tipo = t => D.tipos[t]?.nombre ?? t, color = t => D.tipos[t]?.color ?? '#c8c4b0', planta = id => D.plantas.find(p => p.id === id), mundo = p => D.mundos?.[(p?.mundo ?? 0) - 1]?.nombre;
   const objeto = id => [...D.objetos, ...D.bolas].find(o => o.id === id)?.nombre ?? id, mision = id => D.misiones.lista.find(m => m.id === id)?.nombre ?? id, lider = p => { const l = liderDe(D.gimnasios, p); return l && (fichas[l.id]?.nombre ?? l.id); };
 

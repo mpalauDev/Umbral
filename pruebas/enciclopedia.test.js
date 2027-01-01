@@ -14,9 +14,12 @@ const DE = {
   partida: [[...partida.piso.botin.lista, ...partida.piso.premios.lista], 'botin'], plantas: [plantas.lista, 'plantas'], mundos: null, gimnasios: [Q.gimnasios.lideres.lista, 'medallas'], regiones: [Q.regiones.lista, 'regiones'], dones: [dones.lista, 'claves'], entrenador: [Q.entrenador.lista, 'clases'], talentos: [Q.talentos.lista, 'talentos'], mejoras: [mejoras.reliquias.lista, 'reliquias'], poderes: [Q.poderes.lista, 'mechas'],
   objetos: null, discos: null, claves: [Q.claves.lista, 'mecanicas'], bazar: [Q.bazar.lista, ...Q.bazar.secciones.map(s => 'bazar_' + s.id)], misiones: [Q.misiones.lista, 'misiones'], encuentros: [Q.encuentros.lista, 'encuentros'], trueques: [Q.trueques.lista, 'trueques'], marcas: [Q.marcas.lista, 'marcas'], lazos: null, riesgos: [Q.riesgos.augurios.lista, 'augurios'], linaje: [Q.linaje.desafios, 'linaje'], equipos: [Object.keys(equipos.lista).map(id => ({ id })), 'rivales'], torre: [Q.torre.pisos, 'torre']
 };
+// Lo de una región que aún no se ha abierto no se cuenta: ni sus plantas, ni sus líderes, ni lo que dan, ni sus rivales
+const CERRADAS = J('roguelike/regiones.json').lista.filter(r => r.misterio), SUYAS = new Set(J('roguelike/plantas.json').lista.filter((p, i, L) => CERRADAS.some(r => r.desde && i >= L.findIndex(q => q.id === r.desde) && i <= L.findIndex(q => q.id === r.hasta))).map(p => p.id).concat(Object.entries(J('entrenadores/equipos.json').lista).filter(([, q]) => CERRADAS.some(r => r.id === q.region)).map(([id]) => id)));
+const cerrado = f => SUYAS.has(f.planta ?? f.id) || CERRADAS.some(r => r.id === f.region);
 test('enciclopedia: no falta ninguna fila de ningún sistema', () => {
   assert.deepEqual(Object.keys(SISTEMAS).filter(k => !(k in DE)), [], 'un sistema nuevo necesita su sección en contenido/enciclopedia.js y su línea aquí');
-  for (const [k, d] of Object.entries(DE)) if (d) { const V = ids(...d.slice(1)); assert.deepEqual(d[0].map(f => f.id).filter(id => !V.has(id)), [], k); }
+  for (const [k, d] of Object.entries(DE)) if (d) { const V = ids(...d.slice(1)); assert.deepEqual(d[0].map(f => f.id).filter(id => !V.has(id)), d[0].filter(cerrado).map(f => f.id), k); }
   assert.equal(F('cofres').length, premios.length); assert.equal(F('personajes').length, PERSONAJES.length); assert.equal(F('sombras').length, Q.riesgos.sombras.lista.length); assert.ok(F('bazar_discos').length > 0);
 });
 test('enciclopedia: ni falta nada del catálogo', () => {
@@ -29,7 +32,7 @@ test('enciclopedia: cada fila tiene nombre, sin repetir id ni dejar huecos en lo
 });
 test('enciclopedia: sabe qué tienes, y el buscador no mira tildes ni mayúsculas', () => {
   const d = dones.lista[0], t = Q.talentos.lista[0], N = con({ meta: { dones: [d.id], talentos: { [t.id]: 1 } } }), de = id => N.find(s => s.id === id);
-  assert.deepEqual(busca(de('claves'), '', 'tuyo').map(f => f.id), [d.id]); assert.equal(busca(de('claves'), '', 'falta').length, dones.lista.length - 1); assert.deepEqual(busca(de('talentos'), '', 'tuyo').map(f => f.id), [t.id]);
+  assert.deepEqual(busca(de('claves'), '', 'tuyo').map(f => f.id), [d.id]); assert.equal(busca(de('claves'), '', 'falta').length, dones.lista.filter(d => !cerrado(d)).length - 1); assert.deepEqual(busca(de('talentos'), '', 'tuyo').map(f => f.id), [t.id]);
   const s = de('movimientos'), f = s.filas.find(x => /[áéíóú]/.test(x.nombre)); assert.ok(busca(s, f.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()).includes(f)); assert.equal(busca(s, 'zzzzqq').length, 0); assert.equal(busca(s, '', 'falta').length, s.filas.length);
 });
 test('enciclopedia: en mitad de una partida dice qué llevas en ella', () => {

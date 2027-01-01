@@ -21,6 +21,7 @@ import { signo as mul } from './ficha-ui.js';
 import { abreFichas } from '../editor/en-juego.js';
 import { medalla } from './escenas.js';
 import { liderDe } from '../roguelike/lideres.js';
+import { oculta } from '../roguelike/regiones.js';
 import { diarioMisiones } from './misiones-ui.js';
 import { estado, textoDe as textoTalento } from '../roguelike/talentos.js';
 
@@ -168,7 +169,7 @@ export class Menu {
   }
   plano() {
     if (this.carta && this.g.archipielago) return pintaIslas(this);
-    const S = this.S, c = this.el.querySelector('.plano'), w = Math.floor((c.clientWidth - (this.movil ? 0 : this.g.archipielago ? 232 : 300 + 232)) / S), h = Math.floor(c.clientHeight / S), cv = c.firstChild; this.mw = w; this.mh = h; const A = this.P.salas; this.M = mapa(cv, w, h, A, this.P.enlaces, this.sel.mapa, { pad: this.movil ? 8 : 24, umax: this.g.run.mapa?.piso ? 7 : 22, fondo: this.g.archipielago ? fondoIsla(this.g) : undefined }); cv.style.width = w * S + 'px'; cv.style.height = h * S + 'px'; if (!this.M) return;
+    const S = this.S, c = this.el.querySelector('.plano'), w = Math.floor((c.clientWidth - (this.movil ? 0 : this.g.archipielago ? 232 : 300 + 232)) / S), h = Math.floor(c.clientHeight / S), cv = c.firstChild; this.mw = w; this.mh = h; const A = this.P.salas; this.M = mapa(cv, w, h, A, this.P.enlaces, this.sel.mapa, { pad: this.movil ? 8 : 24, umax: this.g.run.mapa?.piso ? 7 : 22, fondo: this.g.archipielago ? fondoIsla(this.g) : undefined, arriba: this.g.archipielago && !this.movil }); cv.style.width = w * S + 'px'; cv.style.height = h * S + 'px'; if (!this.M) return;
     c.querySelector('.mc').innerHTML = A.map(s => { const [x, y] = this.M.pos(s), I = s.visible ? (SALA[s.tipo] || SALA.combate)[1] : 'duda', act = s.estado === 'actual', z = this.M.u < 2.2 ? 2 : 3; return `<button data-a="mapa" data-v="${s.id}" class="${s.estado} ${s.limpia ? 'li' : ''} ${String(s.id) === String(this.sel.mapa) ? 'on' : ''}" style="left:${x * S}px;top:${y * S}px" aria-label="${s.visible ? (SALA[s.tipo] || SALA.combate)[0] : 'Sin explorar'}">${act ? `<span class="aq">${arte('bola_1', 3)}</span>` : icon(I, s.estado === 'conocida' ? '#fff0d0' : s.limpia ? '#e8d0b0' : '#ffe08a', z)}</button>`; }).join('');
   }
 
@@ -191,7 +192,7 @@ export class Menu {
   }
   // Lo que sabes de cada mundo: su historia, cómo acabó y las inscripciones que has leído
   diario(tab) {
-    const g = this.g, V = g.meta.mundos || {}, L = g.meta.voces || [], W = g.D.mundos || [], hoja = m => { const v = V[m.id], n = m.voces?.length || 0, k = (m.voces || []).filter((_, i) => L.includes(`${m.id}.${i}`)).length; if (!v) return '<div class="di no"><h3>Sin descubrir</h3><p>Baja más para saber qué hay aquí.</p></div>';
+    const g = this.g, V = g.meta.mundos || {}, L = g.meta.voces || [], W = (g.D.mundos || []).filter((m, i) => { const P = g.D.plantas.filter(p => p.mundo === i + 1); return V[m.id] || !P.length || !P.every(p => oculta(g.D.regiones, g.D.plantas, p)); }), hoja = m => { const v = V[m.id], n = m.voces?.length || 0, k = (m.voces || []).filter((_, i) => L.includes(`${m.id}.${i}`)).length; if (!v) return '<div class="di no"><h3>Sin descubrir</h3><p>Baja más para saber qué hay aquí.</p></div>';
       return `<div class="di" style="--c:${m.color}"><h3>${m.nombre}</h3><p class="nt">${m.texto}</p>${m.historia.map(t => `<p>${t}</p>`).join('')}${v.fin ? `<h4>Cómo acabó</h4>${m.desenlace.map(t => `<p>${t.replaceAll('{jefe}', v.fin)}</p>`).join('')}` : ''}<h4>Inscripciones: ${k} de ${n}</h4>${(m.voces || []).map((q, i) => L.includes(`${m.id}.${i}`) ? `<p><b>${q.titulo}.</b> ${q.texto}</p>` : '').join('')}</div>`; };
     const [a, ...b] = W.map(hoja); return [`${tab}${this.medallas()}${a || ''}`, b.join('')];
   }

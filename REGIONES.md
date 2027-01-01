@@ -17,6 +17,15 @@ Una región es **un tramo de plantas seguidas** de `roguelike/plantas.json`. Se 
 10. **Lugares especiales**, si los hay. Las reglas, en un archivo sin gráficos con su prueba, como `roguelike/lugares.js`; lo que se hace, como `roguelike/parajes.js`; el dibujo, como `escenario/parajes.js`; los números, en `piso` de `partida.json`.
 11. **Lo de siempre.** `node herramientas/plantilla-mod.mjs`, `npm test`, `MAPA.md`, `NOVEDADES.txt` y el historial.
 
+## Si es un archipiélago
+Con `"archipielago": true` en `regiones.json`, cada planta es una isla: se va de una a otra en barco, en el orden que se quiera, y se vuelve. Para añadir una:
+1. Su planta en `plantas.json` (dentro del tramo de la región), su líder en `gimnasios.json` y su gente.
+2. Su ficha en `islas.json`, con la clave igual al `id` de la planta. Empieza copiando `bajamar_roca`; la `nota` explica cada campo. Cada isla tiene que ser lo que dice ser, también por dentro, y llevar salas ocultas (`grietas`), cofres enterrados (`enterrados`) y algún sitio cerrado.
+3. Si no es de playa, una escena nueva en `ESCENAS` (`escenario/isla.js`), sus ambientes en `escenario/estilos/bajamar.json` y los interiores que le falten en `escenario/lugares.js`. Marca con «x» en `filas` las losetas donde va un mueble, para que nada se entierre ni aparezca debajo.
+4. `node --test pruebas/islas.test.js`: comprueba con muchas semillas que nada se pisa y que se termina con cualquier marea.
+
+Solo la última isla lleva `fin`: es la que termina la región. Mientras la región siga en `misterio`, se entra con el truco «Ir a las islas» y no aparece en la enciclopedia ni en el diario.
+
 ## Lo que hay que respetar
 - Los `id` de regiones, plantas, líderes y criaturas no se cambian: las partidas guardadas dependen de ellos.
 - Lo que solo es de una región lleva `region`. Sin ese campo se entiende que es de la primera.

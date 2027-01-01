@@ -11,6 +11,8 @@ export const primera = K => K.lista[0];
 export function tramoDe(plantas, r) { if (!r?.desde) return null; const desde = plantas.findIndex(p => p.id === r.desde), hasta = plantas.findIndex(p => p.id === r.hasta); return desde < 0 || hasta < desde ? null : { desde, hasta }; }
 // La región de la planta i. Los mundos del montacargas no están en ningún tramo: son de la primera. Vale también una que aún esté cerrada, mientras tenga plantas
 export const regionEn = (K, plantas, i) => K.lista.find(r => { const t = tramoDe(plantas, r); return t && i >= t.desde && i <= t.hasta; }) ?? primera(K);
+// ¿Es la planta p de una región que aún no se ha abierto? Entonces no se nombra en ningún sitio del menú
+export const oculta = (K, plantas, p) => !!p && !!regionEn(K, plantas, plantas.indexOf(p)).misterio;
 // Puesto de la planta dentro de su región, desde 0. En la primera es el de siempre, también en los mundos del montacargas
 export function puestoEn(K, plantas, i) { const r = regionEn(K, plantas, i); return r === primera(K) ? i : i - tramoDe(plantas, r).desde; }
 // Lo que es solo de otra región (rivales, iniciales, líderes) no sale en esta. x.region: id, o nada si es de la primera

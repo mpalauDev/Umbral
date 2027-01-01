@@ -63,6 +63,7 @@ export const Archipielago = {
   },
   async giraMarea() {
     const R = this.run, m = otraMarea(this.marea), K = this.D.islas.mareas[m], pv = this.pv, piso = R.mapa.piso; this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); snd('puerta'); this.gfx.shake = .25; const ruta = pv.paisaje, a = ruta?.nivel ?? 0, b = m === 'alta' ? 1 : 0;
+    for (const p of pv.paso) if (p.e.marea && p.e.marea !== m) p.abierto = false; // los pasos que se van a tapar se quitan antes de que suba el agua
     await this.tween(1.5, t => { const k = t * t * (3 - 2 * t); ruta?.marea(a + (b - a) * k); if (Math.random() < .2) this.gfx.shake = .06; }); if (this.run !== R) return;
     R.marea = m; for (const id of cambiaMarea(piso, m)) { pv.rehace(id); delete R.puntos[id]; pv.sala[id].s.montada = false; } for (const p of pv.paso) if (p.e.marea) p.abierto = pasaMarea(piso, p.e); pv.ver(); this.ponFase();
     snd('reliquia', { gain: .6 }); this.ui.banner(K.nombre, K.texto, m === 'alta' ? 'agua' : 'fuego', true); this.ui.hud(); this.mode = 'explore';

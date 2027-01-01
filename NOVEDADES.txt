@@ -1,3 +1,14 @@
+UMBRAL · Puerto Musgo, la primera isla de la tercera región
+
+La tercera región será un archipiélago. Ya está hecha su primera isla, aunque la región sigue cerrada hasta que estén todas. Para pasear por ella, en una partida: botón «···», «Ir a las islas».
+
+Es un solo terreno con playa, pueblo, bosque, cantera, faro y mar alrededor. Las salas tienen siempre el mismo sitio, pero lo escondido cambia en cada partida: tres salas ocultas tras un muro hueco y cuatro cofres bajo tierra.
+
+La rueda del faro mueve la marea. Con marea baja se cruza andando a un islote. Con marea alta llueve, flota una pasarela hasta el arrecife y La cala se llena. También cambia el tiempo en los combates.
+
+El mapa tiene dos vistas: la isla con sus salas, como siempre, y la carta con todas las islas. Desde la carta podrás navegar y saltar de una hoguera a otra. Al volver, cada isla está como la dejaste.
+
+
 UMBRAL · Ocho entrenadores, ocho formas de jugar
 
 Elegir entrenador ya no es cambiar de ropa. Son ocho, se ven en grande y cada uno tiene una habilidad que cambia la partida:
