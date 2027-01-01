@@ -9,7 +9,7 @@ const fichas = g => g.islas().map((q, k) => ({ ...q, k: k + 1, c: { ...COMUN, ..
 
 // Los dos botones para cambiar de la isla a la carta
 export const vistas = m => `<div class="vistas">${[['', 'Esta isla', 'mapa'], ['islas', 'Las islas', 'agua']].map(([v, t]) => `<button data-a="carta" data-v="${v}" class="${!!v === !!m.carta ? 'on' : ''}" aria-pressed="${!!v === !!m.carta}">${t}</button>`).join('')}</div>`;
-const nombre = g => g.D.mundos?.[g.planta.mundo - 1]?.nombre ?? g.region.nombre, marea = g => { const K = g.D.islas.mareas[g.marea]; return `<p class="mar">${icon(K.icono, INK, 2)}<b>${K.nombre}.</b> ${K.texto}</p>`; };
+const nombre = g => g.D.mundos?.[g.planta.mundo - 1]?.nombre ?? g.region.nombre, marea = g => { const K = g.D.islas.mareas[g.marea]; return `<p class="mar">${icon(K.icono, INK, 2)}<b>${K.nombre}.</b> ${K.texto}.${g.isla?.faro ? ' Se cambia con la rueda del faro.' : ''}</p>`; };
 export function notaIsla(m) {
   const g = m.g, q = g.islas().find(q => q.aqui), l = g.lider; return `<h2>${g.planta.nombre} <small>${nombre(g)}</small></h2><p class="nt">${q.ganada ? 'Ya tienes su medalla. El barco espera en el muelle' : l ? `Vence a ${g.T[l.id].nombre} para ganar la ${l.medalla.nombre}` : 'Vence a quien la guarda'}</p>${marea(g)}<dl class="cta">${g.estadisticas().filter(([t]) => t !== 'Planta').slice(0, 4).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }

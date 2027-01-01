@@ -16,8 +16,8 @@ export const BARRERA = {
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' },
   // Solo en las islas: no se abren a golpes, depende de cómo esté el mar (archipielago.js)
-  marea_baja: { nombre: 'El mar tapa el paso', icono: 'agua', abre: '', falta: 'se cruza con marea baja', no: 'El camino está bajo el agua', hecho: '' },
-  marea_alta: { nombre: 'Pasarela varada', icono: 'agua', abre: '', falta: 'flota con marea alta', no: 'Sin agua debajo, la pasarela no llega', hecho: '' }
+  marea_baja: { nombre: 'El mar tapa el paso', icono: 'agua', abre: '', falta: 'con marea baja. Se cambia en el faro', no: 'El camino está bajo el agua', hecho: '' },
+  marea_alta: { nombre: 'Pasarela varada', icono: 'agua', abre: '', falta: 'con marea alta. Se cambia en el faro', no: 'Sin agua debajo, la pasarela no llega', hecho: '' }
 };
 const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car', 'hierba']; // lo que se rehace al volver a generar la planta
 

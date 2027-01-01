@@ -2,6 +2,30 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "rueda_del_faro",
+   "fecha": "2027-01-01",
+   "titulo": "La marea de Puerto Musgo ya sube",
+   "fuerte": false,
+   "resumen": "La rueda del faro no salía hasta abrir un cofre. Ahora está siempre y el juego dice dónde cambiar la marea.",
+   "bloques": [
+    "En la isla del adelanto, la rueda que mueve el mar solo aparecía después de abrir el cofre del faro. Si pasabas de largo, la marea no subía nunca y nada explicaba por qué.",
+    {
+     "h": "Qué cambia"
+    },
+    {
+     "lista": [
+      "La rueda se puede girar **desde que entras en el faro**.",
+      "La tierra removida se puede cavar en cualquier sala que no tenga un rival delante, aunque quede otra cosa por abrir.",
+      "El faro sale en los mapas con **una gota**, y su puerta pone «El faro» en lugar de «Tesoro».",
+      "Arriba hay un icono nuevo, un sol o una gota, que dice cómo está el mar.",
+      "Los pasos que corta el agua dicen que se cambia en el faro."
+     ]
+    },
+    "Para probarlo: «···», «Ir a las islas». Desde el muelle, el pueblo; arriba, La cala; a la derecha, el faro."
+   ],
+   "novedad": "La marea de Puerto Musgo ya sube"
+  },
+  {
    "id": "puerto_musgo",
    "fecha": "2027-01-01",
    "titulo": "Puerto Musgo, la primera isla de la tercera región",

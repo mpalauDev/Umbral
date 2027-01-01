@@ -28,3 +28,8 @@ test('islas: al volver está como la dejaste, y el resumen se puede guardar', ()
 test('islas: en cada partida hay salas ocultas y cofres enterrados, y no siempre en el mismo sitio', () => {
   for (const [id, def] of Object.entries(K.lista)) { const V = new Set(), B = new Set(); for (let s = 1; s <= 40; s++) { const p = isla(def, s * 613), X = p.enlaces.filter(e => e.secreto), C = p.salas.filter(q => q.enterrado); assert.equal(X.length, def.grietas.cuantas, id); assert.equal(C.length, def.enterrados.cuantos, id); for (const e of X) { const d = p.salas.find(q => q.id === e.a).puertas.find(q => q.destino === e.b); assert.ok(d.secreta && ['x-', 'z-'].includes(d.lado), 'la grieta se ve'); V.add(e.b); } C.forEach(q => B.add(q.id)); } assert.equal(V.size, def.grietas.sitios.length); assert.ok(B.size > def.enterrados.cuantos); }
 });
+
+test('islas: la rueda del faro y los cofres enterrados no esperan a que abras nada', async () => {
+  const { Archipielago } = await import('../roguelike/archipielago.js'), P = [], g = Object.create({}, Object.getOwnPropertyDescriptors(Archipielago)); Object.defineProperties(g, { isla: { value: Object.values(K.lista)[0] }, marea: { value: 'baja' } });
+  Object.assign(g, { D: { islas: K }, clear: false, mode: 'explore', pv: { limpia: () => true }, ensenaAviso() { } }); g.ponRueda(P, { id: 'faro' }, {}); assert.equal(P.length, 1); assert.ok(P[0].vale(), 'con el cofre sin abrir también se ve');
+});

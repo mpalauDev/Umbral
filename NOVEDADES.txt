@@ -1,3 +1,10 @@
+UMBRAL · La marea de Puerto Musgo ya sube
+
+La rueda del faro no aparecía hasta abrir el cofre que tiene al lado, así que parecía que la marea no subía nunca. Ya está siempre, y los cofres enterrados tampoco esperan a nada.
+
+El faro se reconoce: sale con una gota en el mapa y en la puerta pone su nombre. Arriba, junto a la medalla, un icono dice cómo está el mar.
+
+
 UMBRAL · Puerto Musgo, la primera isla de la tercera región
 
 La tercera región será un archipiélago. Ya está hecha su primera isla, aunque la región sigue cerrada hasta que estén todas. Para pasear por ella, en una partida: botón «···», «Ir a las islas».

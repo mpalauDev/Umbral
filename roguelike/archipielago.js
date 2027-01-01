@@ -48,7 +48,7 @@ export const Archipielago = {
   // Lo que se pone al entrar en una sala de isla que no estaba montada. vuelve: ya la conocías de antes
   montaIsla(s, r, vuelve) {
     if (vuelve) { if (s.usada && !s.mapa) { if (r.cofre) r.cofre.lid.rotation.x = -1.9; this.quita(s); } r.llena = true; for (const j of r.jars) { j.on = false; j.m.visible = false; } }
-    const P = this.run.puntos[s.id] ||= []; if (s.id === this.isla.faro) this.ponRueda(P, s, r); if (s.tipo === 'inicio') this.ponBarco(P, s, r); if (s.tipo === 'hoguera') this.ponHogueras(P); if (s.enterrado && !s.gastos?.includes('tierra')) this.ponEnterrado(P, s, r);
+    const P = this.run.puntos[s.id] ||= []; if (s.id === this.isla.faro) this.ponRueda(P, s, r); if (s.tipo === 'inicio') { this.ponBarco(P, s, r); if (this.isla.faro) this.ensenaAviso('marea_faro', 'Aquí el mar sube y baja, pero lo decides tú: en el faro hay una rueda. En el mapa es la sala con una gota.'); } if (s.tipo === 'hoguera') this.ponHogueras(P); if (s.enterrado && !s.gastos?.includes('tierra')) this.ponEnterrado(P, s, r);
   },
   // ¿Hace falta montar lo de esta sala? Lo que se gasta entero no vuelve a salir
   montaDeVuelta(s) { return !(CON_TRATO.includes(s.tipo) && (s.usada || this.run.hecho[s.id])); },
@@ -57,8 +57,10 @@ export const Archipielago = {
   abreCarta() { this.menu.pideCarta = true; return this.abrirMapa(); },
 
   // ---------- la marea
+  // ¿Es esta sala la del faro? Se anuncia por su nombre, aunque dentro haya un cofre
+  esFaro(s) { return !!this.isla?.faro && s.id === this.isla.faro; },
   ponRueda(P, s, r) {
-    const p = r.rueda ?? V(2, 0, -1), K = this.D.islas.mareas; P.push({ p, y: 2.5, cerca: 2, lejos: 9, fijo: true, vale: () => this.clear, html: c => { const o = K[otraMarea(this.marea)]; return `${icon(o.icono, o.color, 2)}<b>La rueda del faro</b>${c ? `<span>${otraMarea(this.marea) === 'alta' ? 'sube' : 'baja'} la marea</span>` : ''}`; }, go: () => this.giraMarea() });
+    const p = r.rueda ?? V(2, 0, -1), K = this.D.islas.mareas; P.push({ p, y: 2.5, cerca: 2, lejos: 9, fijo: true, vale: () => this.pv.limpia(s.id), html: c => { const o = K[otraMarea(this.marea)]; return `${icon(o.icono, o.color, 2)}<b>La rueda del faro</b>${c ? `<span>${otraMarea(this.marea) === 'alta' ? 'sube' : 'baja'} la marea</span>` : ''}`; }, go: () => { if (this.mode === 'explore') return this.giraMarea(); } });
     this.ensenaAviso('marea', 'La rueda mueve el mar. Con marea baja asoman caminos; con marea alta flota lo que estaba varado. También cambia el tiempo en los combates.');
   },
   async giraMarea() {
@@ -73,7 +75,7 @@ export const Archipielago = {
 
   // ---------- cofres bajo tierra
   ponEnterrado(P, s, r) {
-    const { x, z } = s.enterrado, p = V(x, 0, z), u = { p, y: 1.4, cerca: 1.5, lejos: 1.9, vale: () => this.clear, html: c => `${icon('tierra', '#dcb468', 2)}<b>Tierra removida</b>${c ? '<span>cavar</span>' : ''}`, go: () => this.cava(s, r, u) }; u.m = monton(r, x, z); P.push(u);
+    const { x, z } = s.enterrado, p = V(x, 0, z), u = { p, y: 1.4, cerca: 1.5, lejos: 1.9, vale: () => this.pv.limpia(s.id), html: c => `${icon('tierra', '#dcb468', 2)}<b>Tierra removida</b>${c ? '<span>cavar</span>' : ''}`, go: () => this.cava(s, r, u) }; u.m = monton(r, x, z); P.push(u);
   },
   async cava(s, r, u) {
     const K = this.D.piso.cofres.madera, c = chest(r.group, 'madera'); this.puntos.splice(this.puntos.indexOf(u), 1); this.run.puntos[s.id] = this.puntos; (s.gastos ||= []).push('tierra'); this.sinEtiquetas(); this.mode = 'trans'; this.heroSpd = 0; c.g.position.copy(u.p).setY(-1.2);
