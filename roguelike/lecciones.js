@@ -1,4 +1,4 @@
-// Reglas de las clases de entrenador. Sin gráficos ni DOM. K es entrenador.json; tengo, { id: nivel } de la partida; cuenta, { combates, criticos, especies, planta, partidas }.
+// Reglas de los tributos, que aquí se llaman clases de entrenador. Sin gráficos ni DOM. K es entrenador.json; tengo, { id: nivel } de la partida; cuenta, { combates, criticos, especies, planta, partidas }.
 import { GANCHOS, REACCIONA, ACCIONES, porGancho } from '../motor/habilidades.js';
 import { REGLAS } from '../motor/clases.js';
 import { revisaCondicion } from '../motor/condiciones.js';
@@ -16,11 +16,14 @@ export const caben = (K, tengo) => mias(K, tengo).length < K.maxClases;
 // Efectos de una clase a un nivel: los de todos hasta ahí, y el que repite "id" sustituye al de antes
 export function efectosDe(m, nivel) { const L = new Map(); m.niveles.slice(0, nivel).forEach((q, i) => (q.efectos ?? []).forEach((e, j) => L.set(e.id ?? `${i}.${j}`, e))); return [...L.values()]; }
 // Los textos de los niveles que llevas, sin los que ya ha sustituido otro más alto
-export const textosDe = (m, nivel) => m.niveles.slice(0, nivel).filter((q, i, L) => !(q.efectos?.length && q.efectos.every(e => e.id && L.slice(i + 1).some(o => o.efectos?.some(f => f.id === e.id))))).map(q => q.texto);
+const pisado = (q, i, L) => !!q.efectos?.length && q.efectos.every(e => e.id && L.slice(i + 1).some(o => o.efectos?.some(f => f.id === e.id)));
+export const textosDe = (m, nivel) => m.niveles.slice(0, nivel).filter((q, i, L) => !pisado(q, i, L)).map(q => q.texto);
+// Todos los niveles de una clase, para enseñarla entera: [{ n, texto, estado }]. estado: tiene, pisado (lo tienes, pero lo sustituye otro más alto), sube (el que ganas al elegirla, si «sube») o falta
+export const sendaDe = (m, nivel, sube = false) => m.niveles.map((q, i) => ({ n: i + 1, texto: q.texto, estado: i < nivel ? pisado(q, i, m.niveles.slice(0, nivel)) ? 'pisado' : 'tiene' : sube && i === nivel ? 'sube' : 'falta' }));
 // Todos los de la partida que van con "rule" (motor/clases.js), agrupados: { regla: [efecto] }
-export function reglasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const e of efectosDe(m, nivelDe(m, tengo))) if (e.rule) (G[e.rule] ??= []).push(e); return G; }
+export function reglasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const e of efectosDe(m, nivelDe(m, tengo))) if (e.rule) (G[e.rule] ??= []).push({ ...e, fuente: 'clase.' + m.id }); return G; }
 // Y los que van con "hook", agrupados como los de una habilidad: { gancho: [efecto] }
-export function pasivasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const [h, L] of Object.entries(porGancho('clase.' + m.id, efectosDe(m, nivelDe(m, tengo)).filter(e => e.hook)))) (G[h] ??= []).push(...L); return G; }
+export function pasivasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const [h, L] of Object.entries(porGancho('clase.' + m.id, efectosDe(m, nivelDe(m, tengo)).filter(e => e.hook).map(e => ({ ...e, fuente: 'clase.' + m.id }))))) (G[h] ??= []).push(...L); return G; }
 
 // Las que se pueden ofrecer: abiertas y sin llegar a su máximo; con todas las clases que caben, solo las tuyas
 export const posibles = (K, tengo, cuenta) => { const sitio = caben(K, tengo); return K.lista.filter(m => nivelDe(m, tengo) ? nivelDe(m, tengo) < maximo(m) : sitio && abierta(m, cuenta)); };
@@ -58,10 +61,11 @@ function revisaEfecto(e) {
 }
 // lista: la de entrenador.json, ya con los cambios del mod. Devuelve los errores, en texto; vacía si vale
 export function revisaClases(lista) {
-  if (!Array.isArray(lista) || !lista.length) return ['tiene que haber al menos una clase']; const L = [], vistos = new Set();
+  if (!Array.isArray(lista) || !lista.length) return ['tiene que haber al menos un tributo']; const L = [], vistos = new Set();
   for (const m of lista) {
-    if (!objeto(m) || !texto(m.id)) { L.push('hay una clase sin "id"'); continue; } const mal = t => L.push(`clase "${m.id}": ${t}`); if (vistos.has(m.id)) mal('está repetida'); vistos.add(m.id);
+    if (!objeto(m) || !texto(m.id)) { L.push('hay un tributo sin "id"'); continue; } const mal = t => L.push(`tributo "${m.id}": ${t}`); if (vistos.has(m.id)) mal('está repetido'); vistos.add(m.id);
     for (const k of ['nombre', 'icono', 'texto']) if (!texto(m[k])) mal(`le falta "${k}"`); if (!/^#[0-9a-f]{6}$/i.test(m.color)) mal('"color" tiene que ser como #ffd45a');
+    if (m.lore !== undefined && !texto(m.lore)) mal('"lore" tiene que ser un texto');
     if (m.pide !== undefined && !(objeto(m.pide) && Object.hasOwn(PIDE, m.pide.que) && Number.isFinite(m.pide.n))) mal(`"pide" tiene que ser { "que": ${Object.keys(PIDE).join(' | ')}, "n": número }`);
     if (!Array.isArray(m.niveles) || !m.niveles.length) { mal('necesita "niveles", con uno al menos'); continue; }
     m.niveles.forEach((q, i) => { if (!objeto(q) || !texto(q.texto)) return mal(`al nivel ${i + 1} le falta "texto"`); if (!Array.isArray(q.efectos) || !q.efectos.length) return mal(`al nivel ${i + 1} le faltan "efectos"`); for (const e of q.efectos) for (const t of revisaEfecto(e)) mal(`nivel ${i + 1}: ${t}`); });

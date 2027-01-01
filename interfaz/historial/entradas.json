@@ -31,8 +31,312 @@
     "Los estrenan los maestros. De las tuyas, por ahora solo puede aprenderlos {bicho:151}.",
     {"tabla":[["Movimiento","Qué hace"],["Tomar el testigo","Se retira, y quien sale hereda sus subidas y bajadas de características."],["Cama de pinchos","Siembra el lado rival: quien salga después se hace daño."],["Vozarrón","Asusta al rival y sale otra de su equipo, a suertes."],["Ventolera","Lo mismo, llevándoselo por delante."],["Velo de bruma","Durante cinco rondas, los rivales no pueden poner estados a tu equipo."]]},
     {"h":"Para ir directo"},
-    "En la pantalla de trucos hay un botón nuevo: **Ir a la torre de Akari**. Si vas andando por una partida, te lleva con tu equipo. Desde el título o el Refugio empieza una partida de prueba con seis criaturas al nivel 60, clases, mechas, curas y algo de ceniza. Como con cualquier truco, la partida queda marcada.",
+    "En la pantalla de trucos hay un botón nuevo: **Ir a la torre de Akari**. Si vas andando por una partida, te lleva con tu equipo. Desde el título o el Refugio empieza una partida de prueba con seis criaturas al nivel 60, tributos, mechas, curas y algo de ceniza. Como con cualquier truco, la partida queda marcada.",
     {"foto":"torre_trucos","pie":"El botón, en la pantalla de trucos. Se abre con «···», en el borde izquierdo."}
+   ]
+  },
+  {
+   "id": "tributos",
+   "fecha": "2027-01-01",
+   "titulo": "Las clases ahora son tributos",
+   "novedad": "Las clases ahora son tributos",
+   "fuerte": false,
+   "resumen": "Cada mejora de entrenador es el tributo de una deidad antigua, con su nombre, su dibujo y su leyenda. Lo que hacen no cambia.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Las mejoras se llamaban Agilidad, Bufos o Daño en área. Se entendían, pero no contaban nada, y compartían los mismos iconos pequeños que los tipos y los movimientos.",
+    {
+     "h": "Quién hay detrás de cada una"
+    },
+    "De las deidades antiguas solo quedan sus tributos. Cada uno guarda la fuerza de quien lo dejó:",
+    {
+     "tabla": [
+      [
+       "Antes",
+       "Ahora",
+       "A qué se juega"
+      ],
+      [
+       "Agilidad",
+       "Aliento de Céfira",
+       "Pegar antes que nadie"
+      ],
+      [
+       "Elemental",
+       "Prisma de Nocthar",
+       "Veneno, electricidad, fuego y hielo"
+      ],
+      [
+       "Bufos",
+       "Astas de Silvano",
+       "Subir características y no perderlas"
+      ],
+      [
+       "Daño en área",
+       "Furia de Terrakar",
+       "Pegar a los dos rivales a la vez"
+      ],
+      [
+       "Chupavidas",
+       "Sombra de Morvane",
+       "Vivir de lo que quitas"
+      ],
+      [
+       "Precisión",
+       "Puño de Kenshar",
+       "No fallar y dar donde duele"
+      ],
+      [
+       "Clima",
+       "Lágrimas de Abisea",
+       "Que el tiempo juegue contigo"
+      ]
+     ]
+    },
+    {
+     "h": "Dibujo y leyenda"
+    },
+    "Cada tributo tiene su propio dibujo a color, en las cartas, en el mapa y en combate. Su leyenda sale al elegirlo, al abrir el detalle de tu build, en el menú y en la Enciclopedia.",
+    {
+     "h": "Qué sigue igual"
+    },
+    {
+     "lista": [
+      "**Los efectos y los cinco niveles** de cada uno.",
+      "**Cuántos puedes combinar:** tres por partida.",
+      "**Tu partida a medias:** conserva lo que llevabas, con su nivel."
+     ]
+    },
+    "Como el nombre ya no dice qué hace, la carta lo pone siempre debajo, también cuando solo sube de nivel."
+   ]
+  },
+  {
+   "id": "build_visible",
+   "fecha": "2027-01-01",
+   "titulo": "Tu build, siempre a la vista",
+   "novedad": "Tu build, siempre a la vista",
+   "fuerte": false,
+   "resumen": "Ves tus clases, su nivel y los huecos libres en el mapa y al elegir la siguiente mejora. Y puedes leer todos los niveles de cada una, también los que te faltan.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Al elegir una clase de entrenador solo ponía en una línea cuáles llevabas. Para saber qué te daría en los niveles siguientes había que acordarse o buscarlo en el menú. Y en el mapa eran unos iconos pequeños, mezclados con las reliquias.",
+    {
+     "h": "En el mapa"
+    },
+    "Tu build está a la izquierda, con las mismas fichas que en combate:",
+    {
+     "lista": [
+      "**Las clases de entrenador**, con su nombre y su nivel.",
+      "**Los huecos libres**, para saber cuántas clases más te caben.",
+      "**Las mechas, el rasgo de tu personaje y las pasivas**, en iconos debajo."
+     ]
+    },
+    "Pasa el ratón por una y se abre su detalle. Con un clic se queda abierto. En el móvil, tócala. Con el teclado las recorres con la **Z**. Las reliquias y los lazos siguen arriba.",
+    {
+     "h": "Al elegir una clase"
+    },
+    "A la derecha de las cartas está tu build. Al pasar por una carta ves dónde iría: en un hueco libre si es nueva, o un nivel más en la que ya llevas. Debajo salen todos sus niveles:",
+    {
+     "tabla": [
+      [
+       "Qué pone",
+       "Qué significa"
+      ],
+      [
+       "Lo tienes",
+       "Ya te lo da"
+      ],
+      [
+       "Ya lo mejora otro nivel",
+       "Lo tenías, pero un nivel más alto lo ha sustituido"
+      ],
+      [
+       "Lo ganas ahora",
+       "Lo que consigues si eliges esa carta"
+      ],
+      [
+       "Por subir",
+       "Lo que te espera en los niveles siguientes"
+      ]
+     ]
+    },
+    "También puedes pasar por las clases que ya llevas para compararlas. En el móvil, cada carta tiene un botón **Ver niveles**: leerlos no la elige.",
+    {
+     "h": "En combate"
+    },
+    "El detalle de tus mejoras enseña ahora los mismos niveles, incluidos los que faltan."
+   ]
+  },
+  {
+   "id": "mejoras_combate",
+   "fecha": "2027-01-01",
+   "titulo": "Tus mejoras, a la vista en el combate",
+   "novedad": "Tus mejoras, a la vista en el combate",
+   "fuerte": false,
+   "resumen": "Mientras peleas ves las mejoras que llevas, puedes leer qué hacen y notas cuándo se activan. Y los golpes críticos por fin se ven.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "En combate no había forma de saber qué mejoras llevabas ni si estaban haciendo algo: había que acordarse. Los golpes críticos sí salían, pero se quedaban en un número algo mayor y un aviso pequeño que se perdía entre los demás.",
+    {
+     "h": "Tus mejoras, a la izquierda"
+    },
+    "Al empezar el combate aparecen en una columna, con su icono, su nombre y su nivel. En el móvil son una fila de iconos. Salen tres cosas:",
+    {
+     "lista": [
+      "**Las clases de entrenador** que has elegido en la partida.",
+      "**El rasgo de tu personaje**, si sirve para pelear. Cuando ya lo has gastado, se apaga.",
+      "**Las pasivas de la partida**, como las que dejan las aves y las errantes."
+     ]
+    },
+    "Toca una y se abre su detalle: qué te da ahora mismo y cuántas veces se ha notado en este combate. Con el teclado las recorres con la **Z**, y con el mando, con el **botón Ver**.",
+    "Los talentos de la Fragua y las reliquias no están aquí, para que la columna no se llene.",
+    {
+     "h": "Cuándo se activan"
+    },
+    {
+     "tabla": [
+      [
+       "Qué ves",
+       "Qué significa"
+      ],
+      [
+       "La mejora salta y su icono vuela hasta la criatura",
+       "Ha cambiado algo: un crítico que no habría salido, vida recuperada, un golpe aguantado"
+      ],
+      [
+       "La mejora se ilumina un momento",
+       "Ha sumado un poco, como el daño de más de un golpe"
+      ]
+     ]
+    },
+    "Un crítico solo se le apunta a una mejora si sin ella no habría salido. Así sabes de verdad lo que te está dando.",
+    {
+     "h": "Los golpes críticos"
+    },
+    "La cámara se acerca, todo se frena un instante y el número sale enorme dentro de un estallido. Es **dorado** si el golpe es tuyo y **rojo** si es del rival. Debajo se lee qué mejora lo ha conseguido.",
+    "La probabilidad no ha cambiado: sin mejoras es de **1 de cada 24 golpes**, y hace un 50% más de daño. Por eso cuesta ver uno si no llevas nada que la suba.",
+    "Si tienes puesto que la pantalla no se sacuda, los críticos se ven igual, pero sin sacudida ni acercar la cámara."
+   ]
+  },
+  {
+   "id": "prisa_salas",
+   "fecha": "2027-01-01",
+   "titulo": "Corres en las salas superadas",
+   "novedad": "Corres en las salas superadas",
+   "fuerte": false,
+   "resumen": "Al vencer a todos los rivales de una sala, tu personaje va un 75% más deprisa hasta la siguiente pelea.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Ibas al mismo paso con rivales delante que con la sala ya vacía, y volver atrás o cruzar salas superadas se hacía largo.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "Mientras quede alguien por vencer, caminas como siempre. Al acabar con el último, echas a correr: **un 75% más deprisa**, con más polvo a tus pies. La cámara y tus criaturas te siguen el paso.",
+    {
+     "tabla": [
+      [
+       "Dónde estás",
+       "A qué paso vas"
+      ],
+      [
+       "Sala con entrenadores sin vencer, aunque quede uno",
+       "Normal"
+      ],
+      [
+       "Sala con un salvaje esperando",
+       "Normal"
+      ],
+      [
+       "Zona con trampas sin resolver, o con alguien dormido",
+       "Normal"
+      ],
+      [
+       "Sala del guardián, mientras siga en pie",
+       "Normal"
+      ],
+      [
+       "Sala superada, o sin rivales: tienda, hoguera, tesoro…",
+       "Corriendo"
+      ],
+      [
+       "Pasillos entre salas",
+       "Corriendo"
+      ]
+     ]
+    },
+    {
+     "h": "Ten en cuenta"
+    },
+    {
+     "lista": [
+      "Se suma a todo lo que ya te hace ir más deprisa.",
+      "Al entrar en una sala con pelea frenas enseguida.",
+      "Las trampas de una zona superada siguen activas: ahí puedes ir despacio con Mayús.",
+      "También corres al tocar una puerta o el suelo para ir solo hasta allí."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "botin_en_mano",
+   "fecha": "2027-01-01",
+   "titulo": "El botín de los entrenadores, en mano",
+   "novedad": "El botín de los entrenadores, en mano",
+   "fuerte": false,
+   "resumen": "Los entrenadores te dan una sola cosa, al azar y sin abrir ninguna pantalla.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Después de cada entrenador se abría una pantalla con tres cartas, igual que con una mejora o una reliquia. Cortaba el ritmo por unas bolas o una llave.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "El entrenador te entrega **una sola cosa**. El dibujo va de su mano a la tuya y un letrero pequeño dice qué es, con el color de su rareza. El letrero se va solo y no hay que pulsar nada.",
+    {
+     "lista": [
+      "**Puede tocarte** una subida de 1, 2 o 3 niveles, bolas de captura, una o dos llaves, o el plano de la planta.",
+      "**Las subidas de nivel** son para la criatura de menos nivel de tu equipo. Si empatan, para la que va antes.",
+      "**Un rival de élite** sigue dando mejores cosas.",
+      "**Nunca sale algo que no sirva**, como el plano si ya ves el mapa entero."
+     ]
+    },
+    {
+     "h": "Qué no cambia"
+    },
+    "La ceniza del combate se gana igual. Las mejoras de entrenador, las reliquias y las mechas se siguen eligiendo en su pantalla."
+   ]
+  },
+  {
+   "id": "ficha_aprender",
+   "fecha": "2027-01-01",
+   "titulo": "Aprender un movimiento, con la ficha delante",
+   "novedad": "Aprender un movimiento, con la ficha delante",
+   "fuerte": false,
+   "resumen": "Al elegir qué movimiento olvida una criatura, la ves entera: estadísticas, habilidad, naturaleza, objeto y hasta la bola con la que la atrapaste.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "La pantalla solo enseñaba movimientos. Si no recordabas la habilidad de la criatura, o si pegaba mejor en físico o en especial, tenías que elegir sin saberlo.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "A un lado está **la criatura entera**: dibujo, nombre, tipos, nivel, experiencia, vida, las seis estadísticas con sus IV, habilidad, naturaleza, objeto y marca, si la tiene. Al otro, el movimiento nuevo con todos sus datos y los que ya sabe.",
+    "De los que ya sabe se ven solo **el nombre, el tipo y los PP**. Al pasar el ratón por uno sale el resto: potencia, precisión, si es físico o especial, a quién alcanza y qué hace.",
+    "En el móvil, el primer toque lo enseña y el segundo lo olvida. También puedes usar el botón que aparece debajo.",
+    {
+     "h": "La bola de cada una"
+    },
+    "El juego apunta ahora **con qué bola atrapaste** a cada criatura. Las que se unen a ti de otra forma, como la inicial, salen sin bola. Las que ya llevabas en una partida empezada antes de este cambio no lo tienen apuntado."
    ]
   },
   {

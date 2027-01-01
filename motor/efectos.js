@@ -29,7 +29,7 @@ export const EFECTOS = {
   // Estadísticas, precisión y evasión: por etapas (stages, de -6 a 6) o por una parte de su valor de base (fraction, con tope limit)
   modify_stat: { params: ['stat', 'stages', 'fraction', 'limit'], pide: ['stat'], ia: 0, usa: () => .3,
     aplica(x, e, c) {
-      const k = CAMPO[e.stat], menos = (e.stages ?? e.fraction) < 0; if (!k || menos && (c !== x.atq && x.m.hab.tiene(c, 'stat_drop_immunity') || x.m.firme(c))) return;
+      const k = CAMPO[e.stat], menos = (e.stages ?? e.fraction) < 0; if (!k || menos && (x.m.firme(c) || c !== x.atq && x.m.hab.tiene(c, 'stat_drop_immunity'))) return;
       if (e.stages) { const d = sumaEtapa(c, k, x.m.niveles(c, e.stages)); x.ev.efectos.push({ c, tipo: 'etapa', stat: e.stat, valor: d }); if (d < 0) x.m.reacciona(c, 'on_drop', { campo: x.campo }, x.ev); return; }
       const b = c.base[k], q = Math.abs(e.fraction); c[k] = e.fraction < 0 ? Math.max(b * (e.limit ?? .5), c[k] - b * q) : Math.min(b * (e.limit ?? 2), c[k] + b * q);
     } },
@@ -48,7 +48,7 @@ export const EFECTOS = {
   steal_charge: { params: ['amount'], aplica(x, e, c) { if (x.m.PP) { const n = x.m.quitaPP(c, e.amount ?? 1); if (n) x.ev.efectos.push({ c, tipo: 'pp', valor: -n }); return; } const n = Math.min(c.carga, e.amount ?? 1); if (n > 0) { c.carga -= n; x.atq.carga = Math.min(x.m.C.cargaMax, x.atq.carga + n); } } },
 
   // Campo de batalla: afecta a los dos bandos
-  set_field: { params: ['field', 'duration'], pide: ['field'], global: true, ia: 1, usa: (x, e) => x.campo[e.field] ? 0 : .5, aplica(x, e) { x.m.estados.ponCampo(x.campo, e.field, x.atq, e.duration, x.m.hab.suma(x.atq, 'field_rounds', 'add', { field: e.field })); (x.ev.campo ??= []).push(e.field); } },
+  set_field: { params: ['field', 'duration'], pide: ['field'], global: true, ia: 1, usa: (x, e) => x.campo[e.field] ? 0 : .5, aplica(x, e) { x.m.estados.ponCampo(x.campo, e.field, x.atq, e.duration, x.m.hab.suma(x.atq, 'field_rounds', 'add', { field: e.field })); x.m.avisa(x.m.hab.activos(x.atq, 'field_rounds', { field: e.field })); (x.ev.campo ??= []).push(e.field); } },
   clear_field: { params: ['field'], global: true, aplica(x, e) { for (const k of e.field ? [e.field] : Object.keys(x.campo)) x.campo[k] = 0; } },
 
   // Según el daño hecho

@@ -1,52 +1,52 @@
 {
- "nota": "Clases de entrenador: son de quien lleva el farol y valen para todo el equipo. Duran una partida. Se elige 1 de 'opciones' al empezar y otra al llegar a cada planta; elegir una clase que ya llevas la sube de nivel. 'maxClases': cuántas distintas se pueden combinar. Los niveles se suman: a nivel 3 valen los efectos del 1, el 2 y el 3, pero un efecto con el mismo 'id' que otro de un nivel anterior de su clase lo sustituye. Una clase puede tener los niveles que quieras. Cada efecto lleva 'hook' (los mismos ganchos que las habilidades: motor/habilidades.js) o 'rule' (reglas propias de las clases: motor/clases.js). Con 'pide' ({que, n}; que: combates, criticos, especies, planta o partidas) una clase empieza cerrada y se abre para siempre. 'combate' son los efectos en tanto por ciento que dan los talentos y que lee el motor como mods['entrenador.<efecto>'].",
+ "nota": "Tributos: lo que dejó cada deidad antigua. En el código se llaman clases de entrenador. Son de quien lleva el farol y valen para todo el equipo. Duran una partida. Se elige 1 de 'opciones' al empezar y otra al llegar a cada planta; elegir uno que ya llevas lo sube de nivel. 'texto': a qué se juega con él. 'lore': su leyenda, una o dos frases sin comillas ni punto final; puede faltar. 'maxClases': cuántos distintos se pueden combinar. Los niveles se suman: a nivel 3 valen los efectos del 1, el 2 y el 3, pero un efecto con el mismo 'id' que otro de un nivel anterior de su clase lo sustituye. Una clase puede tener los niveles que quieras. Cada efecto lleva 'hook' (los mismos ganchos que las habilidades: motor/habilidades.js) o 'rule' (reglas propias de las clases: motor/clases.js). Con 'pide' ({que, n}; que: combates, criticos, especies, planta o partidas) una clase empieza cerrada y se abre para siempre. 'combate' son los efectos en tanto por ciento que dan los talentos y que lee el motor como mods['entrenador.<efecto>'].",
  "maxClases": 3,
  "opciones": 3,
  "combate": ["propio", "critico", "critico_dano", "eficaz", "aguante", "velocidad"],
  "lista": [
-  {"id": "agilidad", "nombre": "Agilidad", "icono": "cambio", "color": "#98e4e8", "texto": "Pegar antes que nadie", "niveles": [
+  {"id": "agilidad", "nombre": "Aliento de Céfira", "icono": "tributo_agilidad", "color": "#98e4e8", "texto": "Pegar antes que nadie", "lore": "Nadie la vio pasar dos veces. Quien guarda su aliento llega siempre antes que el viento", "niveles": [
    {"texto": "La primera criatura en atacar cada ronda, si es tuya, hace un 10% más de daño", "efectos": [{"id": "primero", "rule": "first_attack", "multiply": 1.1}]},
    {"texto": "Al empezar el combate, tu equipo tiene viento a favor 2 rondas: el doble de velocidad", "efectos": [{"id": "viento", "rule": "start_team_status", "status": "viento_favor", "rounds": 2}]},
    {"texto": "Pegar la primera sube del 10% al 20% más de daño", "efectos": [{"id": "primero", "rule": "first_attack", "multiply": 1.2}]},
    {"texto": "Al empezar el combate, un rival al azar queda paralizado", "efectos": [{"id": "calambre", "rule": "start_foe_status", "status": "paralisis", "count": 1}]},
    {"texto": "El viento a favor del principio dura 5 rondas", "efectos": [{"id": "viento", "rule": "start_team_status", "status": "viento_favor", "rounds": 5}]}
   ]},
-  {"id": "elemental", "nombre": "Elemental", "icono": "fuego", "color": "#ff8a3c", "texto": "Veneno, electricidad, fuego y hielo", "niveles": [
+  {"id": "elemental", "nombre": "Prisma de Nocthar", "icono": "tributo_elemental", "color": "#ff8a3c", "texto": "Veneno, electricidad, fuego y hielo", "lore": "Devoró la luz del cielo y solo dejó este cristal. Dentro siguen presos el fuego, el hielo, el rayo y la ponzoña", "niveles": [
    {"texto": "Tus ataques de veneno, eléctrico, fuego y hielo hacen un 10% más de daño", "efectos": [{"id": "tipos", "hook": "damage_dealt", "when": {"move.type": ["veneno", "electrico", "fuego", "hielo"]}, "multiply": 1.1}]},
    {"texto": "Tus movimientos que pueden envenenar, quemar, congelar o paralizar lo consiguen un 50% más a menudo", "efectos": [{"id": "suerte", "rule": "status_chance", "status": ["veneno", "veneno_grave", "quema", "congelado", "paralisis"], "multiply": 1.5}]},
    {"texto": "El veneno y la quemadura que causas quitan la mitad más. Tu parálisis hace perder el turno un 70% de las veces y tu hielo tarda el doble en romperse", "efectos": [{"id": "males", "rule": "strong_status", "status": ["veneno", "veneno_grave", "quema"], "tick": 1.5}, {"id": "calambre", "rule": "strong_status", "status": ["paralisis"], "skip": 0.7}, {"id": "hielo", "rule": "strong_status", "status": ["congelado"], "cure": 0.5}]},
    {"texto": "Tus ataques de veneno, eléctrico, fuego y hielo pasan del 10% al 20% más de daño", "efectos": [{"id": "tipos", "hook": "damage_dealt", "when": {"move.type": ["veneno", "electrico", "fuego", "hielo"]}, "multiply": 1.2}]},
    {"texto": "Quien pegue de cerca a tus criaturas de veneno, eléctrico, fuego o hielo puede acabar envenenado, paralizado, quemado o congelado", "efectos": [{"id": "piel_veneno", "hook": "contact_status", "when": {"self.type": "veneno"}, "status": "veneno", "chance": 0.3}, {"id": "piel_electrico", "hook": "contact_status", "when": {"self.type": "electrico"}, "status": "paralisis", "chance": 0.3}, {"id": "piel_fuego", "hook": "contact_status", "when": {"self.type": "fuego"}, "status": "quema", "chance": 0.3}, {"id": "piel_hielo", "hook": "contact_status", "when": {"self.type": "hielo"}, "status": "congelado", "chance": 0.1}]}
   ]},
-  {"id": "bufos", "nombre": "Bufos", "icono": "sube", "color": "#ffd45a", "texto": "Subir características y no perderlas", "niveles": [
+  {"id": "bufos", "nombre": "Astas de Silvano", "icono": "tributo_bufos", "color": "#ffd45a", "texto": "Subir características y no perderlas", "lore": "Donde dejaba caer sus astas brotaba un bosque. Quien las lleva no deja de crecer", "niveles": [
    {"texto": "Los ataques de tus criaturas que a veces les suben características lo hacen siempre", "efectos": [{"id": "seguras", "rule": "sure_raises"}]},
    {"texto": "Cada subida de características de tus criaturas suma 1 nivel más", "efectos": [{"id": "mas", "rule": "raise_bonus", "add": 1}]},
    {"texto": "Tus criaturas conservan sus subidas y bajadas al retirarse, hasta que acabe el combate", "efectos": [{"id": "conserva", "rule": "keep_stages"}]},
    {"texto": "A tus criaturas no se les puede bajar ninguna característica, ni con sus propios movimientos", "efectos": [{"id": "firme", "hook": "stat_drop_immunity", "own": true}]},
    {"texto": "Cada subida de características de tus criaturas suma 2 niveles más", "efectos": [{"id": "mas", "rule": "raise_bonus", "add": 2}]}
   ]},
-  {"id": "area", "nombre": "Daño en área", "icono": "diana", "color": "#ff9ac0", "texto": "Pegar a los dos rivales a la vez", "niveles": [
+  {"id": "area", "nombre": "Furia de Terrakar", "icono": "tributo_area", "color": "#ff9ac0", "texto": "Pegar a los dos rivales a la vez", "lore": "Dormía bajo las montañas. El día que lo despertaron, la tierra se abrió para todos a la vez", "niveles": [
    {"texto": "Los ataques de tus criaturas a un solo rival dan también al otro con un 5% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.05}]},
    {"texto": "Los ataques que dan a los dos rivales tienen un 25% más de potencia", "efectos": [{"id": "area", "hook": "damage_dealt", "when": {"move.target": "all_opponents"}, "multiply": 1.25}]},
    {"texto": "Lo que le llega al otro rival sube del 5% al 10% de potencia", "efectos": [{"id": "salpica", "rule": "splash", "fraction": 0.1}]},
    {"texto": "Cuando causas un estado a un rival, hay un 50% de probabilidad de que lo sufra también su pareja", "efectos": [{"id": "contagio", "rule": "spread_status", "chance": 0.5}]},
    {"texto": "Los ataques que dan a los dos rivales tienen un 50% más de potencia, en vez de un 25%", "efectos": [{"id": "area", "hook": "damage_dealt", "when": {"move.target": "all_opponents"}, "multiply": 1.5}]}
   ]},
-  {"id": "chupavidas", "nombre": "Chupavidas", "icono": "corazon", "color": "#ff7a8a", "texto": "Vivir de lo que quitas", "niveles": [
+  {"id": "chupavidas", "nombre": "Sombra de Morvane", "icono": "tributo_chupavidas", "color": "#ff7a8a", "texto": "Vivir de lo que quitas", "lore": "Lo que tocaba su sombra se marchitaba, y Morvane volvía a ser joven", "niveles": [
    {"texto": "Tus criaturas se curan un 5% del daño que hacen", "efectos": [{"id": "robo", "hook": "drain", "fraction": 0.05}]},
    {"texto": "Tus criaturas se curan un 10% del daño que hacen", "efectos": [{"id": "robo", "hook": "drain", "fraction": 0.1}]},
    {"texto": "Los ataques que absorben vida hacen un 50% más de daño", "efectos": [{"id": "absorbe", "hook": "damage_dealt", "when": {"move.drains": true}, "multiply": 1.5}]},
    {"texto": "Al ganar un combate de entrenador, todo tu equipo recupera un 10% de su vida", "efectos": [{"id": "victoria", "rule": "win_heal", "fraction": 0.1}]},
    {"texto": "Cuando una de tus criaturas se cura en combate, la de al lado recupera la mitad de esa cantidad", "efectos": [{"id": "reparte", "rule": "share_heal", "fraction": 0.5}]}
   ]},
-  {"id": "precision", "nombre": "Precisión", "icono": "ojo", "color": "#e0a0ff", "texto": "No fallar y dar donde duele", "niveles": [
+  {"id": "precision", "nombre": "Puño de Kenshar", "icono": "tributo_precision", "color": "#e0a0ff", "texto": "No fallar y dar donde duele", "lore": "Entrenó mil años para dar un solo golpe. Nunca necesitó otro", "niveles": [
    {"texto": "Tus criaturas tienen un 8% más de probabilidad de golpe crítico", "efectos": [{"id": "critico", "hook": "crit_chance", "add": 0.08}]},
    {"texto": "Tus criaturas tienen un 50% más de precisión", "efectos": [{"id": "punteria", "hook": "stat", "stat": "accuracy", "multiply": 1.5}]},
    {"texto": "Tus ataques de tipo normal y lucha dan también a los fantasmas", "efectos": [{"id": "fantasmas", "rule": "pierce_immunity", "types": ["normal", "lucha"], "over": ["fantasma"]}]},
    {"texto": "Tus criaturas tienen un 16% más de probabilidad de golpe crítico, en vez de un 8%", "efectos": [{"id": "critico", "hook": "crit_chance", "add": 0.16}]},
    {"texto": "Los movimientos de tus criaturas no fallan nunca por precisión", "efectos": [{"id": "infalible", "rule": "never_miss"}]}
   ]},
-  {"id": "clima", "nombre": "Clima", "icono": "agua", "color": "#58a8f8", "texto": "Que el tiempo juegue contigo", "niveles": [
+  {"id": "clima", "nombre": "Lágrimas de Abisea", "icono": "tributo_clima", "color": "#58a8f8", "texto": "Que el tiempo juegue contigo", "lore": "Lloró hasta llenar los mares. Quien guarda una de sus lágrimas no vuelve a temer a la tormenta", "niveles": [
    {"texto": "La polvareda, el granizo y los demás climas no hacen daño a tus criaturas", "efectos": [{"id": "abrigo", "hook": "field_immunity", "field": "all"}]},
    {"texto": "Los climas que ponen tus criaturas duran 2 rondas más", "efectos": [{"id": "dura", "hook": "field_rounds", "add": 2}]},
    {"texto": "Tus ataques del tipo que favorece el clima, como agua con lluvia, hacen un 50% más de daño", "efectos": [{"id": "clima", "hook": "damage_dealt", "when": {"move.weather": "type"}, "multiply": 1.5}]},

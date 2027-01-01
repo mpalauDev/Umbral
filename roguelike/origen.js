@@ -31,7 +31,7 @@ export const PASIVAS = [
 export const pasivaDe = id => PASIVAS.find(p => p.id === id) ?? null;
 // Cuánto suma la pasiva de esta partida a un efecto de entrenador, y sus ganchos de combate
 export const sumaOrigen = (o, efecto) => pasivaDe(o?.pasiva)?.entrena?.[efecto] ?? 0;
-export const ganchosOrigen = o => { const p = pasivaDe(o?.pasiva); return p?.efectos ? porGancho('origen.' + p.id, p.efectos) : {}; };
+export const ganchosOrigen = o => { const p = pasivaDe(o?.pasiva); return p?.efectos ? porGancho('origen.' + p.id, p.efectos.map(e => ({ ...e, fuente: 'pasiva.' + p.id }))) : {}; };
 
 export const nuevo = rnd => ({ orden: rnd.shuffle(MARCAS.map((_, i) => i)), n: 0, fin: '', pasiva: '' });
 // Qué grieta hay en la planta i (desde 0): 'marca', 'camara' o ''. Los azulejos salen de dos en dos plantas; el que se te pase espera en la siguiente

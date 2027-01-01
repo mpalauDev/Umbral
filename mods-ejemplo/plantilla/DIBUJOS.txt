@@ -268,13 +268,13 @@ LO DEMÁS, en iconos/
   dones_brasero.png  Brasero de las termas
   dones_amuleto.png  Escama de la abuela
   dones_cosecha_akari.png  Sello celestial
-  entrenador_agilidad.png  Agilidad
-  entrenador_elemental.png  Elemental
-  entrenador_bufos.png  Bufos
-  entrenador_area.png  Daño en área
-  entrenador_chupavidas.png  Chupavidas
-  entrenador_precision.png  Precisión
-  entrenador_clima.png  Clima
+  entrenador_agilidad.png  Aliento de Céfira
+  entrenador_elemental.png  Prisma de Nocthar
+  entrenador_bufos.png  Astas de Silvano
+  entrenador_area.png  Furia de Terrakar
+  entrenador_chupavidas.png  Sombra de Morvane
+  entrenador_precision.png  Puño de Kenshar
+  entrenador_clima.png  Lágrimas de Abisea
   talentos_brasa.png  Brasa
   talentos_coraza.png  Coraza
   talentos_senda.png  Senda

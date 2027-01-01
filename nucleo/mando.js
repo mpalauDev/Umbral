@@ -38,6 +38,7 @@ export function conectarMando(g) {
     foco = e;
     if (e) {
       e.classList.add('mando-foco');
+      e.dispatchEvent?.(new Event('mando')); // para lo que se enseña al señalar
       e.scrollIntoView({ block:'nearest', inline:'nearest' });
     }
   }
@@ -88,6 +89,7 @@ export function conectarMando(g) {
       return;
     }
     if (g.battle) {
+      if (orden === 8) return ui.mejoras.siguiente();
       if (ui.cmd.hidden) return;
       if (orden === 1) return ui.undo?.();
       if (orden === 2 && g.battle.cur) return ui.otraClave();
