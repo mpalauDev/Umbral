@@ -35,7 +35,7 @@ export const Santuarios = {
   },
   // Un paso en falso: fundido y otra vez al principio de la sala
   async otraVez(p, texto, alTaparse) {
-    this.mode = 'trans'; this.heroSpd = 0; this.dash = null; this.destino = this.ptr = null; const g = this.gfx, h = this.hero.position; g.wipeAt = h.clone().setY(1); await this.tween(.25, t => { g.wipe = 1 - t; }); alTaparse?.(); this.posa(p.clone()); this.hero.rotation.y = -Math.PI * .75; this.encuadra(g.target.copy(p)); await this.abreTelon(); if (texto) this.diceHeroe(texto, 2.4); this.mode = 'explore';
+    this.mode = 'trans'; this.heroSpd = 0; this.dash = null; this.destino = this.ptr = null; const g = this.gfx, h = this.hero.position; g.wipeAt = h.clone().setY(1); await this.tween(.25, t => { g.wipe = 1 - t; }); alTaparse?.(); this.posa(p.clone()); this.hero.rotation.y = -Math.PI * .75; g.target.copy(p); if (this.room.encuadre) this.encuadra(g.target); else g.target.addScaledVector(BACK, 1.3); await this.abreTelon(); if (texto) this.diceHeroe(texto, 2.4); this.mode = 'explore';
   },
 
   // ---------- I. Se patina en línea recta hasta chocar. Un toque, un patinazo
