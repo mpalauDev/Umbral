@@ -27,6 +27,8 @@ export const Entrenador = {
   },
   // Parte de la vida que recupera todo el equipo al ganar a un entrenador
   curaVictoria(gana) { return gana ? (reglasDe(this.D.entrenador, this.run.ent).win_heal ?? []).reduce((s, e) => s + e.fraction, 0) : 0; },
+  // De qué mejora sale esa cura, para encenderla
+  fuenteVictoria() { return reglasDe(this.D.entrenador, this.run.ent).win_heal?.[0]?.fuente; },
   // Elegir una de tres: una clase nueva, si caben más, o subir una de las tuyas. Con todo al máximo no pregunta
   async eligeMejora(titulo = 'Elige una clase de entrenador') {
     const K = this.D.entrenador, R = this.run, C = this.cuenta(); let L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C), llevo = mias(K, R.ent); snd('reliquia', { gain: .5 });

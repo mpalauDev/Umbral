@@ -21,7 +21,7 @@ export const PASIVAS = {
 export const nuevo = () => ({ hechas: [], armonia: false, perdidas: [] });
 // Las que llevas en esta partida, ya con su texto y sus efectos: [{ id, nombre, icono, color, texto, efectos }]
 export const pasivasAves = o => (o?.hechas ?? []).filter(id => SALAS[id]).map(id => { const p = SALAS[id].pasiva, { mas, ...P } = PASIVAS[p]; return { id: p, ...P, ...(o.armonia ? mas : {}) }; });
-export function ganchosAves(o) { const G = {}; for (const p of pasivasAves(o)) for (const [h, L] of Object.entries(porGancho('aves.' + p.id, p.efectos))) (G[h] ??= []).push(...L); return G; }
+export function ganchosAves(o) { const G = {}; for (const p of pasivasAves(o)) for (const [h, L] of Object.entries(porGancho('aves.' + p.id, p.efectos.map(e => ({ ...e, fuente: 'pasiva.' + p.id }))))) (G[h] ??= []).push(...L); return G; }
 // Salas que se pueden encontrar en la planta i (desde 0): cada una desde la suya, y si se te pasa, espera en las siguientes
 export const tocan = (K, o, i, hayLider) => !K || !hayLider || i >= K.plantas ? [] : ORDEN.filter(id => K.salas[id] && i >= K.salas[id].desde && !o?.hechas.includes(id) && !o?.perdidas?.includes(id));
 export const enArmonia = hechas => hechas.length === ORDEN.length && hechas.every((id, k) => id === ORDEN[k]);

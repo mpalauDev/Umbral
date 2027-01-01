@@ -18,9 +18,9 @@ export function efectosDe(m, nivel) { const L = new Map(); m.niveles.slice(0, ni
 // Los textos de los niveles que llevas, sin los que ya ha sustituido otro más alto
 export const textosDe = (m, nivel) => m.niveles.slice(0, nivel).filter((q, i, L) => !(q.efectos?.length && q.efectos.every(e => e.id && L.slice(i + 1).some(o => o.efectos?.some(f => f.id === e.id))))).map(q => q.texto);
 // Todos los de la partida que van con "rule" (motor/clases.js), agrupados: { regla: [efecto] }
-export function reglasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const e of efectosDe(m, nivelDe(m, tengo))) if (e.rule) (G[e.rule] ??= []).push(e); return G; }
+export function reglasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const e of efectosDe(m, nivelDe(m, tengo))) if (e.rule) (G[e.rule] ??= []).push({ ...e, fuente: 'clase.' + m.id }); return G; }
 // Y los que van con "hook", agrupados como los de una habilidad: { gancho: [efecto] }
-export function pasivasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const [h, L] of Object.entries(porGancho('clase.' + m.id, efectosDe(m, nivelDe(m, tengo)).filter(e => e.hook)))) (G[h] ??= []).push(...L); return G; }
+export function pasivasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const [h, L] of Object.entries(porGancho('clase.' + m.id, efectosDe(m, nivelDe(m, tengo)).filter(e => e.hook).map(e => ({ ...e, fuente: 'clase.' + m.id }))))) (G[h] ??= []).push(...L); return G; }
 
 // Las que se pueden ofrecer: abiertas y sin llegar a su máximo; con todas las clases que caben, solo las tuyas
 export const posibles = (K, tengo, cuenta) => { const sitio = caben(K, tengo); return K.lista.filter(m => nivelDe(m, tengo) ? nivelDe(m, tengo) < maximo(m) : sitio && abierta(m, cuenta)); };

@@ -31,6 +31,8 @@ export const criticoMinimo = (c, p) => Math.max(p, ...reglas(c, 'min_crit').map(
 // Los tipos del rival que cuentan contra un ataque de c: se quitan los que serían inmunes si una regla los atraviesa. mult(tipo, tipos): la tabla
 export const tiposQueCuentan = (c, tipo, tipos, mult) => { const L = reglas(c, 'pierce_immunity').filter(e => lista(e.types).includes(tipo)); return L.length ? tipos.filter(t => !L.some(e => lista(e.over).includes(t)) || mult(tipo, [t]) > 0) : tipos; };
 // ---------- estados y características
+// Las reglas que hacen que un efecto de un movimiento de c salga más a menudo
+export const masProbable = (c, e) => e.effect === 'apply_status' ? reglas(c, 'status_chance').filter(r => lista(r.status).includes(e.status)) : reglas(c, 'sure_raises');
 // La probabilidad con la que sale un efecto de un movimiento de c
 export function probabilidad(c, e) {
   if (e.chance === null || e.chance === undefined || e.chance >= 1) return e.chance;
@@ -42,11 +44,11 @@ export const niveles = (c, n) => n > 0 ? n + suma(c, 'raise_bonus', 'add') : n;
 // Lo que se apunta en un estado al ponerlo: cómo de fuerte es y si puede pasar a la pareja
 export function marcaEstado(c, id, quien, def) {
   if (c === quien || def.beneficial) return {};
-  const L = reglas(quien, 'strong_status').filter(e => lista(e.status).includes(id)), fuerte = Object.assign({}, ...L.map(({ tick, skip, cure }) => ({ ...(tick === undefined ? {} : { tick }), ...(skip === undefined ? {} : { skip }), ...(cure === undefined ? {} : { cure }) })));
+  const L = reglas(quien, 'strong_status').filter(e => lista(e.status).includes(id)), fuerte = Object.assign({}, ...L.map(({ tick, skip, cure, fuente }) => ({ ...(fuente ? { fuente } : {}), ...(tick === undefined ? {} : { tick }), ...(skip === undefined ? {} : { skip }), ...(cure === undefined ? {} : { cure }) })));
   return { ...(L.length ? { fuerte } : {}), ...(tiene(quien, 'spread_status') ? { pasa: quien } : {}) };
 }
 
-// ---------- lo que necesita las piezas del motor. m: { estados, rnd, ponEstado }
+// ---------- lo que necesita las piezas del motor. m: { estados, rnd, ponEstado, avisa }
 export function crearClases(m) {
   const vivas = L => (L ?? NADA).filter(c => c && c.vida > 0), pareja = (lado, c) => vivas(lado).find(q => q !== c);
   // Estados recién puestos que pasan a la pareja. No se encadenan: el que llega así ya no pasa a nadie
@@ -54,13 +56,13 @@ export function crearClases(m) {
     for (const lado of lados) for (const c of lado ?? NADA) for (const id of Object.keys(c?.estados ?? {})) {
       const quien = c.estados[id].pasa; if (!quien) continue; delete c.estados[id].pasa;
       const otra = pareja(lado, c); if (!otra || m.estados.tiene(otra, id) || m.rnd() >= Math.max(...reglas(quien, 'spread_status').map(e => e.chance))) continue;
-      if (m.ponEstado(otra, id, quien, ev)) delete otra.estados[id]?.pasa;
+      if (m.ponEstado(otra, id, quien, ev)) { delete otra.estados[id]?.pasa; m.avisa(reglas(quien, 'spread_status')); }
     }
   }
   // Lo que le toca a la pareja de c cuando c se cura v. Devuelve { c, valor } o null, y ya lo suma
   function reparte(lado, c, v) {
     const parte = suma(c, 'share_heal', 'fraction'), otra = parte && v > 0 && pareja(lado, c); if (!otra) return null;
-    const n = Math.min(otra.vidaMax - otra.vida, Math.round(v * parte)); if (!(n > 0)) return null; otra.vida += n; return { c: otra, valor: n };
+    const n = Math.min(otra.vidaMax - otra.vida, Math.round(v * parte)); if (!(n > 0)) return null; otra.vida += n; m.avisa(reglas(c, 'share_heal')); return { c: otra, valor: n };
   }
   // Se pasa al acabar una acción: ev.efectos trae las curas que ha habido
   function tras(lados, ev) {
@@ -69,13 +71,13 @@ export function crearClases(m) {
   }
   // Principio del combate: lo pone la primera criatura que llega de cada bando y vale para todo él. b.arranque[lado] = [{ status, quedan }]
   function arranca(b, lado, c, ev) {
-    const pon = (q, s, quien, rondas) => { if (m.ponEstado(q, s, quien, ev, rondas)) ev.efectos.at(-1).clase = true; };
+    const pon = (q, s, quien, rondas) => { if (m.ponEstado(q, s, quien, ev, rondas)) { ev.efectos.at(-1).clase = true; return true; } };
     if (lado === undefined) return; b.arranque ??= [null, null];
     if (!b.arranque[lado]) {
-      b.arranque[lado] = reglas(c, 'start_team_status').map(e => ({ status: e.status, quedan: e.rounds }));
-      for (const e of reglas(c, 'start_foe_status')) { const L = vivas(b.lados[1 - lado]).filter(q => !m.estados.tiene(q, e.status) && m.estados.entra(q, e.status)); for (let k = 0; k < e.count && L.length; k++) pon(L.splice(Math.floor(m.rnd() * L.length), 1)[0], e.status, c); }
+      b.arranque[lado] = reglas(c, 'start_team_status').map(e => ({ status: e.status, quedan: e.rounds, ...(e.fuente ? { fuente: e.fuente } : {}) }));
+      for (const e of reglas(c, 'start_foe_status')) { const L = vivas(b.lados[1 - lado]).filter(q => !m.estados.tiene(q, e.status) && m.estados.entra(q, e.status)); for (let k = 0; k < e.count && L.length; k++) pon(L.splice(Math.floor(m.rnd() * L.length), 1)[0], e.status, c) && m.avisa([e]); }
     }
-    for (const a of b.arranque[lado]) if (a.quedan > 0) pon(c, a.status, c, a.quedan);
+    for (const a of b.arranque[lado]) if (a.quedan > 0 && pon(c, a.status, c, a.quedan)) m.avisa([a]);
   }
   const finRonda = b => { for (const L of b.arranque ?? NADA) for (const a of L ?? NADA) a.quedan--; };
   return { contagia, reparte, tras, arranca, finRonda };

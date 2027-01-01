@@ -16,7 +16,8 @@ const paginas = [
     ['Confirmar objetivo', 'Enter / Espacio', 'A', '✕'],
     ['Volver', 'Esc', 'B', '○'],
     ['Ver ficha', 'V', 'Y', '△'],
-    ['Cambiar poder', 'X', 'X', '□']
+    ['Cambiar poder', 'X', 'X', '□'],
+    ['Leer tus mejoras', 'Z', 'View', 'Share / Create']
   ], 'En los menús, usa la cruceta para moverte y A o ✕ para confirmar. Vuelve con B o ○.']
 ];
 

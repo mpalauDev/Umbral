@@ -2,6 +2,59 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "mejoras_combate",
+   "fecha": "2027-01-01",
+   "titulo": "Tus mejoras, a la vista en el combate",
+   "novedad": "Tus mejoras, a la vista en el combate",
+   "fuerte": false,
+   "resumen": "Mientras peleas ves las mejoras que llevas, puedes leer qué hacen y notas cuándo se activan. Y los golpes críticos por fin se ven.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "En combate no había forma de saber qué mejoras llevabas ni si estaban haciendo algo: había que acordarse. Los golpes críticos sí salían, pero se quedaban en un número algo mayor y un aviso pequeño que se perdía entre los demás.",
+    {
+     "h": "Tus mejoras, a la izquierda"
+    },
+    "Al empezar el combate aparecen en una columna, con su icono, su nombre y su nivel. En el móvil son una fila de iconos. Salen tres cosas:",
+    {
+     "lista": [
+      "**Las clases de entrenador** que has elegido en la partida.",
+      "**El rasgo de tu personaje**, si sirve para pelear. Cuando ya lo has gastado, se apaga.",
+      "**Las pasivas de la partida**, como las que dejan las aves y las errantes."
+     ]
+    },
+    "Toca una y se abre su detalle: qué te da ahora mismo y cuántas veces se ha notado en este combate. Con el teclado las recorres con la **Z**, y con el mando, con el **botón Ver**.",
+    "Los talentos de la Fragua y las reliquias no están aquí, para que la columna no se llene.",
+    {
+     "h": "Cuándo se activan"
+    },
+    {
+     "tabla": [
+      [
+       "Qué ves",
+       "Qué significa"
+      ],
+      [
+       "La mejora salta y su icono vuela hasta la criatura",
+       "Ha cambiado algo: un crítico que no habría salido, vida recuperada, un golpe aguantado"
+      ],
+      [
+       "La mejora se ilumina un momento",
+       "Ha sumado un poco, como el daño de más de un golpe"
+      ]
+     ]
+    },
+    "Un crítico solo se le apunta a una mejora si sin ella no habría salido. Así sabes de verdad lo que te está dando.",
+    {
+     "h": "Los golpes críticos"
+    },
+    "La cámara se acerca, todo se frena un instante y el número sale enorme dentro de un estallido. Es **dorado** si el golpe es tuyo y **rojo** si es del rival. Debajo se lee qué mejora lo ha conseguido.",
+    "La probabilidad no ha cambiado: sin mejoras es de **1 de cada 24 golpes**, y hace un 50% más de daño. Por eso cuesta ver uno si no llevas nada que la suba.",
+    "Si tienes puesto que la pantalla no se sacuda, los críticos se ven igual, pero sin sacudida ni acercar la cámara."
+   ]
+  },
+  {
    "id": "captura_fuerza",
    "fecha": "2027-01-01",
    "titulo": "La captura depende de la criatura",

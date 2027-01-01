@@ -88,6 +88,7 @@ export function conectarMando(g) {
       return;
     }
     if (g.battle) {
+      if (orden === 8) return ui.mejoras.siguiente();
       if (ui.cmd.hidden) return;
       if (orden === 1) return ui.undo?.();
       if (orden === 2 && g.battle.cur) return ui.otraClave();
