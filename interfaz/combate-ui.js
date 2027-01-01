@@ -5,7 +5,7 @@ import { icon, TC, TN } from './icons.js';
 import { arte, dibujoDe, escena } from './menu-arte.js';
 import { etapa, STATS } from '../motor/estadisticas.js';
 import { deQuien } from './ui.js';
-import { STAT, CAT, COLCAT, pil, tipoDe, detalle, debilidades, efectos } from './ficha-ui.js';
+import { STAT, CAT, COLCAT, pil, tipoDe, detalle, debilidades } from './ficha-ui.js';
 const CIFRA = { ataque: 'atk', defensa: 'def', ataqueEsp: 'ate', defensaEsp: 'dfe', velocidad: 'vel' }, OTRAS = { precision: 'Precisión', evasion: 'Evasión' };
 const pct = m => `${Math.abs(Math.round((m - 1) * 100))}%`, rondas = n => n === 1 ? 'queda 1 ronda' : `quedan ${n} rondas`;
 
@@ -65,9 +65,4 @@ export function masDetalle(ui, b, u, id) {
   const g = ui.g, { M, D } = g, c = u.c, a = D.ataques[id], t = b.type(u, id);
   const propio = a.potencia && c.tipos.includes(t) && D.combate.multPropio > 1 ? `<p class="prp">${icon(t, TC[t], 1.5)}Es de su tipo: pega un ${Math.round((D.combate.multPropio - 1) * 100)}% más</p>` : '';
   return detalle(g, id, { ...c, tipoGolpe: a.tipo === 'propio' ? t : c.tipoGolpe }, a.pp && id !== D.basico ? M.ppQuedan(c, id) : undefined, propio);
-}
-// Aprender un movimiento con los huecos llenos: el nuevo arriba, y debajo los que ya sabe para elegir cuál se va. data-v: su posición; -1, ninguno
-export function aprender(ui, c, id) {
-  const g = ui.g, D = g.D, L = c.ataques.slice(1);
-  return `<div class="fj apr"><h2>${deQuien(c, 1)}${c.nombre} quiere aprender ${D.ataques[id].nombre}</h2><div class="nue">${detalle(g, id, c)}</div><p>Ya sabe ${L.length} movimientos. ¿Cuál olvida?</p><div class="olv">${L.map((a, i) => { const x = D.ataques[a], t = tipoDe(D, a, c); return `<button data-v="${i + 1}" data-k="${i + 1}" style="--c:${TC[t]}"><i class="tq">${icon(t, '#fffaf0', 2.5)}</i><span class="nb"><kbd>${i + 1}</kbd>${x.nombre}</span><span class="nd2">${icon(x.categoria, COLCAT[x.categoria], 1.5)}${CAT[x.categoria]}<b>Pot. ${x.potencia ? Math.round(x.potencia) : '–'}</b><b>${x.precision ? `${x.precision}%` : 'No falla'}</b><b>${x.pp ?? '–'} PP</b></span>${efectos(g, a, c)}</button>`; }).join('')}</div><button class="lnk" data-v="-1" data-k="${L.length + 1}">No aprenderlo (${L.length + 1})</button></div>`;
 }

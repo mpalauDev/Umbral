@@ -1,0 +1,10 @@
+/* Lo que te entrega un entrenador vencido (entrega.js) */
+.entv{position:absolute;left:0;top:0;z-index:5;pointer-events:none;animation:envx var(--t) cubic-bezier(.45,0,.55,1) both}.entv i{display:block;line-height:0;filter:drop-shadow(0 0 10px var(--c));animation:envy var(--t) both}
+@keyframes envx{0%{transform:translate(var(--x),var(--y))}100%{transform:translate(var(--hx),var(--hy))}}
+@keyframes envy{0%{transform:translate(-50%,-50%) scale(.3);opacity:0;animation-timing-function:ease-out}20%{opacity:1}50%{transform:translate(-50%,calc(-50% - 64px)) scale(1);animation-timing-function:ease-in}100%{transform:translate(-50%,-50%) scale(.45);opacity:1}}
+.ent{position:absolute;left:50%;top:17vh;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:14px;box-sizing:border-box;max-width:min(560px,94vw);padding:10px 44px;pointer-events:none;line-height:1.05;background:linear-gradient(90deg,#120a1a00,#120a1ae0 16%,#120a1ae0 84%,#120a1a00);animation:enta .35s ease-out both}
+.ent::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:enli .6s .1s ease-out both}
+.ent>i{flex:none;line-height:0;filter:drop-shadow(0 0 8px var(--c))}.ent small{display:block;font-size:17px;color:#cbbbdc}.ent b{display:block;font-weight:400;font-size:26px;color:var(--c)}.ent span{font-size:18px}
+.ent.out{opacity:0;transition:opacity .4s}@keyframes enta{0%{opacity:0;transform:translate(-50%,10px)}}@keyframes enli{0%{transform:scaleX(0)}}
+@media(max-width:700px){.ent{top:222px;width:94vw;padding:9px 28px;justify-content:center}}@media(max-height:520px){.ent{top:52px}}
+@media(prefers-reduced-motion:reduce){.ent,.ent::after{animation:none}}

@@ -97,7 +97,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Botón de misiones debajo del minimapa y su lista | `BotonMisiones` en `interfaz/misiones-ui.js`; `#mismi` en `misiones.css` | |
 | Diario de misiones, hoja del encargo, avisos y premio | `interfaz/misiones-ui.js` y `misiones.css`; sección `misiones` de `interfaz/menu.js` | |
 | Dibujo de los vecinos y del profesor | `herramientas/vecinos.py`, con una función por persona, que escribe `entrenadores/sprites/vecino_*.png` y `profesor*.png`. Para rehacer solo a uno: `python3 herramientas/vecinos.py entrenadores/sprites pescador`. Cómo se pinta (curvas, sombras, contorno y paleta): `herramientas/pincel.py` | |
-| Lo que da un entrenador al vencerle: subidas de nivel, bolas, llaves o el mapa. Cuáles, con qué peso (normal y élite) y cuántas cartas salen | `piso.premios` en `roguelike/partida.json`. Reglas: `roguelike/premios.js`; cartas, `premios` en `interfaz/ui.js`. Las reliquias y las mechas no salen de entrenadores | |
+| Lo que da un entrenador al vencerle: subidas de nivel, bolas, llaves o el mapa. Toca una al azar, sin elegir. Cuáles y con qué peso (normal y élite) / cómo se ve la entrega | `piso.premios` en `roguelike/partida.json`. Reglas y quién sube de nivel: `roguelike/premios.js` / `interfaz/entrega.js` y `.css`. Las reliquias y las mechas no salen de entrenadores | |
 | Vasijas, cajas y barriles que se rompen: cuántos hay por sala y qué sueltan / dónde se ponen / dibujo | `piso.vasijas` en `roguelike/partida.json` / `llenaVasijas` y `sitios` en `roguelike/vasijas.js` (una sala que no los quiera pone `room.sinVasijas = true`) / `escenario/rompibles.js` | |
 | Guardar la partida y continuar | `guardaPartida`, `aMedias` y `continuar` en `roguelike/farol.js`. Se guarda al llegar a cada planta, con el `id` de la planta. Si cambia la lista de plantas, `reubica` en `roguelike/lideres.js` recoloca lo guardado | |
 | Empezar en otro mundo desde el Refugio | los talentos con `mundo` en `roguelike/talentos.json`, `bajada` en `partida.json` y `leave` en `refugio/hub.js` | |
@@ -117,7 +117,7 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Qué hace cada pieza: palanca, pebeteros, bloques, escaleras, gancho, pesca. Rivales dormidos: qué oyen | `roguelike/zona.js`; números, `piso.zona` en `partida.json` | |
 | Puestos (salas de entrenador que se cruzan peleando, dando un rodeo o con un atajo): los mapas, hacia dónde mira cada uno y qué habilidad las salta (`paso`) | `roguelike/puestos-mapas.js`; la leyenda está al principio. Cuántas salen, `piso.ritmo.puestos` en `partida.json`. Después, `node --test pruebas/puestos.test.js`, que comprueba que cada sala cumple su `paso` | código |
 | Entrenadores que te ven en línea recta: alcance, cada cuánto se giran, qué les tapa la vista, cómo se te acercan | Números: `piso.zona.vista` en `partida.json`. Idioma de las miradas y qué las corta: `roguelike/miradas.js`. En la partida: `roguelike/vigias.js`. La franja del suelo: `franjaVista` en `escenario/zona.js` | |
-| Corazones del personaje, esquiva, caídas, ir despacio | `roguelike/heroe.js`; números, `piso.heroe` en `partida.json` | |
+| Corazones del personaje, esquiva, caídas, ir despacio, correr en las salas superadas | `roguelike/heroe.js`; números, `piso.heroe` en `partida.json` (`prisa`: cuánto se corre; cuándo, `despejada`) | |
 | Guardián que pelea el personaje solo | `roguelike/guardian.js`; números, `piso.guardian` en `partida.json` | |
 | Guarida de los bandidos y la criatura enjaulada | `roguelike/guarida.js`; números, `piso.guarida` en `partida.json` | |
 | Qué pasa en cada sala: tienda, hoguera, tesoro, jefe | `roguelike/mazmorra.js` | |
@@ -161,7 +161,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Piezas que comparten las fichas: cabecera, pestañas, hexágono, fila y detalle de un movimiento, qué hace dicho con palabras (`efectos`) | `interfaz/ficha-ui.js`, `interfaz/ficha-ui.css` | |
 | Globo que explica los iconos de arriba (mejoras, lazos, bolas, ceniza) con el ratón o al tocarlos | `glo`, `globo` y `hud` en `interfaz/ui.js`; `.glb` en `interfaz/style.css` | |
 | Lo que se lee de la eficacia al elegir a quién se ataca (el daño no se adelanta en ningún sitio) | `eficacia` en `interfaz/ficha-ui.js`; `pideBlanco` en `interfaz/ui.js` | motor |
-| Detalle de un movimiento al pasar el ratón en combate; elegir cuál olvida | `masDetalle` y `aprender` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
+| Detalle de un movimiento al pasar el ratón en combate | `masDetalle` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
+| Aprender un movimiento con los huecos llenos: la ficha entera de la criatura y elegir cuál olvida | `interfaz/aprender.js` y `.css`; cuándo sale, `preguntaYEvoluciona` en `roguelike/crecer.js`. Con qué bola se atrapó va en `bola` de cada criatura del equipo (`join` en `nucleo/game.js`) | |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js` y `refugio/portadores.js`, rasgos especiales `roguelike/rasgos.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
