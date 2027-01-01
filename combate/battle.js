@@ -68,7 +68,7 @@ export class Battle {
   async loop() {
     const { M: E, G, ui, b } = this;
     for (;;) {
-      this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
+      this.round++; await G.rondaCombate?.(this); for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
       const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (this.habilidad) { const k = this.habilidad; this.habilidad = null; if (k === 'rebobina') return this.end('vuelve'); await this.baraja(); this.round--; continue; } if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') { await this.swap(o.u, o.c); G.anota('cambios'); }
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
@@ -308,7 +308,7 @@ export class Battle {
   async enter(c, i, hereda = null) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); if (hereda) Object.assign(c.etapas, hereda); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
 
   // Por qué no se puede lanzar una bola ahora ('' si se puede), y qué porcentaje tiene cada una
-  get noCaptura() { return noSePuede({ capturados: this.caught.length }); }
+  get noCaptura() { return noSePuede({ capturados: this.caught.length, libre: this.F.some(u => u.c.sinCaptura) }); }
   prob(u, id) { if (this.G.truco('captura') && !u.c.jefe && !u.c.entrenador && u.c.vida > 0) return 100; return this.M.probCaptura(u.c, this.field, this.G.bola(id)); }
   // Captura: tres pruebas seguidas cuyo producto es exactamente la probabilidad que enseña la bola
   async lanza(prob, f, id) {

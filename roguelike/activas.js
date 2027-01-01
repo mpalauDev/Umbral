@@ -5,6 +5,7 @@ import { rasgoEn, disponible } from './rasgos.js';
 import { pasivaDe } from './origen.js';
 import { pasivasAves } from './aves.js';
 import { pasivasLugares } from './lugares.js';
+import { pasivasLeyendas } from './leyendas.js';
 import { textoDe } from './mechas.js';
 
 // Lo que hacen los personajes y se nota peleando. Lo demás (llaves, tiendas, correr…) no sale
@@ -16,7 +17,7 @@ export function activas(run, clases, todo = false) {
   const L = clases.filter(m => m.nivel).map(deClase);
   const p = personajeDe(run.entrenador), q = rasgoEn(run), efecto = q?.efecto ?? p?.efecto;
   if (p && (todo || PELEA.includes(efecto))) L.push({ fuente: 'rasgo', de: `Rasgo de ${p.nombre}`, nombre: q?.nombre ?? p.pasiva, icono: 'farol', color: p.color, textos: [q?.texto ?? p.texto], gastada: !!q && q.ambito !== 'continuo' && !disponible(run, efecto) });
-  for (const o of [pasivaDe(run.origen?.pasiva), ...pasivasAves(run.aves), ...pasivasLugares(run.lugares)]) if (o?.efectos) L.push({ fuente: 'pasiva.' + o.id, de: 'Pasiva de esta partida', nombre: o.nombre, icono: o.icono, color: o.color, textos: [o.texto] });
+  for (const o of [pasivaDe(run.origen?.pasiva), ...pasivasAves(run.aves), ...pasivasLugares(run.lugares), ...pasivasLeyendas(run.leyendas)]) if (o?.efectos) L.push({ fuente: 'pasiva.' + o.id, de: 'Pasiva de esta partida', nombre: o.nombre, icono: o.icono, color: o.color, textos: [o.texto] });
   return L;
 }
 // La build entera, para el mapa y para elegir clase: clases que llevas, huecos libres, mechas (con lo que hace cada nivel) y lo demás. mechas: lo que devuelve mechas() en roguelike/farol.js; tope: su nivel máximo

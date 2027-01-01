@@ -34,7 +34,7 @@ export const Archipielago = {
   // Rumbo a otra isla: se desembarca en su muelle, o en la sala que se diga si ya la conoces
   // paso: se llega por otro camino (buceando, corriendo), así que da igual que el barco no pueda
   async zarpa(id, sala = '', paso = false) {
-    const q = this.islas().find(q => q.p.id === id); if (!q || q.aqui || !this.puedeZarpar || sala && !q.hoguera || q.cerrada && !paso) return false; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.apuntaIsla(); this.run.planta = q.i; this.run.llega = sala; snd('escaleras'); await this.bajar(); return true;
+    const q = this.islas().find(q => q.p.id === id); if (!q || q.aqui || !this.puedeZarpar || sala && !q.hoguera || q.cerrada && !paso) return false; if (!paso && this.tocaDiluvio()) { this.empiezaDiluvio(); return true; } this.run.viajes = (this.run.viajes || 0) + 1; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.apuntaIsla(); this.run.planta = q.i; this.run.llega = sala; snd('escaleras'); await this.bajar(); return true;
   },
   // De una hoguera a otra, de esta isla o de otra
   puedeIrHoguera(id) { const q = this.islas().find(q => q.p.id === id); return !!q?.hoguera && (q.aqui ? this.puedeViajar(q.hoguera) : this.puedeZarpar); },
@@ -74,7 +74,7 @@ export const Archipielago = {
     snd('reliquia', { gain: .6 }); this.ui.banner(K.nombre, K.texto, m === 'alta' ? 'agua' : 'fuego', true); this.ui.hud(); this.mode = 'explore';
   },
   // El tiempo que hace aquí, que también se nota al combatir; '' si ninguno
-  get clima() { return this.isla ? this.D.islas.climas[this.marea] ?? '' : ''; },
+  get clima() { return this.isla && !this.enCamara ? this.D.islas.climas[this.marea] ?? '' : ''; },
 
   // ---------- cofres bajo tierra
   ponEnterrado(P, s, r) {
@@ -97,5 +97,5 @@ export const Archipielago = {
   // ---------- el truco que lleva directo (trucos.js). Funciona como el de la torre
   get plantaIslas() { return this.D.plantas.findIndex(p => this.D.islas?.lista[p.id]); },
   puedeIrIslas() { return this.plantaIslas >= 0 && this.puedeIrTorre(); },
-  irIslas() { const R = this.run; if (R) { delete R.islas; delete R.medallas; delete R.marea; delete R.llega; delete R.carrera; } return this.irA(this.plantaIslas, 'las islas', 12); }
+  irIslas() { const R = this.run; if (R) { delete R.islas; delete R.medallas; delete R.marea; delete R.llega; for (const k of ['carrera', 'leyendas', 'giros', 'viajes', 'aire', 'lugares']) delete R[k]; } return this.irA(this.plantaIslas, 'las islas', 12); }
 };
