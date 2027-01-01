@@ -7,6 +7,15 @@ La velocidad dura por los pasillos y por cualquier sala sin rivales. En cuanto e
 Se suma a las mejoras de velocidad que ya lleves. Para ir despacio, mantén Mayús como siempre.
 
 
+UMBRAL · Aprender un movimiento, con la ficha delante
+
+Cuando una criatura quiere aprender un movimiento y ya no le caben más, ahora la ves entera mientras decides: su dibujo, nombre, nivel, experiencia, vida, estadísticas, habilidad, naturaleza, objeto y la bola con la que la atrapaste.
+
+De los movimientos que ya sabe solo se ven el nombre, el tipo y los PP. Pasa el ratón por uno para ver todo lo demás. En el móvil, tócalo una vez para verlo y otra para olvidarlo.
+
+Las criaturas que ya llevabas en una partida empezada no tienen apuntada su bola.
+
+
 UMBRAL · La captura depende de la criatura
 
 Hasta ahora todas las criaturas comunes costaban lo mismo de capturar, y una de las más débiles, casi sin vida, se quedaba en un 40%. Ahora cuenta lo fuerte que es su especie.
