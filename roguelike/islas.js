@@ -73,7 +73,7 @@ export const equipoIsla = ganadas => Math.min(6, 3 + Math.floor(ganadas * 3 / 7)
 
 // ---------- volver a una isla
 // Lo que se guarda de cada sala, tal cual
-const SUYO = ['resuelta', 'vencidos', 'rivales', 'trs', 'tr', 'fuego', 'sinHierba', 'gastos', 'vendidos', 'grieta', 'voz', 'lance', 'usada', 'peleadas', 'huerto', 'prendida'];
+const SUYO = ['resuelta', 'vencidos', 'rivales', 'trs', 'tr', 'fuego', 'sinHierba', 'gastos', 'vendidos', 'grieta', 'voz', 'lance', 'usada', 'peleadas', 'huerto', 'prendida', 'espejo', 'casa', 'dicho'];
 // mapa: run.mapa. abiertos: los id de los pasos que has abierto. hecho, puntos: los de la partida
 export function resumen(mapa, abiertos, hecho, puntos) {
   const S = {}; for (const s of mapa.piso.salas) { const q = {}; for (const k of SUYO) if (s[k] !== undefined) q[k] = s[k]; const P = puntos[s.id]; if (P) { if (P.some(p => !p.fijo)) delete q.usada; else q.usada = true; } if (Object.keys(q).length) S[s.id] = q; }

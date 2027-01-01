@@ -77,3 +77,6 @@
   .controles p{font-size:17px;margin-bottom:6px}
   .controles .go,.controles .lnk{font-size:18px;padding:7px;min-height:40px}
 }
+
+/* Lo que te queda de aire en el fondo del mar */
+#aire{position:fixed;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 10px;background:#1e1229cc;z-index:3}#aire>i{display:block;width:170px;height:12px;background:#0c2438;box-shadow:0 0 0 2px #8ae8ff66}#aire b{display:block;height:100%;background:#8ae8ff;transition:width .3s linear}#aire.poco b{background:#ff7a6a}.fight #aire,.title #aire,.hub #aire,.enmenu #aire,body.muerte #aire{display:none}

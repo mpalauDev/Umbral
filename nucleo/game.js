@@ -14,6 +14,8 @@ import { pasivaDe } from '../roguelike/origen.js';
 import { Torre } from '../roguelike/torre.js';
 import { Archipielago } from '../roguelike/archipielago.js';
 import { Mareas } from '../roguelike/mareas.js';
+import { Peligros } from '../roguelike/peligros.js';
+import { Lugarenos } from '../roguelike/lugarenos.js';
 import { Trucos } from '../roguelike/trucos.js';
 import { Vasijas } from '../roguelike/vasijas.js';
 import { Secretas } from '../roguelike/secretas.js';
@@ -335,6 +337,7 @@ class Game {
     if (K.Shift || pad?.lento || this.destino && r.sala?.despacio) sp *= .45; if (r.zona) { if (this.vigila(dt, d, sp) || this.mode !== 'explore') return; this.empuja(this.sala, r, d, dt); }
     const prisa = this.aprieta(dt), corre = prisa > 1.2;
     { let s = (pas ? 5.6 : 4.7) * prisa * (this.don('velocidad')?.valor ?? 1) * (1 + (this.mecha('velocidad') + this.talento('paso') + pasiva(this.run?.entrenador, 'velocidad')) / 100) * sp * (this.swing < .5 ? .45 : 1); { const o = this.destino?.L?.[0]; if (d && o && dt) s = Math.min(s, Math.hypot(o.x - h.position.x, o.z - h.position.z) / dt); } /* sin pasarse del siguiente punto del camino */ this.mueve(d, s, dt); if (this.mode !== 'explore' || this.room !== r) return; if (d && !this.dash) { h.rotation.y += angDiff(h.rotation.y, Math.atan2(d.x, d.z)) * (1 - Math.exp(-16 * dt)); this.stepT = (this.stepT || 0) + dt; if (this.stepT > .27 / Math.sqrt(prisa)) { this.stepT = 0; snd('paso', this.suenaPaso()); if (h.position.y < .1) this.fx.dust(h.position, corre ? 4 : 2, corre ? 1.1 : .7); } } } this.heroSpd = d && !r.pasea ? sp : 0;
+    if (this.isla && !this.enCamara) { this.tickPeligro(dt); if (this.mode !== 'explore' || this.room !== r) return; }
     // tus dos criaturas te siguen a saltitos, una a cada lado
     const back = V(-Math.sin(h.rotation.y), 0, -Math.cos(h.rotation.y)), sx = d ? d.dot(RIGHT) : 0; this.fside = sx > .25 ? -1 : sx < -.25 ? 1 : this.fside || 1; if (r.zona) this.sigueRastro(dt); else this.allies.forEach((a, i) => { const T = pas ? h.position.clone().addScaledVector(back, i ? 1.9 : 1) : h.position.clone().addScaledVector(back, i ? 1.35 : .35).addScaledVector(RIGHT, this.fside * (i ? .35 : 1.25)), v = T.sub(a.pos).setY(0); let l = v.length(); if (l > 7) { a.pos.add(v); v.set(0, 0, 0); l = 0; } a.run = damp(a.run || 0, l > .5 || d ? clamp(l * 2, 0, 1) : 0, 10, dt); if (l > .12) { const m = Math.min(l, dt * (l > 2 ? 8.5 : 5.4) * prisa * Math.min(1, l * 2)); a.pos.addScaledVector(v.normalize(), m); r.move(a.pos, .3); const q = v.dot(RIGHT); if (Math.abs(q) > .25 && l > .3) a.face(q); } a.hp = (a.hp || 0) + dt * 11 * a.run; const hop = Math.abs(Math.sin(a.hp)); if (hop < (a.lh || 0) && hop < .2 && !a.ld) { a.squash(1.1, .9); a.ld = 1; } else if (hop > .4) a.ld = 0; a.lh = hop; a.y = hop * .3 * a.run * (a.fly ? .4 : 1); });
     if (!pas) this.eligeSitio(); if (this.mata && (!this.clear || r.zona) && !pas && Math.hypot(this.mata.p.x - h.position.x, this.mata.p.z - h.position.z) < this.mata.r) return this.asalta(false);
@@ -379,5 +382,5 @@ Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Guia));
 Object.assign(Game.prototype, Eleccion, Shiny);
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Oficios));
 Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(Trucos));
-for (const M of [Capturas, Vasijas, Secretas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Parajes, Rarezas, Caidas, Viaje, Torre, Archipielago, Mareas]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
+for (const M of [Capturas, Vasijas, Secretas, Vecinos, Cambistas, Heroe, Zona, Vigias, Guardian, Guarida, Camara, Santuarios, Parajes, Rarezas, Caidas, Viaje, Torre, Archipielago, Mareas, Peligros, Lugarenos]) Object.defineProperties(Game.prototype, Object.getOwnPropertyDescriptors(M));
 const G = window.G = new Game(); G.boot().catch(e => { console.error(e); $('#ld').innerHTML = `<b>No se ha podido arrancar el juego</b><span></span>`; $('#ld span').textContent = e.avisos ? `${e.message}. ${e.avisos.filter(a => a.nivel === 'error').slice(0, 3).map(a => `${a.tabla} ${a.id ?? ''}: ${a.texto}`).join('. ')}` : `Tu navegador necesita WebGL 2. ${String(e.message || '')}`; });

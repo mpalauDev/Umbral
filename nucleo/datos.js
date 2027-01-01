@@ -20,7 +20,7 @@ export async function cargarDatos() {
   for (const [id, t] of Object.entries(textos.trainers)) if (fichas[id]) Object.assign(fichas[id], t); for (const q of [...mejoras.reliquias.lista, ...talentos.lista]) Object.assign(q, textos.relics[q.id]);
   for (const [id, t] of Object.entries(dibujos)) if (fichas[id]) fichas[id].dibujo = t;
   const estilos = Object.fromEntries(await Promise.all(estilosDe(plantas.lista).map(async e => [e, await J(`escenario/estilos/${e}.json`)]))); registraEstilos(estilos);
-  const islas = await J('roguelike/islas.json');
-  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos, linaje, discos, misiones, claves, bazar, trueques, regiones, torre, islas, reglasObjetos: S.objetos });
+  const [islas, costa] = await lee(['roguelike/islas', 'roguelike/costa']);
+  const { progreso: K, ...A } = reglas, D = monta(proyecta(p, p.version), p.juego, { ajustes: A, partida, equipos, progreso: K, plantas: plantas.lista, mundos: mundos.lista, marcas, lazos, riesgos, encuentros, gimnasios, estilos, dones: dones.lista, poderes, entrenador, talentos, linaje, discos, misiones, claves, bazar, trueques, regiones, torre, islas, costa, reglasObjetos: S.objetos });
   return { D, fichas, mejoras, mods, antiguos, iconos, propios, glosario, catalogo: { id: p.id, nombre: p.manifest.name.replace(/[&<>"]/g, ''), version: p.version, recursos: p.tablas.assets, aviso: p.aviso, nota: p.nota, cuantos: p.cuantos } };
 }

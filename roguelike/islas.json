@@ -198,6 +198,7 @@
       "faro": "valvula",
       "piedras": ["ladera", "pedrera", "borde"],
       "cenizas": 5,
+      "caliente": ["tubo"],
       "precipita": "ceniza",
       "paisaje": {"muelle": "i", "margen": {"fumarola": -4, "tubo": 0}, "llanos": [[-58, -64, 54, 58]], "casas": [[-33, -15, 0.1, 1]], "piezas": ["volcan -78 -54 21", "rio -61 -14 4 14", "pico -124 -96 8", "pico 26 -74 7"]},
       "salas": [
@@ -451,6 +452,7 @@
       "sinLider": true,
       "pide": {"medallas": 3},
       "aire": 70,
+      "sube": "bajamar_agua",
       "paisaje": {"muelle": "", "margen": {}, "llanos": [[-40, -50, 70, 60]], "casas": [], "piezas": ["pico -20 -18 5", "pico -60 -54 6", "pecio -62 -18", "pico 20 -54 5"]},
       "salas": [
         {"id": "i", "tipo": "inicio", "x": 0, "z": 0, "tema": "bajamar.fondo_coral", "nombre": "La cuerda de bajada", "lugar": "campana", "filas": [".######x.", "#xx####x#", "#xx######", "#########", "#########", "xx#####xx", ".x#####x."]},

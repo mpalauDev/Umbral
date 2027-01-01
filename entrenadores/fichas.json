@@ -724,5 +724,38 @@
   "elite": false,
   "sprite": "bajamar_buzo.png",
   "accion": "bajamar_buzo_accion.png"
+ },
+ "bajamar_viejo": {
+  "id": "bajamar_viejo",
+  "nombre": "Abuelo Salitre",
+  "oficio": "Mira el mar por si se mueve",
+  "descripcion": "Lleva sesenta años en el mismo cajón. El cajón es nuevo.",
+  "entrada": "Siéntate. No, ahí no, que es el sitio de la gaviota.",
+  "derrota": "Vale, vale. Pero el cajón es mío.",
+  "elite": false,
+  "sprite": "bajamar_viejo.png",
+  "accion": "bajamar_viejo_accion.png"
+ },
+ "bajamar_vecina": {
+  "id": "bajamar_vecina",
+  "nombre": "Bonanza",
+  "oficio": "Vecina de toda la costa",
+  "descripcion": "Tiene una prima en cada isla y noticias de todas.",
+  "entrada": "¡Ay, qué bien! A alguien se lo tenía que contar.",
+  "derrota": "Esto también lo voy a contar.",
+  "elite": false,
+  "sprite": "bajamar_vecina.png",
+  "accion": "bajamar_vecina_accion.png"
+ },
+ "bajamar_madre": {
+  "id": "bajamar_madre",
+  "nombre": "Azahar",
+  "oficio": "Tu madre",
+  "descripcion": "Sabe que has comido mal. No hace falta que se lo digas.",
+  "entrada": "¿Ya estás aquí? Límpiate los pies.",
+  "derrota": "Bueno. ¿Has merendado?",
+  "elite": false,
+  "sprite": "bajamar_madre.png",
+  "accion": "bajamar_madre_accion.png"
  }
 }
