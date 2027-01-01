@@ -6,7 +6,8 @@ import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
 import { clamp } from '../nucleo/util.js';
 import { arte, dibujoDe, hayArte, tieneSuyo } from './menu-arte.js';
 import { detalle, eficacia, CAT, COLCAT } from './ficha-ui.js';
-import { ficha, mejorada, masDetalle, aprender } from './combate-ui.js';
+import { ficha, mejorada, masDetalle } from './combate-ui.js';
+import { aprender, conectaAprender } from './aprender.js';
 import { snd } from '../audio/audio.js';
 import { barras, conecta } from './volumen.js';
 import { escenaExp } from './festejos.js';
@@ -238,8 +239,6 @@ export class UI {
   iniciales(L, m) { return this.modal(`<h2>Nuevas criaturas iniciales</h2><p>Has llegado a ${m.nombre}. Te las dará el profesor en tu próxima partida.</p><div class="cards el">${L.map(id => { const c = this.g.D.criaturas[id]; return `<div class="card" style="--c:${TC[c.tipos[0]]}">${this.dibujo(id)}<b>${c.nombre}</b><span>${c.tipos.map(tag).join(' ')}</span></div>`; }).join('')}</div><button class="go" style="margin-top:22px" data-v="ok" data-k="1" data-enter>Seguir</button>`); }
   // Evolución con varias salidas: elegir una. ids: las que valen ahora
   rama(c, ids) { return this.modal(`<h2>¿En qué evolucionará ${c.nombre}?</h2><div class="cards el">${ids.map((id, i) => { const q = this.g.D.criaturas[id]; return `<button class="card" style="--c:${TC[q.tipos[0]]}" data-v="${id}" data-k="${i + 1}"><kbd>${i + 1}</kbd><img class="pp" src="${fullPortrait(vestida(id, c.variante))}" alt=""><b>${q.nombre}</b><span>${q.tipos.map(tag).join(' ')}</span></button>`; }).join('')}</div>`); }
-  // Lo que da un entrenador. L: { id, nombre, texto, dib, rareza, color }
-  premios(L, titulo) { return this.modal(`<h2>${titulo}</h2><p>Elige una recompensa.</p><div class="cards mechas">${L.map((r, i) => `<button class="card" style="--c:${r.color}" data-v="${r.id}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd><i class="hal">${r.dib}</i><b>${r.nombre}</b><small class="nv">${r.rareza}</small><span>${r.texto}</span></button>`).join('')}</div>`, 0, 'mch'); }
   relics(L, title, reroll) { const p = this.modal(`<h2>${title}</h2><div class="cards">${L.map((r, i) => `<button class="card" data-v="${r.id}" data-k="${i + 1}" ${i ? '' : 'data-enter'}><kbd>${i + 1}</kbd>${relDib(r, 6)}<b>${r.nombre}</b><span>${r.texto}</span></button>`).join('')}</div>${reroll ? '<button class="lnk" data-v="reroll" data-k="r">Volver a elegir (R)</button>' : ''}`); this.reparte(this.g.R.map(q => relDib(q, 6))); return p; }
   // Las cartas de la ventana que se acaba de abrir giran antes de enseñarse
   reparte(dibujos) { repartoCartas(this, [...document.querySelectorAll('.modal:not(.out)')].pop(), dibujos); }
@@ -250,7 +249,7 @@ export class UI {
   exp(L, car = [], alSubir) { return escenaExp(this, L, car, alSubir); }
   ficha(id, c) { const a = this.g.D.ataques[id], t = a.tipo === 'propio' ? this.g.D.criaturas[c.id].tipoGolpe : a.tipo; return `${icon(t, TC[t], 5)}<b>${a.nombre}</b><span>${TXT[id] || ''}</span><small>${a.potencia ? `Potencia ${a.potencia}, ` : ''}${[a.pp && `${a.pp} PP`, a.precision && `${a.precision}% de precisión`].filter(Boolean).join(', ')}</small>`; }
   // Devuelve la posición del ataque que olvida, o -1
-  aprende(c, id) { return this.modal(aprender(this, c, id), 0, 'apm'); }
+  aprende(c, id) { const p = this.modal(aprender(this, c, id), 0, 'apm'); conectaAprender([...document.querySelectorAll('.modal.apm')].pop(), this, c); return p; }
   // Barras de IV (0 a 31) con la naturaleza marcada en la característica que sube y en la que baja
   genes(c) {
     const N = this.g.D.naturalezas?.[c.naturaleza]; if (!c.ivs) return '';
