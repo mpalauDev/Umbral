@@ -16,7 +16,7 @@ export const Viaje = {
   get region() { return regionEn(this.D.regiones, this.D.plantas, this.run?.planta || 0); },
   get enPrimera() { return this.region === primera(this.D.regiones); },
   // Puesto de la planta dentro de su región, desde 0: con él se miden las bolas, los premios y las marcas
-  get puesto() { return puestoEn(this.D.regiones, this.D.plantas, this.run?.planta || 0); },
+  get puesto() { return this.archipielago ? this.cuantasGanadas : puestoEn(this.D.regiones, this.D.plantas, this.run?.planta || 0); },
   deAqui(x) { return deRegion(this.D.regiones, x, this.region); },
   // Los entrenadores que se pueden cruzar en esta región
   get rivales() { return Object.fromEntries(Object.entries(this.D.entrenadores.lista).filter(([, t]) => this.deAqui(t))); },

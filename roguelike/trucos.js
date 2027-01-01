@@ -32,14 +32,14 @@ export const Trucos = {
   },
   // ¿Se puede usar ahora una acción? Solo andando por la mazmorra o mientras eliges órdenes, para no cortar nada a medias
   puedeTruco(id) {
-    if (id === 'torre') return this.puedeIrTorre();
+    if (id === 'torre') return this.puedeIrTorre(); if (id === 'islas') return this.puedeIrIslas();
     if (!this.run || this.menu.on || this.ui.hasModal || this.ui.key) return false; const lucha = !!this.battle?.dec, anda = !this.battle && this.mode === 'explore' && !!this.run.mapa;
     if (id === 'cambista') return anda && !this.enCamara && !this.room.zona && this.clear && !this.sala.vecino && !this.sala.cambista && this.team.length > 0;
     if (id.startsWith('lugar_') || id === 'sombra') return anda && !this.enCamara && !this.room.zona && (id === 'sombra' ? this.enHardcore : !this.enPrimera && this.hayLugar(id.slice(6)));
     return id === 'ganar' ? lucha : id === 'camara' || id.startsWith('ave_') ? anda && !this.enCamara && !!(id === 'camara' ? this.guardiana : this.aveDe(id.slice(4))) && this.mode === 'explore' && !this.room.zona : id === 'mapa' ? anda : lucha || anda;
   },
   haceTruco(id) {
-    if (!this.puedeTruco(id)) return false; if (id === 'torre') { this.irTorre(); return true; } this.run.trucos = 1; const p = this.hero.position;
+    if (!this.puedeTruco(id)) return false; if (id === 'torre') { this.irTorre(); return true; } if (id === 'islas') { this.irIslas(); return true; } this.run.trucos = 1; const p = this.hero.position;
     if (id === 'ganar') { this.battle.corta(); return true; }
     if (id === 'curar') for (const c of this.team) { c.vida = c.vidaMax; this.M.descansa(c); }
     if (id === 'ceniza') this.run.ceniza += CENIZA;
@@ -57,6 +57,7 @@ export const ACCIONES = [
   { id: 'ganar', nombre: 'Ganar el combate ya' },
   { id: 'curar', nombre: 'Curar al equipo' },
   { id: 'torre', nombre: 'Ir a la torre de Akari' },
+  { id: 'islas', nombre: 'Ir a las islas, aún a medio hacer' },
   { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
   { id: 'bolas', nombre: `+${BOLAS} bolas` },
   { id: 'mapa', nombre: 'Ver el mapa entero' },

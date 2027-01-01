@@ -50,7 +50,7 @@ export class Battle {
     G.heroSpd = 0; G.hero.rotation.y = Math.atan2(RIGHT.x, RIGHT.z); for (const u of this.all) { u.act.squash(1.25, .72); fx.dust(u.home, 10); } snd('golpe', { gain: .4, rate: 1.4 });
     if (this.o.ambush) { const u = this.A[0]; this.M.estados.pon(u.c, 'animo'); ui.float(u.act.top, '¡Emboscada! Pega más fuerte', '#ffe08a'); }
     if (this.res.length && !this.boss) ui.float(this.center.clone().setY(2.6), `Son ${this.F.length + this.res.length} en total`, '#ffb35c');
-    ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); return this.loop();
+    ui.battle(this); await this.wait(.18); for (const u of [...this.all].sort((p, q) => q.c.vel - p.c.vel)) await this.llega(u); if (this.G.clima && this.M.estados.def(this.G.clima)) { this.M.estados.ponCampo(this.field, this.G.clima, lead.c); this.campo([this.G.clima]); await this.wait(.4); } return this.loop();
   }
   camHome() { return this.center.clone().addScaledVector(UP, this.boss ? (this.narrow ? 1 : 2.35) : this.narrow ? -.1 : .45); }
   // En una zona, quien da órdenes no puede quedar encima de un foso: se le busca el sitio libre más cercano

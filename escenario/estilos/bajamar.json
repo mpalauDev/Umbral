@@ -1,0 +1,163 @@
+{
+ "nombre": "Bajamar",
+ "nota": "La costa de la tercera región. Mismos campos que ruinas.json. Lo que se ve alrededor (tierra, mar, casas, faro) lo pone escenario/isla.js.",
+ "salas": ["playa", "bosque", "cantera"],
+ "jefe": "cantera",
+ "ambientes": {
+  "playa": {
+   "nombre": "La Costa",
+   "hierba": ["#6aa060", "#90c078"],
+   "losa": ["#b89c6c", "#c8ae80"],
+   "junta": "#9a8052",
+   "canto": "#fff0c0",
+   "musgo": "#7cb890",
+   "brillo": "#8af0e8",
+   "muro": ["#8e8573", "#9b927f", "#736c5e"],
+   "hojas": ["#58a868", "#8ccc80", "#347c58"],
+   "tronco": "#86603e",
+   "mapa": ["#c8b080", "#e4d0a0", "#fff0c8"],
+   "luz": {
+    "sol": [0.41, 0.4, 0.32],
+    "arriba": [0.27, 0.33, 0.39],
+    "abajo": [0.16, 0.26, 0.32],
+    "antorcha": [1.3, 0.82, 0.4],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.24, 0.34],
+    [0.2, 0.56, 0.62]
+   ],
+   "vegetacion": 0.28,
+   "charcos": 3,
+   "llama": "fuego",
+   "motas": "agua",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["barca", "redes", "faro", "puesto", "cobijo", "conchas", "vallas", "corales", "algas", "boya", "piedras", "huellas", "nido", "plumas", "charcos", "juguete"]
+  },
+  "pueblo": {
+   "nombre": "El Pueblo",
+   "hierba": ["#4f8a3c", "#7cb54e"],
+   "losa": ["#8e7c60", "#a08e70"],
+   "junta": "#5c4a34",
+   "canto": "#f0dca0",
+   "musgo": "#5c9a40",
+   "brillo": "#ffe07a",
+   "muro": ["#93836c", "#a09179", "#766856"],
+   "hojas": ["#5aa040", "#88c858", "#38743a"],
+   "tronco": "#7a5438",
+   "mapa": ["#6c9a48", "#a8b868", "#e8dca0"],
+   "luz": {
+    "sol": [0.47, 0.42, 0.31],
+    "arriba": [0.27, 0.3, 0.36],
+    "abajo": [0.18, 0.2, 0.24],
+    "antorcha": [1.3, 0.8, 0.36],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.24, 0.34],
+    [0.2, 0.56, 0.62]
+   ],
+   "vegetacion": 0.62,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["casas", "casas", "casas", "puesto", "cobijo", "huerto", "lenera", "fuente", "molino", "vallas", "flores", "cartel", "sacos", "cesta", "calabazas", "macetas", "farolillos", "juguete", "gallardete", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
+  },
+  "bosque": {
+   "nombre": "El Bosque del Musgo",
+   "hierba": ["#2f6a36", "#4f9244"],
+   "losa": ["#54613e", "#68774b"],
+   "junta": "#26361f",
+   "canto": "#c8d88a",
+   "musgo": "#3c7c38",
+   "brillo": "#d8f07a",
+   "muro": ["#637054", "#73805f", "#4d5a44"],
+   "hojas": ["#3c8a3c", "#66b04c", "#24602f"],
+   "tronco": "#5a3e2a",
+   "mapa": ["#2f5c34", "#5c8c48", "#a8c870"],
+   "luz": {
+    "sol": [0.5, 0.58, 0.35],
+    "arriba": [0.19, 0.27, 0.27],
+    "abajo": [0.12, 0.2, 0.18],
+    "antorcha": [1.25, 0.8, 0.36],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.24, 0.34],
+    [0.2, 0.56, 0.62]
+   ],
+   "vegetacion": 0.92,
+   "charcos": 1,
+   "llama": "fuego",
+   "motas": "planta",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["tronco_hueco", "nidal", "cobijo", "lenera", "santuario", "tocones", "flores", "cartel", "setas", "helechos", "tronco_caido", "piedras", "hitos", "fogata", "bayas", "huellas", "nido", "madriguera", "comedero", "plumas"]
+  },
+  "cantera": {
+   "nombre": "La Cantera",
+   "hierba": ["#7a6a4a", "#94825c"],
+   "losa": ["#83735c", "#978668"],
+   "junta": "#4a3c30",
+   "canto": "#ead8b0",
+   "musgo": "#8a8050",
+   "brillo": "#ffb86a",
+   "muro": ["#8c7a62", "#a08c70", "#6c5c4a"],
+   "hojas": ["#e08a40", "#f8b858", "#a85830"],
+   "tronco": "#6a4030",
+   "mapa": ["#8a7450", "#b89c70", "#e8d4a8"],
+   "luz": {
+    "sol": [0.53, 0.37, 0.27],
+    "arriba": [0.31, 0.23, 0.34],
+    "abajo": [0.26, 0.16, 0.26],
+    "antorcha": [1.4, 0.76, 0.34],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.24, 0.34],
+    [0.2, 0.56, 0.62]
+   ],
+   "vegetacion": 0.15,
+   "charcos": 0,
+   "llama": "fuego",
+   "motas": "luz",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["puntales", "vagoneta", "fosil", "mural", "piedras", "estalagmitas", "hitos", "huesos", "cristalitos", "huellas"]
+  },
+  "ruinas": {
+   "nombre": "Las Ruinas del Mar",
+   "hierba": ["#4a7a6a", "#6aa08c"],
+   "losa": ["#6c7c7c", "#809090"],
+   "junta": "#40525a",
+   "canto": "#c8f0e8",
+   "musgo": "#4c9a80",
+   "brillo": "#8af0e8",
+   "muro": ["#7c8a88", "#8c9c98", "#5e6e70"],
+   "hojas": ["#58a868", "#8ccc80", "#347c58"],
+   "tronco": "#86603e",
+   "mapa": ["#4a7a78", "#7ab0a8", "#c8ece0"],
+   "luz": {
+    "sol": [0.41, 0.4, 0.32],
+    "arriba": [0.27, 0.33, 0.39],
+    "abajo": [0.16, 0.26, 0.32],
+    "antorcha": [1.3, 0.82, 0.4],
+    "rayos": 0.14
+   },
+   "abismo": [
+    [0.05, 0.24, 0.34],
+    [0.2, 0.56, 0.62]
+   ],
+   "vegetacion": 0.28,
+   "charcos": 4,
+   "llama": "fuego",
+   "motas": "agua",
+   "calderos": false,
+   "telas": false,
+   "adornos": ["corales", "conchas", "algas", "piedras", "hitos", "charcos"]
+  }
+ }
+}

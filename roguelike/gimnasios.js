@@ -14,10 +14,10 @@ import { ruleta, entregaMedalla } from '../interfaz/escenas.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const Gimnasios = {
-  // Las plantas de esta partida: { plantas, desde, hasta, n: cuántas, i: por cuál vas, desde 0 }
-  get recorrido() { const p = this.run?.planta || 0, r = recorridoDe(this.D.plantas, p); return { ...r, i: p - r.desde, n: r.hasta - r.desde + 1, plantas: this.D.plantas.slice(r.desde, r.hasta + 1) }; },
+  // Las plantas de esta partida: { plantas, desde, hasta, n: cuántas, i: cuántas has superado, en: el puesto de esta }. Bajando de una en una, i y en son lo mismo; entre islas, no
+  get recorrido() { const p = this.run?.planta || 0, r = recorridoDe(this.D.plantas, p); return { ...r, i: this.archipielago ? Math.min(this.cuantasGanadas, r.hasta - r.desde) : p - r.desde, en: p - r.desde, n: r.hasta - r.desde + 1, plantas: this.D.plantas.slice(r.desde, r.hasta + 1) }; },
   // ¿Vencer al jefe de esta planta termina la partida?
-  get final() { return this.run.planta >= this.recorrido.hasta; },
+  get final() { return this.archipielago ? !!this.planta.fin : this.run.planta >= this.recorrido.hasta; },
   // El líder de esta planta, o null si la guarda un jefe
   get lider() { return liderDe(this.D.gimnasios, this.planta); },
   // Quién espera en la sala final: el líder o el jefe

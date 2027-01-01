@@ -13,8 +13,8 @@ const azar = s => () => (s = s * 16807 % 2147483647) / 2147483647, de = id => P.
 
 test('gimnasios: ocho líderes seguidos y después el laboratorio, que cierra la partida', () => {
   const r = recorridoDe(P, 0); assert.deepEqual([r.desde, r.hasta], [0, 8]); for (let i = 0; i < 8; i++) assert.ok(liderDe(K, P[i]), P[i].id); assert.equal(liderDe(K, P[8]), null); assert.ok(P[8].fin); assert.equal(liderDe(K, P[0]).tipo, 'roca');
-  assert.deepEqual(recorridoDe(P, 9), { desde: 9, hasta: 12 }); assert.deepEqual(recorridoDe(P, 13), { desde: 13, hasta: P.length - 1 }); assert.deepEqual(recorridoDe(P, 4), r); assert.deepEqual(recorridoDe([{}, {}], 1), { desde: 0, hasta: 1 });
-  assert.equal(new Set(P.map(p => p.id)).size, P.length); for (const R of [LD.slice(0, 8), LD.slice(8)]) assert.equal(new Set(R.map(l => l.tipo)).size, R.length);
+  assert.deepEqual(recorridoDe(P, 9), { desde: 9, hasta: 12 }); assert.deepEqual(recorridoDe(P, 13), { desde: 13, hasta: de('akari_palacio') }); assert.deepEqual(recorridoDe(P, 4), r); assert.deepEqual(recorridoDe([{}, {}], 1), { desde: 0, hasta: 1 });
+  assert.equal(new Set(P.map(p => p.id)).size, P.length); for (const R of [...new Set(LD.map(l => l.region))].map(r => LD.filter(l => l.region === r))) assert.equal(new Set(R.map(l => l.tipo)).size, R.length);
 });
 test('gimnasios: cada líder tiene ficha, dibujos y una habilidad distinta que existe', () => {
   const dones = JSON.stringify(DO); assert.equal(new Set(LD.map(l => l.don)).size, LD.length); assert.equal(new Set(LD.map(l => l.medalla.nombre)).size, LD.length);

@@ -85,11 +85,13 @@ export const Torre = {
     if (this.plantaTorre < 0) return false; if (this.enTitulo) return true; if (this.battle || this.menu.on || this.ui.hasModal || this.ui.key || this.mode !== 'explore') return false;
     return this.run ? !!this.run.mapa && !this.enCamara && !this.room.zona && this.team.length > 0 : document.body.classList.contains('hub');
   },
-  async irTorre() {
-    const n = this.plantaTorre, R = this.run; if (R) { Object.assign(R, { trucos: 1, planta: n, first: false }); delete R.torre; delete R.salida; R.region = this.region.id; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; return this.bajar(); }
+  irTorre() { return this.irA(this.plantaTorre, 'la torre', 60); },
+  // Directo a la planta n. nivel: el del equipo de prueba, si se va sin partida
+  async irA(n, donde, nivel) {
+    const R = this.run; if (R) { Object.assign(R, { trucos: 1, planta: n, first: false }); delete R.torre; delete R.salida; R.region = this.region.id; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; return this.bajar(); }
     const titulo = this.enTitulo; if (titulo) { document.querySelector('.modal').remove(); this.ui.key = null; this.ui.hasModal = false; } this.mode = 'choice';
-    if (this.meta.partida) { const v = await this.ui.modal('<h2>Ir a la torre</h2><p class="lan">Tienes una partida a medias. Si vas ahora, se cierra y solo te quedas con su ceniza.</p><button class="go" data-v="si" data-k="1">Ir a la torre</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Mejor no</button>', 0, 'enc'); if (v !== 'si') { if (titulo) return this.title(); this.mode = 'explore'; return; } }
-    this.mode = 'trans'; await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.room?.off?.(); document.body.classList.remove('title', 'hub'); return this.newRun(n, { conEquipo: () => this.equipoPrueba(60) });
+    if (this.meta.partida) { const v = await this.ui.modal(`<h2>Ir a ${donde}</h2><p class="lan">Tienes una partida a medias. Si vas ahora, se cierra y solo te quedas con su ceniza.</p><button class="go" data-v="si" data-k="1">Ir a ${donde}</button><button class="lnk" data-v="no" data-k="Escape" data-enter>Mejor no</button>`, 0, 'enc'); if (v !== 'si') { if (titulo) return this.title(); this.mode = 'explore'; return; } }
+    this.mode = 'trans'; await this.tween(.3, t => { this.gfx.wipe = 1 - t; }); this.room?.off?.(); document.body.classList.remove('title', 'hub'); return this.newRun(n, { conEquipo: () => this.equipoPrueba(nivel) });
   },
   // Seis ya crecidas, cada una de un tipo distinto: las más fuertes que puede tener cualquiera. Con ellas va lo que llevaría quien llega andando: tributos, mechas, cofres, curas y ceniza
   equipoPrueba(nivel) {

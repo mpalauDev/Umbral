@@ -378,6 +378,97 @@
      "El farol del muelle ya tiene nombre. Es el tuyo. Lo he escrito yo, así que perdona la letra."
     ]
    }
+  },
+  {
+   "id": "mundo_5",
+   "nombre": "Bajamar",
+   "texto": "Un mar que sube y baja, y todo lo que deja al descubierto",
+   "color": "#58c0c8",
+   "historia": [
+    "Te despiertas en la bodega de la Gaviota Coja, entre sacos de sal. Huele a brea y a pan. Por el ojo de buey entra un sol que no es el de casa.",
+    "En Bajamar el mar se va dos veces al día y vuelve cuando quiere. Lo que tapa por la noche, por la mañana es un camino.",
+    "El capitán Brea llama a la trampilla con el pie. «Puerto Musgo», dice. «Hasta aquí llego yo. El resto te lo enseña la marea»."
+   ],
+   "desenlace": [
+    "El viento cae de golpe y las islas se quedan quietas, como si también ellas escucharan.",
+    "{jefe} mira el mar un buen rato. Después recoge sus cosas y te deja el sitio."
+   ],
+   "plantas": [
+    "Puerto Musgo"
+   ],
+   "salas": {
+    "inicio": "El muelle",
+    "captura": "Hierba alta",
+    "tienda": "La plaza",
+    "hoguera": "El campamento",
+    "altar": "La ermita",
+    "tesoro": "Un cofre a la vista",
+    "jefe": "La cantera"
+   },
+   "voces": [
+    {
+     "planta": 1,
+     "titulo": "Pizarra del puerto",
+     "texto": "Marea baja por la mañana. Marea alta por la tarde. Las dos a la vez, pregunten en el faro."
+    },
+    {
+     "planta": 1,
+     "titulo": "Raya pintada en la roca",
+     "texto": "Hasta aquí llegó el agua el año que discutieron los dos. Que no discutan más."
+    },
+    {
+     "planta": 1,
+     "titulo": "Nota dentro de una concha",
+     "texto": "He enterrado lo bueno donde no crece nada. Si lo encuentras, tapa el agujero."
+    }
+   ],
+   "jefe": "La maestra deja el mazo en el suelo",
+   "guia": {
+    "id": "bajamar_farera",
+    "sitio": "El muelle",
+    "recibe": [
+     "¡Cuidado con la tabla suelta, {nombre}! Esa no, la otra. Bueno, ya la conoces.",
+     "Soy la farera. El capitán me ha escrito que venías y que roncas.",
+     "Han bajado tres del monte a ver el barco y no se quieren ir. Elige a una antes de que se coman las cuerdas."
+    ],
+    "elige": [
+     "Otra vez en el muelle, {nombre}. Las tres de siempre no son las de siempre: mira bien.",
+     "Buen viento hoy. ¿A quién te llevas?",
+     "Te guardaba el sitio. Y a estas tres."
+    ],
+    "lejos": [
+     "¿{nombre}? Te hablo desde el faro. ¿A quién quieres que te mande?"
+    ],
+    "despide": [
+     "¡{criatura}! Ya se ha mojado las patas. Eso es que se queda.",
+     "En la cantera, al norte, está {lider}. Su equipo es de tipo {tipo} y guarda la {medalla}.",
+     "Una cosa más: en el faro hay una rueda que mueve la marea. Con el mar bajo se llega a sitios que con el mar alto no existen. Y al revés.",
+     "Mira bien las paredes, rebusca en la arena y no te fíes de un mapa sin huecos."
+    ],
+    "llama": [
+     "¡Te he visto desde el faro! La {ganada} brilla más que mi linterna.",
+     "La siguiente es la {medalla}. La guarda {lider}, con un equipo de tipo {tipo}."
+    ],
+    "charla": [
+     {
+      "desde": 0,
+      "frases": [
+       "{lider} entrena en la cantera, al norte. Lo suyo es el tipo {tipo}.",
+       "Ve al faro y mueve la marea. Hay cosas que solo se ven cuando el agua se aparta."
+      ]
+     },
+     {
+      "desde": 1,
+      "frases": [
+       "¡Con la {medalla} y todo! Pues aún te quedan rincones aquí, que te lo digo yo.",
+       "Cuenta los cofres. Siempre falta uno."
+      ]
+     }
+    ],
+    "fin": [
+     "Desde el faro se ve toda la costa. Se ve mejor desde que has pasado por ella."
+    ]
+   }
   }
  ]
 }
