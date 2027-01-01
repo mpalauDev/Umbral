@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { crearMotor } from '../motor/motor.js';
 import { ofreceMejoras, posibles, efectosDe, textosDe, reglasDe, pasivasDe, revisaClases, alDia, maximo, abierta, proxima } from '../roguelike/lecciones.js';
 import { REGLAS } from '../motor/clases.js';
+import { TRIBUTOS } from '../interfaz/tributos.js';
 import { generarPiso, FLUJOS } from '../roguelike/pisos.js';
 import { gruposDe } from '../roguelike/lideres.js';
 import { abre, montar, azar, J } from './util.js';
@@ -28,6 +29,10 @@ test('clases: los datos de la base valen y cada una tiene cinco niveles', () => 
   assert.deepEqual(revisaClases(K.lista), []); assert.equal(K.lista.length, 7); for (const m of K.lista) assert.equal(maximo(m), 5, m.id); assert.equal(K.maxClases, 3);
   const usadas = new Set(K.lista.flatMap(m => m.niveles.flatMap(q => q.efectos.map(e => e.rule)))); for (const r of Object.keys(REGLAS).filter(r => r !== 'min_crit' /* solo la usan los mods */)) assert.ok(usadas.has(r), `nadie usa ${r}`);
   for (const m of K.lista) for (const e of m.niveles.flatMap(q => q.efectos)) for (const s of [e.status].flat().filter(Boolean)) assert.ok(D0.estadosAlterados[s], `${m.id}: ${s}`);
+});
+test('tributos: cada uno tiene su leyenda y un dibujo propio y bien formado', () => {
+  for (const m of K.lista) { assert.ok(m.lore && !/[«»"]|\.$/.test(m.lore), m.id); const q = TRIBUTOS[m.icono]; assert.ok(q, m.icono); const F = q[1].split('|'); assert.equal(F.length, 22, m.id); for (const f of F) { assert.equal(f.length, 22, m.id); for (const c of f) assert.ok(c === '.' || q[0][c], `${m.id}: ${c}`); } }
+  assert.equal(new Set(K.lista.map(m => m.icono)).size, K.lista.length); const L = structuredClone(K.lista); delete L[0].lore; assert.deepEqual(revisaClases(L), []); L[0].lore = 3; assert.match(revisaClases(L).join(), /agilidad.*lore/);
 });
 test('clases: los errores de un mod se dicen con su clase y su nivel', () => {
   const con = f => { const L = structuredClone(K.lista); f(L); return revisaClases(L).join('\n'); };

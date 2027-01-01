@@ -4,7 +4,7 @@ export const PALABRAS = {
   'Umbrario': 'Umbrario', 'el Umbrario': 'el Umbrario', 'del Umbrario': 'del Umbrario', 'Refugio': 'Refugio', 'el Refugio': 'el Refugio', 'del Refugio': 'del Refugio', 'Fragua': 'Fragua', 'la Fragua': 'la Fragua',
   'criatura': 'criatura', 'criaturas': 'criaturas', 'bola de captura': 'bola de captura', 'bolas de captura': 'bolas de captura', 'bola': 'bola', 'bolas': 'bolas', 'ceniza': 'ceniza', 'caramelo': 'caramelo', 'caramelos': 'caramelos',
   'medalla': 'medalla', 'medallas': 'medallas', 'gimnasio': 'gimnasio', 'gimnasios': 'gimnasios', 'disco': 'disco', 'discos': 'discos', 'mecha': 'mecha', 'mechas': 'mechas', 'reliquia': 'reliquia', 'reliquias': 'reliquias',
-  'linaje': 'linaje', 'hoguera': 'hoguera', 'hogueras': 'hogueras', 'altar': 'altar', 'altares': 'altares', 'vasija': 'vasija', 'vasijas': 'vasijas', 'augurio': 'augurio', 'augurios': 'augurios', 'montacargas': 'montacargas', 'hierba alta': 'hierba alta'
+  'tributo': 'tributo', 'tributos': 'tributos', 'linaje': 'linaje', 'hoguera': 'hoguera', 'hogueras': 'hogueras', 'altar': 'altar', 'altares': 'altares', 'vasija': 'vasija', 'vasijas': 'vasijas', 'augurio': 'augurio', 'augurios': 'augurios', 'montacargas': 'montacargas', 'hierba alta': 'hierba alta'
 };
 // El nombre del juego no lo cambia ningún mod
 const NOMBRE = 'umbral';
