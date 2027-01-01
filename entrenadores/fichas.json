@@ -472,6 +472,50 @@
   "sprite": "lider_17.png",
   "accion": "lider_17_accion.png"
  },
+ "maestro_1": {
+  "id": "maestro_1",
+  "nombre": "Doña Vislumbre",
+  "oficio": "Maestra del primer piso",
+  "descripcion": "Mira en su espejo quién va a subir y pone el té para esa hora. Solo se equivocó una vez, y todavía lo cuenta.",
+  "entrada": "Te esperaba hace un minuto. El espejo atrasa. Pasa, pasa, que ya sé cómo empieza esto.",
+  "derrota": "Esto no salía en el espejo. Qué alegría, una sorpresa.",
+  "elite": true,
+  "sprite": "maestro_1.png",
+  "accion": "maestro_1_accion.png"
+ },
+ "maestro_2": {
+  "id": "maestro_2",
+  "nombre": "Hortensio Amargo",
+  "oficio": "Maestro del segundo piso",
+  "descripcion": "Boticario. Prueba él primero todo lo que receta, y por eso lleva pañuelo y habla poco.",
+  "entrada": "El bambú crece un palmo al día. Lo que hay en los charcos, dos. Cuidado dónde pisas.",
+  "derrota": "Toma nota: dosis insuficiente. Arriba hay ventanas, respira.",
+  "elite": true,
+  "sprite": "maestro_2.png",
+  "accion": "maestro_2_accion.png"
+ },
+ "maestro_3": {
+  "id": "maestro_3",
+  "nombre": "Maestra Robla",
+  "oficio": "Maestra del tercer piso",
+  "descripcion": "Ha roto todas las columnas del dojo y las ha vuelto a poner ella misma. Dice que es la mitad del entrenamiento.",
+  "entrada": "Saludo, guardia y a empezar. Los zapatos, si quieres, te los dejas puestos.",
+  "derrota": "¡Eso sí ha sido un golpe! Otra columna que arreglar. Sube con la espalda recta.",
+  "elite": true,
+  "sprite": "maestro_3.png",
+  "accion": "maestro_3_accion.png"
+ },
+ "maestro_4": {
+  "id": "maestro_4",
+  "nombre": "Trasnoche",
+  "oficio": "Maestro del cuarto piso",
+  "descripcion": "En su piso es siempre de noche. Lleva media máscara de zorro y nadie sabe de qué se ríe la otra media.",
+  "entrada": "Baja la voz, que la luna se asusta. Aquí arriba solo gana quien ve a oscuras.",
+  "derrota": "Mira, ya clarea. Hacía mucho que no me daba la hora de dormir.",
+  "elite": true,
+  "sprite": "maestro_4.png",
+  "accion": "maestro_4_accion.png"
+ },
  "sombra": {
   "id": "sombra",
   "nombre": "Quien apaga",

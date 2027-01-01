@@ -209,7 +209,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   }
   // Al salir al campo: lo que hacen sus pasivas sobre rivales y campo. Devuelve { efectos, campo? }. La carga ya la da entrar()
   function llegada(c, foes, campo) { const ev = { efectos: [] }; reacciona(c, 'enter_battle', { campo }, ev, ['charge'], foes); ev.efectos.push(...sale()); return ev; }
-  const M = { C, basico, PP, daPP, quitaPP, valor, estados, hab, cambiarForma, reacciona, truco, rnd, resta, ponEstado, firme, niveles: K.niveles }, clases = K.crearClases(M);
+  const M = { C, basico, PP, daPP, quitaPP, valor, estados, hab, cambiarForma, reacciona, truco, rnd, resta, ponEstado, firme, niveles: K.niveles, banca: c => !banca || banca(c) }, clases = K.crearClases(M);
   // Ejecuta los efectos de una fase, en el orden de los datos
   function aplicaFase(a, fase, x) {
     x.m = M; const solo = fase === 'hit' && a.danos.length && x.def && hab.tiene(x.def, 'secondary_immunity');
@@ -328,7 +328,7 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
     }
     return [...evs.filter(Boolean), ...finRonda(A, B, campo)];
   }
-  const { intencion, decidir } = crearIA(D, { basico, PP, legales, mult, tipoDe, dano, estados }, rnd);
+  const { intencion, decidir } = crearIA(D, { basico, PP, legales, mult, tipoDe, dano, estados, banca: M.banca }, rnd);
   // Porcentaje exacto que enseña cada bola: { potencia, segura }. Se puede desde el primer turno: con la vida entera es la de base de su especie.
   // Las criaturas de entrenador y el jefe nunca se capturan, ni quien ya ha caído. Una bola segura no falla con nadie a quien se pueda capturar.
   function probCaptura(c, campo, bola) {
@@ -349,11 +349,11 @@ export function crearMotor(D, rnd = Math.random, rasgo = null) {
   // b.banca(c), opcional: si hay alguien en la reserva que pueda salir en lugar de c. Con ella, un objeto puede pedir relevos: ev.relevos = [{ lado, hueco, azar? }]
   const conBanca = (b, f) => { banca = b.banca ?? null; try { return f(); } finally { banca = null; } }, huecos = (b, L) => L ? { relevos: L.map(g => plano(b, g)) } : {};
   // Ataques de los rivales para la ronda, por hueco: {ataque, objetivo} o null.
-  const intenciones = b => b.lados[1].map(c => {
+  const intenciones = b => conBanca(b, () => b.lados[1].map(c => {
     if (!c || c.vida <= 0) return null;
     const { ataque, objetivo } = decidir(c, b.lados[0], b.campo) ?? {};
     return ataque ? { ataque, objetivo } : null;
-  });
+  }));
   // acciones: [{lado, hueco, ataque, objetivo}]. Llamar una vez por ronda, después de cambios y bola: fija también qué anuncia cada criatura.
   const orden = (b, acciones) => {
     for (const c of b.lados.flat()) if (c) c.eleccion = null;

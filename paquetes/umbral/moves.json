@@ -481,7 +481,12 @@
     {"id": "tijera_en_aspa", "name": "Tijera en aspa", "description": "Golpea a un rival", "type_id": "bicho", "category": "physical", "power": 18, "pp": 15, "target": "opponent", "charge_cost": 1},
     {"id": "bostezo_pegadizo", "name": "Bostezo pegadizo", "description": "Duerme al rival", "type_id": "normal", "category": "status", "pp": 10, "target": "opponent", "charge_cost": 2},
     {"id": "canon_de_voltios", "name": "Cañón de voltios", "description": "Paraliza al rival", "type_id": "electrico", "category": "special", "power": 30, "accuracy": 50, "pp": 5, "target": "opponent", "charge_cost": 2},
-    {"id": "cabezazo_sereno", "name": "Cabezazo sereno", "description": "20 % de aturdir", "type_id": "psiquico", "category": "physical", "power": 18, "accuracy": 90, "pp": 15, "target": "opponent", "charge_cost": 1}
+    {"id": "cabezazo_sereno", "name": "Cabezazo sereno", "description": "20 % de aturdir", "type_id": "psiquico", "category": "physical", "power": 18, "accuracy": 90, "pp": 15, "target": "opponent", "charge_cost": 1},
+    {"id": "tomar_el_testigo", "name": "Tomar el testigo", "description": "Se retira y quien sale hereda sus subidas y bajadas de características", "type_id": "normal", "category": "status", "pp": 40, "target": "self", "charge_cost": 1},
+    {"id": "cama_de_pinchos", "name": "Cama de pinchos", "description": "Siembra el lado rival: quien salga después se pincha", "type_id": "tierra", "category": "status", "pp": 20, "target": "opponent", "charge_cost": 1},
+    {"id": "vozarron", "name": "Vozarrón", "description": "Asusta al rival y sale otra de su equipo", "type_id": "normal", "category": "status", "pp": 20, "target": "opponent", "charge_cost": 1, "priority": -6},
+    {"id": "ventolera", "name": "Ventolera", "description": "Se lleva al rival por delante y sale otra de su equipo", "type_id": "normal", "category": "status", "pp": 20, "target": "opponent", "charge_cost": 1, "priority": -6},
+    {"id": "velo_de_bruma", "name": "Velo de bruma", "description": "Durante cinco rondas, los rivales no pueden poner estados a tu equipo", "type_id": "hada", "category": "status", "pp": 25, "target": "all_allies", "charge_cost": 1}
   ],
   "move_effects": [
     {"id": "golpe.1", "move_id": "golpe", "order": 1, "effect": "damage"},
@@ -1208,7 +1213,12 @@
     {"id": "canon_de_voltios.1", "move_id": "canon_de_voltios", "order": 1, "effect": "damage"},
     {"id": "canon_de_voltios.2", "move_id": "canon_de_voltios", "order": 2, "effect": "apply_status", "params": {"status": "paralisis"}, "target": "target", "phase": "hit"},
     {"id": "cabezazo_sereno.1", "move_id": "cabezazo_sereno", "order": 1, "effect": "damage"},
-    {"id": "cabezazo_sereno.2", "move_id": "cabezazo_sereno", "order": 2, "effect": "apply_status", "params": {"status": "aturdido"}, "target": "target", "phase": "hit", "chance": 0.2}
+    {"id": "cabezazo_sereno.2", "move_id": "cabezazo_sereno", "order": 2, "effect": "apply_status", "params": {"status": "aturdido"}, "target": "target", "phase": "hit", "chance": 0.2},
+    {"id": "tomar_el_testigo.1", "move_id": "tomar_el_testigo", "order": 1, "effect": "switch_out", "phase": "after", "params": {"passes": true}},
+    {"id": "cama_de_pinchos.1", "move_id": "cama_de_pinchos", "order": 1, "effect": "set_trap", "params": {"trap": "Pinchos", "fraction": 0.125}},
+    {"id": "vozarron.1", "move_id": "vozarron", "order": 1, "effect": "force_out", "target": "target", "phase": "hit"},
+    {"id": "ventolera.1", "move_id": "ventolera", "order": 1, "effect": "force_out", "target": "target", "phase": "hit"},
+    {"id": "velo_de_bruma.1", "move_id": "velo_de_bruma", "order": 1, "effect": "apply_status", "target": "all_allies", "params": {"status": "velado"}}
   ],
   "status_conditions": [
     {"id": "provoca", "name": "Provoca", "duration": 1, "redirects": true, "display": {"icon": "diana", "color": "#ff8a7a", "count": false, "applied": "¡A por mí!", "fx": "provoca"}, "beneficial": true},
@@ -1237,6 +1247,7 @@
     {"id": "biombo_luz", "name": "Biombo de luz", "duration": 5, "modifiers": {"special_taken": 0.5}, "beneficial": true, "display": {"icon": "sube", "color": "#a8d8ff", "applied": "Menos daño especial"}},
     {"id": "viento_favor", "name": "Viento a favor", "duration": 4, "modifiers": {"speed": 2}, "beneficial": true, "display": {"icon": "sube", "color": "#8ad0f8", "applied": "Más rápido"}},
     {"id": "cesped", "name": "Césped", "scope": "field", "duration": 5, "boosts": {"planta": 1.3}, "display": {"color": "#8cd858", "applied": "Crece la hierba"}},
-    {"id": "moqueta", "name": "Moqueta estática", "scope": "field", "duration": 5, "boosts": {"electrico": 1.3}, "display": {"color": "#ffd83c", "applied": "El suelo chispea"}}
+    {"id": "moqueta", "name": "Moqueta estática", "scope": "field", "duration": 5, "boosts": {"electrico": 1.3}, "display": {"color": "#ffd83c", "applied": "El suelo chispea"}},
+    {"id": "velado", "name": "Velado", "duration": 5, "guards": ["quema", "veneno", "veneno_grave", "paralisis", "sueno", "congelado", "confusion"], "beneficial": true, "display": {"icon": "sube", "color": "#e8b8f8", "applied": "Protegida de los estados"}}
   ]
 }

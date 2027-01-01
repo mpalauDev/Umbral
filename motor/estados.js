@@ -12,6 +12,8 @@ export function crearEstados(D, valor, rnd = Math.random, rasgo = null) {
   const pon = (c, id, quien = c, rondas) => {
     const d = D.estadosAlterados[id]; if (!d || d.scope === 'field') return false;
     if (d.reapply === 'ignore' && tiene(c, id)) return false;
+    // guards: la lista de estados de los que protege a quien lo lleva, si se los pone otra criatura
+    if (quien !== c && activos(c).some(s => def(s).guards?.includes(id))) return false;
     if (!entra(c, id) || rasgo?.bloqueaEstado?.(c, d)) return false;
     const n = rondas ?? d.duration;
     (c.estados ??= {})[id] = { rondas: Array.isArray(n) ? n[0] + Math.floor(rnd() * (n[1] - n[0] + 1)) : valor(quien, n), paso: 0, ...marcaEstado(c, id, quien, d), ...(rasgo?.marcaEstado?.(c, quien, id) ? { marcaRasgo: true } : {}), ...(d.tick?.heals_source ? { de: quien } : {}) };

@@ -46,7 +46,7 @@ export const Encuentros = {
 
   // ---------- hoguera: una cosa de tres, una sola vez
   // Gasta el fuego de esta sala: se queda sin llamas, sin luz y sin nada que usar
-  gastaHoguera() { this.suceso('hoguera'); const s = this.sala, r = this.room, F = r?.fuego; s.fuego = 1; this.quita(s); if (!F) return; r.torches = r.torches.filter(t => t !== F.t); F.l.base = F.l.i = 0; this.fx.dust(F.t.p, 16, 1.4); this.ui.float(F.t.p.clone().setY(1.8), 'La hoguera se apaga', '#d8cfe8'); },
+  gastaHoguera() { this.suceso('hoguera'); const s = this.sala, r = this.room, F = r?.fuego; s.fuego = 1; if (s.torre?.n) this.run.torre.fuego = 1; this.quita(s); if (!F) return; r.torches = r.torches.filter(t => t !== F.t); F.l.base = F.l.i = 0; this.fx.dust(F.t.p, 16, 1.4); this.ui.float(F.t.p.clone().setY(1.8), 'La hoguera se apaga', '#d8cfe8'); },
   // Parte de la vida que cura descansar, antes de los riesgos. Los objetos clave con hoguera_mas se suman
   curaFuego() { return this.has('pan_de_ceniza') ? 1 : Math.min(1, this.D.partidaDemo.curaHoguera + (this.talento('hoguera') + (this.D.dones || []).reduce((n, d) => n + (d.efecto === 'hoguera_mas' && this.meta.dones?.includes(d.id) ? d.valor : 0), 0)) / 100); },
   async hoguera(p) {
@@ -144,6 +144,6 @@ export const Encuentros = {
     await va(de, alto, .8, g.zE * 1.25); if (this.foe !== f) return;
     if (q) { this.base = .45; for (let i = 0; i < 3; i++) { snd('chispazo', { gain: .5 + i * .2 }); chispa(); this.fx.glow(a.clone().setY(1.6), 2.4 + i, 'vinculo', .4); g.shake = .12 + i * .08; await this.tween(.42, t => { q.v.scale.set(1 + Math.sin(t * 30) * .03, 1, 1 + Math.cos(t * 30) * .03); }); }
       snd('derrumbe'); snd('muro', { gain: .8 }); q.v.visible = false; g.flash = .8; g.flashC = [.6, 1, .9]; g.shake = .5; this.fx.burst(a.clone().setY(1.6), 90, 'vinculo', 6, { up: 2.5, l: 1 }); this.fx.burst(a.clone().setY(1), 60, 'hielo', 5, { up: 2 }); this.fx.ring(a, 4, 'vinculo', .6); f.vis = true; this.base = 1; r.group.remove(q.g); }
-    if (this.foe !== f) return; f.flash = 1; f.squash(.7, 1.4); this.ui.banner(this.guardian(s), this.lider ? this.T[this.lider.id].oficio : m?.jefe && this.sitio().ultima ? m.jefe : 'Guarda la bajada', this.lider?.tipo ?? this.foeT[0].tipos[0], true); snd('potenciar'); g.shake = Math.max(g.shake, .25); await this.wait(1.7); await va(alto, h.clone().addScaledVector(BACK, 1.3), .6, g.zE); g.zoom = g.zE; if (this.mode === 'trans') this.mode = 'explore';
+    if (this.foe !== f) return; f.flash = 1; f.squash(.7, 1.4); this.ui.banner(this.guardian(s), s.torre ? this.T[s.tr].oficio : this.lider ? this.T[this.lider.id].oficio : m?.jefe && this.sitio().ultima ? m.jefe : 'Guarda la bajada', (s.torre ? this.pisoDe(s).tipo : this.lider?.tipo) ?? this.foeT[0].tipos[0], true); snd('potenciar'); g.shake = Math.max(g.shake, .25); await this.wait(1.7); await va(alto, h.clone().addScaledVector(BACK, 1.3), .6, g.zE); g.zoom = g.zE; if (this.mode === 'trans') this.mode = 'explore';
   }
 };

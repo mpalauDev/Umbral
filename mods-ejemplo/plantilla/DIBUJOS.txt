@@ -50,6 +50,10 @@ PERSONAS, en entrenadores/
   lider_15.png  Yukiko, Dama del lago helado
   lider_16.png  Abuela Escama, Guardiana del valle
   lider_17.png  Amaterra, Señora del Palacio Celestial
+  maestro_1.png  Doña Vislumbre, Maestra del primer piso
+  maestro_2.png  Hortensio Amargo, Maestro del segundo piso
+  maestro_3.png  Maestra Robla, Maestra del tercer piso
+  maestro_4.png  Trasnoche, Maestro del cuarto piso
   sombra.png  Quien apaga, La sombra del farolero
   capitan.png  Capitán Brea, Capitán del barco de línea
   vecino_pescador.png  Abuelo Sedal, Pescador sin caña
