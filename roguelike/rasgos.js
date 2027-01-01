@@ -1,28 +1,32 @@
 // Un solo rasgo por portador, independiente de lecciones, reliquias y dones.
 // Los efectos no conocen nombres propios: el id decide qué regla y carga lleva la partida.
+// Nexo, Iris, Kairos, Sylva, Astra, Rix, Sira y Morvan son los que se pueden elegir; lo que hacen está en roguelike/oficios.js. Los demás siguen aquí por las partidas que ya estaban empezadas y por los mods.
+// Sin nadie que los lleve, pero con su regla hecha, quedan los efectos baraja, relevo, revela, hilo y residual: un mod puede ponérselos a quien quiera.
 export const RASGOS = {
+  nexo: { nombre: 'Bolas sin fin', efecto: 'cazador', ambito: 'continuo', texto: 'Tus bolas más sencillas no se acaban nunca. Tus criaturas dejan a los salvajes a 1 PS en vez de derrotarlos: solo caen si ya estaban a 1 PS.' },
+  iris: { nombre: 'Mundo al revés', efecto: 'reves', ambito: 'continuo', texto: 'En todos tus combates, las criaturas más lentas atacan primero.' },
   vesper_eclipse: { nombre: 'Marca del verdugo', efecto: 'remate', ambito: 'combate', valor: .25, umbral: .30, texto: 'Primer impacto contra un rival con menos del 30% de vida: +25% de daño (una vez por combate).' },
   aurelia: { nombre: 'Último amanecer', efecto: 'salva', ambito: 'planta', texto: 'La primera criatura aliada que fuera a caer por un ataque directo aguanta a 1 PS (una vez por planta).' },
   nerea: { nombre: 'Purga de sal', efecto: 'purga', ambito: 'combate', texto: 'Evita el primer estado alterado negativo que fuera a recibir tu equipo (una vez por combate).' },
-  kairos: { nombre: 'Segunda oportunidad', efecto: 'baraja', ambito: 'planta', texto: 'Renueva gratis los tributos que te ofrecen antes de elegir (una vez por planta).' },
+  kairos: { nombre: 'Vuelta atrás', efecto: 'rebobina', ambito: 'planta', texto: 'Reinicia un combate desde el principio, aunque lo hayas perdido: vida, PP, bolas y objetos vuelven a como estaban (una vez por planta).' },
   vulkan: { nombre: 'Temple de hierro', efecto: 'conserva', ambito: 'planta', limite: 10, texto: 'El primer curativo sencillo de hasta 10 de ceniza usado en combate no se gasta (una vez por planta).' },
-  sylva: { nombre: 'Raíces vivas', efecto: 'relevo', ambito: 'combate', valor: .12, texto: 'La primera sustitución voluntaria recupera hasta un 12% de vida de quien entra (una vez por combate).' },
-  astra: { nombre: 'Lectura del laberinto', efecto: 'revela', ambito: 'planta', texto: 'Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta).' },
-  rix: { nombre: 'Hurto espectral', efecto: 'hurto', ambito: 'partida', valor: 1, texto: 'Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.' },
+  sylva: { nombre: 'Huevo de leyenda', efecto: 'cria', ambito: 'continuo', combates: 10, fuerza: 131.5, texto: 'Empiezas con un huevo de una familia de las más fuertes que existen. Se abre al ganar 10 combates.' },
+  astra: { nombre: 'Medio mapa', efecto: 'explora', ambito: 'continuo', valor: .5, texto: 'Al llegar a cada planta ya sabes dónde están y qué esconden la mitad de sus salas.' },
+  rix: { nombre: 'Mano larga', efecto: 'hurto', ambito: 'planta', valor: 1, texto: 'Tras vencer a un entrenador, quédate con una de sus criaturas (una vez por planta). A los líderes no se les puede robar.' },
   bruna: { nombre: 'Cerrajera maestra', efecto: 'cerrajera', ambito: 'planta', valor: 1, texto: 'Abre el primer cofre con cerradura de cada planta sin gastar llave.' },
   naia: { nombre: 'Regreso del más allá', efecto: 'regreso', ambito: 'partida', valor: .25, texto: 'Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda.',
     duro: { nombre: 'Último aliento', efecto: 'salva', texto: 'En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS.' } },
   taro: { nombre: 'Ritmo de guerra', efecto: 'ritmo', ambito: 'continuo', valor: .15, texto: 'Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.' },
   luma: { nombre: 'Alquimia avanzada', efecto: 'alquimia', ambito: 'continuo', valor: .2, texto: 'Los objetos de curación restauran un 20% más de vida.' },
   basal: { nombre: 'Fortaleza ancestral', efecto: 'fortaleza', ambito: 'combate', valor: .2, texto: 'Reduce un 20% el primer golpe recibido por el equipo en cada combate.' },
-  sira: { nombre: 'Hilo protector', efecto: 'hilo', ambito: 'combate', valor: .25, texto: 'Reduce un 25% el daño del primer crítico recibido por el equipo en cada combate.' },
+  sira: { nombre: 'Otra suerte', efecto: 'baraja_salvajes', ambito: 'planta', texto: 'En un combate con salvajes, cámbialos por otros distintos (una vez por planta).' },
   duna: { nombre: 'Maestra del regateo', efecto: 'descuento', ambito: 'continuo', valor: .1, texto: 'Los precios de las tiendas de la mazmorra bajan un 10%.' },
   nilo: { nombre: 'Captura experta', efecto: 'devolucion', ambito: 'planta', valor: 1, texto: 'Recupera la primera bola que falle en cada planta.' },
   iria: { nombre: 'Punto débil', efecto: 'debil', ambito: 'combate', valor: .1, texto: 'El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.' },
   kael: { nombre: 'Venganza sangrienta', efecto: 'venganza', ambito: 'continuo', valor: .15, texto: 'Tras una baja, su reemplazo inflige un 15% más de daño durante dos turnos. No se acumula.' },
   onix: { nombre: 'Corona de obsidiana', efecto: 'apertura', ambito: 'combate', valor: .2, texto: 'El primer ataque que acierte tu equipo en cada combate hace un 20% más de daño.' },
   hanae: { nombre: 'El último farol', efecto: 'ultima', ambito: 'continuo', valor: .25, texto: 'Si solo te queda una criatura en pie, hace un 25% más de daño.' },
-  morvan: { nombre: 'Toxina espectral', efecto: 'residual', ambito: 'combate', valor: .50, estados: ['quema', 'veneno', 'veneno_grave'], texto: 'El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).' }
+  morvan: { nombre: 'Botiquín', efecto: 'botiquin', ambito: 'planta', valor: .5, texto: 'Cura un 50% de vida a todo tu equipo cuando quieras, fuera de combate (una vez por planta). No levanta a las debilitadas.' },
 };
 export const rasgoDe = id => Object.hasOwn(RASGOS, id) ? RASGOS[id] : null;
 // El rasgo que vale en una partida: algunos cambian en Hardcore, donde nada revive
@@ -67,6 +71,8 @@ export function salaRevelada(g) {
 // Ganchos pequeños del motor: una consulta no consume usos; solamente los efectos efectivos.
 export function ganchosRasgo(g) {
   const propia = c => !!c && g.team?.includes(c);
+  // Un salvaje delante del Cazador. perdona: aún no está a 1 PS, así que el golpe lo deja ahí
+  const salvaje = c => rasgoDe(g.run?.entrenador)?.efecto === 'cazador' && !!c && !propia(c) && !c.entrenador && !c.jefe, perdona = c => salvaje(c) && c.vida > 1 && (luce(g), true);
   return {
     finAtaque(atq, acierto) {
       if (propia(atq) && rasgoDe(g.run?.entrenador)?.efecto === 'ritmo' && g.battle)
@@ -92,7 +98,11 @@ export function ganchosRasgo(g) {
       const q = activa(g, 'remate', q => def.vida / def.vidaMax < q.umbral);
       return q ? Math.round(n * (1 + q.valor)) : n;
     },
-    salva(atq, def) { return propia(def) && !propia(atq) && !!activa(g, 'salva'); },
+    salva(atq, def) { return propia(def) && !propia(atq) ? !!activa(g, 'salva') : propia(atq) && perdona(def); },
+    // ¿Atacan antes las lentas?
+    alReves() { return rasgoDe(g.run?.entrenador)?.efecto === 'reves'; },
+    // Lo que quita el veneno, una quemadura o el tiempo nunca remata a un salvaje del Cazador
+    desgaste(c, n) { return salvaje(c) ? Math.min(n, Math.max(0, c.vida - 1)) : n; },
     bloqueaEstado(c, d) { return propia(c) && !d.beneficial && !!activa(g, 'purga'); },
     marcaEstado(c, quien, id) { const q = rasgoDe(g.run?.entrenador); return q?.efecto === 'residual' && propia(quien) && !propia(c) && q.estados.includes(id); },
     residual(c, marca, n) {

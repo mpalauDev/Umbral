@@ -1,3 +1,19 @@
+UMBRAL · Ocho entrenadores, ocho formas de jugar
+
+Elegir entrenador ya no es cambiar de ropa. Son ocho, se ven en grande y cada uno tiene una habilidad que cambia la partida:
+
+Cazador: tus bolas más sencillas no se acaban, y tus criaturas dejan a los salvajes a 1 PS en vez de derrotarlos.
+Tricker: en combate va antes quien es más lento.
+Viajero del tiempo: reinicia un combate desde el principio, una vez por planta.
+Criadora: empiezas con un huevo de una familia de las más fuertes, que se abre al ganar 10 combates.
+Exploradora: al llegar a una planta ya sabes qué hay en la mitad de las salas.
+Curandero: un botiquín que cura la mitad de la vida a todo el equipo, una vez por planta.
+Ladrón: te quedas con una criatura de un entrenador vencido, una vez por planta.
+Suertuda: cambia los salvajes que te salen por otros, una vez por planta.
+
+Los demás personajes pasan a ser aspectos: los que tenías siguen siendo tuyos y se los puedes poner a cualquiera.
+
+
 UMBRAL · La torre de los cinco maestros
 
 La última planta de Akari ahora es una torre. Dentro esperan cinco maestros, uno por piso, y no se sale hasta ganar o caer. Fuera hay una explanada con tienda y hoguera para prepararte.

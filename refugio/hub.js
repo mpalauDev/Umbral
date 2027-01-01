@@ -16,7 +16,8 @@ import { Trainer } from '../criaturas/actor.js';
 import { enRama, nivelDe } from '../roguelike/talentos.js';
 import { SKINS, TRAINER_SKINS, skinGeo, skinReady, skinOwned, wear } from './skins.js';
 
-import { compraEntrenador, PERSONAJES, actualizaEntrenadores, disponible, progresoPersonaje, seleccionaEntrenador, personajeDe } from '../roguelike/personajes.js';
+import { eligeEntrenador } from './entrenadores-ui.js';
+import { anuncia, compraEntrenador, PERSONAJES, actualizaEntrenadores, disponible, progresoPersonaje, personajeDe } from '../roguelike/personajes.js';
 
 import { buildHub, V, H, MZ } from './sala.js';
 
@@ -61,7 +62,7 @@ export async function enterHub(g, desde = 'inicio') {
   const abre = async f => { if (g.mode !== 'explore') return; snd('ui_confirmar'); g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; root.hidden = true; await f(); root.hidden = false; g.mode = 'explore'; };
   if (g.T[g.D.bazar.tendero]) { const t = new Trainer(g, g.D.bazar.tendero); g.actors.add(t); t.pos.copy(room.tendero); t.face(1); }
   const selector = E('button', 'htrainer'); selector.type = 'button'; root.append(selector);
-  const pintaEntrenador = () => { const p = personajeDe(m.entrenador); selector.innerHTML = `${icon('cambio', p.color, 2)}<span><b>Entrenadores</b><small>${p.nombre} · ${p.pasiva}</small></span>`; };
+  const pintaEntrenador = () => { const p = personajeDe(m.entrenador); selector.innerHTML = `${icon('cambio', p.color, 2)}<span><b>${p.oficio}: ${p.nombre}</b><small>${p.pasiva}</small></span>`; };
   pintaEntrenador(); selector.onclick = () => { if (g.mode === 'explore') { walk = null; g.destino = null; void mirror(true); } };
   // La enciclopedia: todo lo que hay en el juego
   const enc = E('button', 'hencic', `${icon('ojo', '#ffd45a', 2)}Enciclopedia${coarse() ? '' : '<kbd>L</kbd>'}`); enc.type = 'button'; root.append(enc); const verTodo = () => { walk = null; g.destino = null; return abre(() => g.enciclopedia()); }; enc.onclick = () => { enc.blur(); void verTodo(); };
@@ -89,33 +90,16 @@ export async function enterHub(g, desde = 'inicio') {
     const fx = () => { g.fx.burst(h.position.clone().setY(1), 22, 'vinculo', 2.2, { g: -1, l: .7 }); g.fx.ring(h.position, 1.2, 'vinculo'); h.material.uniforms.uFlash.value = .9; g.heroCast = 1; setTimeout(() => { g.heroCast = 0; }, 260); cam.ry += TAU; };
     const muestra = id => { wear(g, id); rf.geometry = h.geometry; fx(); };
     const swatch = s => `<span class="sw">${s.muestra.map(c => `<u style="background:${css(c)}"></u>`).join('')}</span>`;
-    muestra(m.entrenador);
-    const resultado = await panel({ title: 'Elige entrenador', clase: 'hpersonajes', extra: 'Aspectos clásicos',
-      sub: () => `${PERSONAJES.filter(p => disponible(m,p.id)).length} / ${PERSONAJES.length} desbloqueados <span>${price(m.ceniza)}</span>`, start: Math.max(0, PERSONAJES.findIndex(p => p.id === m.entrenador)),
-      items: () => PERSONAJES.map(p => {
-        const o = disponible(m,p.id), elegido = p.id === m.entrenador, w = elegido && m.skin === p.id, skin = TRAINER_SKINS.find(s => s.id === p.id);
-        const progreso = p.pide ? Math.min(p.pide.n, progresoPersonaje(m, p.pide.tipo)) : 0;
-        return { name: p.nombre, dim: !o, pic: swatch(skin), tag: elegido ? 'Elegido' : o ? 'Disponible' : `🔒 ${progreso}/${p.pide.n}`,
-          text: `${p.titulo} · ${p.pasiva}: ${p.texto}${o ? '' : ' · ' + (p.id === 'rix' ? `Entrenadores ${Math.min(25,m.hitos?.rivales || 0)}/25 · Especies ${Math.min(15,progresoPersonaje(m,'especies'))}/15` : p.pide.texto + ' (' + progreso + '/' + p.pide.n + ')') + (p.coste ? ' o compra por ' + p.coste + ' de ceniza' : '')}`,
-          btn: w ? 'Entrenador seleccionado' : o ? (elegido ? 'Restaurar aspecto' : 'Elegir entrenador') : !p.coste ? p.pide.texto : m.ceniza >= p.coste ? 'Comprar y elegir · ' + price(p.coste) : 'Te faltan ' + (p.coste - m.ceniza) + ' de ceniza', can: o ? !w : !!p.coste && m.ceniza >= p.coste };
-      }),
-      on: i => { muestra(PERSONAJES[i].id); snd('cambio', { gain: .5 }); },
-      act: i => {
-        const p = PERSONAJES[i];
-        if (!disponible(m, p.id)) {
-          if (!window.confirm(`¿Desbloquear a ${p.nombre} por ${p.coste} de ceniza? También puedes conseguirlo gratis cumpliendo su misión.`) || !compraEntrenador(m, p.id)) return false;
-          bag();
-        }
-        if (!seleccionaEntrenador(m, p.id)) return false; g.save(); pintaEntrenador(); snd('ui_confirmar'); muestra(m.skin); return true; }
-    });
-    if (resultado === 'extra') {
-      // Los aspectos que ya tenías siguen disponibles, sin modificar la pasiva elegida.
-      const elegidos = [{ id: m.entrenador, nombre: 'Aspecto del entrenador', texto: 'Vuelve a su diseño original.', muestra: TRAINER_SKINS.find(s => s.id === m.entrenador).muestra }, ...SKINS];
+    cam.grande = true; g.mode = 'panel'; g.heroSpd = 0; g.ptr = null; root.hidden = true; document.body.classList.add('eligiendo');
+    const resultado = await eligeEntrenador(g, { alMirar: muestra, alGastar: bag }); document.body.classList.remove('eligiendo'); root.hidden = false; cam.grande = false;
+    if (resultado === 'aspectos') {
+      // Solo cambian cómo te ves. Aquí están también los entrenadores que ya no se eligen: se consiguen igual que antes
+      const elegidos = [{ id: m.entrenador, nombre: 'Aspecto del entrenador', texto: 'Vuelve a su diseño original.', muestra: TRAINER_SKINS.find(s => s.id === m.entrenador).muestra }, ...PERSONAJES.filter(p => !p.oficio).map(p => ({ id: p.id, nombre: p.nombre, persona: p, texto: p.titulo + (disponible(m, p.id) ? '' : `. ${p.pide.texto} (${Math.min(p.pide.n, progresoPersonaje(m, p.pide.tipo))}/${p.pide.n})${p.coste ? ' o cómpralo' : ''}`), coste: p.coste, requiere: !p.coste, falta: p.pide.texto, muestra: TRAINER_SKINS.find(s => s.id === p.id).muestra })), ...SKINS];
       muestra(m.skin);
-      await panel({ title: 'Aspectos clásicos', sub: () => `Solo modifican la apariencia <span>${price(m.ceniza)}</span>`, start: Math.max(0, elegidos.findIndex(s => s.id === m.skin)),
+      await panel({ title: 'Aspectos', clase: 'hpersonajes', sub: () => `Solo cambian cómo te ves <span>${price(m.ceniza)}</span>`, start: Math.max(0, elegidos.findIndex(s => s.id === m.skin)),
         items: () => elegidos.map(s => { const o = skinOwned(m,s.id), w = m.skin === s.id; return { name:s.nombre, dim:!o, pic:swatch(s), tag:w?'Puesto':o?'Tuyo':s.requiere?'Bloqueado':price(s.coste), text:s.texto, btn:w?'Lo llevas puesto':o?'Equipar aspecto':s.requiere?s.falta:`Comprar por ${s.coste}`, can:!w&&(o||(!s.requiere&&m.ceniza>=s.coste)) }; }),
         on: i => muestra(elegidos[i].id),
-        act: i => { const s = elegidos[i]; if (!skinOwned(m,s.id)) { m.ceniza -= s.coste; m.skins.push(s.id); bag(); } m.skin = s.id; g.save(); muestra(m.skin); snd('ui_confirmar'); return true; }
+        act: i => { const s = elegidos[i]; if (!skinOwned(m,s.id)) { if (!s.persona) { m.ceniza -= s.coste; m.skins.push(s.id); } else if (!compraEntrenador(m, s.id)) return false; bag(); } m.skin = s.id; g.save(); muestra(m.skin); snd('ui_confirmar'); return true; }
       });
     }
     wear(g, m.skin); rf.geometry = h.geometry; cam = null; walkTo = null; g.mode = 'explore'; pintaEntrenador();
@@ -160,7 +144,7 @@ export async function enterHub(g, desde = 'inicio') {
     // caminar solo hasta lo que se ha pulsado
     if (walk) { const K = g.keys, d = walk.p.clone().sub(h.position).setY(0); if (g.mode !== 'explore' || g.ptr || g.destino || K.w || K.a || K.s || K.d || K.ArrowUp || K.ArrowDown || K.ArrowLeft || K.ArrowRight) walk = null; else if (near === walk && walk.k !== 'door') { const s = walk; walk = null; g.heroSpd = 0; s.go(); } else { while (route.length && Math.hypot(route[0].x - h.position.x, route[0].z - h.position.z) < .3) route.shift(); if (route.length) d.set(route[0].x - h.position.x, 0, route[0].z - h.position.z); d.normalize(); const p0 = h.position.clone(); h.position.addScaledVector(d, 4.5 * dt); room.move(h.position, .32); stuck = dt && h.position.distanceTo(p0) < dt ? stuck + dt : 0; if (stuck > .6) { stuck = 0; walk = null; g.heroSpd = 0; return; } h.rotation.y += angDiff(h.rotation.y, Math.atan2(d.x, d.z)) * (1 - Math.exp(-16 * dt)); g.heroSpd = 1; } }
     // paneles: cámara cerca y protagonista mirando
-    if (g.mode === 'panel' && cam) { const G2 = g.gfx, wide = innerWidth > 760, off = wide ? 170 * G2.dpr / G2.zoom / 32 : 0, dn = wide ? 0 : innerHeight * .24 * G2.dpr / G2.zoom / 32; const to = cam.p.clone().setY(cam.y).addScaledVector(RIGHT, off).addScaledVector(V(0, 1, 0), -dn * 1.15); G2.target.lerp(to, 1 - Math.exp(-7 * dt)); G2.zoom = lerp(G2.zoom, G2.zB, 1 - Math.exp(-7 * dt)); if (Math.abs(G2.zoom - G2.zB) < .012) G2.zoom = G2.zB; h.rotation.y = damp(h.rotation.y, h.rotation.y + angDiff(h.rotation.y, cam.ry), 9, dt); if (walkTo) { const d = walkTo.b.clone().sub(h.position).setY(0), l = d.length(); g.heroSpd = l > .1 ? .8 : 0; if (l > .02) h.position.addScaledVector(d.normalize(), Math.min(l, dt * 4)); } }
+    if (g.mode === 'panel' && cam) { const G2 = g.gfx, wide = innerWidth > 760, gr = cam.grande, zf = G2.zB * (gr ? wide ? 2.1 : 1.9 : 1), off = wide ? (gr ? innerWidth * .25 : 170) * G2.dpr / G2.zoom / 32 : 0, dn = wide ? gr ? innerHeight * .09 * G2.dpr / G2.zoom / 32 : 0 : innerHeight * (gr ? .3 : .24) * G2.dpr / G2.zoom / 32; const to = cam.p.clone().setY(cam.y).addScaledVector(RIGHT, off).addScaledVector(V(0, 1, 0), -dn * 1.15); G2.target.lerp(to, 1 - Math.exp(-7 * dt)); G2.zoom = lerp(G2.zoom, zf, 1 - Math.exp(-7 * dt)); if (Math.abs(G2.zoom - zf) < .012) G2.zoom = zf; h.rotation.y = damp(h.rotation.y, h.rotation.y + angDiff(h.rotation.y, cam.ry), 9, dt); if (walkTo) { const d = walkTo.b.clone().sub(h.position).setY(0), l = d.length(); g.heroSpd = l > .1 ? .8 : 0; if (l > .02) h.position.addScaledVector(d.normalize(), Math.min(l, dt * 4)); } }
     if (g.mode === 'explore' && innerWidth >= innerHeight) g.gfx.target.lerp(V(-5, 0, -5).lerp(h.position, .55), 1 - Math.exp(-6 * dt)); // en horizontal se ve casi entera: la cámara acompaña a medias. En vertical va con quien caminas
     // reflejo
     const rx = h.position.x - MX; rf.visible = rx < 3.2 && Math.abs(h.position.z - MZ) < 2.6; if (rf.visible) { h.updateMatrixWorld(true); rf.matrix.copy(FL); g.espejoRaro(rf.matrix, Math.abs(h.position.z - MZ + rx) < .7); rf.matrixWorldNeedsUpdate = true; rf.geometry = h.geometry; }
@@ -174,7 +158,7 @@ export async function enterHub(g, desde = 'inicio') {
     if ((it += dt) > .5 && idle.length && g.heroSpd === 0) { it = 0; const id = idle.shift(); if (!skinReady(id)) skinGeo(h, id); }
   };
   g.gfx.target.copy(h.position).addScaledVector(BACK, 1.3); g.gfx.zoom = g.gfx.zE; room.tick(0); g.ui.room('Antes de bajar', 'El Refugio'); g.gfx.wipeAt = h.position.clone().setY(1); await g.tween(.42, t => { g.gfx.wipe = t; }); g.gfx.wipeAt = null; g.mode = 'explore'; if (estrena) await estreno();
-  if (nuevos.length) g.ui.banner(nuevos.map(p => p.nombre).join(', '), 'Nuevo entrenador disponible', 'luz', true);
+  for (const [titulo, quienes] of anuncia(nuevos)) g.ui.banner(quienes, titulo, 'luz', true);
   if (!m.hub) { m.hub = 1; g.save(); g.ui.tip(coarse() ? 'Toca «Mazmorra» para bajar. También puedes tocar el suelo o mantener el dedo para caminar.' : '<kbd>WASD</kbd> o clic para moverte, <kbd>E</kbd> para usar lo que tengas delante'); g.wait(7).then(() => { if (g.room === room) g.ui.tip(''); }); }
   return out;
 }

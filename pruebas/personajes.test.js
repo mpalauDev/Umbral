@@ -36,8 +36,8 @@ test('cada entrenador tiene una sola pasiva y una partida anterior sin entrenado
   assert.equal(new Set(PERSONAJES.map(p => p.efecto)).size, PERSONAJES.length);
   for (const p of PERSONAJES) for (const otro of PERSONAJES) assert.equal(pasiva(p.id, otro.efecto), p.id === otro.id ? p.valor : 0);
   assert.equal(pasiva(undefined,'captura'),0);
-  const g = { D:{ entrenador:J('roguelike/entrenador.json') }, run:{ entrenador:'nexo', ent:{} }, meta:{ buy:[], entrenador:'orion' }, talento:()=>0, mecha:()=>0, favor:()=>0, don:()=>null, suceso(){}, entrena:Entrenador.entrena };
-  assert.equal(Farol.punteria.call(g).puntos, 15);
+  const g = { D:{ entrenador:J('roguelike/entrenador.json') }, run:{ entrenador:'nexo', ent:{} }, meta:{ buy:[], entrenador:'nexo' }, talento:()=>0, mecha:()=>0, favor:()=>0, don:()=>null, suceso(){}, entrena:Entrenador.entrena };
+  // Las partidas empezadas con uno de los que ya no se eligen siguen con su pasiva
   g.run.entrenador = 'orion'; assert.equal(g.entrena('experiencia'),20); assert.equal(Farol.punteria.call(g).puntos,0);
   delete g.run.entrenador; assert.equal(g.entrena('experiencia'),0);
   g.run = { entrenador:'darek', ceniza:0 }; g.riesgo=()=>0; g.don=()=>null; g.ui={hud(){}};
