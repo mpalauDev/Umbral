@@ -149,3 +149,7 @@
 #menu .cta{margin:10px 0 0;font-size:19px}#menu .cta div{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid #a8784e66;line-height:1.25}#menu .cta dt{color:var(--in2)}#menu .cta dd{margin:0;text-align:right}
 #menu:not(.mov) .plano canvas,#menu:not(.mov) .plano .mc{left:232px}#menu .h2b{margin-top:22px}
 #menu.mov[data-sec=mapa] #p1{width:auto}#menu.mov .cta{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+/* Regiones de islas (carta.js): los botones de las dos vistas y las etiquetas de la carta */
+#menu .vistas{pointer-events:auto;display:flex;gap:6px;margin:0 0 12px}#menu .vistas button{flex:1;min-height:38px;padding:4px 6px;background:#d8b47c;color:var(--ink);font:inherit;font-size:19px;border:0;box-shadow:0 0 0 3px var(--ink);cursor:pointer}#menu .vistas .on{background:#4c8c8c;color:#fff6dc}
+#menu .mar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;line-height:1.2;margin:8px 0}
+#menu .plano .mc .is{display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;height:auto;transform:translate(-50%,0);color:var(--ink);white-space:nowrap;font-size:21px;line-height:1}#menu .plano .mc .is small{font-size:16px;padding:1px 7px;opacity:.8}#menu .plano .mc .is .ok{background:#4c8c4c;color:#fff6dc;opacity:1}#menu .plano .mc .is .aq{background:#b03a34;color:#fff6dc;opacity:1}#menu .plano .mc .is.on b{text-decoration:underline;text-decoration-thickness:3px}

@@ -17,15 +17,21 @@ const ESCENAS = {
 };
 const rect = (x, z, q, m) => { const dx = Math.abs(x - q.x) - q.w - m, dz = Math.abs(z - q.z) - q.h - m; return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0); };
 
-// def: su ficha en islas.json. visible(id): ¿se ve ahora esa sala? Devuelve { group, lights, update(dt, t, en), marea(k), nivel, dispose }
-export function construirIsla(piso, def, { visible = () => false } = {}) {
-  const P = def.paisaje || {}, K = ESCENAS[piso.escena] || ESCENAS.costa, R = rng(piso.semilla % 9973 + 5), e = entorno(THEMES[piso.salas[0].tema]), G = new THREE.Group(), lights = [], margen = P.margen || {};
-  const malla = (L, d = {}, id = 0, en = G) => { const m = new THREE.Mesh(merge(L), e.mat(d, id)); en.add(m); return m; }, luz = (p, c, r, i) => lights.push({ p, c, r, i, base: i, fl: R() * 9 });
+// La forma de la isla, a partir de sus salas y caminos. tierra(x, z): distancia a la orilla, negativa tierra adentro. También la usa el mapa del menú
+export function contornoIsla(piso, def) {
+  const P = def.paisaje || {}, margen = P.margen || {};
   const S = piso.salas.map(s => { const x0 = s.x - s.ci * 2 - 1, z0 = s.z - s.cj * 2 - 1; return { id: s.id, x: x0 + s.w, z: z0 + s.h, w: s.w, h: s.h, zona: !!s.mapa, m: margen[s.id] ?? 3 }; });
   const T = piso.enlaces.flatMap(q => q.camino.slice(1).map((b, k) => { const a = q.camino[k]; return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, w: Math.abs(a[0] - b[0]) / 2, h: Math.abs(a[1] - b[1]) / 2, m: q.marea === 'baja' ? -5 : q.marea ? -99 : 4 }; }));
   const llano = [...S, ...T.filter(t => t.m > -99), ...(P.llanos || []).map(([x, z, w, h]) => ({ x, z, w, h, m: 2 }))], X0 = Math.min(...S.map(s => s.x - s.w)) - 20, X1 = Math.max(...S.map(s => s.x + s.w)) + 20, Z0 = Math.min(...S.map(s => s.z - s.h)) - 20, Z1 = Math.max(...S.map(s => s.z + s.h)) + 20;
-  // distancia a la orilla: negativa tierra adentro
   const tierra = (x, z) => { let d = 1e9; for (const q of llano) d = Math.min(d, rect(x, z, q, q.m)); return d > 20 ? d : d + (noise(x * .13 + 7, z * .13) - .5) * 9 + (noise(x * .5, z * .5) - .5) * 2; };
+  return { S, T, tierra, X0, X1, Z0, Z1 };
+}
+
+// def: su ficha en islas.json. visible(id): ¿se ve ahora esa sala? Devuelve { group, lights, update(dt, t, en), marea(k), nivel, dispose }
+export function construirIsla(piso, def, { visible = () => false } = {}) {
+  const P = def.paisaje || {}, K = ESCENAS[piso.escena] || ESCENAS.costa, R = rng(piso.semilla % 9973 + 5), e = entorno(THEMES[piso.salas[0].tema]), G = new THREE.Group(), lights = [];
+  const malla = (L, d = {}, id = 0, en = G) => { const m = new THREE.Mesh(merge(L), e.mat(d, id)); en.add(m); return m; }, luz = (p, c, r, i) => lights.push({ p, c, r, i, base: i, fl: R() * 9 });
+  const { S, T, tierra, X0, X1, Z0, Z1 } = contornoIsla(piso, def);
   const alto = d => { const t = clamp(d + 1.6, 0, 1.6) / 1.6; return d < 0 ? BASE - .32 * t * t * (3 - 2 * t) : d < 1 ? BASE - .32 : BASE - .32 - (d - 1) * .125; };
   // ¿se puede plantar aquí sin tapar una sala ni un camino? Por delante hace falta más hueco, que es por donde mira la cámara
   const cabe = (x, z, h = 2) => { const a = 1.6, b = 1 + h * 1.5; for (const s of S) if (x > s.x - s.w - a && x < s.x + s.w + b && z > s.z - s.h - a && z < s.z + s.h + b) return false; for (const t of T) if (x > t.x - t.w - a - 1.4 && x < t.x + t.w + b + 1 && z > t.z - t.h - a - 1.4 && z < t.z + t.h + b + 1) return false; return true; };

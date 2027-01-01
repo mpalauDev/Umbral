@@ -54,7 +54,7 @@ export const Archipielago = {
   montaDeVuelta(s) { return !(CON_TRATO.includes(s.tipo) && (s.usada || this.run.hecho[s.id])); },
   ponBarco(P, s, r) { const p = r.muelle ?? V(3, 0, 0); P.push({ p, y: 2.6, cerca: 2.2, lejos: 8, fijo: true, html: c => `${icon('agua', '#8ad0ff', 2)}<b>El barco</b>${c ? '<span>mirar la carta</span>' : ''}`, go: () => this.abreCarta() }); },
   ponHogueras(P) { P.push({ p: V(-1.9, 0, 1.9), y: 1.7, cerca: 1.5, lejos: 4, fijo: true, vale: () => this.islas().some(q => q.hoguera && !q.aqui), html: c => `${icon('cambio', '#ffd45a', 2)}<b>Otras hogueras</b>${c ? '<span>viajar</span>' : ''}`, go: () => this.abreCarta() }); },
-  abreCarta() { this.menu.carta = true; return this.abrirMapa(); },
+  abreCarta() { this.menu.pideCarta = true; return this.abrirMapa(); },
 
   // ---------- la marea
   ponRueda(P, s, r) {

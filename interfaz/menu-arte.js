@@ -98,7 +98,7 @@ const casillas = s => s.celdas || (() => { const L = []; for (let j = 0; j < s.h
 export function centro(s) { const L = casillas(s); let a = 0, b = 0; for (const [x, y] of L) { a += x + .5; b += y + .5; } return [a / L.length, b / L.length]; }
 // salas: [{ id, x, y, w, h, celdas?, tema, estado: 'actual'|'visitada'|'conocida' }], enlaces: [{ a, b, celdas? }]. umax: píxeles por casilla como mucho.
 // Devuelve qué sala hay en un píxel y dónde cae el centro de cada una.
-export function mapa(cv, w, h, salas, enlaces, sel, { pad = 14, umax = 24 } = {}) {
+export function mapa(cv, w, h, salas, enlaces, sel, { pad = 14, umax = 24, fondo } = {}) {
   cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); if (!salas.length) return null;
   const by = Object.fromEntries(salas.map(s => [s.id, s])), CS = salas.map(casillas), oculto = e => by[e.a].estado === 'conocida' || by[e.b].estado === 'conocida', E = enlaces.filter(e => by[e.a] && by[e.b]);
   let gx = 1e9, gy = 1e9, gX = -1e9, gY = -1e9, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -122,6 +122,8 @@ export function mapa(cv, w, h, salas, enlaces, sel, { pad = 14, umax = 24 } = {}
       else { const n = noise(c[0] * 3.1, c[1] * 3.1, 5), tile = ((c[0] * 3 % 1) < .1 || (c[1] * 3 % 1) < .1) && u > 11; put(i, j, pick(R, (q.id === sel ? .8 : .55) + (n - .5) * .5 - (tile ? .3 : 0), i, j)); }
       key[o] = typeof q === 'string' ? q : q.id + (face ? '|' : ''); break; }
   }
+  // fondo(a, b): color [r, g, b, opacidad] de lo que hay donde no hay salas; en una isla, la tierra y el mar
+  if (fondo) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!key[j * w + i]) { const c = fondo(...inv(i + .5, j + .5), bay(i, j), i, j); if (c) put(i, j, c, c[3]); }
   // sombra tramada sobre el papel y contorno a tinta
   const kind = o => key[o]; for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const o = j * w + i; if (kind(o)) continue; const N = [o - 1, o + 1, o - w, o + w], near = N.map(kind).find(v => v); if (near) { const s = by[near.replace('|', '')]; const dash = near === 'g' || s?.estado === 'conocida'; if (!dash || (i + j * 2) % 5 < 3) put(i, j, s && s.id === sel ? [178, 44, 40] : INK); } else { let sh = 0; for (let k = 2; k <= 4; k++) if (j >= k && kind(o - w * k) && !['g'].includes(kind(o - w * k)) && by[kind(o - w * k).replace('|', '')]?.estado !== 'conocida') sh = 1; if (sh && bay(i, j) < .5) put(i, j, [150, 104, 72]); } }
   x.putImageData(im, 0, 0);

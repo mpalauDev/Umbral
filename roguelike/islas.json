@@ -9,7 +9,7 @@
     "bajamar_roca": {
       "nota": "Puerto Musgo: el muelle donde atraca el barco, el pueblo, el bosque, la cantera y, al fondo, el gimnasio.",
       "escena": "costa",
-      "carta": [0.17, 0.66],
+      "carta": { "x": 0.2, "y": 0.6, "r": 25, "color": "#7aa85a", "motivos": ["arbol -14 -6", "arbol -9 -10", "arbol -18 2", "casa -4 8 #b0483c", "casa 6 9 #4a78a0", "faro 15 -7"], "nota": "Tierra de canteros y musgo. El barco atraca aquí" },
       "inicioMarea": "baja",
       "paisaje": { "muelle": "i", "margen": { "i": -3, "faro": -1, "islote": 0, "arrecife": -4, "x5": 0 }, "llanos": [[-53, -18, 20, 18], [-56, -54, 30, 10]], "casas": [[-21, -14, 0.2, 0], [-15, -15.5, -0.15, 1], [-50, -14.5, 0.1, 2], [-56, -15.5, -0.1, 3]] },
       "faro": "faro",
