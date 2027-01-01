@@ -62,6 +62,14 @@
       "comun": 0.35,
       "rara": 0.2
     },
+    "porFuerza": {
+      "comun": {
+        "totalDebil": 100,
+        "bajaDebil": 95,
+        "totalFuerte": 200,
+        "bajaFuerte": 23
+      }
+    },
     "bonusEstado": 10,
     "tope": 90,
     "vidaAlUnirse": 0.5,
