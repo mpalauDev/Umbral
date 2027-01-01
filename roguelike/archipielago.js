@@ -4,6 +4,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { chest } from '../escenario/world.js';
 import { icon } from '../interfaz/icons.js';
+import { construirIsla } from '../escenario/isla.js';
+import { monton } from '../escenario/lugares.js';
 import { pisoIsla, cambiaMarea, otraMarea, pasaMarea, resumen, repone } from './islas.js';
 import { tramoDe } from './regiones.js';
 import { snd } from '../audio/audio.js';
@@ -40,6 +42,8 @@ export const Archipielago = {
     for (const p of pv.paso) if (p.e.marea) p.abierto = pasaMarea(piso, p.e);
   },
 
+  ponPaisaje(piso) { const pv = this.pv, q = construirIsla(piso, this.isla, { visible: id => !!pv.sala[id]?.room?.group.visible }); q.marea(+(piso.marea === 'alta')); pv.ponPaisaje(q); },
+
   // ---------- cada sala
   // Lo que se pone al entrar en una sala de isla que no estaba montada. vuelve: ya la conocías de antes
   montaIsla(s, r, vuelve) {
@@ -58,7 +62,7 @@ export const Archipielago = {
     this.ensenaAviso('marea', 'La rueda mueve el mar. Con marea baja asoman caminos; con marea alta flota lo que estaba varado. También cambia el tiempo en los combates.');
   },
   async giraMarea() {
-    const R = this.run, m = otraMarea(this.marea), K = this.D.islas.mareas[m], pv = this.pv, piso = R.mapa.piso; this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); snd('puerta'); this.gfx.shake = .25; const ruta = this.paisaje, a = ruta?.nivel ?? 0, b = m === 'alta' ? 1 : 0;
+    const R = this.run, m = otraMarea(this.marea), K = this.D.islas.mareas[m], pv = this.pv, piso = R.mapa.piso; this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); snd('puerta'); this.gfx.shake = .25; const ruta = pv.paisaje, a = ruta?.nivel ?? 0, b = m === 'alta' ? 1 : 0;
     await this.tween(1.5, t => { const k = t * t * (3 - 2 * t); ruta?.marea(a + (b - a) * k); if (Math.random() < .2) this.gfx.shake = .06; }); if (this.run !== R) return;
     R.marea = m; for (const id of cambiaMarea(piso, m)) { pv.rehace(id); delete R.puntos[id]; pv.sala[id].s.montada = false; } for (const p of pv.paso) if (p.e.marea) p.abierto = pasaMarea(piso, p.e); pv.ver(); this.ponFase();
     snd('reliquia', { gain: .6 }); this.ui.banner(K.nombre, K.texto, m === 'alta' ? 'agua' : 'fuego', true); this.ui.hud(); this.mode = 'explore';
@@ -68,11 +72,11 @@ export const Archipielago = {
 
   // ---------- cofres bajo tierra
   ponEnterrado(P, s, r) {
-    const { x, z } = s.enterrado, p = V(x, 0, z), u = { p, y: 1.4, cerca: 1.5, lejos: 1.9, vale: () => this.clear, html: c => `${icon('tierra', '#dcb468', 2)}<b>Tierra removida</b>${c ? '<span>cavar</span>' : ''}`, go: () => this.cava(s, r, u) }; r.monton?.(x, z); P.push(u);
+    const { x, z } = s.enterrado, p = V(x, 0, z), u = { p, y: 1.4, cerca: 1.5, lejos: 1.9, vale: () => this.clear, html: c => `${icon('tierra', '#dcb468', 2)}<b>Tierra removida</b>${c ? '<span>cavar</span>' : ''}`, go: () => this.cava(s, r, u) }; u.m = monton(r, x, z); P.push(u);
   },
   async cava(s, r, u) {
     const K = this.D.piso.cofres.madera, c = chest(r.group, 'madera'); this.puntos.splice(this.puntos.indexOf(u), 1); this.run.puntos[s.id] = this.puntos; (s.gastos ||= []).push('tierra'); this.sinEtiquetas(); this.mode = 'trans'; this.heroSpd = 0; c.g.position.copy(u.p).setY(-1.2);
-    for (let i = 0; i < 3; i++) { this.heroCast = 1; snd('golpe', { gain: .5, rate: .8 }); this.fx.dust(u.p, 16, 1.6); this.fx.burst(u.p.clone().setY(.2), 16, 'piedra', 2.4, { up: 2, x: { add: 0 } }); this.gfx.shake = .08; await this.wait(.28); this.heroCast = 0; await this.wait(.1); }
+    for (let i = 0; i < 3; i++) { this.heroCast = 1; snd('golpe', { gain: .5, rate: .8 }); this.fx.dust(u.p, 16, 1.6); this.fx.burst(u.p.clone().setY(.2), 16, 'piedra', 2.4, { up: 2, x: { add: 0 } }); this.gfx.shake = .08; await this.wait(.28); this.heroCast = 0; u.m.scale.y = Math.max(.01, 1 - (i + 1) / 3); await this.wait(.1); } u.m.visible = false;
     const l = this.luz(r, u.p.clone().setY(1.2), [1.3, 1, .4], 5, 1.2, 1); snd('derrumbe', { gain: .5 }); await this.tween(.5, t => { c.g.position.y = -1.2 * (1 - t) ** 2; }); r.colliders.push({ x: u.p.x, z: u.p.z, r: .8 }); this.mode = 'explore'; this.suceso('paso', { tipo: '' });
     return this.openChest(c, l, { ...K, nombre: 'Cofre enterrado', ceniza: K.ceniza * 3 * (this.don('entierro')?.valor ?? 1) }, 'madera');
   },
