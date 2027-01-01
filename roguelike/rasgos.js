@@ -37,9 +37,11 @@ export function consume(r, efecto) {
   (r.rasgos ||= {})[efecto] = clave(r, q); return q;
 }
 export function nuevoCombate(r) { if (r) r.combateRasgo = (r.combateRasgo || 0) + 1; }
+// Para que se vea en el combate que el rasgo ha hecho algo. fuerte: no es solo un tanto por ciento que suma siempre
+const luce = (g, fuerte = true) => g.battle?.luceRasgo?.(fuerte);
 export function activa(g, efecto, condicion = () => true, anuncia = true) {
   const q = disponible(g.run, efecto); if (!q || !condicion(q)) return null;
-  consume(g.run, efecto);
+  consume(g.run, efecto); luce(g);
   if (anuncia && g.ui && g.hero) g.ui.float(g.hero.position.clone().setY(2.4), q.nombre, '#ffe08a');
   return q;
 }
@@ -78,13 +80,14 @@ export function ganchosRasgo(g) {
       if (!propia(atq) || propia(def) || n <= 0) return n;
       const b = g.battle, r = rasgoDe(g.run?.entrenador);
       if ((r?.efecto === 'ritmo' && evento && b?.ritmo === 2) ||
-          (r?.efecto === 'venganza' && b && b.venganza?.get(atq) >= b.round))
-        return Math.round(n * (1 + r.valor));
+          (r?.efecto === 'venganza' && b && b.venganza?.get(atq) >= b.round)) {
+        luce(g, r.efecto === 'ritmo'); return Math.round(n * (1 + r.valor));
+      }
       if (eficaz && (evento?.puntoDebil || activa(g, 'debil'))) {
         if (evento) evento.puntoDebil = true;
         return Math.round(n * (1 + r.valor));
       }
-      if (r?.efecto === 'ultima') return g.team.filter(c => c.vida > 0).length === 1 ? Math.round(n * (1 + r.valor)) : n;
+      if (r?.efecto === 'ultima') { if (g.team.filter(c => c.vida > 0).length !== 1) return n; luce(g, false); return Math.round(n * (1 + r.valor)); }
       if (evento?.apertura) return Math.round(n * (1 + r.valor)); if (r?.efecto === 'apertura') { const q = activa(g, 'apertura'); if (!q) return n; if (evento) evento.apertura = true; return Math.round(n * (1 + q.valor)); }
       const q = activa(g, 'remate', q => def.vida / def.vidaMax < q.umbral);
       return q ? Math.round(n * (1 + q.valor)) : n;

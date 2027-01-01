@@ -1,3 +1,21 @@
+UMBRAL · Tu build, siempre a la vista
+
+Por el mapa llevas a la izquierda tu build: las clases de entrenador con su nivel, los huecos que te quedan libres, las mechas, el rasgo de tu personaje y las pasivas de la partida.
+
+Al elegir una clase ves al lado lo que ya llevas y dónde iría la nueva. Debajo salen todos sus niveles: los que tienes, el que ganas y los que quedan por subir.
+
+Pasa el ratón por cualquiera para leerla entera, o tócala en el móvil. En el mapa también vale la Z.
+
+
+UMBRAL · Tus mejoras, a la vista en el combate
+
+Al pelear tienes a la izquierda las mejoras que llevas: las clases de entrenador, el rasgo de tu personaje si sirve en combate y las pasivas de la partida. Tócalas para leer qué hacen. Con el teclado, la Z; con el mando, el botón Ver.
+
+Cuando una mejora cambia el golpe, salta de su sitio y su icono vuela hasta la criatura. Si solo suma un poco, se ilumina.
+
+Los golpes críticos ya no pasan de largo: la cámara se acerca, todo se frena un instante y el número sale enorme. En dorado si es tuyo y en rojo si es del rival. Salen con la misma frecuencia que antes.
+
+
 UMBRAL · Corres en las salas superadas
 
 Cuando vences a todos los entrenadores de una sala, o al salvaje que te esperaba, tu personaje echa a correr: va un 75% más deprisa, y tus criaturas le siguen el paso.

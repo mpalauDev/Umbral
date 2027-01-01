@@ -7,6 +7,7 @@ const paginas = [
     ['Caminar despacio', 'Mayús', 'LT', 'L2'],
     ['Mochila', 'I', 'X', '□'],
     ['Equipo', 'C', 'Y', '△'],
+    ['Leer tu build', 'Z', 'En el menú', 'En el menú'],
     ['Mapa', 'M', 'View', 'Share / Create'],
     ['Menú', 'Tab', 'Start', 'Options']
   ], 'Para activar el mando, pulsa un botón con la ventana del juego en primer plano.'],
@@ -16,7 +17,8 @@ const paginas = [
     ['Confirmar objetivo', 'Enter / Espacio', 'A', '✕'],
     ['Volver', 'Esc', 'B', '○'],
     ['Ver ficha', 'V', 'Y', '△'],
-    ['Cambiar poder', 'X', 'X', '□']
+    ['Cambiar poder', 'X', 'X', '□'],
+    ['Leer tus mejoras', 'Z', 'View', 'Share / Create']
   ], 'En los menús, usa la cruceta para moverte y A o ✕ para confirmar. Vuelve con B o ○.']
 ];
 

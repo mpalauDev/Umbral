@@ -24,6 +24,7 @@
 //   Hacen lo que lleven: charge, heal_fraction, hp_fraction (pierde vida), stat + stages, status (se lo pone), cure (se quita todos los estados, o solo los de una lista), restore (recupera lo que le hayan bajado),
 //   heal (vida exacta), unlock (recupera el movimiento bloqueado), switch: "self" (se retira y sale otra) o "foe" (se va quien le ha pegado). Sin nadie en la reserva, un relevo no se gasta.
 //   enter_battle admite target: "foes" (para los rivales) y field (pone un efecto de campo).
+// Un efecto puede llevar "fuente": de qué mejora del entrenador sale (roguelike/activas.js). El motor la apunta cuando se nota en el combate (avisa, en motor.js).
 // Todos admiten "when" con una condición, "chance" (de 0 a 1) y "uses": cuántas veces vale por combate. Los que llevan el mismo "shared" se reparten sus usos.
 import { cumple } from './condiciones.js';
 import { CAMPO } from './estadisticas.js';
@@ -44,16 +45,16 @@ export function crearHabilidades(D, rnd = Math.random, mejor = () => null) {
   const queda = (c, e) => !e.uses || (c.gastado?.[e._k] ?? 0) < e.uses;
   const activos = (c, gancho, x) => efectos(c, gancho).filter(e => queda(c, e) && cumple(e.when, { self: c, ...x }));
   // Cuenta un uso. avisa: a quién contarle que un objeto se ha activado
-  let avisa = null;
+  let avisa = null, nota = () => {};
   const usa = (c, e) => { if (e.uses) { (c.gastado ??= {})[e._k] = (c.gastado[e._k] ?? 0) + 1; if (c.objeto && e._k.startsWith(c.objeto + '#')) avisa?.(c, c.objeto); } };
   const suerte = e => e.chance === undefined || e.chance === null || rnd() < e.chance;
   return {
-    activos, usa, suerte, escucha: f => { avisa = f; },
+    activos, usa, suerte, escucha: f => { avisa = f; }, anota: f => { nota = f; },
     // Aplica los multiplicadores uno a uno sobre p, en su orden. real = false: es una previsión, sin azar y sin gastar nada
     multiplica: (p, c, gancho, x, propio, real = false) => {
       for (const e of activos(c, gancho, x)) {
         if (e.own_type && !propio) continue; if (e.chance !== undefined && (!real || !suerte(e))) continue;
-        p *= e.per_repeat ? 1 + (e.multiply - 1) * Math.min(5, c.seguidas ?? 0) : e.multiply; if (real) usa(c, e);
+        p *= e.per_repeat ? 1 + (e.multiply - 1) * Math.min(5, c.seguidas ?? 0) : e.multiply; if (real) { usa(c, e); nota(e, !!e.uses); }
       }
       return p;
     },

@@ -26,7 +26,7 @@ export const PASIVAS = {
 export const DE_ERRANTES = ['trueno', 'volcan', 'manantial'];
 export const nuevo = () => ({ hechos: [], perdidos: [], libres: false, errantes: {} });
 export const pasivasLugares = o => [...(o?.hechos ?? []).map(id => LUGARES[id]?.pasiva), ...(o?.ganadas ?? [])].filter(p => PASIVAS[p]).map(p => ({ id: p, ...PASIVAS[p] }));
-export function ganchosLugares(o) { const G = {}; for (const p of pasivasLugares(o)) for (const [h, L] of Object.entries(porGancho('lugares.' + p.id, p.efectos))) (G[h] ??= []).push(...L); return G; }
+export function ganchosLugares(o) { const G = {}; for (const p of pasivasLugares(o)) for (const [h, L] of Object.entries(porGancho('lugares.' + p.id, p.efectos.map(e => ({ ...e, fuente: 'pasiva.' + p.id }))))) (G[h] ??= []).push(...L); return G; }
 // Los que se pueden encontrar en una planta. K: piso.lugares
 export const enPlanta = (K, o, planta) => !K ? [] : ORDEN.filter(id => !LUGARES[id].tras && K.salas[id]?.plantas.includes(planta) && !o?.hechos.includes(id) && !o?.perdidos.includes(id));
 
