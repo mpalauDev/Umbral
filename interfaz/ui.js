@@ -6,7 +6,8 @@ import { portrait, fullPortrait, cargada } from '../criaturas/actor.js';
 import { clamp } from '../nucleo/util.js';
 import { arte, dibujoDe, hayArte, tieneSuyo } from './menu-arte.js';
 import { detalle, eficacia, CAT, COLCAT } from './ficha-ui.js';
-import { ficha, mejorada, masDetalle, aprender } from './combate-ui.js';
+import { ficha, mejorada, masDetalle } from './combate-ui.js';
+import { aprender, conectaAprender } from './aprender.js';
 import { snd } from '../audio/audio.js';
 import { barras, conecta } from './volumen.js';
 import { escenaExp } from './festejos.js';
@@ -246,7 +247,7 @@ export class UI {
   exp(L, car = [], alSubir) { return escenaExp(this, L, car, alSubir); }
   ficha(id, c) { const a = this.g.D.ataques[id], t = a.tipo === 'propio' ? this.g.D.criaturas[c.id].tipoGolpe : a.tipo; return `${icon(t, TC[t], 5)}<b>${a.nombre}</b><span>${TXT[id] || ''}</span><small>${a.potencia ? `Potencia ${a.potencia}, ` : ''}${[a.pp && `${a.pp} PP`, a.precision && `${a.precision}% de precisión`].filter(Boolean).join(', ')}</small>`; }
   // Devuelve la posición del ataque que olvida, o -1
-  aprende(c, id) { return this.modal(aprender(this, c, id), 0, 'apm'); }
+  aprende(c, id) { const p = this.modal(aprender(this, c, id), 0, 'apm'); conectaAprender([...document.querySelectorAll('.modal.apm')].pop(), this, c); return p; }
   // Barras de IV (0 a 31) con la naturaleza marcada en la característica que sube y en la que baja
   genes(c) {
     const N = this.g.D.naturalezas?.[c.naturaleza]; if (!c.ivs) return '';

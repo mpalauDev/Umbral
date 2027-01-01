@@ -7,8 +7,8 @@ import { snd } from '../audio/audio.js';
 import { traje, vestida } from '../criaturas/trajes.js';
 
 export const Crecer = {
-  // Una criatura tuya: nace con lo que hayas desbloqueado de su especie
-  mio(id, nivel, ex = {}) { const P = this.prog, L = P.dones(id), c = this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(0, L), ...P.genes(id), ataques: P.deSerie(id, nivel), ...ex }), v = ex.variante ?? P.traje(id); if (L) c.linaje = L; if (v) c.variante = v; return c; },
+  // Una criatura tuya: nace con lo que hayas desbloqueado de su especie. bola: con cuál se atrapó; vacía, con ninguna
+  mio(id, nivel, ex = {}) { const P = this.prog, L = P.dones(id), c = this.mk(id, nivel, { mods: this.run.mods, ...this.crecida(0, L), ...P.genes(id), ataques: P.deSerie(id, nivel), ...ex }), v = ex.variante ?? P.traje(id); if (L) c.linaje = L; if (v) c.variante = v; c.bola ??= ''; return c; },
   // Por cuánto se multiplican su vida y sus ataques: criaturas repetidas (rep), mejoras de cofre, mechas, talentos permanentes y dones de su linaje (L)
   crecida(rep = 0, L = null) { const B = this.run.bonus; return { multVida: (1 + rep + (B?.salud || 0)) * (1 + (this.talento('vida') + (L?.vida || 0)) / 100), multAtaque: (1 + rep + (B?.fuerza || 0)) * (1 + (this.mecha('ataque') + this.talento('ataque') + (L?.ataque || 0)) / 100) }; },
   // Recalcula sus estadísticas a nivel n y conserva la proporción de vida

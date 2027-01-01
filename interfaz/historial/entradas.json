@@ -32,6 +32,30 @@
    ]
   },
   {
+   "id": "ficha_aprender",
+   "fecha": "2027-01-01",
+   "titulo": "Aprender un movimiento, con la ficha delante",
+   "novedad": "Aprender un movimiento, con la ficha delante",
+   "fuerte": false,
+   "resumen": "Al elegir qué movimiento olvida una criatura, la ves entera: estadísticas, habilidad, naturaleza, objeto y hasta la bola con la que la atrapaste.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "La pantalla solo enseñaba movimientos. Si no recordabas la habilidad de la criatura, o si pegaba mejor en físico o en especial, tenías que elegir sin saberlo.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "A un lado está **la criatura entera**: dibujo, nombre, tipos, nivel, experiencia, vida, las seis estadísticas con sus IV, habilidad, naturaleza, objeto y marca, si la tiene. Al otro, el movimiento nuevo con todos sus datos y los que ya sabe.",
+    "De los que ya sabe se ven solo **el nombre, el tipo y los PP**. Al pasar el ratón por uno sale el resto: potencia, precisión, si es físico o especial, a quién alcanza y qué hace.",
+    "En el móvil, el primer toque lo enseña y el segundo lo olvida. También puedes usar el botón que aparece debajo.",
+    {
+     "h": "La bola de cada una"
+    },
+    "El juego apunta ahora **con qué bola atrapaste** a cada criatura. Las que se unen a ti de otra forma, como la inicial, salen sin bola. Las que ya llevabas en una partida empezada antes de este cambio no lo tienen apuntado."
+   ]
+  },
+  {
    "id": "captura_fuerza",
    "fecha": "2027-01-01",
    "titulo": "La captura depende de la criatura",

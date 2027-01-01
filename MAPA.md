@@ -157,7 +157,8 @@ Los archivos tienen líneas muy largas: busca con `grep -n` y recorta con `cut -
 | Piezas que comparten las fichas: cabecera, pestañas, hexágono, fila y detalle de un movimiento, qué hace dicho con palabras (`efectos`) | `interfaz/ficha-ui.js`, `interfaz/ficha-ui.css` | |
 | Globo que explica los iconos de arriba (mejoras, lazos, bolas, ceniza) con el ratón o al tocarlos | `glo`, `globo` y `hud` en `interfaz/ui.js`; `.glb` en `interfaz/style.css` | |
 | Lo que se lee de la eficacia al elegir a quién se ataca (el daño no se adelanta en ningún sitio) | `eficacia` en `interfaz/ficha-ui.js`; `pideBlanco` en `interfaz/ui.js` | motor |
-| Detalle de un movimiento al pasar el ratón en combate; elegir cuál olvida | `masDetalle` y `aprender` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
+| Detalle de un movimiento al pasar el ratón en combate | `masDetalle` en `interfaz/combate-ui.js`; `despliega` en `interfaz/ui.js` | motor |
+| Aprender un movimiento con los huecos llenos: la ficha entera de la criatura y elegir cuál olvida | `interfaz/aprender.js` y `.css`; cuándo sale, `preguntaYEvoluciona` en `roguelike/crecer.js`. Con qué bola se atrapó va en `bola` de cada criatura del equipo (`join` en `nucleo/game.js`) | |
 | Minimapa; iconos | `interfaz/minimapa.js` y `.css`; `interfaz/icons.js` | |
 | Entrenadores jugables: pasivas y desbloqueos permanentes | `roguelike/personajes.js`; selección `refugio/hub.js`, modelos `refugio/skins.js` y `refugio/portadores.js`, rasgos especiales `roguelike/rasgos.js`. El personaje y el aspecto se guardan en la run. | |
 | Presala: uno o dos jugadores, espejo, fragua | `refugio/hub.js`, `refugio/hub.css` | |
