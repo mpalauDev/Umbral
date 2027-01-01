@@ -61,7 +61,7 @@ export const Mazmorra = {
   // Peso de cada salvaje en la planta actual: { id: peso }. Las reglas, en zonas.js
   pesosPlanta() { return pesosDe(this.censo, this.planta, idZona(this.planta, this.run.planta), this.D.captura, this.avance); },
   // Los que puedes encontrar tú: sin legendarias, que se desbloquean aparte (legendariaSalvaje, en camara.js). Las de los rivales van con pesosPlanta
-  pesosSalvajes() { const P = this.pesosPlanta(), L = Object.entries(P).filter(([id]) => !this.legendarias.has(this.D.criaturas[id].num)); return this.pesosRegion(L.length ? Object.fromEntries(L) : P); },
+  pesosSalvajes() { const P = this.pesosPlanta(), L = Object.entries(P).filter(([id]) => !this.legendarias.has(this.D.criaturas[id].num)); return this.pesosMarea(this.pesosRegion(L.length ? Object.fromEntries(L) : P)); },
   get legendarias() { return this._legendarias ??= new Set(this.D.piso.legendarios?.numeros); },
   get avance() { return avanceDe(this.D.plantas, this.run.planta); },
   // Lo que zonas.js necesita saber de cada criatura

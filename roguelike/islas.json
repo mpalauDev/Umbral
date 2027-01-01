@@ -2,8 +2,18 @@
   "nota": "Las islas de las regiones con «archipielago» (regiones.json). La clave es el id de su planta. A diferencia de las demás plantas, los sitios están siempre en el mismo lugar: aquí dice cuáles y dónde. salas: id; tipo, el de siempre; x y z, su centro en unidades (pares); tema, su ambiente; nombre; lugar (opcional), cómo se decora por dentro (escenario/lugares.js); filas, su dibujo, con las letras de plantillas.js y «x» donde va un mueble del lugar, o de, el cajón de plantillas del que se sortea una en cada partida. marea: una sala de tipo zona con un mapa para la marea baja y otro para la alta; los dos miden lo mismo y llevan los mismos rivales. grietas: salas ocultas tras un muro hueco; en cada partida salen «cuantas» de sus sitios, siempre detrás de un muro del fondo (lados x- o z-), que es donde se ve la grieta. enterrados: en cuántas de esas salas hay un cofre bajo tierra, cada vez en unas. barrera: lo que cierra un paso (farol.js). enlaces: «a lado b lado», por qué lado sale de cada una; marea, con cuál se puede pasar; secreto; atajo, la sala desde la que se abre. escena y paisaje: lo de fuera (escenario/isla.js); muelle, la sala de la que sale el pantalán; margen, cuánta tierra rodea a cada sala, 3 si no se dice; llanos, más tierra: x, z, medio ancho y medio fondo; casas: x, z, giro y tipo. inicioMarea: cómo está el mar al llegar por primera vez. faro: la sala donde se cambia. climas: qué tiempo hace en los combates con cada marea (una condición de campo del catálogo). pruebas/islas.test.js comprueba que todo cabe y que se puede terminar con cualquier marea.",
   "climas": { "baja": "canicula", "alta": "aguacero" },
   "mareas": {
-    "baja": { "nombre": "Marea baja", "texto": "El sol pega fuerte y el mar se retira: asoman pasos y cosas del fondo", "icono": "luz", "color": "#ffd070" },
-    "alta": { "nombre": "Marea alta", "texto": "Llueve y el mar sube: flota lo que estaba varado y se tapan los pasos de arena", "icono": "agua", "color": "#6ac0ff" }
+    "baja": { "nombre": "Marea baja", "texto": "El sol pega fuerte y el mar se retira: asoman pasos y cosas del fondo", "tipos": ["fuego", "tierra", "roca", "planta"], "peso": 3, "icono": "luz", "color": "#ffd070" },
+    "alta": { "nombre": "Marea alta", "texto": "Llueve y el mar sube: flota lo que estaba varado y se tapan los pasos de arena", "tipos": ["agua", "electrico", "bicho", "hielo"], "peso": 3, "icono": "agua", "color": "#6ac0ff" }
+  },
+  "restos": {
+    "nota": "Lo que solo está con una marea. que: qué pasa al cogerlo (resto_* en mareas.js). El dibujo, RESTOS en escenario/lugares.js.",
+    "encallado": { "nombre": "Cofre encallado", "hace": "ábrelo", "que": "cofre", "clase": "dorado", "icono": "cofre", "color": "#ffd070" },
+    "deriva": { "nombre": "Cofre a la deriva", "hace": "ábrelo", "que": "cofre", "clase": "dorado", "icono": "cofre", "color": "#9ae0ff" },
+    "charca": { "nombre": "Algo chapotea", "hace": "mirar en la charca", "que": "bicho", "icono": "ojo", "color": "#ffd070" },
+    "red": { "nombre": "Una red que se mueve", "hace": "abrirla", "que": "bicho", "icono": "ojo", "color": "#9ae0ff" },
+    "conchas": { "nombre": "Conchas con perla", "hace": "recogerlas", "que": "perlas", "ceniza": 14, "icono": "ceniza", "color": "#ffd8c0" },
+    "botella": { "nombre": "Una botella", "hace": "leer lo que lleva", "que": "botella", "icono": "duda", "color": "#9af0c8" },
+    "buhonero": { "nombre": "El buhonero del mar", "hace": "ver qué trae", "que": "trato", "precio": 24, "icono": "ceniza", "color": "#ffb35c" }
   },
   "lista": {
     "bajamar_roca": {
@@ -11,7 +21,7 @@
       "escena": "costa",
       "carta": { "x": 0.2, "y": 0.6, "r": 25, "color": "#7aa85a", "motivos": ["arbol -14 -6", "arbol -9 -10", "arbol -18 2", "casa -4 8 #b0483c", "casa 6 9 #4a78a0", "faro 15 -7"], "nota": "Tierra de canteros y musgo. El barco atraca aquí" },
       "inicioMarea": "baja",
-      "paisaje": { "muelle": "i", "margen": { "i": -3, "faro": -1, "islote": 0, "arrecife": -4, "x5": 0 }, "llanos": [[-53, -18, 20, 18], [-56, -54, 30, 10]], "casas": [[-21, -14, 0.2, 0], [-15, -15.5, -0.15, 1], [-50, -14.5, 0.1, 2], [-56, -15.5, -0.1, 3]] },
+      "paisaje": { "muelle": "i", "margen": { "i": -3, "faro": -1, "islote": 0, "arrecife": -4, "x5": 0, "gruta": 0, "pecio": -4 }, "llanos": [[-53, -18, 20, 18], [-56, -54, 30, 10]], "casas": [[-21, -14, 0.2, 0], [-15, -15.5, -0.15, 1], [-50, -14.5, 0.1, 2], [-56, -15.5, -0.1, 3]] },
       "faro": "faro",
       "salas": [
         { "id": "i", "tipo": "inicio", "x": 0, "z": 0, "tema": "bajamar.playa", "nombre": "El muelle", "lugar": "muelle", "filas": [".####xx#.", "#jj##xxxx", "#########", "#########", "#########", "xx######x", ".#######."] },
@@ -37,12 +47,16 @@
         { "id": "j", "tipo": "jefe", "x": 0, "z": -74, "tema": "bajamar.cantera", "nombre": "El gimnasio de la cantera", "lugar": "gimnasio", "filas": [".x##xxxxx##x.", "xx###xxx###xx", "##O#######O##", "#############", "#############", "#############", "##O#######O##", "xx#########xx", ".x#########x."] },
         { "id": "playa", "tipo": "entrenador", "x": -34, "z": 34, "tema": "bajamar.playa", "nombre": "La playa larga", "lugar": "playa", "filas": [".#########.", "#jj####x#j#", "xx#######xx", "###########", "###########", "###########", "#########x#", "#x######xx#", ".#########."] },
         { "id": "choza", "tipo": "encuentro", "x": -66, "z": 34, "tema": "bajamar.playa", "nombre": "La choza de la playa", "de": "encuentro" },
-        { "id": "arrecife", "tipo": "boveda", "x": 0, "z": 32, "tema": "bajamar.ruinas", "nombre": "El arrecife", "lugar": "arrecife", "filas": [".#####.", "#j###j#", "#x###xx", "#######", "xx#####", "####xxx", ".#####."] }
+        { "id": "arrecife", "tipo": "boveda", "x": 0, "z": 32, "tema": "bajamar.ruinas", "nombre": "El arrecife", "lugar": "arrecife", "filas": [".#####.", "#j###j#", "#x###xx", "#######", "xx#####", "####xxx", ".#####."] },
+        { "id": "gruta", "tipo": "captura", "x": -34, "z": 72, "tema": "bajamar.ruinas", "nombre": "La gruta de la bajamar", "de": "combate" },
+        { "id": "pecio", "tipo": "tesoro", "x": -66, "z": 72, "tema": "bajamar.playa", "nombre": "El pecio", "lugar": "pecio", "filas": [".#####.", "#xx####", "xxx###x", "#######", "#######", "##xxxx#", ".#xxx#."] }
       ],
       "enlaces": [
         { "une": "i x- pueblo x+" }, { "une": "pueblo x- bosque x+" }, { "une": "bosque x- ermita x+" }, { "une": "bosque z- ruta z+" }, { "une": "ruta x- mirador x+" }, { "une": "ruta z- pinar z+" }, { "une": "pinar x+ hoguera x-" }, { "une": "hoguera x+ j x-" },
         { "une": "pueblo z- cala z+" }, { "une": "ruta x+ cala x-" }, { "une": "cala x+ faro x-" }, { "une": "cala z- hoguera z+", "atajo": "hoguera" }, { "une": "pueblo z+ playa z-" }, { "une": "playa x- choza x+" },
-        { "une": "faro x+ islote x-", "marea": "baja" }, { "une": "mirador x- mina x+", "barrera": "cerradura" }, { "une": "i z+ arrecife z-", "marea": "alta" }
+        { "une": "faro x+ islote x-", "marea": "baja" }, { "une": "mirador x- mina x+", "barrera": "cerradura" }, { "une": "i z+ arrecife z-", "marea": "alta" },
+        { "une": "playa z+ gruta z-", "marea": "baja" },
+        { "une": "choza z+ pecio z-", "marea": "alta" }
       ],
       "grietas": { "cuantas": 3, "sitios": [
         { "id": "x1", "x": -128, "z": 0, "tema": "bajamar.ruinas", "nombre": "El hueco de la ermita", "une": "ermita x- x1 x+" },
@@ -51,7 +65,12 @@
         { "id": "x4", "x": -92, "z": 34, "tema": "bajamar.ruinas", "nombre": "La despensa de la choza", "une": "choza x- x4 x+" },
         { "id": "x5", "x": 40, "z": -54, "tema": "bajamar.ruinas", "nombre": "La cripta del islote", "une": "islote z- x5 z+" }
       ] },
-      "enterrados": { "cuantos": 4, "salas": ["i", "faro", "islote", "playa", "arrecife", "choza", "bosque", "ruta"] }
+      "enterrados": { "cuantos": 4, "salas": ["i", "faro", "islote", "playa", "arrecife", "choza", "bosque", "ruta"] },
+      "trae": {
+        "baja": { "tipos": ["encallado", "charca", "conchas", "conchas"], "salas": ["i", "playa", "faro", "choza", "gruta"] },
+        "alta": { "tipos": ["deriva", "red", "botella", "buhonero"], "salas": ["i", "playa", "faro", "arrecife", "choza"] }
+      },
+      "huertos": ["mirador"]
     }
   }
 }

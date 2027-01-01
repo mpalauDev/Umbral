@@ -40,6 +40,24 @@ export function monton(room, x, z) {
   const m = new THREE.Mesh(merge(L), room.env.mat({}, 0)); room.group.add(m); return m;
 }
 
+// Lo que deja cada marea en una sala. Devuelve la malla, que se esconde al recogerlo o al cambiar el mar
+const RESTOS = {
+  encallado(L) { L.push(caja(1.3, .8, .9, 0, .28, 0, 0x6c4a34, 0, .4, 0, .25), caja(1.36, .2, .96, .1, .62, 0, 0x8a5f40, 0, .4, 0, .25)); for (let k = 0; k < 7; k++) L.push(bola(.26, Math.cos(k) * .9, 0, Math.sin(k) * .8, [0xd8b878, 0xc8a468][k % 2])); for (let k = 0; k < 4; k++) L.push(tubo(.04, .05, .8, -.5 + k * .3, .5, .5, 0x3c7a4c, 0, 5, .6, k * .3)); },
+  deriva(L) { L.push(caja(1.1, .8, .9, 0, .4, 0, 0x8a5f40, 0, -.3), caja(1.16, .12, .96, 0, .2, 0, 0x4a4050, 0, -.3), caja(1.16, .12, .96, 0, .62, 0, 0x4a4050, 0, -.3), tubo(1.1, 1.2, .05, 0, .02, 0, 0x58b0d8, .25, 16)); for (const q of [-1, 1]) L.push(aro(.34, .09, q * .75, .3, .2, 0xe8503c, .1, 0, P2)); },
+  charca(L) { L.push(tubo(1.15, 1.25, .08, 0, .02, 0, 0x3c9ac0, .3, 18), tubo(.8, .8, .06, 0, .06, 0, 0x8ae0f8, .5, 16)); for (let k = 0; k < 9; k++) L.push(bola(.24, Math.cos(k * .7) * 1.2, .05, Math.sin(k * .7) * 1.2, [0x8c8474, 0x6a7a62, 0x7c7468][k % 3])); L.push(bola(.14, .2, .12, .1, 0xffffff, .8)); },
+  red(L) { for (let k = -3; k <= 3; k++) { L.push(tubo(.03, .03, 1.9, k * .28, .35 - Math.abs(k) * .07, 0, 0xd8c8a0, 0, 4, P2), tubo(.03, .03, 1.9, 0, .35 - Math.abs(k) * .07, k * .28, 0xd8c8a0, 0, 4, 0, P2)); } for (let k = 0; k < 6; k++) L.push(bola(.15, Math.cos(k) * 1, .1, Math.sin(k) * 1, k % 2 ? 0xe8503c : 0xf4ecd8)); L.push(bola(.5, 0, .1, 0, 0x3c9ac0, .25)); },
+  conchas(L) { for (let k = 0; k < 6; k++) { const x = Math.cos(k * 1.1) * .7, z = Math.sin(k * 1.1) * .6; L.push(cono(.24, .2, x, .1, z, [0xffd8c0, 0xf0a8b8, 0xf4ecd8][k % 3], .15, 7)); } L.push(bola(.2, 0, .2, 0, 0xffffff, .9)); },
+  botella(L) { L.push(tubo(.2, .2, .7, 0, .2, 0, 0x4ac09a, .45, 10, 0, 1.3), tubo(.08, .1, .3, .45, .32, 0, 0x4ac09a, .45, 8, 0, 1.3), tubo(.09, .09, .12, .62, .37, 0, 0x8a5638, 0, 8, 0, 1.3), lisa(.4, .14, .05, 0, .22, .1, 0xfff0c8, .6, 0, 0, -.3)); for (let k = 0; k < 4; k++) L.push(bola(.18, -.5 + k * .3, 0, .3, 0xd8b878)); },
+  buhonero(L) { barca(L, 0, 0, .3, 0xc88a3c); for (const [x, z, c] of [[-.7, .1, 0xc84a5c], [0, 0, 0x8a5f40], [.6, .1, 0x3a8a9a]]) L.push(caja(.5, .5, .5, x, .6, z, c, 0, x)); L.push(tubo(.05, .05, 2.2, .1, 1.5, -.3, 0x5c3a2c)); for (let k = 0; k < 6; k++) L.push(lisa(.4, .07, 1.5, -1 + k * .4, 2.5, 0, k % 2 ? 0xc84a5c : 0xf4ecd8)); L.push(lisa(.24, .34, .24, 1, 2, .3, 0xffd070, 1)); }
+};
+export const TIPOS_RESTO = Object.keys(RESTOS);
+export function resto(room, tipo, x, z) { const L = []; RESTOS[tipo](L); const m = new THREE.Mesh(merge(L), room.env.mat({}, 0)); m.position.set(x, 0, z); room.group.add(m); return m; }
+// Un bancal pequeño. pon(n): 0 vacío, 1 con brotes, 2 con bayas
+export function huerto(room, x, z) {
+  const G = new THREE.Group(); G.position.set(x, 0, z); room.group.add(G); const pon = L => { const m = new THREE.Mesh(merge(L), room.env.mat({}, 0)); G.add(m); return m; }, T = [], A = [], B = []; for (let k = -1; k <= 1; k++) { T.push(caja(2.3, .2, .5, 0, .06, k * .62, 0x6e4c30), caja(2.1, .08, .3, 0, .18, k * .62, 0x8a6240)); for (let i = -2; i <= 2; i++) { const a = i * .46, b = k * .62; A.push(bola(.09, a, .28, b, 0x7cc050), bola(.07, a + .08, .34, b, 0x9ae05a)); B.push(bola(.24, a, .42, b, 0x4c9a48), bola(.2, a + .1, .58, b - .05, 0x5cac50), bola(.11, a + .16, .5, b + .18, i % 2 ? 0xe8503c : 0xff9ad0, .3), bola(.1, a - .14, .62, b + .1, i % 2 ? 0xff9ad0 : 0xe8503c, .3)); } } for (const q of [-1, 1]) T.push(caja(.1, .3, 2, q * 1.25, .1, 0, 0x8a5a34), caja(2.5, .3, .1, 0, .1, q * 1, 0x8a5a34)); pon(T); const a = pon(A), b = pon(B);
+  return { pon(n) { a.visible = n === 1; b.visible = n === 2; } };
+}
+
 // ---------- los lugares
 const LUGAR = {
   muelle({ W, room, coll }) {
@@ -74,6 +92,10 @@ const LUGAR = {
     palma(W, -9.2, -3.4, 3.2, 1); coll(-9.2, -3.4, .35); palma(W, 9, -3.6, 3.5, -1); coll(9, -3.6, .35); barca(W, 7.4, 5.6, .5, 0x3a8a9a); coll(6.6, 6, .8); coll(8.2, 5.2, .8);
     { const x = -7.4, z = 5.4; W.push(tubo(.05, .05, 2.3, x, 1.15, z, 0xe8dcc0)); for (let k = 0; k < 8; k++) W.push(lisa(.95, .07, .78, x + Math.cos(k * TAU / 8) * .75, 2.2, z + Math.sin(k * TAU / 8) * .75, k % 2 ? 0xf4ecd8 : 0xe0604a, 0, -k * TAU / 8, 0, -.25)); W.push(lisa(1.1, .05, 2.2, x + 1.5, .03, z + .2, 0x58b0c8), lisa(1.1, .06, .3, x + 1.5, .03, z - .4, 0xf4ecd8)); coll(x, z, .3); }
     { const x = 4.4, z = -6.4; W.push(caja(1.5, .35, 1.3, x, .17, z, 0xd8b878)); for (const a of [-1, 1]) for (const b of [-1, 1]) W.push(tubo(.2, .24, .8, x + a * .6, .4, z + b * .5, 0xe0c488, 0, 8), cono(.24, .3, x + a * .6, .93, z + b * .5, 0xc8a468, 0, 8)); W.push(tubo(.28, .32, 1.1, x, .6, z, 0xe0c488, 0, 8), lisa(.3, .2, .03, x + .15, 1.35, z, 0xe0604a)); coll(x, z, .9); }
+  },
+  pecio({ W, luz, coll }) { // medio casco tumbado, con el mástil partido
+    for (let k = 0; k < 9; k++) { const x = -5.6 + k * .5, a = 1 - Math.abs((k - 4) / 6) ** 2; W.push(caja(.44, 2.3 * a, .22, x, 1.1 * a, -4.2, k % 2 ? 0x6a4a34 : 0x5c3e2c, 0, 0, .35), caja(.14, 2.9 * a, .18, x + .2, 1.5 * a, -3.9, 0x4a3024, 0, 0, -.5)); } W.push(caja(5, .2, .3, -3.6, .15, -3.4, 0x4a3024), caja(1.2, .6, .1, -2.4, 1.3, -3.9, 0xffd890, .7)); luz(-2.6, 1.3, -3, [1.2, .9, .5], 5, 1.2); for (const x of [-5, -3.6, -2.2]) coll(x, -4, 1);
+    W.push(tubo(.16, .2, 5, 1, .5, 5, 0x7a5238, 0, 8, 0, 1.45), lisa(2, 1.2, .05, .4, .5, 4.6, 0xe0d0b0, 0, .2, -.9)); for (const x of [-.8, .6, 2, 3]) coll(x, 5, .55); barril(W, 5, -2.2); coll(5, -2.2, .5); mastil(W, -5.4, -1.8, 3, 0x2f9a9a); coll(-5.4, -1.8, .3);
   },
   arrecife({ W, B, R, luz, coll }) {
     for (const [x, z, c] of [[-4.8, 2.4, 0xf07858], [4.7, -2.2, 0xe87aa8], [-4.6, -2.4, 0xf0b048]]) { coral(W, R, x, z, c); coll(x, z, .6); } B.push(bola(.2, 4.7, .2, -3.4, 0x8af0ff, .9)); luz(4.2, 1, -2.8, [.4, 1, 1.2], 4, 1.2);
