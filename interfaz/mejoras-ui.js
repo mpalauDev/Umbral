@@ -10,11 +10,11 @@ const veces = n => n ? `En este combate se ha notado ${n === 1 ? 'una vez' : `${
 
 // ---------- piezas sueltas: las usan el combate, el mapa y la pantalla de elegir clase (interfaz/build-ui.js), para que una mejora se vea igual en todas partes
 // m: una de activas(). sube: la ficha enseña el nivel que ganaría
-export const ficha = (m, { cls = '', sube = false } = {}) => `<button type="button" class="mjc ${cls}" data-f="${esc(m.fuente)}" style="--c:${esc(m.color)}" aria-expanded="false" aria-label="${esc(m.nombre)}${m.nivel ? `, nivel ${m.nivel}${m.max ? ` de ${m.max}` : ''}` : ''}"><span class="mi">${icon(m.icono, m.color, 2.5)}</span><span class="mt2"><b>${esc(m.nombre)}</b>${m.max ? `<i>${Array.from({ length: m.max }, (_, i) => `<u class="${i < m.nivel ? 'on' : sube && i === m.nivel ? 'ya' : ''}"></u>`).join('')}</i>` : ''}</span></button>`;
+export const ficha = (m, { cls = '', sube = false } = {}) => `<button type="button" class="mjc ${cls}" data-f="${esc(m.fuente)}" style="--c:${esc(m.color)}" aria-expanded="false" aria-label="${esc(m.nombre)}${m.nivel ? `, nivel ${m.nivel}${m.max ? ` de ${m.max}` : ''}` : ''}"><span class="mi">${icon(m.icono, m.color, 3)}</span><span class="mt2"><b>${esc(m.nombre)}</b>${m.max ? `<i>${Array.from({ length: m.max }, (_, i) => `<u class="${i < m.nivel ? 'on' : sube && i === m.nivel ? 'ya' : ''}"></u>`).join('')}</i>` : ''}</span></button>`;
 // Lo que hace, nivel a nivel: lo que tienes, lo que ganas si la eliges (sube) y lo que queda por subir
 const GRUPO = { tiene: 'Lo que tienes', sube: 'Lo que ganas si la eliges', falta: 'Por subir' }, CORTO = { tiene: 'Lo tienes', sube: 'Lo ganas ahora', falta: 'Por subir' };
 function niveles(m, sube) { let antes; return `<ul class="nvs">${sendaDe(m, m.nivel || 0, sube).map(q => { const g = q.estado === 'pisado' ? 'tiene' : q.estado, t = g === antes ? '' : `<li class="gr">${GRUPO[antes = g]}</li>`; return `${t}<li class="${q.estado}" data-e="${CORTO[g]}"><b>${q.n}</b><span>${esc(q.texto)}${q.estado === 'pisado' ? ' <small>Ya lo mejora otro nivel</small>' : ''}</span></li>`; }).join('')}</ul>`; }
-export const detalle = (m, { sube = false, pie = '' } = {}) => `<header>${icon(m.icono, m.color, 3)}<div><b>${esc(m.nombre)}</b><small>${esc(m.de)}${m.max ? m.nivel ? `, nivel ${m.nivel} de ${m.max}` : ', nueva' : ''}</small></div></header>${m.niveles ? niveles(m, sube) : `<ul>${m.textos.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`}<p>${esc(pie)}</p>`;
+export const detalle = (m, { sube = false, pie = '' } = {}) => `<header>${icon(m.icono, m.color, 3)}<div><b>${esc(m.nombre)}</b><small>${esc(m.de)}${m.max ? m.nivel ? `, nivel ${m.nivel} de ${m.max}` : ', nuevo' : ''}</small></div></header>${m.lore ? `<p class="lor">${m.texto ? `<b>${esc(m.texto)}.</b> ` : ''}«${esc(m.lore)}»</p>` : ''}${m.niveles ? niveles(m, sube) : `<ul>${m.textos.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`}<p class="pie">${esc(pie)}</p>`;
 // Coloca el detalle junto a su ficha: al lado o, si van en fila, debajo
 export function arrima(e, ficha, fila = innerWidth <= 700) { const r = ficha.getBoundingClientRect(); e.style.left = Math.max(10, Math.min(fila ? r.left : r.right + 12, innerWidth - 10 - e.offsetWidth)) + 'px'; e.style.top = Math.max(10, Math.min(fila ? r.bottom + 10 : r.top, innerHeight - 10 - e.offsetHeight)) + 'px'; }
 
@@ -43,7 +43,7 @@ export class Mejoras {
     if (!f && !this.fuente) return; this.ficha?.remove(); this.ficha = null; this.fuente = f; for (const b of this.caja.children) b.setAttribute('aria-expanded', b.dataset.f === f); const m = f && this.de(f); snd('ui_mover'); if (!m) return;
     const e = this.ficha = E('mjd', detalle(m)); e.style.setProperty('--c', m.color); this.ui.root.append(e); this.pie(); arrima(e, this.boton(f));
   }
-  pie() { const m = this.de(this.fuente), p = this.ficha?.querySelector('p'); if (p) p.textContent = m.gastada ? 'Ya la has gastado' : veces(this.n[m.fuente]); }
+  pie() { const m = this.de(this.fuente), p = this.ficha?.querySelector('.pie'); if (p) p.textContent = m.gastada ? 'Ya la has gastado' : veces(this.n[m.fuente]); }
   // Con el teclado o el mando: de una a la siguiente, y a ninguna
   siguiente() { const i = this.L.findIndex(m => m.fuente === this.fuente); this.abre(this.L[i + 1]?.fuente ?? null); }
 

@@ -4,7 +4,7 @@ export const RASGOS = {
   vesper_eclipse: { nombre: 'Marca del verdugo', efecto: 'remate', ambito: 'combate', valor: .25, umbral: .30, texto: 'Primer impacto contra un rival con menos del 30% de vida: +25% de daño (una vez por combate).' },
   aurelia: { nombre: 'Último amanecer', efecto: 'salva', ambito: 'planta', texto: 'La primera criatura aliada que fuera a caer por un ataque directo aguanta a 1 PS (una vez por planta).' },
   nerea: { nombre: 'Purga de sal', efecto: 'purga', ambito: 'combate', texto: 'Evita el primer estado alterado negativo que fuera a recibir tu equipo (una vez por combate).' },
-  kairos: { nombre: 'Segunda oportunidad', efecto: 'baraja', ambito: 'planta', texto: 'Renueva gratis las opciones de mejora de entrenador antes de elegir (una vez por planta).' },
+  kairos: { nombre: 'Segunda oportunidad', efecto: 'baraja', ambito: 'planta', texto: 'Renueva gratis los tributos que te ofrecen antes de elegir (una vez por planta).' },
   vulkan: { nombre: 'Temple de hierro', efecto: 'conserva', ambito: 'planta', limite: 10, texto: 'El primer curativo sencillo de hasta 10 de ceniza usado en combate no se gasta (una vez por planta).' },
   sylva: { nombre: 'Raíces vivas', efecto: 'relevo', ambito: 'combate', valor: .12, texto: 'La primera sustitución voluntaria recupera hasta un 12% de vida de quien entra (una vez por combate).' },
   astra: { nombre: 'Lectura del laberinto', efecto: 'revela', ambito: 'planta', texto: 'Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta).' },

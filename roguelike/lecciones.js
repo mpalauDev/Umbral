@@ -1,4 +1,4 @@
-// Reglas de las clases de entrenador. Sin gráficos ni DOM. K es entrenador.json; tengo, { id: nivel } de la partida; cuenta, { combates, criticos, especies, planta, partidas }.
+// Reglas de los tributos, que aquí se llaman clases de entrenador. Sin gráficos ni DOM. K es entrenador.json; tengo, { id: nivel } de la partida; cuenta, { combates, criticos, especies, planta, partidas }.
 import { GANCHOS, REACCIONA, ACCIONES, porGancho } from '../motor/habilidades.js';
 import { REGLAS } from '../motor/clases.js';
 import { revisaCondicion } from '../motor/condiciones.js';
@@ -61,10 +61,11 @@ function revisaEfecto(e) {
 }
 // lista: la de entrenador.json, ya con los cambios del mod. Devuelve los errores, en texto; vacía si vale
 export function revisaClases(lista) {
-  if (!Array.isArray(lista) || !lista.length) return ['tiene que haber al menos una clase']; const L = [], vistos = new Set();
+  if (!Array.isArray(lista) || !lista.length) return ['tiene que haber al menos un tributo']; const L = [], vistos = new Set();
   for (const m of lista) {
-    if (!objeto(m) || !texto(m.id)) { L.push('hay una clase sin "id"'); continue; } const mal = t => L.push(`clase "${m.id}": ${t}`); if (vistos.has(m.id)) mal('está repetida'); vistos.add(m.id);
+    if (!objeto(m) || !texto(m.id)) { L.push('hay un tributo sin "id"'); continue; } const mal = t => L.push(`tributo "${m.id}": ${t}`); if (vistos.has(m.id)) mal('está repetido'); vistos.add(m.id);
     for (const k of ['nombre', 'icono', 'texto']) if (!texto(m[k])) mal(`le falta "${k}"`); if (!/^#[0-9a-f]{6}$/i.test(m.color)) mal('"color" tiene que ser como #ffd45a');
+    if (m.lore !== undefined && !texto(m.lore)) mal('"lore" tiene que ser un texto');
     if (m.pide !== undefined && !(objeto(m.pide) && Object.hasOwn(PIDE, m.pide.que) && Number.isFinite(m.pide.n))) mal(`"pide" tiene que ser { "que": ${Object.keys(PIDE).join(' | ')}, "n": número }`);
     if (!Array.isArray(m.niveles) || !m.niveles.length) { mal('necesita "niveles", con uno al menos'); continue; }
     m.niveles.forEach((q, i) => { if (!objeto(q) || !texto(q.texto)) return mal(`al nivel ${i + 1} le falta "texto"`); if (!Array.isArray(q.efectos) || !q.efectos.length) return mal(`al nivel ${i + 1} le faltan "efectos"`); for (const e of q.efectos) for (const t of revisaEfecto(e)) mal(`nivel ${i + 1}: ${t}`); });
