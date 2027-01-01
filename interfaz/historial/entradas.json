@@ -114,6 +114,36 @@
    ]
   },
   {
+   "id": "botin_en_mano",
+   "fecha": "2027-01-01",
+   "titulo": "El botín de los entrenadores, en mano",
+   "novedad": "El botín de los entrenadores, en mano",
+   "fuerte": false,
+   "resumen": "Los entrenadores te dan una sola cosa, al azar y sin abrir ninguna pantalla.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Después de cada entrenador se abría una pantalla con tres cartas, igual que con una mejora o una reliquia. Cortaba el ritmo por unas bolas o una llave.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "El entrenador te entrega **una sola cosa**. El dibujo va de su mano a la tuya y un letrero pequeño dice qué es, con el color de su rareza. El letrero se va solo y no hay que pulsar nada.",
+    {
+     "lista": [
+      "**Puede tocarte** una subida de 1, 2 o 3 niveles, bolas de captura, una o dos llaves, o el plano de la planta.",
+      "**Las subidas de nivel** son para la criatura de menos nivel de tu equipo. Si empatan, para la que va antes.",
+      "**Un rival de élite** sigue dando mejores cosas.",
+      "**Nunca sale algo que no sirva**, como el plano si ya ves el mapa entero."
+     ]
+    },
+    {
+     "h": "Qué no cambia"
+    },
+    "La ceniza del combate se gana igual. Las mejoras de entrenador, las reliquias y las mechas se siguen eligiendo en su pantalla."
+   ]
+  },
+  {
    "id": "ficha_aprender",
    "fecha": "2027-01-01",
    "titulo": "Aprender un movimiento, con la ficha delante",

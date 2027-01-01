@@ -16,6 +16,15 @@ Cuando una mejora cambia el golpe, salta de su sitio y su icono vuela hasta la c
 Los golpes críticos ya no pasan de largo: la cámara se acerca, todo se frena un instante y el número sale enorme. En dorado si es tuyo y en rojo si es del rival. Salen con la misma frecuencia que antes.
 
 
+UMBRAL · El botín de los entrenadores, en mano
+
+Al vencer a un entrenador ya no se abre una pantalla para elegir el botín. Te entrega una cosa al azar, la ves pasar de su mano a la tuya y sigues jugando.
+
+Sale lo mismo que antes: subidas de nivel, bolas, llaves o el plano de la planta. Si es una subida de nivel, se la lleva la criatura de menos nivel de tu equipo.
+
+Las pantallas de elegir quedan para lo importante, como las mejoras y las reliquias.
+
+
 UMBRAL · Aprender un movimiento, con la ficha delante
 
 Cuando una criatura quiere aprender un movimiento y ya no le caben más, ahora la ves entera mientras decides: su dibujo, nombre, nivel, experiencia, vida, estadísticas, habilidad, naturaleza, objeto y la bola con la que la atrapaste.
