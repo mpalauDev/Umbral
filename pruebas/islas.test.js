@@ -33,3 +33,16 @@ test('islas: la rueda del faro y los cofres enterrados no esperan a que abras na
   const { Archipielago } = await import('../roguelike/archipielago.js'), P = [], g = Object.create({}, Object.getOwnPropertyDescriptors(Archipielago)); Object.defineProperties(g, { isla: { value: Object.values(K.lista)[0] }, marea: { value: 'baja' } });
   Object.assign(g, { D: { islas: K }, clear: false, mode: 'explore', pv: { limpia: () => true }, ensenaAviso() { } }); g.ponRueda(P, { id: 'faro' }, {}); assert.equal(P.length, 1); assert.ok(P[0].vale(), 'con el cofre sin abrir también se ve');
 });
+
+test('islas: cada marea trae lo suyo, en salas a las que se llega con ella, y siempre se puede pasar', async () => {
+  const { TIPOS_RESTO } = await import('../escenario/lugares.js'), { Mareas } = await import('../roguelike/mareas.js');
+  for (const [id, def] of Object.entries(K.lista)) for (let s = 1; s <= 30; s++) {
+    const p = isla(def, s * 97); for (const q of p.trae) { assert.ok(K.restos[q.tipo] && TIPOS_RESTO.includes(q.tipo) && Mareas['resto_' + K.restos[q.tipo].que], q.tipo); assert.ok(alcanza(p, q.marea, false).has(q.sala) || def.faro && alcanza(p, q.marea, true).has(q.sala), `${id}: ${q.sala}`); }
+    if (!def.trae) continue; for (const m of MAREAS) assert.equal(p.trae.filter(q => q.marea === m).length, def.trae[m].tipos.length, `${id} ${m}`); for (const h of def.huertos || []) assert.ok(p.huertos[h], `${id}: huerto de ${h}`);
+    const T = [...p.trae, ...p.salas.filter(q => q.enterrado).map(q => ({ sala: q.id, ...q.enterrado }))]; T.forEach((a, i) => { for (const b of T.slice(i + 1)) if (a.sala === b.sala) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2, `${id}: se pisan en ${a.sala}`); });
+  }
+});
+test('islas: la hierba vuelve a llenarse una vez con cada marea', async () => {
+  const { Mareas } = await import('../roguelike/mareas.js'), s = { id: 'b', tipo: 'captura' }, R = { hecho: { b: 1 }, mapa: { piso: { salas: [s] } } }, g = Object.assign(Object.create({}, Object.getOwnPropertyDescriptors(Mareas)), { run: R, pv: { actual: 'faro', rehace() { } } });
+  g.rebrota('baja', 'alta'); assert.ok(!R.hecho.b); R.hecho.b = 1; g.rebrota('alta', 'baja'); assert.ok(R.hecho.b, 'con la baja ya se peleó'); g.rebrota('baja', 'alta'); assert.ok(R.hecho.b, 'y con la alta también');
+});

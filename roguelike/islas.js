@@ -34,46 +34,55 @@ export function pisoIsla({ semilla = 1, def, marea = def.inicioMarea, criaturas 
   });
   const de = Object.fromEntries(salas.map(s => [s.id, s])), loseta = (s, p) => [s.x / T + p.i - s.ci, s.z / T + p.j - s.cj], mundo = ([i, j]) => [i * T, j * T];
   const enlaces = E.map((e, k) => {
-    const barrera = e.marea ? { marea: e.marea, barrera: 'marea_' + e.marea } : e.barrera ? { barrera: e.barrera } : {}, pon = (id, lado, otro) => { const s = de[id], p = V[id].P[lado], [dx, dz] = LADOS[lado], q = { enlace: k, destino: otro, lado, x: (p.i - s.ci) * T + dx * T / 2, z: (p.j - s.cj) * T + dz * T / 2, secreta: !!e.secreto, ...(barrera.barrera ? { barrera: barrera.barrera } : {}) }; s.puertas.push(q); const [i, j] = loseta(s, p); return { q, s, fuera: [i + dx, j + dz] }; };
+    const barrera = e.marea ? { marea: e.marea, barrera: 'marea_' + e.marea } : e.corriente ? { corriente: e.corriente, barrera: 'corriente' } : e.barrera ? { barrera: e.barrera } : {}, pon = (id, lado, otro) => { const s = de[id], p = V[id].P[lado], [dx, dz] = LADOS[lado], q = { enlace: k, destino: otro, lado, x: (p.i - s.ci) * T + dx * T / 2, z: (p.j - s.cj) * T + dz * T / 2, secreta: !!e.secreto, ...(barrera.barrera ? { barrera: barrera.barrera } : {}) }; s.puertas.push(q); const [i, j] = loseta(s, p); return { q, s, fuera: [i + dx, j + dz] }; };
     const A = pon(e.a, e.la, e.b), B = pon(e.b, e.lb, e.a), L = camino(A.fuera, e.la, B.fuera, e.lb), giro = L.filter((c, i) => !i || i === L.length - 1 || L[i + 1][0] - c[0] !== c[0] - L[i - 1][0] || L[i + 1][1] - c[1] !== c[1] - L[i - 1][1]).map(mundo);
     return { id: k, a: e.a, b: e.b, camino: [[A.s.x + A.q.x, A.s.z + A.q.z], ...giro, [B.s.x + B.q.x, B.s.z + B.q.z]], secreto: !!e.secreto, atajo: e.atajo || null, ...barrera, tema: de[e.a].tema, celdas: L };
   });
   // distancia a la entrada, sin contar secretos, atajos ni lo que depende de la marea
   const inicio = salas.find(s => s.tipo === 'inicio').id, cola = [inicio]; let orden = 0; de[inicio].prof = 0; const sigue = abre => { while (cola.length) { const n = cola.shift(); de[n].orden ??= orden++; for (const e of enlaces) if (abre(e)) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) if (a === n && de[b].prof === undefined) { de[b].prof = de[n].prof + 1; cola.push(b); } } };
   sigue(e => !e.secreto && !e.atajo && !e.barrera); cola.push(...salas.filter(s => s.prof !== undefined).map(s => s.id)); sigue(() => true);
-  // cofres enterrados: una loseta firme, que no dé al borde, sin muebles y apartada de puertas y del centro, que es donde va lo de cada sala
-  for (const id of R.baraja(def.enterrados?.salas || []).slice(0, def.enterrados?.cuantos)) { const s = de[id], L = s.filas.flatMap((l, j) => [...l].map((c, i) => c === '#' && [-1, 0, 1].every(a => [-1, 0, 1].every(b => (s.filas[j + a]?.[i + b] ?? '.') !== '.')) ? [(i - s.ci) * T, (j - s.cj) * T] : null)).filter(c => c && Math.hypot(...c) > 3.5 && !s.props.some(p => Math.hypot(p.x - c[0], p.z - c[1]) < 2.5) && !s.puertas.some(d => Math.hypot(d.x - c[0], d.z - c[1]) < 4)); if (L.length) { const [x, z] = R.uno(L); s.enterrado = { x, z }; } }
+  // Un sitio libre de una sala: una loseta firme, que no dé al borde, sin muebles y apartada de puertas, del centro (que es donde va lo de cada sala) y de lo que ya se ha puesto
+  const hueco = s => { const L = s.filas.flatMap((l, j) => [...l].map((c, i) => c === '#' && [-1, 0, 1].every(a => [-1, 0, 1].every(b => (s.filas[j + a]?.[i + b] ?? '.') !== '.')) ? [(i - s.ci) * T, (j - s.cj) * T] : null)).filter(c => c && Math.hypot(...c) > 2.9 && !s.props.some(p => Math.hypot(p.x - c[0], p.z - c[1]) < 2.5) && !s.puertas.some(d => Math.hypot(d.x - c[0], d.z - c[1]) < 4) && !(s.ocupado || []).some(p => Math.hypot(p.x - c[0], p.z - c[1]) < 2.6)); if (!L.length) return null; const [x, z] = R.uno(L), p = { x, z }; (s.ocupado ||= []).push(p); return p; };
+  // cofres enterrados, que no dé al borde, sin muebles y apartada de puertas y del centro, que es donde va lo de cada sala
+  for (const id of R.baraja(def.enterrados?.salas || []).slice(0, def.enterrados?.cuantos)) { const p = hueco(de[id]); if (p) de[id].enterrado = p; }
+  // lo que trae cada marea: tantos restos como diga, cada uno de un tipo y en una sala distinta mientras haya
+  const trae = MAREAS.flatMap(m => { const q = def.trae?.[m]; if (!q) return []; const L = R.baraja(q.salas); return q.tipos.flatMap((tipo, k) => { for (let i = 0; i < L.length; i++) { const s = de[L[(k + i) % L.length]], p = hueco(s); if (p) return [{ id: m + k, tipo, sala: s.id, marea: m, ...p }]; } return []; }); }), huertos = Object.fromEntries((def.huertos || []).map(id => [id, hueco(de[id])]).filter(q => q[1])); for (const s of salas) delete s.ocupado;
   reparteSalvajes(salas, R, { criaturas, pesos });
   const esq = salas.map(s => [s.x / T - s.ci, s.z / T - s.cj]), todas = [...esq, ...enlaces.flatMap(e => e.celdas)], mi = Math.min(...todas.map(c => c[0])), mj = Math.min(...todas.map(c => c[1]));
   salas.forEach((s, k) => { s.rejilla = { x: esq[k][0] - mi, y: esq[k][1] - mj, w: s.w, h: s.h }; }); for (const e of enlaces) e.celdas = e.celdas.map(([i, j]) => [i - mi, j - mj]);
   const fin = [...salas.map(s => [s.rejilla.x + s.w, s.rejilla.y + s.h]), ...enlaces.flatMap(e => e.celdas.map(c => [c[0] + 1, c[1] + 1]))];
-  return { semilla, rejilla: { w: Math.max(...fin.map(c => c[0])), h: Math.max(...fin.map(c => c[1])) }, flujo: 'isla', temas: [...new Set(salas.map(s => s.tema))].slice(0, 2), salas, enlaces, inicio, jefe: salas.find(s => s.tipo === 'jefe').id, intentos: 1, isla: true, marea, faro: def.faro, escena: def.escena };
+  return { semilla, rejilla: { w: Math.max(...fin.map(c => c[0])), h: Math.max(...fin.map(c => c[1])) }, flujo: 'isla', temas: [...new Set(salas.map(s => s.tema))].slice(0, 2), salas, enlaces, inicio, jefe: salas.find(s => s.tipo === 'jefe')?.id ?? null, intentos: 1, isla: true, marea, faro: def.faro, escena: def.escena, trae, huertos, ...(def.corriente ? { corriente: def.corriente.inicio, cuadros: def.corriente.salas } : {}) };
 }
 
 // El mar cambia: se abren unos pasos, se cierran otros, y las salas con dos mapas toman el suyo. Devuelve los id de las que hay que volver a construir
 export function cambiaMarea(piso, marea) {
   piso.marea = marea; const L = piso.salas.filter(s => s.mareas); for (const s of L) { const { nombre, ...q } = cuerpo(deZona(s.mareas, marea, s.nombre)); Object.assign(s, q, { pista: s.mareas[marea].pista }); } return L.map(s => s.id);
 }
-export const pasaMarea = (piso, e) => !e.marea || e.marea === piso.marea;
+// Los pasos que se abren y se cierran solos: con la marea o con la corriente de la isla
+export const movil = e => !!(e.marea || e.corriente);
+export const pasaMarea = (piso, e) => (!e.marea || e.marea === piso.marea) && (!e.corriente || e.corriente === piso.corriente);
 
 // ---------- volver a una isla
 // Lo que se guarda de cada sala, tal cual
-const SUYO = ['resuelta', 'vencidos', 'rivales', 'trs', 'tr', 'fuego', 'sinHierba', 'gastos', 'vendidos', 'grieta', 'voz', 'lance', 'usada'];
+const SUYO = ['resuelta', 'vencidos', 'rivales', 'trs', 'tr', 'fuego', 'sinHierba', 'gastos', 'vendidos', 'grieta', 'voz', 'lance', 'usada', 'peleadas', 'huerto', 'prendida'];
 // mapa: run.mapa. abiertos: los id de los pasos que has abierto. hecho, puntos: los de la partida
 export function resumen(mapa, abiertos, hecho, puntos) {
   const S = {}; for (const s of mapa.piso.salas) { const q = {}; for (const k of SUYO) if (s[k] !== undefined) q[k] = s[k]; const P = puntos[s.id]; if (P) { if (P.some(p => !p.fijo)) delete q.usada; else q.usada = true; } if (Object.keys(q).length) S[s.id] = q; }
-  return JSON.parse(JSON.stringify({ marea: mapa.piso.marea, visitadas: mapa.visitadas, conocidas: mapa.conocidas, limpias: mapa.limpias, abiertos, hecho, salas: S }));
+  return JSON.parse(JSON.stringify({ marea: mapa.piso.marea, corriente: mapa.piso.corriente, visitadas: mapa.visitadas, conocidas: mapa.conocidas, limpias: mapa.limpias, abiertos, hecho, salas: S }));
 }
 // Deja un piso recién hecho como estaba. Devuelve lo que va a run.mapa
 export function repone(piso, r) {
-  const hay = new Set(piso.salas.map(s => s.id)), L = k => (r[k] || []).filter(id => hay.has(id)); for (const s of piso.salas) Object.assign(s, structuredClone(r.salas?.[s.id] || {}));
+  const hay = new Set(piso.salas.map(s => s.id)), L = k => (r[k] || []).filter(id => hay.has(id)); for (const s of piso.salas) Object.assign(s, structuredClone(r.salas?.[s.id] || {})); if (r.corriente) piso.corriente = r.corriente;
   return { visitadas: L('visitadas'), conocidas: L('conocidas'), limpias: L('limpias'), abiertos: new Set(r.abiertos || []), hecho: { ...r.hecho } };
 }
 
 // ---------- comprobaciones
-// A qué salas se llega desde la entrada con una marea, sin secretos ni pasos cerrados. libre: abriéndolo todo, y cambiando la marea siempre que se haya llegado al faro
+// A qué salas se llega desde la entrada con una marea, sin secretos ni pasos cerrados. libre: abriéndolo todo, y moviendo la marea en el faro
+// La corriente se cambia siempre que se llegue a un cuadro. Se cuenta estado a estado: lo que está detrás de dos pasos contrarios no vale
 export function alcanza(piso, marea, libre = false) {
-  const ve = new Set([piso.inicio]); for (let n = -1; n !== ve.size;) { n = ve.size; for (const e of piso.enlaces) { if (e.marea ? e.marea !== marea && !(libre && ve.has(piso.faro)) : !libre && (e.secreto || e.atajo || e.barrera)) continue; if (ve.has(e.a)) ve.add(e.b); if (ve.has(e.b)) ve.add(e.a); } } return ve;
+  const ve = new Set(), ini = [piso.inicio, marea, piso.corriente ?? ''], ya = new Set([ini.join()]), cola = [ini], otros = piso.corriente ? [...new Set(piso.enlaces.map(e => e.corriente).filter(Boolean))] : [];
+  while (cola.length) { const [id, m, c] = cola.shift(), va = q => { const k = q.join(); if (!ya.has(k)) { ya.add(k); cola.push(q); } }; ve.add(id); for (const e of piso.enlaces) { if (e.a !== id && e.b !== id || !pasaMarea({ marea: m, corriente: c }, e) || !libre && !movil(e) && (e.secreto || e.atajo || e.barrera)) continue; va([e.a === id ? e.b : e.a, m, c]); } if (libre && id === piso.faro) va([id, otraMarea(m), c]); if (piso.cuadros?.includes(id)) for (const o of otros) va([id, m, o]); }
+  return ve;
 }
 // Salas o pasillos que se pisan. Devuelve los fallos en texto
 export function choques(piso) {

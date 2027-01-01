@@ -2,6 +2,49 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "mareas_con_premio",
+   "fecha": "2027-01-02",
+   "titulo": "Más razones para subir y bajar la marea",
+   "fuerte": false,
+   "resumen": "El mar trae y descubre cosas distintas con cada marea: cofres, criaturas raras, perlas, un buhonero y un huerto que crece con la lluvia. Se aplica a Puerto Musgo y a todas las islas que vienen.",
+   "bloques": [
+    {
+     "h": "Con el mar bajo"
+    },
+    {
+     "lista": [
+      "**Cofre encallado:** es uno dorado, de los buenos.",
+      "**Algo chapotea:** una charca con una criatura rara atrapada. Sale de los tipos de la marea baja: fuego, tierra, roca o planta.",
+      "**Conchas con perla:** ceniza, y más cuantas más medallas lleves.",
+      "**La gruta de la bajamar:** una sala nueva debajo de La playa larga que el resto del tiempo está cubierta."
+     ]
+    },
+    {
+     "h": "Con el mar alto"
+    },
+    {
+     "lista": [
+      "**Cofre a la deriva:** otro dorado, que entra flotando.",
+      "**Una red que se mueve:** una criatura rara de agua, eléctrica, hielo o bicho.",
+      "**Una botella:** dentro hay un papel que te apunta en el mapa una de las salas ocultas de la isla.",
+      "**El buhonero del mar:** te deja comprar una sola cosa, a elegir entre una reliquia, una mecha o dos corazones.",
+      "**El pecio:** un barco hundido al sur de La choza, al que solo se llega con agua suficiente."
+     ]
+    },
+    {
+     "h": "En toda la isla"
+    },
+    {
+     "lista": [
+      "La hierba donde ya has peleado vuelve a llenarse una vez con cada marea, y salen más criaturas de los tipos de esa marea.",
+      "**El huerto** de El mirador se siembra con el mar bajo. Cuando subes la marea llueve y las bayas maduran: curan al equipo, devuelven un corazón y traen un objeto. Da dos cosechas.",
+      "Al girar la rueda, el juego te dice en qué sitios que ya conoces ha aparecido algo. En el mapa llevan una marca azul."
+     ]
+    }
+   ],
+   "novedad": "Más razones para subir y bajar la marea"
+  },
+  {
    "id": "rueda_del_faro",
    "fecha": "2027-01-01",
    "titulo": "La marea de Puerto Musgo ya sube",

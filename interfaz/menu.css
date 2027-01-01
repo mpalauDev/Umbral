@@ -153,3 +153,5 @@
 #menu .vistas{pointer-events:auto;display:flex;gap:6px;margin:0 0 12px}#menu .vistas button{flex:1;min-height:38px;padding:4px 6px;background:#d8b47c;color:var(--ink);font:inherit;font-size:19px;border:0;box-shadow:0 0 0 3px var(--ink);cursor:pointer}#menu .vistas .on{background:#4c8c8c;color:#fff6dc}
 #menu .mar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;line-height:1.2;margin:8px 0}
 #menu .plano .mc .is{display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;height:auto;transform:translate(-50%,0);color:var(--ink);white-space:nowrap;font-size:21px;line-height:1}#menu .plano .mc .is small{font-size:16px;padding:1px 7px;opacity:.8}#menu .plano .mc .is .ok{background:#4c8c4c;color:#fff6dc;opacity:1}#menu .plano .mc .is .aq{background:#b03a34;color:#fff6dc;opacity:1}#menu .plano .mc .is.on b{text-decoration:underline;text-decoration-thickness:3px}
+/* una sala donde la marea ha dejado algo */
+.plano .mc button.mr::after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;background:#58c8f0;box-shadow:0 0 0 2px #4a2434}
