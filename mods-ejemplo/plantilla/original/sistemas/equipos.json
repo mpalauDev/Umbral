@@ -108,6 +108,26 @@
     "akari_domador": {
       "nombre": "Rugo",
       "region": "region_2"
+    },
+    "bajamar_marinera": {
+      "nombre": "Jarcia",
+      "region": "region_3"
+    },
+    "bajamar_cantero": {
+      "nombre": "Zócalo",
+      "region": "region_3"
+    },
+    "bajamar_alguera": {
+      "nombre": "Ulva",
+      "region": "region_3"
+    },
+    "bajamar_secano": {
+      "nombre": "Tuesta",
+      "region": "region_3"
+    },
+    "bajamar_pleamar": {
+      "nombre": "Resaca",
+      "region": "region_3"
     }
   }
 }

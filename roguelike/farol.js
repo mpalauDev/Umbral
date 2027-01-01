@@ -14,7 +14,10 @@ export const BARRERA = {
   reja: { nombre: 'Atajo cerrado', icono: 'cerradura', abre: 'rómpelo a golpes', falta: 'se abre desde el otro lado', no: 'Se abre desde el otro lado', hecho: 'Atajo abierto' },
   zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas', falta: 'necesitas una criatura de tipo fuego', no: 'Solo las quema una criatura de tipo fuego', hecho: 'Atajo abierto' },
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
-  cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' }
+  cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' },
+  // Solo en las islas: no se abren a golpes, depende de cómo esté el mar (archipielago.js)
+  marea_baja: { nombre: 'El mar tapa el paso', icono: 'agua', abre: '', falta: 'se cruza con marea baja', no: 'El camino está bajo el agua', hecho: '' },
+  marea_alta: { nombre: 'Pasarela varada', icono: 'agua', abre: '', falta: 'flota con marea alta', no: 'Sin agua debajo, la pasarela no llega', hecho: '' }
 };
 const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car', 'hierba']; // lo que se rehace al volver a generar la planta
 
@@ -64,6 +67,7 @@ export const Farol = {
   get quienQuema() { return this.team.find(c => c.tipos.includes('fuego')); },
   // { ok, gasta }: si la puedes abrir ahora y qué te cuesta ('' si nada)
   puedeAbrir(tipo) {
+    if (tipo.startsWith('marea_')) return { ok: false, gasta: '' };
     if (tipo === 'zarzas') return { ok: !!this.quienQuema, gasta: '' };
     const p = this.mecha('paso'), R = this.run, K = this.D.piso.atajos; if (tipo === 'rocas' || tipo === 'reja') return { ok: !!this.don('rompe_rocas') || p >= (tipo === 'rocas' ? 1 : 2), gasta: '' };
     if (tipo === 'sello') return this.don('abre_sellos') || p >= 3 ? { ok: true, gasta: '' } : { ok: this.cuantasBolas >= K.sello, gasta: 'bola' }; return p >= 4 || this.ganzua() ? { ok: true, gasta: '' } : { ok: R.llaves > 0, gasta: 'llave' };

@@ -1,6 +1,108 @@
 {
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
+  {
+   "id": "puerto_musgo",
+   "fecha": "2027-01-01",
+   "titulo": "Puerto Musgo, la primera isla de la tercera región",
+   "novedad": "Puerto Musgo, la primera isla de la tercera región",
+   "fuerte": true,
+   "foto": "isla_muelle",
+   "resumen": "Un adelanto de la región de las islas: un puerto con playa, pueblo, bosque y cantera, una marea que se mueve desde el faro y un mapa con dos vistas.",
+   "bloques": [
+    "Es un adelanto. La tercera región sigue **cerrada** en el mapa del capitán hasta que estén todas sus islas. Para pasear por esta, en una partida pulsa «···» y luego **Ir a las islas**. Como con los demás trucos, esa partida no entra en el Salón de la Fama.",
+    {
+     "foto": "isla_muelle",
+     "pie": "El muelle, donde te deja el barco. Candela te recibe."
+    },
+    {
+     "h": "Una isla de verdad"
+    },
+    "Hasta ahora las salas flotaban sobre un abismo. Aquí están sobre la misma tierra, con arena, hierba, árboles, casas y mar alrededor. Cada sala es lo que toca: la playa larga tiene palmeras y una barca, la plaza tiene casas y puestos, y el gimnasio está en la cantera.",
+    {
+     "foto": "isla_playa",
+     "pie": "La playa larga. Ahí espera un entrenador."
+    },
+    "Los sitios no cambian de lugar entre partidas, así que puedes aprenderte la isla. Lo que cambia es lo que esconde.",
+    {
+     "h": "La marea"
+    },
+    "En el faro hay una rueda que sube o baja el mar cuando quieras.",
+    {
+     "tabla": [
+      [
+       "",
+       "Marea baja",
+       "Marea alta"
+      ],
+      [
+       "Se abre",
+       "El paso de arena hasta el islote de las ruinas",
+       "La pasarela que flota hasta el arrecife"
+      ],
+      [
+       "La cala",
+       "Se anda por el fondo, entre erizos",
+       "Está llena: hay que saltar de balsa en balsa"
+      ],
+      [
+       "En los combates",
+       "Empieza con sol",
+       "Empieza con lluvia"
+      ]
+     ]
+    },
+    {
+     "fotos": [
+      [
+       "isla_marea",
+       "Marea alta desde el faro. El paso de arena ya no está."
+      ],
+      [
+       "isla_pasarela",
+       "La pasarela flota hasta el arrecife."
+      ]
+     ]
+    },
+    "Al gimnasio se llega con cualquiera de las dos mareas.",
+    {
+     "h": "Lo que esconde"
+    },
+    {
+     "lista": [
+      "**Tres salas ocultas** tras un muro hueco, repartidas en cada partida entre cinco sitios.",
+      "**Cuatro cofres enterrados.** Busca la tierra removida, acércate y cava. Dan el triple de ceniza que un cofre de madera.",
+      "**La mina vieja**, cerrada con cerradura detrás del mirador.",
+      "Vasijas, un altar, una cámara sellada y un encuentro, como en las demás regiones."
+     ]
+    },
+    {
+     "foto": "isla_cavar",
+     "pie": "Tierra removida: ahí debajo hay un cofre."
+    },
+    {
+     "h": "Un mapa con dos vistas"
+    },
+    "**Esta isla** es el mapa de salas de siempre, dibujado ahora sobre la forma de la isla y su orilla, que cambia con la marea.",
+    {
+     "foto": "isla_plano",
+     "pie": "El plano de Puerto Musgo."
+    },
+    "**Las islas** es la carta de navegar. Se abre también hablando con el barco. De momento solo sale una isla; cuando haya más, desde aquí irás en barco a cualquiera, o directo a la hoguera de las que ya conozcas, por si te dejaste algún secreto.",
+    {
+     "foto": "isla_carta",
+     "pie": "La carta. Las demás islas irán apareciendo aquí."
+    },
+    {
+     "h": "Ganar no cierra la isla"
+    },
+    "Al vencer a Caliza te llevas la Medalla Sillar y su pala, con la que los cofres enterrados dan el doble. La isla sigue abierta. Cuando vayas a otra y vuelvas, estará todo igual: los cofres abiertos, los rivales vencidos y los pasos que abriste.",
+    {
+     "h": "Lo que falta"
+    },
+    "Las otras islas con sus líderes, la historia de la región y sus legendarios. Hasta entonces, ni el mapa del capitán ni la enciclopedia la cuentan."
+   ]
+  },
   {"id": "ocho_entrenadores", "fecha": "2027-01-01", "titulo": "Ocho entrenadores, ocho formas de jugar", "novedad": "Ocho entrenadores, ocho formas de jugar", "fuerte": true, "foto": "entrenadores_elegir", "resumen": "La selección de entrenador se ve en grande y cada uno de los ocho juega de una manera distinta.", "bloques": [{"h": "Qué pasaba"}, "Había 27 personajes y una lista pequeña. Muchas habilidades apenas se notaban, así que elegir parecía cambiar solo de ropa.", {"h": "La pantalla de elegir"}, "Ahora ocupa toda la pantalla: el entrenador en grande, su habilidad al lado con letras que se leen de lejos y los ocho abajo. Si te falta alguno, ahí mismo pone qué misión lo abre y cuánta ceniza cuesta. Con el teclado, las flechas o del **1** al **8**.", {"foto": "entrenadores_elegir", "pie": "El Curandero y su botiquín."}, {"h": "Qué hace cada uno"}, {"tabla": [["Entrenador", "Habilidad", "Cuándo"], ["Cazador (Nexo)", "Las bolas más sencillas no se acaban. Los salvajes se quedan a 1 PS en vez de caer", "Siempre"], ["Tricker (Iris)", "Va antes quien es más lento, de los dos lados", "Siempre"], ["Viajero del tiempo (Kairos)", "Reinicia un combate desde el principio", "Una vez por planta"], ["Criadora (Sylva)", "Empieza con un huevo de una familia de las más fuertes", "Se abre al ganar 10 combates"], ["Exploradora (Astra)", "Sabe qué hay en la mitad de las salas", "Al llegar a cada planta"], ["Curandero (Morvan)", "Cura la mitad de la vida a todo el equipo", "Una vez por planta"], ["Ladrón (Rix)", "Se queda con una criatura de un entrenador vencido", "Una vez por planta"], ["Suertuda (Sira)", "Cambia los salvajes que salen por otros", "Una vez por planta"]]}, {"h": "Las que se pulsan"}, "El Viajero y la Suertuda tienen su botón en el combate, debajo de las bolas. Antes de gastarla se pregunta.", {"foto": "entrenadores_reiniciar", "pie": "«Reiniciar» sale desde la segunda ronda."}, "Al reiniciar vuelve todo: la vida, los estados, los PP, las bolas y los objetos gastados. Si pierdes y aún no la has usado, te la ofrece antes de dar la partida por acabada.", "El botiquín está en el mapa, encima de tu equipo. Se usa también con la **R**, o con **L1** en el mando. No levanta a las debilitadas y no se gasta si todos están sanos.", {"foto": "entrenadores_botiquin", "pie": "El botiquín, listo para usar."}, {"h": "Las que pasan solas"}, {"lista": ["**Cazador.** Un salvaje que ya estaba a 1 PS sí cae con el siguiente golpe. El veneno y las quemaduras nunca lo rematan. Los jefes y las criaturas de entrenador caen como siempre.", "**Tricker.** Los movimientos con prioridad siguen yendo primero.", "**Criadora.** El huevo nunca es de una legendaria.", "**Exploradora.** Las salas secretas no se enseñan.", "**Ladrón.** Vale con los entrenadores normales y los de élite, no con los líderes. Si no te interesa ninguna, te guardas el robo."]}, {"foto": "entrenadores_cazador", "pie": "Con el Cazador, a 1 PS y con bolas sin fin."}, {"h": "Los otros 19"}, "Ya no se eligen como entrenador, pero no se pierden: son **aspectos**. Los que habías conseguido siguen siendo tuyos, los demás se abren igual que antes, y se los puedes poner a cualquiera de los ocho desde «Cambiar de aspecto». Si llevabas a uno de ellos, ahora llevas al Cazador con su aspecto. Las partidas a medias siguen con la habilidad con la que empezaron."]},
   {
    "id": "torre_maestros",

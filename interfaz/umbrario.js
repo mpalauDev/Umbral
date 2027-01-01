@@ -1,5 +1,6 @@
 // El Umbrario: a la izquierda, el registro de especies con buscador y filtros; a la derecha, la ficha de la elegida, por páginas.
 // Fuera de la partida, la misma ficha sirve para gastar caramelos. Solo dibuja; las reglas están en criaturas/progreso.js. M es el Menu.
+import { oculta } from '../roguelike/regiones.js';
 import { MARCA, vestida } from '../criaturas/trajes.js';
 import { icon, TC, TN } from './icons.js';
 import { DESC } from './ui.js';
@@ -51,7 +52,7 @@ export function registro(M, tab) {
 // ---------- la ficha
 // En qué plantas sale salvaje una especie, juntadas por mundo
 function habitat(M, id) {
-  const D = M.g.D, Z = M._zonas ??= (() => { const Q = censoDe(D.criaturas); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })); })();
+  const D = M.g.D, Z = M._zonas ??= (() => { const Q = censoDe(D.criaturas); return D.plantas.map((p, i) => ({ p, W: pesosDe(Q, p, idZona(p, i), D.captura, avanceDe(D.plantas, i)) })).filter(z => !oculta(D.regiones, D.plantas, z.p)); })();
   const T = {}; for (const { p, W } of Z) if (W[id]) (T[p.mundo] ||= []).push(p.nombre); const L = Object.entries(T); return L.length ? L.map(([m, n]) => `<p>${icon('bola', '#c8743c', 2)}<span><b>${D.mundos?.[m - 1]?.nombre ?? `Mundo ${m}`}</b> ${n.join(', ')}</span></p>`).join('') : '';
 }
 const comoPasa = r => comoPasa0(r) + (r.condiciones.some(c => c.kind === 'phase') ? ' y hora' : ''), comoPasa0 = r => { const n = r.condiciones.find(c => c.kind === 'level'); return n ? `Nv ${n.value}` : r.condiciones.length ? 'Objeto' : 'Especial'; };

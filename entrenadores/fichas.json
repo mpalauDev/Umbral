@@ -537,5 +537,82 @@
   "elite": false,
   "sprite": "capitan.png",
   "accion": "capitan_accion.png"
+ },
+ "lider_18": {
+  "id": "lider_18",
+  "nombre": "Caliza",
+  "oficio": "Maestra de la cantera",
+  "descripcion": "Levantó medio pueblo piedra a piedra. La otra mitad la está esperando.",
+  "entrada": "Tienes arena en los bolsillos y la mandíbula alta. Bien. Vamos a ver si aguantas un golpe.",
+  "derrota": "Ni una grieta. Así se empieza. Llévate esto, que pesa menos de lo que parece.",
+  "elite": true,
+  "sprite": "lider_18.png",
+  "accion": "lider_18_accion.png"
+ },
+ "bajamar_farera": {
+  "id": "bajamar_farera",
+  "nombre": "Candela",
+  "oficio": "Farera de Puerto Musgo",
+  "descripcion": "Sube trescientos escalones al día y los cuenta todos, por si alguno se ha ido.",
+  "entrada": "Apuntado: llegada con viento de poniente.",
+  "derrota": "Apuntado: buen combate.",
+  "elite": false,
+  "sprite": "bajamar_farera.png",
+  "accion": "bajamar_farera_accion.png"
+ },
+ "bajamar_marinera": {
+  "id": "bajamar_marinera",
+  "nombre": "Jarcia",
+  "oficio": "Grumete de la Gaviota Coja",
+  "descripcion": "Sabe cuarenta nudos. Deshacer, deshace dos.",
+  "entrada": "¡Hombre al agua! Ah, que ibas andando. Bueno, peleamos igual.",
+  "derrota": "Este nudo no me lo sabía yo.",
+  "elite": false,
+  "sprite": "bajamar_marinera.png",
+  "accion": "bajamar_marinera_accion.png"
+ },
+ "bajamar_cantero": {
+  "id": "bajamar_cantero",
+  "nombre": "Zócalo",
+  "oficio": "Picapedrero",
+  "descripcion": "Dice que las piedras hablan. Él solo repite lo que oye.",
+  "entrada": "La piedra dice que pierdes. Yo no digo nada.",
+  "derrota": "La piedra pide perdón.",
+  "elite": false,
+  "sprite": "bajamar_cantero.png",
+  "accion": "bajamar_cantero_accion.png"
+ },
+ "bajamar_alguera": {
+  "id": "bajamar_alguera",
+  "nombre": "Ulva",
+  "oficio": "Recolectora de algas",
+  "descripcion": "Lee la marea mejor que el periódico, y la marea no se equivoca los lunes.",
+  "entrada": "Date prisa, que esto sube y llevo las botas buenas.",
+  "derrota": "Ya ves. Se me ha ido el agua y el combate.",
+  "elite": false,
+  "sprite": "bajamar_alguera.png",
+  "accion": "bajamar_alguera_accion.png"
+ },
+ "bajamar_secano": {
+  "id": "bajamar_secano",
+  "nombre": "Tuesta",
+  "oficio": "Del grupo Secano",
+  "descripcion": "Quiere más tierra y menos mar. No ha pensado dónde va a meter el mar.",
+  "entrada": "El día que esto se seque, aquí habrá un huerto. Quita, que estorbas.",
+  "derrota": "Vale. Pero el huerto lo hacemos.",
+  "elite": false,
+  "sprite": "bajamar_secano.png",
+  "accion": "bajamar_secano_accion.png"
+ },
+ "bajamar_pleamar": {
+  "id": "bajamar_pleamar",
+  "nombre": "Resaca",
+  "oficio": "Del grupo Pleamar",
+  "descripcion": "Lleva el paraguas cerrado: le parece de mala educación abrirlo.",
+  "entrada": "¿Oyes el agua? Viene a por lo suyo. Y yo, a por ti.",
+  "derrota": "La marea también baja. De vez en cuando.",
+  "elite": false,
+  "sprite": "bajamar_pleamar.png",
+  "accion": "bajamar_pleamar_accion.png"
  }
 }

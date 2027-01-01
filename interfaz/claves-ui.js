@@ -1,10 +1,11 @@
 // Los objetos clave y las piezas (piedras y cristales) en el menú: su bolsillo de la mochila y su lista en Mejoras. Solo dibuja; las reglas, en roguelike/claves.js y bazar.js. M es el Menu.
+import { oculta } from '../roguelike/regiones.js';
 import { icon } from './icons.js';
 import { pieza, vale } from '../roguelike/bazar.js';
 import { misPiezas } from '../roguelike/claves.js';
 
 // Los que existen en este catálogo, y cuáles tienes
-export const listaClaves = g => (g.D.dones ?? []).filter(d => d.planta || d.mision || g.meta.dones?.includes(d.id)).map(d => ({ d, mia: !!g.meta.dones?.includes(d.id) }));
+export const listaClaves = g => (g.D.dones ?? []).filter(d => d.planta && !oculta(g.D.regiones, g.D.plantas, g.D.plantas.find(p => p.id === d.planta)) || d.mision || g.meta.dones?.includes(d.id)).map(d => ({ d, mia: !!g.meta.dones?.includes(d.id) }));
 export const comoSale = (M, d) => d.mision ? `Te lo da una misión: ${M.quienEnsena(d)}` : `Lo da ${M.quienEnsena(d)} la primera vez que le vences`;
 // Filas del bolsillo Clave de la mochila, detrás de la llave y la ceniza: { id, nombre, texto, ic, color }
 export function clavesMochila(M) {

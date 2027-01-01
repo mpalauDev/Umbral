@@ -24,6 +24,7 @@
   {"id": "iman", "nombre": "Imán de fundición", "texto": "Tus bolas capturan mejor: 4 puntos más", "planta": "akari_acero", "efecto": "captura", "valor": 4, "icono": "acero"},
   {"id": "brasero", "nombre": "Brasero de las termas", "texto": "Las hogueras curan un 15% más", "planta": "akari_hielo", "efecto": "hoguera_mas", "valor": 15, "icono": "hoguera"},
   {"id": "amuleto", "nombre": "Escama de la abuela", "texto": "En la hierba salen más rastros raros", "planta": "akari_dragon", "efecto": "raras", "valor": 25, "icono": "dragon"},
-  {"id": "cosecha_akari", "nombre": "Sello celestial", "texto": "Ganas un 10% más de ceniza en todas las partidas", "planta": "akari_palacio", "efecto": "ceniza_palacio", "valor": 10, "icono": "estrella"}
+  {"id": "cosecha_akari", "nombre": "Sello celestial", "texto": "Ganas un 10% más de ceniza en todas las partidas", "planta": "akari_palacio", "efecto": "ceniza_palacio", "valor": 10, "icono": "estrella"},
+  {"id": "pala", "nombre": "Pala de playa", "texto": "Los cofres enterrados traen el doble de ceniza", "planta": "bajamar_roca", "efecto": "entierro", "valor": 2, "icono": "tierra"}
  ]
 }

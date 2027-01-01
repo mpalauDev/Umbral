@@ -180,7 +180,7 @@ export function sprite(sh, id) {
 const FS = `out vec2 vU; void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const LIGHT = `
 precision highp float; precision highp sampler2D; in vec2 vU; out vec4 o;
-uniform sampler2D t0,t1,tD,tS; uniform mat4 uInv,uSV,uVP; uniform vec2 uR; uniform vec3 uSun,uSunC,uAT,uAB,uFog,uSky1,uSky2,uCam,uV,uOrg; uniform vec4 uL[${MAXL}]; uniform vec3 uLC[${MAXL}]; uniform int uN; uniform float uTime,uDim,uRay;
+uniform sampler2D t0,t1,tD,tS; uniform mat4 uInv,uSV,uVP; uniform vec2 uR; uniform vec3 uSun,uSunC,uAT,uAB,uFog,uSky1,uSky2,uCam,uV,uOrg; uniform vec4 uL[${MAXL}]; uniform vec3 uLC[${MAXL}]; uniform int uN; uniform float uTime,uDim,uRay,uHondo;
 ${NOISE}
 float halo=1.; // cuánto resplandor de lo que le rodea recibe cada píxel
 vec3 wp(vec2 u){float z=texture(tD,u).r;vec4 p=uInv*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
@@ -220,7 +220,7 @@ void main(){
   // y sin pasar del punto en que el resplandor se come el contorno y la cara
   if(per){ halo=.08; col=mix(col,A*mix(.55,1.,uDim),.55); } if(per&&em<.1){ float m=max(col.r,max(col.g,col.b)); col*=min(1.,.86/max(m,.001)); }
   // bruma del abismo
-  float f=clamp((-P.y-.6)/4.2,0.,1.); f=floor(f*7.+b*.9)/7.; col=mix(col,mix(uSky1,uSky2,.35),clamp(f,0.,1.));
+  float f=clamp((-P.y-uHondo)/4.2,0.,1.); f=floor(f*7.+b*.9)/7.; col=mix(col,mix(uSky1,uSky2,.35),clamp(f,0.,1.));
  }
  // haces de luz volumétricos
  if(uRay>0.){ float r=0.; vec3 q=z>=.99999?wp(vU):P; if(z>=.99999)q=P; vec3 st=uV*.62; q+=st*.5; for(int i=0;i<12;i++){ if(q.y>0.&&q.y<7.)r+=sh(q)*(1.-q.y*.09); q+=st; if(q.y>7.)break; } r=max(0.,r/12.-.12); float dust=.75+.5*vn(sp*3.+vec2(uTime*.2,-uTime*.1)); r=floor(r*dust*8.+.5)/8.; col+=uSunC*r*uRay*(halo<.1?.15:1.); }
@@ -272,7 +272,7 @@ export class Gfx {
     const q = this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); q.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(q); this.qc = new THREE.Camera();
     const sm = (f, u) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FS, fragmentShader: f, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v && v.value !== undefined ? v : { value: v }])), depthTest: false, depthWrite: false, blending: THREE.NoBlending });
     const V = () => new THREE.Vector3(), M = () => new THREE.Matrix4();
-    this.mL = sm(LIGHT, { t0: this.g.textures[0], t1: this.g.textures[1], tD: this.g.depthTexture, tS: this.s.depthTexture, uInv: M(), uSV: M(), uVP: M(), uR: new THREE.Vector2(), uSun: SUN, uSunC: V(), uAT: V(), uAB: V(), uFog: V(), uSky1: V(), uSky2: V(), uCam: V(), uV: VIEW, uOrg: ENV.uOrg, uL: Array.from({ length: MAXL }, () => new THREE.Vector4()), uLC: Array.from({ length: MAXL }, V), uN: 0, uTime: T, uDim: 1, uRay: .3 });
+    this.mL = sm(LIGHT, { t0: this.g.textures[0], t1: this.g.textures[1], tD: this.g.depthTexture, tS: this.s.depthTexture, uInv: M(), uSV: M(), uVP: M(), uR: new THREE.Vector2(), uSun: SUN, uSunC: V(), uAT: V(), uAB: V(), uFog: V(), uSky1: V(), uSky2: V(), uCam: V(), uV: VIEW, uOrg: ENV.uOrg, uL: Array.from({ length: MAXL }, () => new THREE.Vector4()), uLC: Array.from({ length: MAXL }, V), uN: 0, uTime: T, uDim: 1, uRay: .3, uHondo: .6 });
     this.mB = sm(BRIGHT, { t: null }); this.mG = sm(BLUR, { t: null, d: new THREE.Vector2() });
     this.mF = sm(FINAL, { tIds: this.g.textures[1], t: this.lit.texture, b1: this.a.texture, b2: this.c.texture, uR: new THREE.Vector2(), uS: new THREE.Vector2(), uOff: new THREE.Vector2(), uZ: 3, uTime: T, uAb: 0, uSat: 1, uWipe: 1, uWc: new THREE.Vector2(), uFl: 0, uFlC: V(), uVig: V(), uShock: new THREE.Vector4() });
     this.resize();
@@ -300,7 +300,7 @@ export class Gfx {
     SHBILL.value = 1; r.setRenderTarget(this.s); r.clear(); r.render(this.scene, S); SHBILL.value = 0;
     r.setRenderTarget(this.g); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c);
     u.uSV.value.multiplyMatrices(S.projectionMatrix, S.matrixWorldInverse); u.uVP.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); u.uInv.value.copy(u.uVP.value).invert();
-    u.uR.value.set(this.w, this.h); u.uSunC.value.set(...th.sunC); u.uAT.value.set(...th.aT); u.uAB.value.set(...th.aB); u.uSky1.value.set(...th.s1); u.uSky2.value.set(...th.s2); u.uDim.value = this.dim; u.uRay.value = th.ray * this.dim;
+    u.uR.value.set(this.w, this.h); u.uSunC.value.set(...th.sunC); u.uAT.value.set(...th.aT); u.uAB.value.set(...th.aB); u.uSky1.value.set(...th.s1); u.uSky2.value.set(...th.s2); u.uDim.value = this.dim; u.uHondo.value = this.hondo ?? .6; u.uRay.value = th.ray * this.dim;
     const L = this.lights.filter(l => l.i > .01).sort((x, y) => (y.pri || 0) - (x.pri || 0) || x.p.distanceToSquared(this.target) - y.p.distanceToSquared(this.target)).slice(0, MAXL);
     L.forEach((l, i) => { u.uL.value[i].set(l.p.x, l.p.y, l.p.z, l.r); u.uLC.value[i].set(l.c[0] * l.i, l.c[1] * l.i, l.c[2] * l.i); }); u.uN.value = L.length;
     this.pass(this.mL, this.lit);

@@ -19,7 +19,8 @@
    {"id": "lider_14", "planta": "akari_acero", "region": "region_2", "tipo": "acero", "equipo": 5, "fuerza": [1.2, 1.1], "criaturas": ["bicho_205", "bicho_227", "bicho_212", "bicho_082", "bicho_208"], "medalla": {"nombre": "Medalla Yunque", "icono": "acero", "color": "#b0bcd0"}, "don": "iman"},
    {"id": "lider_15", "planta": "akari_hielo", "region": "region_2", "tipo": "hielo", "equipo": 5, "fuerza": [1.15, 1.05], "criaturas": ["bicho_225", "bicho_124", "bicho_215", "bicho_238", "bicho_221"], "medalla": {"nombre": "Medalla Carámbano", "icono": "hielo", "color": "#a8e8ff"}, "don": "brasero"},
    {"id": "lider_16", "planta": "akari_dragon", "region": "region_2", "tipo": "dragon", "equipo": 6, "criaturas": ["bicho_227", "bicho_148", "bicho_229", "bicho_248", "bicho_149", "bicho_230"], "medalla": {"nombre": "Medalla Escama", "icono": "dragon", "color": "#48c8a0"}, "don": "amuleto"},
-   {"id": "lider_17", "planta": "akari_palacio", "region": "region_2", "tipo": "hada", "equipo": 6, "fuerza": [1.1, 1.05], "criaturas": ["bicho_169", "bicho_196", "bicho_181", "bicho_212", "bicho_230", "bicho_248"], "medalla": {"nombre": "Medalla Celestial", "icono": "estrella", "color": "#ffe07a"}, "don": "cosecha_akari"}
+   {"id": "lider_17", "planta": "akari_palacio", "region": "region_2", "tipo": "hada", "equipo": 6, "fuerza": [1.1, 1.05], "criaturas": ["bicho_169", "bicho_196", "bicho_181", "bicho_212", "bicho_230", "bicho_248"], "medalla": {"nombre": "Medalla Celestial", "icono": "estrella", "color": "#ffe07a"}, "don": "cosecha_akari"},
+   {"id": "lider_18", "planta": "bajamar_roca", "region": "region_3", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Sillar", "icono": "roca", "color": "#b0a080"}, "don": "pala"}
   ],
   "normal": {"multVida": 0.75, "multAtaque": 0.9, "nivelExtra": 0, "ivsPerfectos": 1},
   "as": {"multVida": 1.5, "multAtaque": 1.05, "nivelExtra": 1, "ivsPerfectos": 3}
