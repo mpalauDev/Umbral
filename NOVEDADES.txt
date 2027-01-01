@@ -25,6 +25,15 @@ Cuando una mejora cambia el golpe, salta de su sitio y su icono vuela hasta la c
 Los golpes críticos ya no pasan de largo: la cámara se acerca, todo se frena un instante y el número sale enorme. En dorado si es tuyo y en rojo si es del rival. Salen con la misma frecuencia que antes.
 
 
+UMBRAL · Corres en las salas superadas
+
+Cuando vences a todos los entrenadores de una sala, o al salvaje que te esperaba, tu personaje echa a correr: va un 75% más deprisa, y tus criaturas le siguen el paso.
+
+La velocidad dura por los pasillos y por cualquier sala sin rivales. En cuanto entras donde hay pelea, vuelves al paso normal.
+
+Se suma a las mejoras de velocidad que ya lleves. Para ir despacio, mantén Mayús como siempre.
+
+
 UMBRAL · El botín de los entrenadores, en mano
 
 Al vencer a un entrenador ya no se abre una pantalla para elegir el botín. Te entrega una cosa al azar, la ves pasar de su mano a la tuya y sigues jugando.

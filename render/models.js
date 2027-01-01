@@ -33,7 +33,7 @@ export function hero() {
   }
   const m = rig(hg, HB, mat({}, 12)); m.st = { ph: 0, spd: 0, sw: 9, yr: 0, py: 0, lag: 0, cast: 0 };
   m.pose = (dt, o) => { // o: velocidad 0..1, swing 0..1 (o>1 inactivo), cast 0..1
-    const B = m.B, s = m.st; s.spd = damp(s.spd, o.spd, 14, dt); s.ph += dt * (3 + 9 * s.spd) * (s.spd > .05 ? 1 : 0); s.t = (s.t || 0) + dt; const t = s.t, k = s.spd, S = Math.sin(s.ph), C = Math.cos(s.ph), br = Math.sin(t * 2.4);
+    const B = m.B, s = m.st; s.spd = damp(s.spd, o.spd, 14, dt); s.ph += dt * (3 + 9 * s.spd) * (o.prisa || 1) * (s.spd > .05 ? 1 : 0); s.t = (s.t || 0) + dt; const t = s.t, k = s.spd, S = Math.sin(s.ph), C = Math.cos(s.ph), br = Math.sin(t * 2.4);
     const dy = angDiff(s.py, m.rotation.y); s.py = m.rotation.y; s.lag = damp(s.lag, clamp(-dy / Math.max(dt, .004) * .07, -.9, .9), 9, dt); s.cast = damp(s.cast, o.cast || 0, 12, dt);
     B.hips.position.y = B.hips.rest.y + Math.abs(C) * .07 * k + br * .008; B.hips.rotation.set(.16 * k, S * .12 * k, C * .05 * k); B.chest.rotation.set(.06 * k + br * .015, -S * .2 * k, 0); B.head.rotation.set(-.14 * k - s.cast * .15, S * .08 * k + Math.sin(t * .7) * .06 * (1 - k), 0);
     B.legL.rotation.x = S * .95 * k; B.legR.rotation.x = -S * .95 * k; B.footL.rotation.x = Math.max(0, -C) * 1.2 * k; B.footR.rotation.x = Math.max(0, C) * 1.2 * k;
