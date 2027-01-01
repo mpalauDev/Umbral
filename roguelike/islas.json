@@ -1,0 +1,56 @@
+{
+  "nota": "Las islas de las regiones con «archipielago» (regiones.json). La clave es el id de su planta. A diferencia de las demás plantas, los sitios están siempre en el mismo lugar: aquí dice cuáles y dónde. salas: id; tipo, el de siempre; x y z, su centro en unidades (pares); tema, su ambiente; nombre; lugar (opcional), cómo se decora (escenario/isla.js); filas, su dibujo, con las letras de plantillas.js, o de, el cajón de plantillas del que se sortea una en cada partida. marea: una sala de tipo zona con un mapa para la marea baja y otro para la alta; los dos miden lo mismo y llevan los mismos rivales. grietas: salas ocultas tras un muro hueco; en cada partida salen «cuantas» de sus sitios, siempre detrás de un muro del fondo (lados x- o z-), que es donde se ve la grieta. enterrados: en cuántas de esas salas hay un cofre bajo tierra, cada vez en unas. barrera: lo que cierra un paso (farol.js). enlaces: «a lado b lado», por qué lado sale de cada una; marea, con cuál se puede pasar; secreto; atajo, la sala desde la que se abre. inicioMarea: cómo está el mar al llegar por primera vez. faro: la sala donde se cambia. climas: qué tiempo hace en los combates con cada marea (una condición de campo del catálogo). pruebas/islas.test.js comprueba que todo cabe y que se puede terminar con cualquier marea.",
+  "climas": { "baja": "canicula", "alta": "aguacero" },
+  "mareas": {
+    "baja": { "nombre": "Marea baja", "texto": "El sol pega fuerte y el mar se retira: asoman pasos y cosas del fondo", "icono": "luz", "color": "#ffd070" },
+    "alta": { "nombre": "Marea alta", "texto": "Llueve y el mar sube: flota lo que estaba varado y se tapan los pasos de arena", "icono": "agua", "color": "#6ac0ff" }
+  },
+  "lista": {
+    "bajamar_roca": {
+      "nota": "Puerto Musgo: el muelle donde atraca el barco, el pueblo, el bosque, la cantera y, al fondo, el gimnasio.",
+      "escena": "costa",
+      "carta": [0.17, 0.66],
+      "inicioMarea": "baja",
+      "faro": "faro",
+      "salas": [
+        { "id": "i", "tipo": "inicio", "x": 0, "z": 0, "tema": "bajamar.playa", "nombre": "El muelle", "lugar": "muelle", "filas": [".#######.", "#jj######", "#########", "#########", "#########", "#########", ".#######."] },
+        { "id": "pueblo", "tipo": "tienda", "x": -34, "z": 0, "tema": "bajamar.pueblo", "nombre": "La plaza", "lugar": "plaza", "filas": [".###########.", "#############", "#############", "###m##m##m###", "#############", "###m##m##m###", "#############", "####m###m####", ".###########."] },
+        { "id": "bosque", "tipo": "captura", "x": -70, "z": 0, "tema": "bajamar.bosque", "nombre": "El bosque del musgo", "de": "combate" },
+        { "id": "ermita", "tipo": "altar", "x": -104, "z": 0, "tema": "bajamar.bosque", "nombre": "La ermita del bosque", "de": "altar" },
+        { "id": "ruta", "tipo": "entrenador", "x": -72, "z": -34, "tema": "bajamar.cantera", "nombre": "El camino de la cantera", "de": "combate" },
+        { "id": "mirador", "tipo": "capitan", "x": -106, "z": -34, "tema": "bajamar.cantera", "nombre": "El mirador", "de": "capitan" },
+        { "id": "mina", "tipo": "guarida", "x": -138, "z": -34, "tema": "bajamar.cantera", "nombre": "La mina vieja", "de": "guarida" },
+        { "id": "cala", "tipo": "zona", "x": -34, "z": -34, "tema": "bajamar.playa", "nombre": "La cala", "marea": {
+          "baja": {
+            "pista": "El mar ha dejado la cala al aire. Cuidado con los erizos",
+            "mapa": [".,,,,,#####,,,,,.", ",,,,,,#####,,,,,,", "####/#######/####", "###~~####^^^~~###", "###~#####^#V^~###", "###~###$#^^^#~###", "###~#########~###", "###~~#######~~###", "#################", "####d#####h######", "#################", "#################", ".###############."] },
+          "alta": {
+            "pista": "La cala se ha llenado. Espera las balsas y salta a bordo",
+            "mapa": [".,,,,,#####,,,,,.", ",,,,,,#####,,,,,,", "####/#######/####", "###~~~~~~~~~~~###", "###~~~~~~~#V~~###", "###P:#$~~~:~~~###", "###~~~~~~~:~~~###", "###~~~~~~~P~~~###", "#################", "####d#####h######", "#################", "#################", ".###############."] },
+          "alturas": [".111110000011111.", "11111100000111111"]
+        } },
+        { "id": "faro", "tipo": "tesoro", "x": 6, "z": -34, "tema": "bajamar.playa", "nombre": "El faro", "lugar": "faro", "filas": [".#####.", "#j#####", "#######", "#######", "#######", "#######", ".#####."] },
+        { "id": "islote", "tipo": "secreta", "x": 40, "z": -34, "tema": "bajamar.ruinas", "nombre": "El islote de las ruinas", "lugar": "islote", "filas": [".#####.", "#j###j#", "#######", "#######", "#######", "#######", ".#####."] },
+        { "id": "pinar", "tipo": "zona", "x": -72, "z": -74, "tema": "bajamar.bosque", "nombre": "El pinar", "de": "zona" },
+        { "id": "hoguera", "tipo": "hoguera", "x": -34, "z": -74, "tema": "bajamar.bosque", "nombre": "El campamento", "lugar": "campamento", "filas": [".#####.", "#####j#", "#######", "#######", "#######", "#######", ".#####."] },
+        { "id": "j", "tipo": "jefe", "x": 0, "z": -74, "tema": "bajamar.cantera", "nombre": "El gimnasio de la cantera", "lugar": "gimnasio", "filas": [".###########.", "#############", "##O#######O##", "#############", "#############", "#############", "##O#######O##", "#############", ".###########."] },
+        { "id": "playa", "tipo": "entrenador", "x": -34, "z": 34, "tema": "bajamar.playa", "nombre": "La playa larga", "lugar": "playa", "filas": [".#########.", "#jj######j#", "###########", "###########", "###########", "###########", "###########", "###########", ".#########."] },
+        { "id": "choza", "tipo": "encuentro", "x": -66, "z": 34, "tema": "bajamar.playa", "nombre": "La choza de la playa", "de": "encuentro" },
+        { "id": "arrecife", "tipo": "boveda", "x": 0, "z": 32, "tema": "bajamar.ruinas", "nombre": "El arrecife", "lugar": "arrecife", "filas": [".#####.", "#j###j#", "#######", "#######", "#######", "#######", ".#####."] }
+      ],
+      "enlaces": [
+        { "une": "i x- pueblo x+" }, { "une": "pueblo x- bosque x+" }, { "une": "bosque x- ermita x+" }, { "une": "bosque z- ruta z+" }, { "une": "ruta x- mirador x+" }, { "une": "ruta z- pinar z+" }, { "une": "pinar x+ hoguera x-" }, { "une": "hoguera x+ j x-" },
+        { "une": "pueblo z- cala z+" }, { "une": "ruta x+ cala x-" }, { "une": "cala x+ faro x-" }, { "une": "cala z- hoguera z+", "atajo": "hoguera" }, { "une": "pueblo z+ playa z-" }, { "une": "playa x- choza x+" },
+        { "une": "faro x+ islote x-", "marea": "baja" }, { "une": "mirador x- mina x+", "barrera": "cerradura" }, { "une": "i z+ arrecife z-", "marea": "alta" }
+      ],
+      "grietas": { "cuantas": 3, "sitios": [
+        { "id": "x1", "x": -128, "z": 0, "tema": "bajamar.ruinas", "nombre": "El hueco de la ermita", "une": "ermita x- x1 x+" },
+        { "id": "x2", "x": -34, "z": -98, "tema": "bajamar.ruinas", "nombre": "La cueva del campamento", "une": "hoguera z- x2 z+" },
+        { "id": "x3", "x": 6, "z": -54, "tema": "bajamar.ruinas", "nombre": "El sótano del faro", "une": "faro z- x3 z+" },
+        { "id": "x4", "x": -92, "z": 34, "tema": "bajamar.ruinas", "nombre": "La despensa de la choza", "une": "choza x- x4 x+" },
+        { "id": "x5", "x": 40, "z": -54, "tema": "bajamar.ruinas", "nombre": "La cripta del islote", "une": "islote z- x5 z+" }
+      ] },
+      "enterrados": { "cuantos": 4, "salas": ["i", "faro", "islote", "playa", "arrecife", "choza", "bosque", "ruta"] }
+    }
+  }
+}
