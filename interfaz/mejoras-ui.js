@@ -9,9 +9,9 @@ const veces = n => n ? `En este combate se ha notado ${n === 1 ? 'una vez' : `${
 
 export class Mejoras {
   constructor(ui) {
-    this.ui = ui; this.L = []; this.caja = E('mej'); this.caja.hidden = true; this.caja.setAttribute('role', 'group'); this.caja.setAttribute('aria-label', 'Tus mejoras de entrenador'); ui.root.append(this.caja);
+    this.ui = ui; this.L = []; this.caja = E('mejs'); this.caja.hidden = true; this.caja.setAttribute('role', 'group'); this.caja.setAttribute('aria-label', 'Tus mejoras de entrenador'); ui.root.append(this.caja);
     this.caja.addEventListener('click', e => { const b = e.target.closest('.mjc'); if (b) this.abre(b.dataset.f === this.fuente ? null : b.dataset.f); });
-    addEventListener('pointerdown', e => { if (this.fuente && !e.target.closest?.('.mej,.mjd')) this.abre(null); }, true);
+    addEventListener('pointerdown', e => { if (this.fuente && !e.target.closest?.('.mejs,.mjd')) this.abre(null); }, true);
   }
   // Las pinta al empezar un combate; sin combate, las quita
   empieza(on) {
