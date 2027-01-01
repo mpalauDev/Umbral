@@ -43,6 +43,10 @@ export const Heroe = {
     const h = this.hero.position, y = salta ? Math.max(h.y, this.dash?.y ?? h.y) : h.y, hoy = this.estorba(h.x, h.z, y, salta), prueba = (dx, dz) => { const p = V(h.x + dx, 0, h.z + dz); this.pv.mover(p, .32); const n = this.estorba(p.x, p.z, y, salta); if (n && !(hoy && n <= hoy)) return false; if (n && !salta) { const c = this.room.zona.pisa(p.x, p.z, this.room.nada); if (c === null || c > y + ESCALON) return false; } h.x = p.x; h.z = p.z; return true; };
     return prueba(v.x, v.z) || Math.abs(v.x) > 1e-4 && prueba(v.x, 0) || Math.abs(v.z) > 1e-4 && prueba(0, v.z);
   },
+  // ¿Queda alguien por vencer aquí? Sin rivales, y en los pasillos que salen de la sala, se va más deprisa. En una zona hay que haberla resuelto y no dejar a nadie, ni dormido. Las salas ocultas van siempre a su ritmo: sus acertijos se miden con él
+  get despejada() { const r = this.room; return !!this.pv && !this.enCamara && !r.pasea && !r.recto && this.pv.limpia(this.pv.actual) && !this.foe && !this.sala.guardian && !this.enemigosZona().length; },
+  // Cuánto corre de más, de 1 a piso.heroe.prisa. Arranca poco a poco y frena en seco al entrar donde hay pelea
+  aprieta(dt) { const si = this.despejada; this.prisa = damp(this.prisa || 1, si ? this.D.piso.heroe.prisa : 1, si ? 5 : 14, dt); return this.prisa; },
   // Mueve al personaje. d: dirección o null; s: velocidad. Se llama en cada fotograma de explorar
   mueve(d, s, dt) {
     const h = this.hero.position, r = this.room, Q = r.zona, D = this.dash; this.intocable = Math.max(0, (this.intocable || 0) - dt); this.descanso = Math.max(0, (this.descanso || 0) - dt); this.hero.visible = !(this.intocable > 0) || Math.sin(this.intocable * 40) > -.3; this.rumbo = d ? d.clone() : null; if (r.zona) r.nada = !!this.don('surf');
@@ -51,7 +55,9 @@ export const Heroe = {
     if (D) {
       D.t -= dt; const n = 4; for (let k = 0; k < n; k++) { const v = D.d.clone().multiplyScalar(D.v * dt / n); if (Q) this.anda(v, true); else { h.addScaledVector(v, 1); r.move(h, .32); } } if (!D.golpe && Math.random() < .8) this.fx.p(h.x, h.y + .7, h.z, { l: .25, s: 5, s2: 1, ramp: 'luz' });
       if (Q && D.y !== undefined) h.y = Math.max(D.y, this.suelo() ?? D.y) + Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .55; else if (!Q) h.y = (r.alza || 0) + (D.golpe ? 0 : 1) * Math.sin((1 - clamp(D.t / D.D)) * Math.PI) * .4; if (D.t > 0) return; this.dash = null; this.fx.dust(h, 5, 1.2); if (Q) this.aterrizaEn();
-    } else if (d) { if (Q) this.anda(d.clone().multiplyScalar(s * dt)); else { h.addScaledVector(d, s * dt); r.move(h, .32); } }
+    } else if (d) { // a pasos cortos: corriendo, uno largo podría saltarse un muro
+      const L = s * dt, n = Math.max(1, Math.ceil(L / .15)); for (let k = 0; k < n; k++) if (Q) this.anda(d.clone().multiplyScalar(L / n)); else { h.addScaledVector(d, L / n); r.move(h, .32); }
+    }
     if (!Q) { const y = r.alza || 0; h.y = damp(h.y, y, 18, dt); if (Math.abs(h.y - y) < .01) h.y = y; this.tabla(false); return; }
     // Peso: se baja al suelo que toque. Sin suelo debajo, te caes
     const y = this.suelo(); if (y === null) { this.caida = (this.caida || 0) + dt * 22; h.y -= this.caida * dt; if (h.y < -3.2) { this.caida = 0; return this.dana('Te has caído al vacío'); } return; }

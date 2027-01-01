@@ -114,6 +114,67 @@
    ]
   },
   {
+   "id": "prisa_salas",
+   "fecha": "2027-01-01",
+   "titulo": "Corres en las salas superadas",
+   "novedad": "Corres en las salas superadas",
+   "fuerte": false,
+   "resumen": "Al vencer a todos los rivales de una sala, tu personaje va un 75% más deprisa hasta la siguiente pelea.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Ibas al mismo paso con rivales delante que con la sala ya vacía, y volver atrás o cruzar salas superadas se hacía largo.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "Mientras quede alguien por vencer, caminas como siempre. Al acabar con el último, echas a correr: **un 75% más deprisa**, con más polvo a tus pies. La cámara y tus criaturas te siguen el paso.",
+    {
+     "tabla": [
+      [
+       "Dónde estás",
+       "A qué paso vas"
+      ],
+      [
+       "Sala con entrenadores sin vencer, aunque quede uno",
+       "Normal"
+      ],
+      [
+       "Sala con un salvaje esperando",
+       "Normal"
+      ],
+      [
+       "Zona con trampas sin resolver, o con alguien dormido",
+       "Normal"
+      ],
+      [
+       "Sala del guardián, mientras siga en pie",
+       "Normal"
+      ],
+      [
+       "Sala superada, o sin rivales: tienda, hoguera, tesoro…",
+       "Corriendo"
+      ],
+      [
+       "Pasillos entre salas",
+       "Corriendo"
+      ]
+     ]
+    },
+    {
+     "h": "Ten en cuenta"
+    },
+    {
+     "lista": [
+      "Se suma a todo lo que ya te hace ir más deprisa.",
+      "Al entrar en una sala con pelea frenas enseguida.",
+      "Las trampas de una zona superada siguen activas: ahí puedes ir despacio con Mayús.",
+      "También corres al tocar una puerta o el suelo para ir solo hasta allí."
+     ]
+    }
+   ]
+  },
+  {
    "id": "botin_en_mano",
    "fecha": "2027-01-01",
    "titulo": "El botín de los entrenadores, en mano",
