@@ -77,7 +77,7 @@ export class Battle {
       const acts = [...ch.filter(o => o.k === 'atk').map(o => ({ lado: 0, hueco: o.u.i, ataque: o.id, objetivo: o.obj })), ...this.F.filter(u => u.int).map(u => ({ lado: 1, hueco: u.i, ...u.int }))]; for (const q of acts) q.quien = this.L[q.lado][q.hueco]?.c;
       for (const q of E.orden(b, acts)) {
         const x = this.L[q.lado][q.hueco]; if (!x || x.c !== q.quien || x.c.vida <= 0 || !this.A.length || !this.F.length) continue; const pre = this.G.D.combate.cargaFija, d0 = this.M.aOscuras(this.field); x.int = null; ui.refresh(this);
-        this.luce(q.mejoras, x); const ev = this.calcula(() => E.actuar(b, q)); if (ev) G.golpeLinaje(this, x, ev); const RL = (ev?.relevos ?? []).map(r => [this.L[r.lado]?.[r.hueco], r.azar]); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); for (const [u, azar] of RL) if (u) await this.relevo(u, azar); if (ev?.relevo) await this.relevo(x); if (x.c.despierto?.clase === 'unico') duerme(x.c); ui.refresh(this); await this.wait(.06);
+        this.luce(q.mejoras, x); const ev = this.calcula(() => E.actuar(b, q)); if (ev) G.golpeLinaje(this, x, ev); const RL = (ev?.relevos ?? []).map(r => [this.L[r.lado]?.[r.hueco], r.azar]); if (ev) await this.anim(x, ev, pre, d0); await this.fallen(); for (const [u, azar] of RL) if (u) await this.relevo(u, azar); if (ev?.relevo) await this.relevo(x, false, ev.relevo === 'pasa'); if (x.c.despierto?.clase === 'unico') duerme(x.c); ui.refresh(this); await this.wait(.06);
       }
       for (const u of this.A) if (u.c.despierto?.clase === 'unico' || pasaRonda(u.c)) await this.duerme(u);
       for (const u of this.F) u.int = null; let n = 0;
@@ -287,24 +287,25 @@ export class Battle {
   // Se le pasa y vuelve a su tamaño
   async duerme(u) { const a = u.act, de = a.crece || 1; if (!duerme(u.c)) return; if (de !== 1) { this.fx.burst(a.mid, 24, 'luz', 2.5, { g: 0 }); snd('cambio'); await this.tw(.25, t => a.agranda(lerp(de, 1, t))); } this.ui.refresh(this); }
   // Una criatura se retira y sale otra; u puede ser un hueco recién vaciado
-  async swap(u, c, forced) {
+  async swap(u, c, forced, hereda = null) {
     if (forced && !u.l && this.bajas?.has(u.i) && this.G.run.entrenador === 'kael')
       (this.venganza ||= new Map()).set(c, this.round + 2);
     if (u.c?.despierto && u.c.despierto.clase !== 'forma') duerme(u.c); const { G, fx, ui } = this, old = u.act; if (old && !forced) { fx.burst(old.mid, 24, 'vinculo', 2.5, { g: 0 }); snd('cambio'); old.u.uFlashC?.value.set(.6, 1, .95); await this.tw(.14, t => { old.flash = 1; old.dis = t; old.ty = 1.4; }); }
     if (old) { this.dropWall(u); old.dispose(); } const L = G.lampPos(), T = u.home.clone().setY(.8); for (let k = 0; k < 26; k++) fx.p(L.x, L.y, L.z, { to: T, vx: (Math.random() - .5) * .8, vy: .8 + Math.random(), vz: (Math.random() - .5) * .8, l: .1 + Math.random() * .12, s: 5, s2: 2, ramp: 'vinculo' }); G.heroCast = 1; await this.wait(.18); G.heroCast = 0;
-    this.M.entrar(c); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
+    this.M.entrar(c); if (hereda) Object.assign(c.etapas, hereda); if (G.has('relevo')) this.M.daPP(c, 2); await this.arrive(c, u, 'vinculo'); if (!forced && u.l === 0) { const n = curaRelevo(G, c); if (n) { const v = this.L[u.l][u.i]; fx.rise(v.act.pos, v.act.w * .5, 'planta', 14); ui.dmg(v.act.top, '+' + n, '#9cf07c'); ui.refresh(this); } } await this.llega(this.L[u.l][u.i]);
   }
   // ¿Hay quien salga en lugar de c? Los salvajes y los jefes no se van
   hayBanca(c) { const u = this.all.find(q => q.c === c); return !!u && (u.l ? !!c.entrenador && !c.jefe && this.res.length > 0 : this.bench(u.i).length > 0); }
   // Un movimiento o un objeto que retira a alguien: tú eliges quién sale (con azar, a suertes); un entrenador saca a la siguiente y guarda a la que vuelve. Los salvajes se quedan
-  async relevo(x, azar = false) {
+  async relevo(x, azar = false, pasa = false) {
     if (this.L[x.l][x.i]?.c !== x.c || x.c.vida <= 0 || !this.A.length || !this.F.length) return;
-    if (!x.l) { const L = this.bench(x.i); if (L.length) await this.swap(this.L[0][x.i], L.length === 1 ? L[0] : azar ? L[Math.floor(Math.random() * L.length)] : await this.ui.pickSwap(this, L)); return; }
-    if (!this.res.length || !x.c.entrenador) return; const c = this.res.shift(); this.res.push(x.c); this.fx.burst(this.L[1][x.i].act.mid, 24, 'sombra', 2.5, { g: 0 }); this.drop(this.L[1][x.i]); await this.enter(c, x.i);
+    const hereda = pasa ? { ...x.c.etapas } : null; // lo que pasa a quien sale
+    if (!x.l) { const L = this.bench(x.i); if (L.length) await this.swap(this.L[0][x.i], L.length === 1 ? L[0] : azar ? L[Math.floor(Math.random() * L.length)] : await this.ui.pickSwap(this, L), false, hereda); return; }
+    if (!this.res.length || !x.c.entrenador) return; const c = this.res.shift(); this.res.push(x.c); this.fx.burst(this.L[1][x.i].act.mid, 24, 'sombra', 2.5, { g: 0 }); this.drop(this.L[1][x.i]); await this.enter(c, x.i, hereda);
   }
   async arrive(c, u, rp) { const { G, fx, ui } = this, act = G.spawnAct(this.aspecto(c)); act.pos.copy(u.home); act.face(u.s); this.put(u.l, u.i, { c, act, s: u.s, l: u.l, i: u.i, home: u.home }); if (c.despierto) act.agranda(c.despierto.escala); act.squash(.5, 1.7); act.flash = 1; fx.ring(u.home, 1.7, rp); fx.burst(u.home.clone().setY(.6), 26, rp, 3.4); fx.light(act.mid, [.5, 1.2, 1.1], 8, 2.5, .4); ui.refresh(this); await this.wait(.12); }
   // El entrenador rival saca a la siguiente
-  async enter(c, i) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
+  async enter(c, i, hereda = null) { const u = { l: 1, i, s: -1, home: this.spot(1, i) }; if (this.tr) { this.tr.act.pose?.('manda'); const p = this.tr.act.mid; for (let k = 0; k < 22; k++) this.fx.p(p.x, p.y, p.z, { to: u.home.clone().setY(.8), vx: Math.random() - .5, vy: 1 + Math.random(), vz: Math.random() - .5, l: .1 + Math.random() * .14, s: 5, s2: 2, ramp: 'sombra' }); } this.ui.float(this.center.clone().setY(2.6), `Sale ${c.nombre}`, '#ffe08a'); snd('cambio'); await this.wait(.2); this.M.entrar(c); if (hereda) Object.assign(c.etapas, hereda); await this.arrive(c, u, 'sombra'); await this.llega(this.L[1][i]); }
 
   // Por qué no se puede lanzar una bola ahora ('' si se puede), y qué porcentaje tiene cada una
   get noCaptura() { return noSePuede({ capturados: this.caught.length }); }

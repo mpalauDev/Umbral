@@ -10,7 +10,7 @@ import { textoDe } from './mechas.js';
 // Lo que hacen los personajes y se nota peleando. Lo demás (llaves, tiendas, correr…) no sale
 const PELEA = ['cazador', 'reves', 'rebobina', 'baraja_salvajes', 'captura', 'remate', 'salva', 'purga', 'conserva', 'relevo', 'regreso', 'ritmo', 'alquimia', 'fortaleza', 'hilo', 'devolucion', 'debil', 'venganza', 'apertura', 'ultima', 'residual'];
 // Una clase de lecciones() con la forma que pintan la ficha y el detalle
-export const deClase = m => ({ fuente: 'clase.' + m.id, de: 'Clase de entrenador', nombre: m.nombre, icono: m.icono, color: m.color, nivel: m.nivel, max: m.max, textos: m.textos, niveles: m.niveles });
+export const deClase = m => ({ fuente: 'clase.' + m.id, de: 'Tributo', nombre: m.nombre, texto: m.texto, lore: m.lore, icono: m.icono, color: m.color, nivel: m.nivel, max: m.max, textos: m.textos, niveles: m.niveles });
 // clases: lo que devuelve lecciones() en roguelike/entrenador.js. todo: también los rasgos que no son de pelear. Devuelve [{ fuente, de, nombre, icono, color, nivel, max, textos, niveles, gastada }]
 export function activas(run, clases, todo = false) {
   const L = clases.filter(m => m.nivel).map(deClase);

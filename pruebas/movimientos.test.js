@@ -18,6 +18,8 @@ fila('calla', { category: 'status' }, { effect: 'apply_status', target: 'target'
 fila('se_cubre', { category: 'status', target: 'self' }, { effect: 'dodge', target: 'self', params: { whole_round: true, fades: .33, contact_fraction: .125 } });
 fila('pide_un_deseo', { category: 'status', target: 'self' }, { effect: 'heal', target: 'self', params: { fraction: .5, delay: 1 } });
 fila('siembra', { category: 'status' }, { effect: 'set_trap', params: { trap: 'Púas', fraction: .125 } }); fila('barre', { category: 'status', target: 'self' }, { effect: 'clear_traps' });
+fila('pasa_el_testigo', { category: 'status', target: 'self' }, { effect: 'switch_out', phase: 'after', params: { passes: true } }); fila('echa', { category: 'status' }, { effect: 'force_out', target: 'target', phase: 'hit' });
+p.tablas.status_conditions.push({ id: 'velo', name: 'Velo', duration: 5, beneficial: true, guards: ['callado'] }); fila('se_vela', { category: 'status', target: 'all_allies' }, { effect: 'apply_status', target: 'all_allies', params: { status: 'velo' } });
 const D = montar(p);
 const duelo = (tira = () => .5, O = D) => { const M = crearMotor(O, tira), nueva = () => M.entrar(M.crear('cubo', 20, { ataques: ['toque', 'normal'] })), A = nueva(), B = nueva(), b = M.batalla([A, null], [B, null]); return { M, A, B, b, nueva, usa: (id, de = 0) => M.actuar(b, { lado: de, hueco: 0, ataque: id, objetivo: 0 }) }; };
 const dar = (d, ...L) => { for (const c of [d.A, d.B]) { c.ataques = ['toque', ...L]; c.pp = Object.fromEntries(L.map(a => [a, 10])); } return d; };
@@ -46,6 +48,15 @@ test('la furia no deja elegir otro movimiento hasta que se pasa, y deja su estad
 });
 test('un deseo cura al acabar la ronda siguiente', () => { const d = dar(duelo(), 'pide_un_deseo'); d.A.vida = 10; d.usa('pide_un_deseo'); d.M.finRonda(d.b); assert.equal(d.A.vida, 10); d.M.finRonda(d.b); assert.equal(d.A.vida, 10 + Math.round(d.A.vidaMax / 2)); });
 test('quien se retira tras acertar pide el relevo; si falla, se queda', () => { const d = dar(duelo(), 'retirada', 'se_cubre'); assert.equal(d.usa('retirada').relevo, true); d.usa('se_cubre', 1); assert.ok(!d.usa('retirada').relevo); });
+test('pasar el testigo lo dice al pedir el relevo, para que quien salga herede las etapas', () => { const d = dar(duelo(), 'pasa_el_testigo'); assert.equal(d.usa('pasa_el_testigo').relevo, 'pasa'); });
+test('echar al rival lo cambia por otra, y falla si no le queda nadie', () => {
+  const d = dar(duelo(), 'echa'); d.b.banca = () => true; assert.deepEqual(d.usa('echa').relevos, [{ lado: 1, hueco: 0, azar: true }]);
+  assert.equal(d.M.intenciones({ campo: d.b.campo, lados: [[d.b.lados[1][0]], [d.b.lados[0][0]]], banca: d.b.banca }).length, 1, 'un rival sabe valorarlo');
+  d.b.banca = () => false; const ev = d.usa('echa'); assert.ok(!ev.relevos); assert.ok(ev.efectos.some(e => e.tipo === 'falla'));
+});
+test('un velo impide que los rivales pongan los estados de su lista, pero no los propios', () => {
+  const d = dar(duelo(), 'se_vela', 'calla', 'rabia'); d.usa('se_vela'); d.usa('calla', 1); assert.ok(!d.M.estados.tiene(d.A, 'callado')); d.usa('calla'); assert.ok(d.M.estados.tiene(d.B, 'callado')); d.M.estados.pon(d.A, 'callado'); assert.ok(d.M.estados.tiene(d.A, 'callado'));
+});
 test('las trampas hieren a quien entra en ese lado hasta que alguien las quita', () => {
   const d = dar(duelo(), 'siembra', 'barre'); d.usa('siembra'); const entra = () => { const c = d.nueva(); d.b.lados[1][0] = c; d.M.llegada(d.b, c); return c; }; const c = entra(); assert.equal(c.vida, c.vidaMax - Math.round(c.vidaMax / 8));
   c.ataques.push('barre'); c.pp.barre = 1; d.usa('barre', 1); const e = entra(); assert.equal(e.vida, e.vidaMax);

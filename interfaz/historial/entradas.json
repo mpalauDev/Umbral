@@ -3,6 +3,117 @@
  "entradas": [
   {"id": "ocho_entrenadores", "fecha": "2027-01-01", "titulo": "Ocho entrenadores, ocho formas de jugar", "novedad": "Ocho entrenadores, ocho formas de jugar", "fuerte": true, "foto": "entrenadores_elegir", "resumen": "La selección de entrenador se ve en grande y cada uno de los ocho juega de una manera distinta.", "bloques": [{"h": "Qué pasaba"}, "Había 27 personajes y una lista pequeña. Muchas habilidades apenas se notaban, así que elegir parecía cambiar solo de ropa.", {"h": "La pantalla de elegir"}, "Ahora ocupa toda la pantalla: el entrenador en grande, su habilidad al lado con letras que se leen de lejos y los ocho abajo. Si te falta alguno, ahí mismo pone qué misión lo abre y cuánta ceniza cuesta. Con el teclado, las flechas o del **1** al **8**.", {"foto": "entrenadores_elegir", "pie": "El Curandero y su botiquín."}, {"h": "Qué hace cada uno"}, {"tabla": [["Entrenador", "Habilidad", "Cuándo"], ["Cazador (Nexo)", "Las bolas más sencillas no se acaban. Los salvajes se quedan a 1 PS en vez de caer", "Siempre"], ["Tricker (Iris)", "Va antes quien es más lento, de los dos lados", "Siempre"], ["Viajero del tiempo (Kairos)", "Reinicia un combate desde el principio", "Una vez por planta"], ["Criadora (Sylva)", "Empieza con un huevo de una familia de las más fuertes", "Se abre al ganar 10 combates"], ["Exploradora (Astra)", "Sabe qué hay en la mitad de las salas", "Al llegar a cada planta"], ["Curandero (Morvan)", "Cura la mitad de la vida a todo el equipo", "Una vez por planta"], ["Ladrón (Rix)", "Se queda con una criatura de un entrenador vencido", "Una vez por planta"], ["Suertuda (Sira)", "Cambia los salvajes que salen por otros", "Una vez por planta"]]}, {"h": "Las que se pulsan"}, "El Viajero y la Suertuda tienen su botón en el combate, debajo de las bolas. Antes de gastarla se pregunta.", {"foto": "entrenadores_reiniciar", "pie": "«Reiniciar» sale desde la segunda ronda."}, "Al reiniciar vuelve todo: la vida, los estados, los PP, las bolas y los objetos gastados. Si pierdes y aún no la has usado, te la ofrece antes de dar la partida por acabada.", "El botiquín está en el mapa, encima de tu equipo. Se usa también con la **R**, o con **L1** en el mando. No levanta a las debilitadas y no se gasta si todos están sanos.", {"foto": "entrenadores_botiquin", "pie": "El botiquín, listo para usar."}, {"h": "Las que pasan solas"}, {"lista": ["**Cazador.** Un salvaje que ya estaba a 1 PS sí cae con el siguiente golpe. El veneno y las quemaduras nunca lo rematan. Los jefes y las criaturas de entrenador caen como siempre.", "**Tricker.** Los movimientos con prioridad siguen yendo primero.", "**Criadora.** El huevo nunca es de una legendaria.", "**Exploradora.** Las salas secretas no se enseñan.", "**Ladrón.** Vale con los entrenadores normales y los de élite, no con los líderes. Si no te interesa ninguna, te guardas el robo."]}, {"foto": "entrenadores_cazador", "pie": "Con el Cazador, a 1 PS y con bolas sin fin."}, {"h": "Los otros 19"}, "Ya no se eligen como entrenador, pero no se pierden: son **aspectos**. Los que habías conseguido siguen siendo tuyos, los demás se abren igual que antes, y se los puedes poner a cualquiera de los ocho desde «Cambiar de aspecto». Si llevabas a uno de ellos, ahora llevas al Cazador con su aspecto. Las partidas a medias siguen con la habilidad con la que empezaron."]},
   {
+   "id": "torre_maestros",
+   "fecha": "2027-01-01",
+   "titulo": "La torre de los cinco maestros",
+   "novedad": "La torre de los cinco maestros",
+   "fuerte": true,
+   "foto": "torre",
+   "resumen": "La última planta de Akari ya no es una planta más: es una torre con cinco maestros seguidos, sin salir hasta ganar o caer y con un solo brasero para toda la subida.",
+   "destripa": "Cuenta quién espera en cada piso de la última planta de Akari.",
+   "bloques": [
+    "Hasta ahora, al Palacio Celestial se llegaba como a cualquier otra planta: salas, entrenadores y un líder al final. Era el cierre de la segunda región y no se notaba. Ahora la planta 9 es **una torre**, y los combates son lo único que hay dentro.",
+    {"foto":"torre","pie":"Cada planta de la torre tiene el color del maestro que la guarda."},
+    {"h":"Antes de entrar"},
+    "Apareces en una explanada con todo lo que necesitas para prepararte: **la tienda**, con sus ocho puestos, y **una hoguera**. La hoguera de fuera no gasta el brasero de dentro. Al acercarte a la puerta el juego te avisa y te dice con qué nivel te van a medir. Si no lo ves claro, puedes darte la vuelta.",
+    {"foto":"torre_explanada","pie":"La explanada: tienda a un lado, hoguera al otro y la puerta al fondo."},
+    {"h":"Las reglas de la subida"},
+    {"tarjetas":[{"t":"Cinco combates","cifra":"5","x":"Uno por piso. Al ganar se abre la escalera al siguiente.","color":"#c8a0ff"},{"t":"Nadie se cura solo","x":"Ni la vida ni los PP vuelven entre combates, y quien cae sigue en el suelo. Lo que lleves en la mochila sí vale.","color":"#ff7a6a"},{"t":"Un brasero","cifra":"1","x":"Hay uno en cada rellano, pero solo puedes encender uno en toda la torre. Tú eliges cuándo.","color":"#ffb35c"},{"t":"No hay vuelta atrás","x":"No se sale hasta ganar o caer. Si caes, se acaba la partida, como en cualquier otra planta.","color":"#7ac8ff"}]},
+    "La partida se guarda en cada rellano: puedes cerrar el juego y seguir luego desde el piso en el que ibas.",
+    {"h":"Quién te espera"},
+    {"diapos":[{"cifra":"1.º","t":"Doña Vislumbre","foto":"torre_piso1","color":"#d0a0ff","x":["Psíquico. Una sala de cristales y un espejo enorme.","Confunde, duerme y pega con la mente."]},{"cifra":"2.º","t":"Hortensio Amargo","foto":"torre_piso2","color":"#a8e070","x":["Veneno, entre bambú y charcas.","No tiene prisa: te envenena, siembra el suelo de pinchos y espera."]},{"cifra":"3.º","t":"Maestra Robla","foto":"torre_piso3","color":"#ff9a5a","x":["Lucha, en un dojo de madera.","Golpes directos y muy fuertes. Aquí se cae deprisa."]},{"cifra":"4.º","t":"Trasnoche","foto":"torre_piso4","color":"#7a90ff","x":["Siniestro. En su piso siempre es de noche.","Echa a tus criaturas del campo cuando menos te conviene."]},{"cifra":"Azotea","t":"Amaterra","foto":"torre_piso5","color":"#ffd45a","x":["Seis criaturas, entre dos dragones y el fuego del palacio.","Si la vences, la Medalla Celestial es tuya y termina Akari."]}]},
+    "Cada maestro espera con **su criatura más fuerte al lado**, para que sepas qué te guarda para el final. Y si juegas con un mod, el nombre de la torre, los maestros y sus equipos pueden ser otros.",
+    {"h":"Se ponen a tu altura"},
+    "Al entrar se hace la media de **tus tres criaturas de más nivel**. Desde ahí suben todos los rivales, cada vez un poco más, y ese número ya no cambia hasta que termines. Con una media de 60:",
+    {"tabla":[["Piso","Primera criatura","La más fuerte"],["1.º","60","62"],["2.º","60","64"],["3.º","62","66"],["4.º","62","67"],["Azotea","64","70"]]},
+    "Además saben jugar: si pueden rematar a una criatura, la rematan. Lo hemos probado con 120 partidas simuladas que pegan siempre con lo más fuerte y nunca cambian de criatura. Con el árbol de talentos casi completo suben la torre entera la mitad de las veces; a medias, una o dos de cada diez; y sin talentos, ninguna. Jugando con cabeza se llega más lejos.",
+    {"foto":"torre_lucha","pie":"Un combate en el piso de la noche."},
+    {"h":"Cinco movimientos nuevos"},
+    "Los estrenan los maestros. De las tuyas, por ahora solo puede aprenderlos {bicho:151}.",
+    {"tabla":[["Movimiento","Qué hace"],["Tomar el testigo","Se retira, y quien sale hereda sus subidas y bajadas de características."],["Cama de pinchos","Siembra el lado rival: quien salga después se hace daño."],["Vozarrón","Asusta al rival y sale otra de su equipo, a suertes."],["Ventolera","Lo mismo, llevándoselo por delante."],["Velo de bruma","Durante cinco rondas, los rivales no pueden poner estados a tu equipo."]]},
+    {"h":"Para ir directo"},
+    "En la pantalla de trucos hay un botón nuevo: **Ir a la torre de Akari**. Si vas andando por una partida, te lleva con tu equipo. Desde el título o el Refugio empieza una partida de prueba con seis criaturas al nivel 60, tributos, mechas, curas y algo de ceniza. Como con cualquier truco, la partida queda marcada.",
+    {"foto":"torre_trucos","pie":"El botón, en la pantalla de trucos. Se abre con «···», en el borde izquierdo."}
+   ]
+  },
+  {
+   "id": "tributos",
+   "fecha": "2027-01-01",
+   "titulo": "Las clases ahora son tributos",
+   "novedad": "Las clases ahora son tributos",
+   "fuerte": false,
+   "resumen": "Cada mejora de entrenador es el tributo de una deidad antigua, con su nombre, su dibujo y su leyenda. Lo que hacen no cambia.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Las mejoras se llamaban Agilidad, Bufos o Daño en área. Se entendían, pero no contaban nada, y compartían los mismos iconos pequeños que los tipos y los movimientos.",
+    {
+     "h": "Quién hay detrás de cada una"
+    },
+    "De las deidades antiguas solo quedan sus tributos. Cada uno guarda la fuerza de quien lo dejó:",
+    {
+     "tabla": [
+      [
+       "Antes",
+       "Ahora",
+       "A qué se juega"
+      ],
+      [
+       "Agilidad",
+       "Aliento de Céfira",
+       "Pegar antes que nadie"
+      ],
+      [
+       "Elemental",
+       "Prisma de Nocthar",
+       "Veneno, electricidad, fuego y hielo"
+      ],
+      [
+       "Bufos",
+       "Astas de Silvano",
+       "Subir características y no perderlas"
+      ],
+      [
+       "Daño en área",
+       "Furia de Terrakar",
+       "Pegar a los dos rivales a la vez"
+      ],
+      [
+       "Chupavidas",
+       "Sombra de Morvane",
+       "Vivir de lo que quitas"
+      ],
+      [
+       "Precisión",
+       "Puño de Kenshar",
+       "No fallar y dar donde duele"
+      ],
+      [
+       "Clima",
+       "Lágrimas de Abisea",
+       "Que el tiempo juegue contigo"
+      ]
+     ]
+    },
+    {
+     "h": "Dibujo y leyenda"
+    },
+    "Cada tributo tiene su propio dibujo a color, en las cartas, en el mapa y en combate. Su leyenda sale al elegirlo, al abrir el detalle de tu build, en el menú y en la Enciclopedia.",
+    {
+     "h": "Qué sigue igual"
+    },
+    {
+     "lista": [
+      "**Los efectos y los cinco niveles** de cada uno.",
+      "**Cuántos puedes combinar:** tres por partida.",
+      "**Tu partida a medias:** conserva lo que llevabas, con su nivel."
+     ]
+    },
+    "Como el nombre ya no dice qué hace, la carta lo pone siempre debajo, también cuando solo sube de nivel."
+   ]
+  },
+  {
    "id": "build_visible",
    "fecha": "2027-01-01",
    "titulo": "Tu build, siempre a la vista",

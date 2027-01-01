@@ -136,7 +136,7 @@ export const Parajes = {
 
   // ---------- las errantes
   // Una por planta y no más, para que no se haga pesado: en una te asalta tras un entrenador y en la siguiente espera en la hoguera (esperaHoguera). No sale en la hierba: no quita ninguna captura
-  get errante() { const R = this.run, o = R?.lugares; if (!o || !this.D.piso.lugares || this.enPrimera || this.enCamara) return null; const id = erranteDe(o, R.seed + R.planta * 101, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
+  get errante() { const R = this.run, o = R?.lugares; if (!o || !this.D.piso.lugares || this.enPrimera || this.enCamara || this.planta.torre) return null; const id = erranteDe(o, R.seed + R.planta * 101, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
   equipoErrante(id) { const T = encuentro(this, { prof: 99 }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), cuantos: 1, legendaria: id }); if (T[0].id !== id) return null; this.marcaErrante(T[0]); this.sorteaShiny(T); return T; },
   comoSigue(id) { const v = this.run.lugares.errantes[id].vida; return v < 1 ? `Sigue herida: le queda un ${Math.max(1, Math.round(v * 100))}% de vida` : ''; },
   retaErrante(a, T) { this.foeT = T; this.foes = [a]; this.foe = a; this.tr = null; this.visto(); this.mode = 'explore'; return this.fight(false); },

@@ -5,7 +5,7 @@ import { ficha, detalle, arrima } from './mejoras-ui.js';
 import { snd } from '../audio/audio.js';
 const E = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
 const HUECO = 'libre', libre = '<button type="button" class="mjc lib" data-f="libre" aria-expanded="false" aria-label="Hueco libre"><span class="mi">+</span><span class="mt2"><b>Hueco libre</b></span></button>';
-const sobre = (n, k) => `<div class="mjh"><b>${n === 1 ? 'Te queda un hueco' : `Te quedan ${n} huecos`}</b><p>Puedes combinar ${k} clases de entrenador en una partida. Al llegar a cada planta eliges una: nueva, o subir de nivel una que ya llevas.</p></div>`;
+const sobre = (n, k) => `<div class="mjh"><b>${n === 1 ? 'Te queda un hueco' : `Te quedan ${n} huecos`}</b><p>Puedes combinar ${k} tributos en una partida. Al llegar a cada planta eliges uno: nuevo, o subir de nivel uno que ya llevas.</p></div>`;
 
 export class Build {
   constructor(ui) {
