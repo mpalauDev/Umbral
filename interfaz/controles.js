@@ -7,6 +7,7 @@ const paginas = [
     ['Caminar despacio', 'Mayús', 'LT', 'L2'],
     ['Mochila', 'I', 'X', '□'],
     ['Equipo', 'C', 'Y', '△'],
+    ['Leer tu build', 'Z', 'En el menú', 'En el menú'],
     ['Mapa', 'M', 'View', 'Share / Create'],
     ['Menú', 'Tab', 'Start', 'Options']
   ], 'Para activar el mando, pulsa un botón con la ventana del juego en primer plano.'],

@@ -2,6 +2,65 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "build_visible",
+   "fecha": "2027-01-01",
+   "titulo": "Tu build, siempre a la vista",
+   "novedad": "Tu build, siempre a la vista",
+   "fuerte": false,
+   "resumen": "Ves tus clases, su nivel y los huecos libres en el mapa y al elegir la siguiente mejora. Y puedes leer todos los niveles de cada una, también los que te faltan.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "Al elegir una clase de entrenador solo ponía en una línea cuáles llevabas. Para saber qué te daría en los niveles siguientes había que acordarse o buscarlo en el menú. Y en el mapa eran unos iconos pequeños, mezclados con las reliquias.",
+    {
+     "h": "En el mapa"
+    },
+    "Tu build está a la izquierda, con las mismas fichas que en combate:",
+    {
+     "lista": [
+      "**Las clases de entrenador**, con su nombre y su nivel.",
+      "**Los huecos libres**, para saber cuántas clases más te caben.",
+      "**Las mechas, el rasgo de tu personaje y las pasivas**, en iconos debajo."
+     ]
+    },
+    "Pasa el ratón por una y se abre su detalle. Con un clic se queda abierto. En el móvil, tócala. Con el teclado las recorres con la **Z**. Las reliquias y los lazos siguen arriba.",
+    {
+     "h": "Al elegir una clase"
+    },
+    "A la derecha de las cartas está tu build. Al pasar por una carta ves dónde iría: en un hueco libre si es nueva, o un nivel más en la que ya llevas. Debajo salen todos sus niveles:",
+    {
+     "tabla": [
+      [
+       "Qué pone",
+       "Qué significa"
+      ],
+      [
+       "Lo tienes",
+       "Ya te lo da"
+      ],
+      [
+       "Ya lo mejora otro nivel",
+       "Lo tenías, pero un nivel más alto lo ha sustituido"
+      ],
+      [
+       "Lo ganas ahora",
+       "Lo que consigues si eliges esa carta"
+      ],
+      [
+       "Por subir",
+       "Lo que te espera en los niveles siguientes"
+      ]
+     ]
+    },
+    "También puedes pasar por las clases que ya llevas para compararlas. En el móvil, cada carta tiene un botón **Ver niveles**: leerlos no la elige.",
+    {
+     "h": "En combate"
+    },
+    "El detalle de tus mejoras enseña ahora los mismos niveles, incluidos los que faltan."
+   ]
+  },
+  {
    "id": "mejoras_combate",
    "fecha": "2027-01-01",
    "titulo": "Tus mejoras, a la vista en el combate",

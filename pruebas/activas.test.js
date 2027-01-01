@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMotor } from '../motor/motor.js';
-import { reglasDe, pasivasDe } from '../roguelike/lecciones.js';
+import { reglasDe, pasivasDe, sendaDe, textosDe } from '../roguelike/lecciones.js';
 import { ganchosLugares } from '../roguelike/lugares.js';
-import { activas } from '../roguelike/activas.js';
+import { activas, build, deClase } from '../roguelike/activas.js';
 import { RASGOS, ganchosRasgo, nuevoCombate } from '../roguelike/rasgos.js';
 import { abre, montar, azar, J } from './util.js';
 const K = J('roguelike/entrenador.json'), D0 = montar(await abre('umbral')), B0 = Object.values(D0.criaturas)[0], base = D0.ataques[D0.basico];
@@ -47,4 +47,15 @@ test('qué se enseña: clases, rasgo de combate y pasivas; lo gastado, apagado',
   const L = activas(run, clases); assert.deepEqual(L.map(m => m.fuente), ['clase.precision', 'rasgo', 'pasiva.piel', 'pasiva.trueno']); assert.equal(L[1].gastada, false); assert.ok(L.every(m => m.nombre && m.icono && m.color && m.textos.length));
   assert.equal(activas({ entrenador: 'duna' }, []).length, 0, 'un rasgo de tienda no sale');
   const g = { run, team: [{ vida: 100, vidaMax: 100 }], battle: { n: 0, luceRasgo() { this.n++; } } }; ganchosRasgo(g).dano({}, g.team[0], 50, {}); assert.equal(g.battle.n, 1); assert.equal(activas(run, clases)[1].gastada, true); assert.ok(RASGOS.basal);
+});
+test('la senda de una clase enseña todos sus niveles: los que tienes, el que ganas y los que faltan', () => {
+  const m = K.lista.find(q => q.id === 'precision'), e = (n, sube) => sendaDe(m, n, sube).map(q => q.estado).join();
+  assert.equal(e(0), 'falta,falta,falta,falta,falta'); assert.equal(e(0, true), 'sube,falta,falta,falta,falta'); assert.equal(e(2, true), 'tiene,tiene,sube,falta,falta'); assert.equal(e(4), 'pisado,tiene,tiene,tiene,falta'); assert.equal(e(5, true), 'pisado,tiene,tiene,tiene,tiene');
+  for (const q of K.lista) for (let n = 0; n <= q.niveles.length; n++) assert.deepEqual(sendaDe(q, n).filter(s => s.estado === 'tiene').map(s => s.texto), textosDe(q, n));
+});
+test('la build: clases, huecos libres, mechas con sus niveles y todos los rasgos', () => {
+  const P = J('roguelike/poderes.json'), clases = K.lista.map((m, i) => ({ ...m, nivel: i < 2 ? i + 1 : 0, max: m.niveles.length, textos: textosDe(m, i < 2 ? i + 1 : 0) })), mecha = { ...P.lista[0], color: '#ff7a5a', nivel: 1, real: 2, prendida: true, dice: 'x' };
+  const B = build({ entrenador: 'duna' }, clases, K.maxClases, [mecha], P.max); assert.deepEqual(B.clases, clases.slice(0, 2).map(deClase)); assert.equal(B.libres, K.maxClases - 2); assert.deepEqual(B.otras.map(m => m.fuente), ['mecha.' + mecha.id, 'rasgo']);
+  assert.deepEqual(sendaDe(B.otras[0], 2).map(q => q.estado), ['pisado', 'tiene', 'falta']); assert.ok(B.otras[0].niveles.every(q => !/\{v\}|undefined/.test(q.texto)));
+  assert.equal(build({ entrenador: 'duna' }, clases.map(m => ({ ...m, nivel: 1 })), K.maxClases).libres, 0);
 });

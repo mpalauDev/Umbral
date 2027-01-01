@@ -1,0 +1,24 @@
+/* Tu build: en el mapa (.bld), al elegir clase (.tub) y los niveles de una mejora (.nvs), que también salen en combate */
+.bld{position:absolute;left:14px;top:64px;z-index:5;display:flex;flex-direction:column;gap:11px;align-items:flex-start;pointer-events:none;transition:opacity .2s}.fight .bld,.hub .bld,.title .bld{display:none}
+.hcs{display:flex;flex-direction:column;gap:9px;align-items:flex-start}.otr{display:flex;flex-wrap:wrap;gap:8px;max-width:230px}
+.otr .mjc{flex-direction:column;gap:2px;min-height:44px;min-width:44px;justify-content:center;padding:4px;border-left:0;border-bottom:4px solid var(--c)}.otr .mjc b{display:none}.otr .mi{height:28px}.otr .mjc .ic{--s:2!important}.otr .mjc i{margin:0;gap:2px}.otr .mjc u{width:7px;height:4px}
+.mjc.lib{background:#1e122999;border-left-color:#4a3560;box-shadow:none;outline:3px dashed #5f4878;outline-offset:-1px}.mjc.lib .mi{font-size:30px;color:#8f78a8}.mjc.lib b{color:#b8a4cc}.mjc.lib:hover{background:#3a2550}
+.mjh b{font-weight:400;font-size:25px;line-height:1;color:#fff3e0}.mjh p,.mjd .mjh p{margin:8px 0 0;font-size:20px;color:#dccbe8}
+/* Ha subido, o es nueva */
+.mjc.nace{z-index:2;animation:bln 1.6s both;transform-origin:left center}.mjc.nace::after{content:attr(data-t);position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;white-space:nowrap;font-size:24px;color:var(--c);-webkit-text-stroke:5px #120a1a;paint-order:stroke fill;animation:mja 1.6s both;pointer-events:none}@keyframes bln{0%{scale:1}12%{scale:1.25;background:var(--c)}55%{scale:1.1;background:color-mix(in srgb,var(--c) 55%,#1e1229)}100%{scale:1}}
+/* Nivel a nivel */
+.nvs li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:20px;line-height:1.1;color:#fff3e0;text-align:left}.nvs b{font-weight:400;font-size:19px;line-height:24px;text-align:center;background:var(--c);color:#1b1022}
+.nvs .gr{display:block;font-size:17px;line-height:1;color:#c8b4dc;margin-top:3px}.nvs .gr:first-child{margin-top:0}
+.nvs .falta{color:#b8a4cc}.nvs .falta b{background:none;color:#b8a4cc;box-shadow:inset 0 0 0 2px #6a5284}.nvs .pisado{color:#a890bc}.nvs .pisado b{opacity:.55}.nvs .pisado small{display:block;font-size:17px;color:#a890bc}
+.nvs .sube{background:color-mix(in srgb,var(--c) 26%,#1e1229);margin:0 -8px;padding:6px 8px 7px;box-shadow:inset 0 0 0 2px var(--c)}.nvs .sube b{background:#fff3e0}
+.mjd p:empty{display:none}.mjc u.ya{background:#fff3e0;animation:bla2 .6s steps(2) infinite}
+/* Al elegir clase: las cartas y, al lado, lo que llevas */
+.modal.mch.con .in{width:min(1240px,100%)}.elb{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px 28px;align-items:start}.elb .cards{margin-top:8px}.modal.con .in{padding-block:16px 18px}.modal.con .in>p{margin-bottom:6px}
+.tub{text-align:left}.tub h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-weight:400;font-size:27px;line-height:1;color:#fff3e0}.tub h3 small{font-size:19px;color:#ffe08a}.tub .hcs{align-items:stretch}
+.tub .nt2{margin:14px 0 0;font-size:19px;line-height:1.15;text-align:left}
+.elb .niv{position:static;grid-column:1/-1;width:auto;min-height:214px;animation:none;z-index:auto;text-align:left}.niv .nvs{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:stretch}.niv .gr{display:none}.niv .nvs li,.niv .nvs .sube{margin:0;padding:7px 10px 9px;grid-template-rows:auto 1fr;gap:6px 9px;background:#2c1b3c}.niv .nvs .sube{background:color-mix(in srgb,var(--c) 26%,#1e1229)}.niv .nvs li::after{content:attr(data-e);grid-row:1;grid-column:2;align-self:center;font-size:18px;color:#c8b4dc}.niv .nvs .sube::after{color:#fff3e0}.niv .nvs li>span{grid-column:1/-1}.niv .nvs b{grid-row:1}.con>.mjd{position:fixed;z-index:12}
+.mjc.mira{background:color-mix(in srgb,var(--c) 30%,#1e1229)}.mjc.nueva{outline:3px dashed var(--c);outline-offset:-1px;box-shadow:none}.card .vn{display:none}
+@media(max-width:1000px){.elb{display:flex;flex-direction:column-reverse;align-items:stretch;gap:14px}.elb .cards{margin-top:0}.elb .niv{display:none}.tub .hcs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.tub .mjc b{overflow:hidden;text-overflow:ellipsis}
+.card .vn{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;font-style:normal;font-size:19px;color:#fff3e0;background:#120a1acc;box-shadow:inset 0 0 0 2px var(--c)}}
+@media(max-width:700px){.bld{left:12px;gap:9px;max-width:calc(100vw - 200px)}.bld .hcs{flex-flow:row wrap}.otr{max-width:none}.mjc.lib{border-bottom-color:#4a3560;min-width:44px}.tub h3{font-size:23px;margin-bottom:9px}.tub .mjc b{display:block;font-size:18px;max-width:100%}.tub .mjc{min-height:62px}.tub .mjc .mt2{max-width:100%;display:grid;justify-items:center}.card .vn{min-height:40px;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.mjc.nace,.mjc.nace::after,.mjc u.ya{animation:none}}

@@ -16,7 +16,10 @@ export const caben = (K, tengo) => mias(K, tengo).length < K.maxClases;
 // Efectos de una clase a un nivel: los de todos hasta ahí, y el que repite "id" sustituye al de antes
 export function efectosDe(m, nivel) { const L = new Map(); m.niveles.slice(0, nivel).forEach((q, i) => (q.efectos ?? []).forEach((e, j) => L.set(e.id ?? `${i}.${j}`, e))); return [...L.values()]; }
 // Los textos de los niveles que llevas, sin los que ya ha sustituido otro más alto
-export const textosDe = (m, nivel) => m.niveles.slice(0, nivel).filter((q, i, L) => !(q.efectos?.length && q.efectos.every(e => e.id && L.slice(i + 1).some(o => o.efectos?.some(f => f.id === e.id))))).map(q => q.texto);
+const pisado = (q, i, L) => !!q.efectos?.length && q.efectos.every(e => e.id && L.slice(i + 1).some(o => o.efectos?.some(f => f.id === e.id)));
+export const textosDe = (m, nivel) => m.niveles.slice(0, nivel).filter((q, i, L) => !pisado(q, i, L)).map(q => q.texto);
+// Todos los niveles de una clase, para enseñarla entera: [{ n, texto, estado }]. estado: tiene, pisado (lo tienes, pero lo sustituye otro más alto), sube (el que ganas al elegirla, si «sube») o falta
+export const sendaDe = (m, nivel, sube = false) => m.niveles.map((q, i) => ({ n: i + 1, texto: q.texto, estado: i < nivel ? pisado(q, i, m.niveles.slice(0, nivel)) ? 'pisado' : 'tiene' : sube && i === nivel ? 'sube' : 'falta' }));
 // Todos los de la partida que van con "rule" (motor/clases.js), agrupados: { regla: [efecto] }
 export function reglasDe(K, tengo) { const G = {}; for (const m of mias(K, tengo)) for (const e of efectosDe(m, nivelDe(m, tengo))) if (e.rule) (G[e.rule] ??= []).push({ ...e, fuente: 'clase.' + m.id }); return G; }
 // Y los que van con "hook", agrupados como los de una habilidad: { gancho: [efecto] }

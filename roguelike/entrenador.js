@@ -1,6 +1,6 @@
 // Clases de entrenador durante la partida: elegirlas, subirlas, aplicarlas y desbloquear nuevas entre partidas.
 // Son métodos de Game (se añaden a su prototipo en game.js). Los datos están en entrenador.json; las reglas, en lecciones.js.
-import { abierta, dice, ofreceMejoras, puedeRenovar, renuevaMejoras, proxima, pideTexto, llevas, maximo, nivelDe, mias, caben, textosDe, reglasDe, pasivasDe } from './lecciones.js';
+import { abierta, dice, ofreceMejoras, puedeRenovar, renuevaMejoras, proxima, pideTexto, llevas, maximo, nivelDe, caben, textosDe, reglasDe, pasivasDe } from './lecciones.js';
 import { disponible, activa } from './rasgos.js';
 import { valeTalento, sumaMods, pasivas } from './talentos.js';
 import { pasiva } from './personajes.js';
@@ -31,8 +31,8 @@ export const Entrenador = {
   fuenteVictoria() { return reglasDe(this.D.entrenador, this.run.ent).win_heal?.[0]?.fuente; },
   // Elegir una de tres: una clase nueva, si caben más, o subir una de las tuyas. Con todo al máximo no pregunta
   async eligeMejora(titulo = 'Elige una clase de entrenador') {
-    const K = this.D.entrenador, R = this.run, C = this.cuenta(); let L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C), llevo = mias(K, R.ent); snd('reliquia', { gain: .5 });
-    const pista = `Llevas ${llevo.length} de ${K.maxClases} clases${llevo.length ? `: ${llevo.map(m => `${m.nombre} ${nivelDe(m, R.ent)}`).join(', ')}` : ''}${q && caben(K, R.ent) ? `. ${pideTexto(q)} para desbloquear «${q.nombre}» (${llevas(q, C)} de ${q.pide.n})` : ''}`;
+    const K = this.D.entrenador, R = this.run, C = this.cuenta(); let L = ofreceMejoras(K, R.ent, C, this.rnd, this.talento('opciones')); if (!L.length) return false; const q = proxima(K, C); snd('reliquia', { gain: .5 });
+    const pista = q && caben(K, R.ent) ? `${pideTexto(q)} para desbloquear «${q.nombre}» (${llevas(q, C)} de ${q.pide.n})` : caben(K, R.ent) ? '' : 'Ya llevas todas las clases que caben: ahora solo puedes subirlas';
     let id; for (;;) { id = await this.ui.lecciones(L.map(m => { const n = nivelDe(m, R.ent); return { ...m, tengo: n, max: maximo(m), dice: dice(m, n + 1) }; }), titulo, pista, !!disponible(R, 'baraja') && puedeRenovar(K, R.ent, C, L)); if (id !== 'baraja_rasgo') break; if (puedeRenovar(K, R.ent, C, L) && activa(this, 'baraja')) { L = renuevaMejoras(K, R.ent, C, this.rnd, L); snd('cambio'); } }
     R.ent[id] = (R.ent[id] || 0) + 1; this.ponMejoras(); snd('mejora'); const p = this.hero.position; this.fx.burst(p.clone().setY(1.2), 45, 'luz', 3.5, { up: 2 }); this.fx.ring(p, 2, 'luz'); this.ui.hud(); return true;
   }

@@ -2,21 +2,32 @@
 // Cuáles son, en roguelike/activas.js. Cuándo se notan lo dice el motor; quien llama es combate/battle.js (luce). Estilos, en mejoras.css.
 import { icon } from './icons.js';
 import { activas } from '../roguelike/activas.js';
+import { sendaDe } from '../roguelike/lecciones.js';
 import { quieto } from './festejos.js';
 import { snd } from '../audio/audio.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), E = (c, h = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
 const veces = n => n ? `En este combate se ha notado ${n === 1 ? 'una vez' : `${n} veces`}` : 'En este combate aún no se ha notado';
 
+// ---------- piezas sueltas: las usan el combate, el mapa y la pantalla de elegir clase (interfaz/build-ui.js), para que una mejora se vea igual en todas partes
+// m: una de activas(). sube: la ficha enseña el nivel que ganaría
+export const ficha = (m, { cls = '', sube = false } = {}) => `<button type="button" class="mjc ${cls}" data-f="${esc(m.fuente)}" style="--c:${esc(m.color)}" aria-expanded="false" aria-label="${esc(m.nombre)}${m.nivel ? `, nivel ${m.nivel}${m.max ? ` de ${m.max}` : ''}` : ''}"><span class="mi">${icon(m.icono, m.color, 2.5)}</span><span class="mt2"><b>${esc(m.nombre)}</b>${m.max ? `<i>${Array.from({ length: m.max }, (_, i) => `<u class="${i < m.nivel ? 'on' : sube && i === m.nivel ? 'ya' : ''}"></u>`).join('')}</i>` : ''}</span></button>`;
+// Lo que hace, nivel a nivel: lo que tienes, lo que ganas si la eliges (sube) y lo que queda por subir
+const GRUPO = { tiene: 'Lo que tienes', sube: 'Lo que ganas si la eliges', falta: 'Por subir' }, CORTO = { tiene: 'Lo tienes', sube: 'Lo ganas ahora', falta: 'Por subir' };
+function niveles(m, sube) { let antes; return `<ul class="nvs">${sendaDe(m, m.nivel || 0, sube).map(q => { const g = q.estado === 'pisado' ? 'tiene' : q.estado, t = g === antes ? '' : `<li class="gr">${GRUPO[antes = g]}</li>`; return `${t}<li class="${q.estado}" data-e="${CORTO[g]}"><b>${q.n}</b><span>${esc(q.texto)}${q.estado === 'pisado' ? ' <small>Ya lo mejora otro nivel</small>' : ''}</span></li>`; }).join('')}</ul>`; }
+export const detalle = (m, { sube = false, pie = '' } = {}) => `<header>${icon(m.icono, m.color, 3)}<div><b>${esc(m.nombre)}</b><small>${esc(m.de)}${m.max ? m.nivel ? `, nivel ${m.nivel} de ${m.max}` : ', nueva' : ''}</small></div></header>${m.niveles ? niveles(m, sube) : `<ul>${m.textos.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`}<p>${esc(pie)}</p>`;
+// Coloca el detalle junto a su ficha: al lado o, si van en fila, debajo
+export function arrima(e, ficha, fila = innerWidth <= 700) { const r = ficha.getBoundingClientRect(); e.style.left = Math.max(10, Math.min(fila ? r.left : r.right + 12, innerWidth - 10 - e.offsetWidth)) + 'px'; e.style.top = Math.max(10, Math.min(fila ? r.bottom + 10 : r.top, innerHeight - 10 - e.offsetHeight)) + 'px'; }
+
 export class Mejoras {
   constructor(ui) {
-    this.ui = ui; this.L = []; this.caja = E('mej'); this.caja.hidden = true; this.caja.setAttribute('role', 'group'); this.caja.setAttribute('aria-label', 'Tus mejoras de entrenador'); ui.root.append(this.caja);
+    this.ui = ui; this.L = []; this.caja = E('mejs'); this.caja.hidden = true; this.caja.setAttribute('role', 'group'); this.caja.setAttribute('aria-label', 'Tus mejoras de entrenador'); ui.root.append(this.caja);
     this.caja.addEventListener('click', e => { const b = e.target.closest('.mjc'); if (b) this.abre(b.dataset.f === this.fuente ? null : b.dataset.f); });
-    addEventListener('pointerdown', e => { if (this.fuente && !e.target.closest?.('.mej,.mjd')) this.abre(null); }, true);
+    addEventListener('pointerdown', e => { if (this.fuente && !e.target.closest?.('.mejs,.mjd')) this.abre(null); }, true);
   }
   // Las pinta al empezar un combate; sin combate, las quita
   empieza(on) {
     this.abre(null); this.n = {}; const g = this.ui.g; this.L = on && g.run ? activas(g.run, g.lecciones()) : []; this.caja.hidden = !this.L.length; this.caja.classList.toggle('muchas', this.L.length > 4);
-    this.caja.innerHTML = this.L.map(m => `<button class="mjc" data-f="${esc(m.fuente)}" style="--c:${esc(m.color)}" aria-expanded="false" aria-label="${esc(m.nombre)}${m.nivel ? `, nivel ${m.nivel}` : ''}"><span class="mi">${icon(m.icono, m.color, 2.5)}</span><span class="mt2"><b>${esc(m.nombre)}</b>${m.nivel ? `<i>${Array.from({ length: m.max }, (_, i) => `<u class="${i < m.nivel ? 'on' : ''}"></u>`).join('')}</i>` : ''}</span></button>`).join('');
+    this.caja.innerHTML = this.L.map(m => ficha(m)).join('');
     this.ancho = this.L.length && innerWidth > 700 ? this.caja.offsetLeft + this.caja.offsetWidth + 14 : 0; this.repasa();
   }
   boton(f) { return [...this.caja.children].find(b => b.dataset.f === f); }
@@ -30,8 +41,7 @@ export class Mejoras {
   // ---------- el detalle
   abre(f) {
     if (!f && !this.fuente) return; this.ficha?.remove(); this.ficha = null; this.fuente = f; for (const b of this.caja.children) b.setAttribute('aria-expanded', b.dataset.f === f); const m = f && this.de(f); snd('ui_mover'); if (!m) return;
-    const e = this.ficha = E('mjd', `<header>${icon(m.icono, m.color, 3)}<div><b>${esc(m.nombre)}</b><small>${esc(m.de)}${m.nivel ? `, nivel ${m.nivel} de ${m.max}` : ''}</small></div></header><ul>${m.textos.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p></p>`); e.style.setProperty('--c', m.color); this.ui.root.append(e); this.pie();
-    const r = this.boton(f).getBoundingClientRect(), fila = innerWidth <= 700; e.style.left = Math.max(10, Math.min(fila ? r.left : r.right + 12, innerWidth - 10 - e.offsetWidth)) + 'px'; e.style.top = Math.max(10, Math.min(fila ? r.bottom + 10 : r.top, innerHeight - 10 - e.offsetHeight)) + 'px';
+    const e = this.ficha = E('mjd', detalle(m)); e.style.setProperty('--c', m.color); this.ui.root.append(e); this.pie(); arrima(e, this.boton(f));
   }
   pie() { const m = this.de(this.fuente), p = this.ficha?.querySelector('p'); if (p) p.textContent = m.gastada ? 'Ya la has gastado' : veces(this.n[m.fuente]); }
   // Con el teclado o el mando: de una a la siguiente, y a ninguna
