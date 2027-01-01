@@ -1,0 +1,20 @@
+{
+ "nota": "La torre de la última planta de la segunda región (en plantas.json, la que lleva \"torre\": true). Cinco combates seguidos sin salir, del primer piso a la azotea. nivel: al entrar se hace la media de tus 'mejores' criaturas de más nivel, y cada rival sube a esa media más lo que su nivel pase de 'base'; nunca baja del suyo. normal y as: por cuánto se multiplican la vida y el ataque; as, el de la última de cada equipo. pisos, de abajo arriba: entrenador, su id en entrenadores/fichas.json (el del último lo pone el líder de la planta); tipo, el color de sus carteles; tema, el ambiente; dibujo: cristales, bambu, dojo, noche o azotea; fuerza, [vida, ataque] de más o de menos. equipo: de 1 a 6, en el orden en que salen; 'ataques' son los cuatro movimientos, y sin él lleva los de su nivel; 'ademas', movimientos que se añaden a esos.",
+ "nombre": "Torre de los Maestros",
+ "aviso": "Cinco maestros seguidos, uno por piso, y no se sale hasta ganar o caer. Entre combates nadie se cura solo: hay un brasero en cada rellano, pero en toda la torre solo podrás encender uno.",
+ "nivel": {"mejores": 3, "base": 40},
+ "normal": {"multVida": 0.75, "multAtaque": 0.9, "ivsPerfectos": 2},
+ "as": {"multVida": 1.2, "multAtaque": 1.0, "ivsPerfectos": 4},
+ "pisos": [
+  {"id": "piso_1", "entrenador": "maestro_1", "tipo": "psiquico", "tema": "akari.espiritus", "dibujo": "cristales", "fuerza": [1, 1], "equipo": [
+   {"criatura": "bicho_178", "nivel": 40}, {"criatura": "bicho_203", "nivel": 41, "ademas": ["tomar_el_testigo"]}, {"criatura": "bicho_097", "nivel": 41}, {"criatura": "bicho_199", "nivel": 41}, {"criatura": "bicho_121", "nivel": 42}]},
+  {"id": "piso_2", "entrenador": "maestro_2", "tipo": "veneno", "tema": "akari.bambu", "dibujo": "bambu", "fuerza": [1.05, 1], "equipo": [
+   {"criatura": "bicho_049", "nivel": 40}, {"criatura": "bicho_110", "nivel": 41}, {"criatura": "bicho_073", "nivel": 42, "ademas": ["cama_de_pinchos"]}, {"criatura": "bicho_045", "nivel": 43}, {"criatura": "bicho_089", "nivel": 44}]},
+  {"id": "piso_3", "entrenador": "maestro_3", "tipo": "lucha", "tema": "akari.hierro", "dibujo": "dojo", "fuerza": [1.15, 1.05], "equipo": [
+   {"criatura": "bicho_237", "nivel": 42}, {"criatura": "bicho_107", "nivel": 42}, {"criatura": "bicho_106", "nivel": 42}, {"criatura": "bicho_062", "nivel": 43}, {"criatura": "bicho_068", "nivel": 46}]},
+  {"id": "piso_4", "entrenador": "maestro_4", "tipo": "siniestro", "tema": "akari.espiritus", "dibujo": "noche", "fuerza": [1.15, 1.05], "equipo": [
+   {"criatura": "bicho_198", "nivel": 42, "ademas": ["ventolera"]}, {"criatura": "bicho_215", "nivel": 42}, {"criatura": "bicho_094", "nivel": 44}, {"criatura": "bicho_197", "nivel": 45}, {"criatura": "bicho_229", "nivel": 47, "ademas": ["vozarron"]}]},
+  {"id": "piso_5", "entrenador": "lider_17", "tipo": "hada", "tema": "akari.palacio", "dibujo": "azotea", "fuerza": [1.1, 1.05], "equipo": [
+   {"criatura": "bicho_169", "nivel": 44}, {"criatura": "bicho_181", "nivel": 46}, {"criatura": "bicho_212", "nivel": 46}, {"criatura": "bicho_230", "nivel": 47}, {"criatura": "bicho_196", "nivel": 47, "ademas": ["velo_de_bruma"]}, {"criatura": "bicho_248", "nivel": 50}]}
+ ]
+}

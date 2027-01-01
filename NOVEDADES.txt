@@ -1,3 +1,14 @@
+UMBRAL · La torre de los cinco maestros
+
+La última planta de Akari ahora es una torre. Dentro esperan cinco maestros, uno por piso, y no se sale hasta ganar o caer. Fuera hay una explanada con tienda y hoguera para prepararte.
+
+Entre combates nadie se cura solo. Hay un brasero en cada rellano, pero solo puedes encender uno en toda la torre. La partida se guarda en cada piso.
+
+Los rivales se ponen al nivel de tus tres mejores criaturas y van subiendo piso a piso. Quien vence arriba gana la Medalla Celestial y termina Akari.
+
+Estrenan cinco movimientos nuevos, y en la pantalla de trucos hay un botón para ir directo a la torre.
+
+
 UMBRAL · Las clases ahora son tributos
 
 Cada mejora de entrenador es ahora el tributo de una deidad antigua, con su dibujo y su leyenda. Hacen lo mismo que antes:

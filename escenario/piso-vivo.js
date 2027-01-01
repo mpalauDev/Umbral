@@ -6,7 +6,7 @@ import { hex, clamp, damp, easeOut } from '../nucleo/util.js';
 import { construirSala, construirPasillo, COLOR, NORMAL } from './salas.js';
 
 // Salas que se cierran al entrar hasta vencer a quien haya dentro. Con piso.captura.opcional (partida.json) las de captura se quedan abiertas
-const HOSTIL = new Set(['entrenador', 'capitan', 'jefe', 'captura', 'zona', 'guarida']), SIN_SABER = hex(0xb8a8d0);
+const HOSTIL = new Set(['entrenador', 'capitan', 'jefe', 'captura', 'zona', 'guarida', 'maestro']), SIN_SABER = hex(0xb8a8d0);
 // Donde se juntan sala y pasillo, los dos bordes dejan un cuello casi tan estrecho como el jugador. A 120 imágenes por segundo cada paso es tan corto
 // que el empujón del borde lo anula y parece un muro invisible, así que el hueco de la puerta se cuenta como suelo de sobra
 const FONDO = 2.2, ANCHO = 1.35;

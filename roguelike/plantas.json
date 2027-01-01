@@ -22,6 +22,6 @@
     {"id": "akari_acero", "nombre": "Ciudad del Hierro", "mundo": 4, "estilo": "akari", "temas": ["akari.hierro", "akari.koban"], "temaJefe": "akari.hierro", "nivelExtra": 0, "numeros": [152, 251], "barreras": ["sello", "rocas"]},
     {"id": "akari_hielo", "nombre": "Lago Escarlata", "mundo": 4, "estilo": "akari", "temas": ["akari.escarlata", "akari.bambu"], "temaJefe": "akari.escarlata", "nivelExtra": 0, "numeros": [152, 251], "barreras": ["zarzas", "sello"]},
     {"id": "akari_dragon", "nombre": "Valle de los Dragones", "mundo": 4, "estilo": "akari", "temas": ["akari.dragones", "akari.espiritus"], "temaJefe": "akari.dragones", "nivelExtra": 0, "numeros": [152, 251], "barreras": ["rocas", "sello"]},
-    {"id": "akari_palacio", "nombre": "Palacio Celestial", "mundo": 4, "estilo": "akari", "temas": ["akari.palacio", "akari.dragones"], "fin": true, "cierre": "Has reunido las ocho medallas de Akari y has vencido en el Palacio Celestial.", "temaJefe": "akari.palacio", "nivelExtra": 0, "numeros": [152, 251], "barreras": ["sello", "rocas"]}
+    {"id": "akari_palacio", "nombre": "Palacio Celestial", "mundo": 4, "estilo": "akari", "temas": ["akari.palacio", "akari.dragones"], "torre": true, "fin": true, "cierre": "Has reunido las ocho medallas de Akari y has vencido en el Palacio Celestial.", "temaJefe": "akari.palacio", "nivelExtra": 0, "numeros": [152, 251], "barreras": ["sello", "rocas"]}
   ]
 }

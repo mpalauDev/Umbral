@@ -60,7 +60,10 @@ export const EFECTOS = {
   disable_move: { params: ['duration'], aplica(x, e, c) { const B = x.m.basico, o = c.eleccion && c.eleccion !== B ? c.eleccion : c.ultimo; if (o && o !== B) { c.bloqueo = o; c.bloqueoRondas = e.duration ?? x.m.C.bloqueoRondas + 1; if (x.golpe) x.golpe.bloquea = o; x.m.reacciona(c, 'on_disable', { campo: x.campo }, x.ev); } } },
   copy_move: { params: [] },
   // Se retira y sale otra de su equipo, si ha acertado. El cambio lo hace quien lleva el combate (combate/battle.js)
-  switch_out: { params: [], global: true, aplica(x, e, c) { if (c.vida > 0 && x.acierta !== false) x.ev.relevo = true; } },
+  // passes: quien sale hereda las etapas de características que se hubiera subido o bajado
+  switch_out: { params: ['passes'], global: true, aplica(x, e, c) { if (c.vida > 0 && x.acierta !== false) x.ev.relevo = e.passes ? 'pasa' : true; } },
+  // Echa al rival: sale otra de su equipo, a suertes. Falla si no le queda nadie en la reserva
+  force_out: { params: [], ia: 0, usa: (x, e, c) => x.m.banca(c) ? .25 : 0, aplica(x, e, c) { if (c.vida <= 0) return; if (x.m.banca(c)) (x.ev.relevos ??= []).push({ c, azar: true }); else x.ev.efectos.push({ c: x.atq, tipo: 'falla' }); } },
   // Repite el movimiento unas rondas sin poder elegir otro, y al acabar se queda con ese estado
   rampage: { params: ['rounds', 'status'], pide: ['rounds'], global: true, aplica(x, e, c) {
     if (!c.furia) { const [a, b] = [].concat(e.rounds, e.rounds); c.furia = { id: x.id, n: a - 1 + Math.floor(x.m.rnd() * (b - a + 1)) }; } else c.furia.n--;
