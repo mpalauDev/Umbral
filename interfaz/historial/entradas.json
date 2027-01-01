@@ -2,6 +2,69 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "captura_fuerza",
+   "fecha": "2027-01-01",
+   "titulo": "La captura depende de la criatura",
+   "novedad": "La captura depende de la criatura",
+   "fuerte": false,
+   "resumen": "Las criaturas débiles se capturan casi seguro cuando les queda muy poca vida, y las comunes más fuertes cuestan más que antes.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "El porcentaje solo miraba la vida que le quedaba a la criatura y si era rara o no. Todas las comunes llegaban como mucho al 40% con la bola más sencilla, más lo que sumaran tus mejoras. Así, {bicho:10} de nivel 2 y casi sin vida costaba lo mismo que {bicho:143}.",
+    {
+     "h": "Qué pasa ahora"
+    },
+    "Entre las comunes cuenta también **la fuerza de la especie**: la suma de sus seis estadísticas. Cuanto más débil es, más sube el porcentaje al bajarle la vida.",
+    {
+     "tabla": [
+      [
+       "Criatura",
+       "Fuerza",
+       "Casi sin vida, antes",
+       "Casi sin vida, ahora"
+      ],
+      [
+       "{bicho:10}",
+       "Muy débil",
+       "40%",
+       "95%"
+      ],
+      [
+       "{bicho:25}",
+       "Débil",
+       "40%",
+       "87%"
+      ],
+      [
+       "{bicho:12}",
+       "Media",
+       "40%",
+       "52%"
+      ],
+      [
+       "{bicho:143}",
+       "Muy fuerte",
+       "40%",
+       "23%"
+      ]
+     ]
+    },
+    "Son los porcentajes con la bola más sencilla, sin mejoras ni estados. Las bolas buenas los multiplican, y tus mejoras y los estados que ayudan a capturar suman igual que antes.",
+    {
+     "h": "Qué no cambia"
+    },
+    {
+     "lista": [
+      "**Con toda la vida** sigue siendo un 5%: hay que debilitarla primero.",
+      "**Las raras, las iniciales y las legendarias** cuestan lo mismo que antes.",
+      "**El nivel** de la criatura no cuenta: cuenta su especie."
+     ]
+    }
+   ]
+  },
+  {
    "id": "errantes_premio",
    "fecha": "2026-12-31",
    "titulo": "Vencer a una errante tiene premio",
