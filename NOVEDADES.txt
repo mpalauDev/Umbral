@@ -7,6 +7,15 @@ La velocidad dura por los pasillos y por cualquier sala sin rivales. En cuanto e
 Se suma a las mejoras de velocidad que ya lleves. Para ir despacio, mantén Mayús como siempre.
 
 
+UMBRAL · La captura depende de la criatura
+
+Hasta ahora todas las criaturas comunes costaban lo mismo de capturar, y una de las más débiles, casi sin vida, se quedaba en un 40%. Ahora cuenta lo fuerte que es su especie.
+
+Con la bola más sencilla y casi nada de vida, las más débiles llegan al 95% y las más fuertes se quedan en un 23%. Las del medio siguen cerca del 40%. Con toda la vida, nada cambia: un 5%.
+
+Las raras, las iniciales y las legendarias cuestan lo mismo que antes.
+
+
 UMBRAL · Vencer a una errante tiene premio
 
 Si vences a una de las tres errantes de Akari, reconoce tu fuerza, como las aves de la primera región. Te deja una máquina de cápsulas con una criatura y una pasiva para toda la partida, y queda desbloqueada para siempre.

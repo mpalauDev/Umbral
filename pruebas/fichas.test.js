@@ -24,6 +24,14 @@ test('captura: la de la ficha manda, y vacía sale la de su rareza', () => {
   const M = crearMotor(D), c = M.crear(id, 1), en = v => { c.vida = c.vidaMax * v; return M.probCaptura(c, M.campo()); }; assert.ok(en(1) > 0 && en(1) < en(.5)); assert.equal(en(.5), 15); assert.equal(en(0), 0);
   assert.equal(capturaDe({ rareza: 'rara' }, K).base, K.base.rara); assert.equal(capturaDe({ rareza: 'comun', captura: { base: 0 } }, K).baja, 0); assert.equal(capturaDe({ rareza: 'comun', captura: { baja: 100 } }, K).tope, 100);
 });
+test('captura: entre las comunes, cuanto más fuerte es la especie, más cuesta', () => {
+  const de = (total, mas) => capturaDe({ rareza: 'comun', vida: total - 50, ataque: 10, defensa: 10, ataqueEsp: 10, defensaEsp: 10, velocidad: 10, ...mas }, K), F = K.porFuerza.comun;
+  assert.equal(de(F.totalDebil).baja, F.bajaDebil); assert.equal(de(60).baja, F.bajaDebil); assert.equal(de(F.totalFuerte).baja, F.bajaFuerte); assert.equal(de(400).baja, F.bajaFuerte);
+  for (let t = 60; t < 400; t += 10) { assert.ok(de(t + 10).baja <= de(t).baja); assert.equal(de(t).base, K.base.comun, 'con toda la vida no cambia'); }
+  assert.equal(de(90, { rareza: 'rara' }).baja, capturaDe({ rareza: 'rara' }, K).baja); assert.equal(de(90, { captura: { baja: 30 } }).baja, 30); assert.equal(de(90, { captura: { base: 0 } }).baja, 0);
+  // Una de las más débiles, de nivel 2 y casi sin vida, con la bola sencilla y sin ayudas
+  const U2 = montar(U), M = crearMotor(U2), total = q => q.vida + q.ataque + q.defensa + q.ataqueEsp + q.defensaEsp + q.velocidad, k = Object.keys(U2.criaturas).find(i => { const q = U2.criaturas[i]; return q.rareza === 'comun' && total(q) <= F.totalDebil && q.captura.base === undefined; }), c = M.crear(k, 2); c.vida = 1; assert.ok(M.probCaptura(c, M.campo(), U2.bolas[0]) >= 90);
+});
 test('progresión propia: caramelos, IV de uno en uno y movimientos', () => {
   const G = new Progreso(D, {}); G.sumar(id, 9); assert.equal(G.genes(id).ivs.vida, 0); assert.equal(G.siguienteIv(id, 'vida').caramelos, 1); assert.ok(G.desbloquear(id, 'iv_vida')); assert.ok(G.desbloquear(id, 'iv_vida')); assert.equal(G.genes(id).ivs.vida, 2); assert.equal(G.caramelos(id), 6);
   const sabe = () => G.aprende(id, true).map(a => a.ataque); assert.ok(!sabe().includes(E.mov)); assert.ok(G.desbloquear(id, 'at_' + E.mov)); assert.ok(sabe().includes(E.mov)); assert.ok(!sabe().includes(E.libre)); assert.equal(G.caramelos(id), 0); assert.equal(G.falta(id, 'iv_vida'), 'Faltan 3 caramelos');
