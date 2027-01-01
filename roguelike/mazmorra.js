@@ -90,7 +90,7 @@ export const Mazmorra = {
     this.ui.tip(tactil() ? 'Toca una puerta para ir hasta ella, o mantén el dedo para caminar' : '<kbd>WASD</kbd> o clic para moverte, <kbd>E</kbd> para dar un golpe'); await cartel; await this.aterriza(); await this.eligeInicial(); await this.heredaCriatura(); await this.eligeSalida(); this.mode = 'explore'; await this.llegaLugares();
   },
   // Las salas que salen en el mapa nada más llegar
-  salasSabidas(piso) { return piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.planoEntero || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo) || (MAPA[s.tipo] ?? 9) <= this.talento('mapa'))).map(s => s.id); },
+  salasSabidas(piso) { const M = this.mitad(piso); return piso.salas.filter(s => s.tipo !== 'secreta' && s.id !== piso.inicio && (this.planoEntero || M.includes(s.id) || this.mecha('oido') >= 3 || this.has('brujula_rota') && ['jefe', 'tienda', 'altar'].includes(s.tipo) || (MAPA[s.tipo] ?? 9) <= this.talento('mapa'))).map(s => s.id); },
   // Al empezar, ya dentro de la primera sala: la mejora de entrenador y lo que se haya comprado o ganado para la salida (run.salida). Se guarda al acabar, así que quien salga a medias vuelve a elegir
   async eligeSalida() {
     const R = this.run, S = R.salida; if (!S) return; this.mode = 'choice';
@@ -206,7 +206,7 @@ export const Mazmorra = {
   },
   // Pisar la hierba (o darle con el farol, que cuenta como emboscada) hace girar la ruleta de lo que se esconde ahí; salen los dos primeros y empieza el combate
   async asalta(golpe) {
-    const m = this.mata, R = this.run; if (!m || this.mode !== 'explore' || this.hero.position.y > .6) return; if (this.room.zona) { const s = this.sala; this.aparta(null, true); this.tr = null; if (m.sitio) { this.llenaSitios(s, this.firmaSalvaje()); this.foeT = m.sitio.grupo.map(c => structuredClone(c)); } } const segunda = this.segunda; this.mata = null; m.baja(); this.vaciaSitios(m); this.destino = null; if (!segunda) this.visto(); this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); this.ui.tip('');
+    const m = this.mata, R = this.run; if (!m || this.mode !== 'explore' || this.hero.position.y > .6) return; if (this.room.zona) { const s = this.sala; this.aparta(null, true); this.tr = null; if (m.sitio) { this.llenaSitios(s, this.firmaSalvaje()); this.foeT = m.sitio.grupo.map(c => structuredClone(c)); } } const segunda = this.segunda; this.claseSalvaje = m.sitio?.clase ?? m.clase ?? null; this.mata = null; m.baja(); this.vaciaSitios(m); this.destino = null; if (!segunda) this.visto(); this.mode = 'trans'; this.heroSpd = 0; this.sinEtiquetas(); this.ui.tip('');
     for (const q of m.focos) this.fx.burst(V(q.x, .5, q.z), 34, m.clase && m.clase.forma !== 'hierba' ? 'agua' : 'planta', 4, { up: 2.5, l: .8, x: { add: 0 } }); snd('encuentro', { gain: .7 }); if (segunda) { await necesita(this.foeT.map(traje)); await this.wait(.35); this.foeT = [this.foeT[await this.ui.segunda(this.foeT)]]; this.visto(); } else await this.descubre(this.sala, m.suerte); if (this.run !== R) return;
     this.foes = this.foeT.slice(0, 2).map((c, i) => { const f = this.spawnAct(traje(c)), q = m.focos[i]; f.pos.set(q.x, 0, q.z); f.flash = 1; f.squash(.5, 1.6); f.home = f.pos.clone(); return f; }); this.foe = this.foes[0]; this.mode = 'explore'; return this.fight(golpe);
   },

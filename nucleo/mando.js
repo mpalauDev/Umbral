@@ -109,6 +109,7 @@ export function conectarMando(g) {
     g.palanca = l;
     if (orden === 0) g.swipe();
     if (orden === 1) g.esquiva();
+    if (orden === 4 && g.run) g.usaBotiquin();
     if (orden === 9 && !g.run) g.ajustes();
     else if (orden === 9 || orden === 8 || orden === 3 || orden === 2)
       g.menu.key(({9:'Tab',8:'m',3:'c',2:'i'})[orden]);

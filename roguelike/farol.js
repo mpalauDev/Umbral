@@ -43,7 +43,7 @@ export const Farol = {
 
   // ---------- bolas de captura. Las reglas, en bolas.js; cuáles hay, en items.json del catálogo
   bola(id) { return this.D.bolas.find(b => b.id === id); },
-  get cuantasBolas() { return cuantas(this.run.bolas); },
+  get cuantasBolas() { return this.bolasSinFin ? Infinity : cuantas(this.run.bolas); },
   // Las que te quedan, de peor a mejor
   get misBolas() { return quedan(this.D.bolas, this.run.bolas); },
   // Lo que ayudan a capturar las mejoras. Una mejora nueva de entrenador se suma aquí. salida: bolas de más al empezar; puntos: los que se suman al porcentaje
@@ -51,7 +51,7 @@ export const Farol = {
   ponBola(id, n = 1) { const T = this.run.bolas; T[id] = (T[id] || 0) + n; this.ui.hud(); },
   // Encuentras n bolas: cada una se sortea según la planta
   daBolas(n, p) { if (!n) return; const T = {}; for (let i = 0; i < n; i++) { const id = sorteaBola(this.D.bolas, 'hallazgo', this.puesto, this.rnd); if (id) T[id] = (T[id] || 0) + 1; } for (const [id, k] of Object.entries(T)) { this.ponBola(id, k); if (p) this.ui.float(p.clone().setY(2.2), `${this.ui.dibBola(id, 1.5)} +${k} ${this.bola(id).nombre}`, '#8af0dc'); } return T; },
-  gastaBola(id) { const T = this.run.bolas; if (!(T[id] > 0)) return false; if (!--T[id]) delete T[id]; this.ui.hud(); return true; },
+  gastaBola(id) { const T = this.run.bolas; if (this.sinFin(id)) return true; if (!(T[id] > 0)) return false; if (!--T[id]) delete T[id]; this.ui.hud(); return true; },
   // Paga n bolas con las peores que lleves
   pagaBolas(n) { for (let i = 0; i < n; i++) { const b = this.misBolas[0]; if (b) this.gastaBola(b.id); } },
   // Gasta n llaves si las hay. Con la mecha adecuada, a veces no se gastan
@@ -83,7 +83,7 @@ export const Farol = {
   // La partida a medias, si sigue valiendo con los mods de ahora
   get aMedias() { const q = this.meta.partida, C = this.D.criaturas; return q?.v === VERSION && (q.team?.length || q.run.elige) && q.team.every(c => C[c.id] && c.ataques.every(a => this.D.ataques[a])) && this.D.plantas[q.run.planta] && q.run.sts.every(i => C[i]) && q.run.rel.every(i => this.R.some(r => r.id === i)) ? q : null; },
   async continuar() {
-    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...alDia(this.D.bolas, q.run), car: {} }; { const n = clasesAlDia(this.D.entrenador, this.run); if (n) this.run.salida = { mejoras: n + (this.run.salida?.mejoras || 0), reliquias: this.run.salida?.reliquias || 0, mechas: this.run.salida?.mechas || 0 }; } this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); wear(this, this.run.skin || this.meta.skinAnterior || 'farolera'); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); await this.bajar(true);
+    const q = JSON.parse(JSON.stringify(this.aMedias)); document.body.classList.remove('title', 'hub'); this.run = { ent: {}, ...alDia(this.D.bolas, q.run), car: {} }; { const n = clasesAlDia(this.D.entrenador, this.run); if (n) this.run.salida = { mejoras: n + (this.run.salida?.mejoras || 0), reliquias: this.run.salida?.reliquias || 0, mechas: this.run.salida?.mechas || 0 }; } this.run.pod = Object.fromEntries(Object.entries(this.run.pod).filter(([id]) => mechaDe(this.D.poderes, id))); wear(this, this.run.skin || this.meta.skinAnterior || 'farolera'); this.team = q.team.map(c => ({ ...c, mods: this.run.mods })); this.active = 0; this.ponMejoras(); this.rnd = rng(this.run.seed + this.run.planta * 31 + 1); this.luzFarol(); this.ponOficio(false); await this.bajar(true);
   },
   // Empezar una partida nueva con otra a medias: la ceniza que llevaba no se pierde
   cierraAMedias() { const q = this.meta.partida; if (!q) return; this.meta.ceniza += q.run?.ceniza || 0; delete this.meta.partida; this.save(); }

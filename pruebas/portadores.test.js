@@ -9,6 +9,8 @@ import { abre, montar, J, azar } from './util.js';
 
 const D = montar(await abre('umbral'));
 const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael','onix','hanae'];
+// Efectos que ya no lleva ningún entrenador, pero que un mod puede poner
+Object.assign(RASGOS, { de_toxina: { nombre: 'Toxina', efecto: 'residual', ambito: 'combate', valor: .5, estados: ['quema', 'veneno', 'veneno_grave'] }, de_relevo: { nombre: 'Relevo', efecto: 'relevo', ambito: 'combate', valor: .12 }, de_lectura: { nombre: 'Lectura', efecto: 'revela', ambito: 'planta' } });
 const grupo = id => ({run:{entrenador:id, planta:0, rasgos:{}},team:[]});
 const duelo = id => {
   const g = grupo(id), M = crearMotor(D, () => .5, ganchosRasgo(g));
@@ -36,7 +38,7 @@ test('siete aspectos y 27 entrenadores, mismo esqueleto', () => {
   wear({hero:h,lamp},'farolera');assert.equal(h.geometry,base);
 });
 test('un rasgo por partida y cargas independientes de planta o combate; guardado compatible',()=>{
-  assert.equal(new Set(Object.values(RASGOS).map(q=>q.efecto)).size,21);
+  assert.equal(new Set(PERSONAJES.map(p=>p.efecto)).size,27);
   assert.equal(disponible({planta:0},'salva'),null);
   for(const id of nombres){
     const r=grupo(id).run,q=rasgoDe(id); nuevoCombate(r);
@@ -66,16 +68,16 @@ test('purga impide solo el primer estado negativo del equipo',()=>{
   nuevoCombate(g.run);M.estados.quita(A);assert.equal(M.estados.pon(A,'quema',B),false);
 });
 test('toxina sube un tic originado por el equipo, no los que recibe',()=>{
-  const {g,M,A,B,campo}=duelo('morvan');M.estados.pon(A,'quema',B);M.estados.pon(B,'quema',A);
+  const {g,M,A,B,campo}=duelo('de_toxina');M.estados.pon(A,'quema',B);M.estados.pon(B,'quema',A);
   const a=M.estados.tic(A,'quema'),b=M.estados.tic(B,'quema');const eventos=M.nucleo.finRonda([A],[B],campo);
   assert.equal(eventos.find(e=>e.c===A && e.estado==='quema').dano,a);assert.equal(eventos.find(e=>e.c===B && e.estado==='quema').dano,Math.round(b*1.5));assert.equal(disponible(g.run,'residual'),null);
 });
 test('curativo conservado y cambio voluntario respetan sus límites',()=>{
   const g=grupo('vulkan');assert.equal(conservaCurativo(g,{vida:99,precio:15}),null);assert.equal(conservaCurativo(g,{revive:.5,precio:5}),null);assert.ok(conservaCurativo(g,{vida:20,precio:5}));assert.equal(conservaCurativo(g,{vida:20,precio:5}),null);
-  const s=grupo('sylva'),c={vida:90,vidaMax:100};nuevoCombate(s.run);assert.equal(curaRelevo(s,c),10);assert.equal(c.vida,100);assert.equal(curaRelevo(s,c),0);
+  const s=grupo('de_relevo'),c={vida:90,vidaMax:100};nuevoCombate(s.run);assert.equal(curaRelevo(s,c),10);assert.equal(c.vida,100);assert.equal(curaRelevo(s,c),0);
 });
 test('revelación solo de una sala accesible, no secreta, conserva el id para el guardado',()=>{
-  const g=grupo('astra');g.run.mapa={actual:0,visitadas:[0],conocidas:[1,2,3]};
+  const g=grupo('de_lectura');g.run.mapa={actual:0,visitadas:[0],conocidas:[1,2,3]};
   g.pv={enlaces:()=>[{e:{secreto:true},id:1},{e:{barrera:'rocas'},id:2},{e:{},id:3}],otro:p=>p.id};
   assert.equal(salaRevelada(g),3);assert.equal(salaRevelada(g),3);assert.deepEqual(g.run.revelacionRasgo,{planta:0,id:3});
 });
@@ -86,7 +88,7 @@ test('renovar lecciones es útil solo con alternativas y prioriza opciones no of
   const justas={agilidad:1,bufos:2,clima:4}, L3=ofreceMejoras(K,justas,c,azar(1));assert.equal(puedeRenovar(K,justas,c,L3),false);
 });
 
-import { PERSONAJES, compraEntrenador, seleccionaEntrenador, actualizaEntrenadores, disponible as abierto } from '../roguelike/personajes.js';
+import { jugables, elegible, PERSONAJES, compraEntrenador, seleccionaEntrenador, actualizaEntrenadores, disponible as abierto } from '../roguelike/personajes.js';
 test('compras permanentes sin cobro duplicado ni pérdida de aspectos y entrenadores previos', () => {
   for (const p of PERSONAJES.slice(6).filter(p => p.coste)) {
     const m = { ceniza:p.coste-1, entrenadores:['nexo','vesper'], skins:['escarcha'] };
@@ -94,7 +96,7 @@ test('compras permanentes sin cobro duplicado ni pérdida de aspectos y entrenad
     assert.equal(seleccionaEntrenador(m,p.id),false);
     m.ceniza++;
     assert.ok(compraEntrenador(m,p.id)); assert.equal(m.ceniza,0);
-    assert.ok(seleccionaEntrenador(m,p.id)); assert.equal(m.skin,p.id);
+    assert.equal(seleccionaEntrenador(m,p.id), !!p.oficio); if (p.oficio) assert.equal(m.skin,p.id); assert.ok(skinOwned(m,p.id));
     const guardado = JSON.parse(JSON.stringify(m)); guardado.ceniza = 900;
     assert.ok(abierto(guardado,p.id)); assert.ok(abierto(guardado,'vesper'));
     assert.ok(skinOwned(guardado,'escarcha'));
@@ -116,6 +118,11 @@ test('cada misión reconoce el progreso previo, desbloquea gratis y conserva el 
     progreso(n-1); assert.ok(!abierto(m,p.id)); progreso(n);
     assert.ok(!compraEntrenador(m,p.id)); assert.equal(m.ceniza,999);
     assert.ok(actualizaEntrenadores(m).some(q=>q.id===p.id));
-    progreso(0); assert.ok(seleccionaEntrenador(m,p.id)); assert.equal(m.ceniza,999);
+    progreso(0); assert.ok(skinOwned(m,p.id)); assert.equal(seleccionaEntrenador(m,p.id), !!p.oficio); assert.equal(m.ceniza,999);
   }
+});
+test('se eligen ocho; quien llevaba a otro pasa al inicial y conserva su aspecto', () => {
+  assert.deepEqual(jugables().map(p => p.id).sort(), ['astra','iris','kairos','morvan','nexo','rix','sira','sylva']);
+  const m = { entrenador: 'kael', skin: 'kael', entrenadores: ['nexo','kael','onix'] }; actualizaEntrenadores(m);
+  assert.equal(m.entrenador, 'nexo'); assert.equal(m.skin, 'kael'); assert.ok(skinOwned(m, 'kael') && skinOwned(m, 'onix')); assert.equal(elegible(m, 'kael'), false); assert.equal(seleccionaEntrenador(m, 'onix'), false);
 });

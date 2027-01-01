@@ -20,7 +20,7 @@ let ultima = null; // por dónde ibas, mientras no se cierre el juego
 
 /** Abre la enciclopedia y acaba al cerrarla. No toca la partida: solo enseña */
 export function verEnciclopedia(g) {
-  const S = enciclopedia(g.D, { meta: g.meta, run: g.run, reliquias: g.reliquias, premios, personajes: PERSONAJES, aspectos: SKINS.map(s => ({ ...s, tuyo: skinOwned(g.meta, s.id) })), fichas: g.T, cuenta: g.cuenta() }), dedo = matchMedia('(pointer:coarse)').matches;
+  const S = enciclopedia(g.D, { meta: g.meta, run: g.run, reliquias: g.reliquias, premios, personajes: PERSONAJES.filter(p => p.oficio), aspectos: SKINS.map(s => ({ ...s, tuyo: skinOwned(g.meta, s.id) })), fichas: g.T, cuenta: g.cuenta() }), dedo = matchMedia('(pointer:coarse)').matches;
   for (const f of S.find(s => s.id === 'estados').filas) f.texto = mayus(queHace(g.D.estadosAlterados[f.estado], g.M) || '');
   let { sec = S[0].id, sel = null, q = '', ver = 'todo' } = ultima ?? {}, crudo = false; const total = S.reduce((n, s) => n + s.filas.length, 0);
   return new Promise(res => {

@@ -69,7 +69,7 @@ export class Battle {
     const { M: E, G, ui, b } = this;
     for (;;) {
       this.round++; for (const u of this.A) this.jugaron.add(u.c); const plan = E.intenciones(b); this.F.forEach(u => { u.int = plan[u.i] || null; }); if (!this.L[1][this.mark]) this.mark = this.F[0].i; ui.refresh(this);
-      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (!ch) return this.remata();
+      const ch = await this.decide(); this.rA.o.p = this.rT.o.p = V(0, -9, 0); if (this.habilidad) { const k = this.habilidad; this.habilidad = null; if (k === 'rebobina') return this.end('vuelve'); await this.baraja(); this.round--; continue; } if (!ch) return this.remata();
       for (const o of ch) if (o.k === 'swap') { await this.swap(o.u, o.c); G.anota('cambios'); }
       for (const o of ch) if (o.k === 'obj') await this.objeto(o);
       for (const o of ch) if (o.k === 'bola') { const t = this.L[1][o.obj] || this.F[0]; if (!t || this.noCaptura || !G.gastaBola(o.id)) continue; if (await this.lanza(this.prob(t, o.id), t, o.id)) { t.c.j = o.u.c.j; this.caught.push(t.c); this.drop(t); } else if (activa(G,'devolucion') || Math.random() * 100 < G.talento('bola_vuelve')) { G.ponBola(o.id); snd('recoger'); this.ui.float(G.lampPos().setY(2.6), `${this.ui.dibBola(o.id, 1.5)} La bola vuelve`, '#8af0dc'); } }
@@ -90,7 +90,7 @@ export class Battle {
       if (this.bajas?.size) await regreso(G);
       for (const i of [0, 1]) if (!this.L[0][i]) { const nx = this.bench(i); if (!nx.length) continue; const c = nx.length === 1 ? nx[0] : await ui.pickSwap(this, nx); await this.swap({ l: 0, i, s: 1, home: this.spot(0, i) }, c, true); }
       this.bajas?.clear();
-      if (!this.A.length) return this.end('lose'); ui.refresh(this);
+      if (!this.A.length) return this.end(await G.ofreceRebobinar() ? 'vuelve' : 'lose'); ui.refresh(this);
     }
   }
   // Quién puede salir al hueco i. Con dos jugadores, cada hueco es de uno y solo saca a las suyas
@@ -110,10 +110,15 @@ export class Battle {
   }
   // Truco: todos los rivales caen ya, también los de la reserva, y se gana como en cualquier combate
   async remata() { this.beaten.push(...this.res.map(c => ({ c }))); this.res = []; for (const u of this.F) u.c.vida = 0; await this.fallen(); return this.end('win'); }
+  // El Suertudo cambia a los salvajes por otros: los de ahora se van y salen los nuevos en sus huecos. No gasta la ronda
+  async baraja() {
+    const { G, fx } = this, q = activa(G, 'baraja_salvajes', undefined, false); if (!q) return; this.ui.float(this.center.clone().setY(3), q.nombre, '#ffd66a'); snd('cambio'); G.heroCast = 1; const huecos = this.F.map(u => u.i), N = await G.otrosSalvajes(); this.luceRasgo();
+    for (const u of this.F) { fx.burst(u.act.mid, 30, 'luz', 3, { g: 0 }); this.drop(u); } await this.wait(.25); G.heroCast = 0; this.prev = undefined; for (const [j, i] of huecos.entries()) if (N[j]) { await this.arrive(N[j], { l: 1, i, s: -1, home: this.spot(1, i) }, 'electrico'); await this.llega(this.L[1][i]); } G.foes = this.F.map(u => u.act); this.mark = this.F[0].i; await this.wait(.2);
+  }
   // Una orden por criatura, sin límite de tiempo; se puede volver a la anterior
   async decide() {
     const ui = this.ui, A = this.A, out = this.ordenes = []; this.dec = true;
-    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => { this.corta = () => res(null); ui.openCommands(this, A[k], out, k > 0, res); }); if (!o) break; snd('ui_confirmar'); if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
+    for (let k = 0; k < A.length;) { this.cur = A[k]; const o = await new Promise(res => { this.corta = () => res(null); ui.openCommands(this, A[k], out, k > 0, res); }); if (!o) break; snd('ui_confirmar'); if (o.k === 'habilidad') { this.habilidad = o.id; break; } if (o.k === 'undo') { out.pop(); k--; continue; } out.push({ obj: this.mark, ...o, u: A[k] }); k++; }
     this.dec = null; this.cur = null; this.ordenes = null; ui.closeCommands(); return out.length < A.length ? null : out;
   }
   // Señalar a un rival. Solo cuenta cuando ya has elegido movimiento y falta decir contra quién

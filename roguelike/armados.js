@@ -29,7 +29,7 @@ export async function regreso(g) {
 export async function hurto(g, rivales) {
   const q = disponible(g.run, 'hurto');
   if (!q || !rivales.length) return;
-  const c = await elegir(g,q,rivales,'Elige una criatura. Las familias repetidas se fusionan. Un uso por partida.');
+  const c = await elegir(g,q,rivales,'Elige una criatura. Las familias repetidas se fusionan. Un robo por planta.');
   if (!c) return;
   const j = g.run.dos ? 0 : undefined, equipo = g.suyas(j);
   const datos = { naturaleza:c.naturaleza, ataques:[...c.ataques] };

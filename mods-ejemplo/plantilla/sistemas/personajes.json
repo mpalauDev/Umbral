@@ -1,7 +1,7 @@
 {
   "lista": [
-    { "id":"nexo","nombre":"Nexo","titulo":"Domador de ecos","pasiva":"Lazo de luz","texto":"+15 puntos base de captura, antes del multiplicador de la bola y respetando el tope.","efecto":"captura","valor":15,"color":"#67e7c6" },
-    { "id":"iris","nombre":"Iris","titulo":"Corredora del viento","pasiva":"Paso fugaz","texto":"+20% de velocidad al moverte por la mazmorra.","efecto":"velocidad","valor":20,"color":"#e2bbff","pide":{"tipo":"combates","n":5,"texto":"Supera 5 combates"} },
+    { "id":"nexo","nombre":"Nexo","titulo":"Domador de ecos","color":"#67e7c6","oficio":"Cazador","pasiva":"Bolas sin fin","texto":"Tus bolas más sencillas no se acaban nunca. Tus criaturas dejan a los salvajes a 1 PS en vez de derrotarlos: solo caen si ya estaban a 1 PS.","efecto":"cazador","valor":1 },
+    { "id":"iris","nombre":"Iris","titulo":"Corredora del viento","color":"#e2bbff","pide":{"tipo":"combates","n":5,"texto":"Supera 5 combates"},"oficio":"Tricker","pasiva":"Mundo al revés","texto":"En todos tus combates, las criaturas más lentas atacan primero.","efecto":"reves","valor":1 },
     { "id":"darek","nombre":"Darek","titulo":"Chatarrero de las ruinas","pasiva":"Instinto de botín","texto":"+15% de ceniza obtenida durante la partida.","efecto":"ceniza","valor":15,"color":"#ffb565","pide":{"tipo":"especies","n":5,"texto":"Consigue 5 especies distintas"} },
     { "id":"selene","nombre":"Selene","titulo":"Custodia del musgo","pasiva":"Bálsamo del bosque","texto":"Recupera 5 puntos porcentuales extra de vida máxima tras cada combate superado. No afecta a criaturas caídas.","efecto":"cura","valor":5,"color":"#9ade87","pide":{"tipo":"combates","n":15,"texto":"Supera 15 combates"} },
     { "id":"orion","nombre":"Orión","titulo":"Astrónomo errante","pasiva":"Memoria estelar","texto":"+20% de experiencia obtenida en combate.","efecto":"experiencia","valor":20,"color":"#76c9ff","pide":{"tipo":"planta","n":3,"texto":"Llega a la planta 3"} },
@@ -9,18 +9,18 @@
     { "id":"vesper_eclipse","nombre":"Vésper del Eclipse","titulo":"Verdugo del Eclipse","color":"#d78cff","coste":140,"pide":{"tipo":"criticos","n":20,"texto":"Da 20 golpes críticos"},"pasiva":"Marca del verdugo","texto":"Primer impacto contra un rival con menos del 30% de vida: +25% de daño (una vez por combate).","efecto":"remate","valor":0.25 },
     { "id":"aurelia","nombre":"Aurelia","titulo":"Custodia del Sol","color":"#f4d078","coste":180,"pide":{"tipo":"planta","n":6,"texto":"Llega a la planta 6"},"pasiva":"Último amanecer","texto":"La primera criatura aliada que fuera a caer por un ataque directo aguanta a 1 PS (una vez por planta).","efecto":"salva","valor":1 },
     { "id":"nerea","nombre":"Nerea","titulo":"Señora del Abismo","color":"#63ffe5","coste":90,"pide":{"tipo":"especies","n":10,"texto":"Consigue 10 especies distintas"},"pasiva":"Purga de sal","texto":"Evita el primer estado alterado negativo que fuera a recibir tu equipo (una vez por combate).","efecto":"purga","valor":1 },
-    { "id":"kairos","nombre":"Kairos","titulo":"Relojero del Vacío","color":"#67dcff","coste":120,"pide":{"tipo":"partidas","n":5,"texto":"Termina 5 partidas"},"pasiva":"Segunda oportunidad","texto":"Renueva gratis las opciones de mejora de entrenador antes de elegir (una vez por planta).","efecto":"baraja","valor":1 },
+    { "id":"kairos","nombre":"Kairos","titulo":"Relojero del Vacío","color":"#67dcff","coste":120,"pide":{"tipo":"partidas","n":5,"texto":"Termina 5 partidas"},"oficio":"Viajero del tiempo","pasiva":"Vuelta atrás","texto":"Reinicia un combate desde el principio, aunque lo hayas perdido: vida, PP, bolas y objetos vuelven a como estaban (una vez por planta).","efecto":"rebobina","valor":1 },
     { "id":"vulkan","nombre":"Vulkan","titulo":"Maestro de la Forja","color":"#ff7934","coste":100,"pide":{"tipo":"combates","n":25,"texto":"Supera 25 combates"},"pasiva":"Temple de hierro","texto":"El primer curativo sencillo de hasta 10 de ceniza usado en combate no se gasta (una vez por planta).","efecto":"conserva","valor":1 },
-    { "id":"sylva","nombre":"Sylva","titulo":"Guardiana Ancestral","color":"#aafd69","coste":150,"pide":{"tipo":"especies","n":20,"texto":"Consigue 20 especies distintas"},"pasiva":"Raíces vivas","texto":"La primera sustitución voluntaria recupera hasta un 12% de vida de quien entra (una vez por combate).","efecto":"relevo","valor":0.12 },
-    { "id":"astra","nombre":"Astra","titulo":"Cartógrafa Estelar","color":"#c17bff","coste":80,"pide":{"tipo":"planta","n":4,"texto":"Llega a la planta 4"},"pasiva":"Lectura del laberinto","texto":"Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta).","efecto":"revela","valor":1 },
-    { "id":"morvan","nombre":"Morvan","titulo":"Médico de las Sombras","color":"#99ec92","coste":160,"pide":{"tipo":"combates","n":50,"texto":"Supera 50 combates"},"pasiva":"Toxina espectral","texto":"El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate).","efecto":"residual","valor":0.5 },
-    { "id":"rix","nombre":"Rix","titulo":"Ladrón del velo","color":"#61ff9a","coste":350,"pide":{"tipo":"hurtos","n":40,"texto":"Vence a 25 entrenadores y consigue 15 especies"},"pasiva":"Hurto espectral","texto":"Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida.","efecto":"hurto","valor":1 },
+    { "id":"sylva","nombre":"Sylva","titulo":"Guardiana Ancestral","color":"#aafd69","coste":150,"pide":{"tipo":"especies","n":20,"texto":"Consigue 20 especies distintas"},"oficio":"Criadora","pasiva":"Huevo de leyenda","texto":"Empiezas con un huevo de una familia de las más fuertes que existen. Se abre al ganar 10 combates.","efecto":"cria","valor":1 },
+    { "id":"astra","nombre":"Astra","titulo":"Cartógrafa Estelar","color":"#c17bff","coste":80,"pide":{"tipo":"planta","n":4,"texto":"Llega a la planta 4"},"oficio":"Exploradora","pasiva":"Medio mapa","texto":"Al llegar a cada planta ya sabes dónde están y qué esconden la mitad de sus salas.","efecto":"explora","valor":0.5 },
+    { "id":"morvan","nombre":"Morvan","titulo":"Médico de las Sombras","color":"#99ec92","coste":160,"pide":{"tipo":"combates","n":50,"texto":"Supera 50 combates"},"oficio":"Curandero","pasiva":"Botiquín","texto":"Cura un 50% de vida a todo tu equipo cuando quieras, fuera de combate (una vez por planta). No levanta a las debilitadas.","efecto":"botiquin","valor":0.5 },
+    { "id":"rix","nombre":"Rix","titulo":"Ladrón del velo","color":"#61ff9a","coste":350,"pide":{"tipo":"hurtos","n":40,"texto":"Vence a 25 entrenadores y consigue 15 especies"},"oficio":"Ladrón","pasiva":"Mano larga","texto":"Tras vencer a un entrenador, quédate con una de sus criaturas (una vez por planta). A los líderes no se les puede robar.","efecto":"hurto","valor":1 },
     { "id":"bruna","nombre":"Bruna","titulo":"Herrera errante","color":"#ff9f28","coste":120,"pide":{"tipo":"cofres","n":20,"texto":"Abre 20 cofres"},"pasiva":"Cerrajera maestra","texto":"Abre el primer cofre con cerradura de cada planta sin gastar llave.","efecto":"cerrajera","valor":1 },
     { "id":"naia","nombre":"Naia","titulo":"Guía de almas","color":"#49ffed","coste":300,"pide":{"tipo":"solitario","n":3,"texto":"Gana 3 combates con una sola criatura en pie"},"pasiva":"Regreso del más allá","texto":"Una vez por partida, revive a una criatura con un 25% de vida al final de una ronda. En Hardcore, una vez por partida, la primera criatura tuya que fuera a caer por un ataque directo aguanta a 1 PS.","efecto":"regreso","valor":0.25 },
     { "id":"taro","nombre":"Taro","titulo":"Tambor de guerra","color":"#ff7546","coste":180,"pide":{"tipo":"invicto","n":5,"texto":"Gana 5 combates seguidos sin bajas en una partida"},"pasiva":"Ritmo de guerra","texto":"Cada tercer ataque consecutivo que acierta inflige un 15% más de daño.","efecto":"ritmo","valor":0.15 },
     { "id":"luma","nombre":"Luma","titulo":"Alquimista","color":"#c7ff77","coste":100,"pide":{"tipo":"curativos","n":25,"texto":"Usa 25 objetos curativos"},"pasiva":"Alquimia avanzada","texto":"Los objetos de curación restauran un 20% más de vida.","efecto":"alquimia","valor":0.2 },
     { "id":"basal","nombre":"Basal","titulo":"Guardián de piedra","color":"#ff9517","coste":200,"pide":{"tipo":"elites","n":10,"texto":"Vence a 10 entrenadores de élite"},"pasiva":"Fortaleza ancestral","texto":"Reduce un 20% el primer golpe recibido por el equipo en cada combate.","efecto":"fortaleza","valor":0.2 },
-    { "id":"sira","nombre":"Sira","titulo":"Tejedora del destino","color":"#ffd66a","coste":220,"pide":{"tipo":"cambios","n":30,"texto":"Haz 30 sustituciones voluntarias"},"pasiva":"Hilo protector","texto":"Reduce un 25% el daño del primer crítico recibido por el equipo en cada combate.","efecto":"hilo","valor":0.25 },
+    { "id":"sira","nombre":"Sira","titulo":"Tejedora del destino","color":"#ffd66a","coste":220,"pide":{"tipo":"cambios","n":30,"texto":"Haz 30 sustituciones voluntarias"},"oficio":"Suertuda","pasiva":"Otra suerte","texto":"En un combate con salvajes, cámbialos por otros distintos (una vez por planta).","efecto":"baraja_salvajes","valor":1 },
     { "id":"duna","nombre":"Duna","titulo":"Mercader del desierto","color":"#ffc356","coste":150,"pide":{"tipo":"compras","n":15,"texto":"Compra 15 artículos en tiendas"},"pasiva":"Maestra del regateo","texto":"Los precios de las tiendas de la mazmorra bajan un 10%.","efecto":"descuento","valor":0.1 },
     { "id":"nilo","nombre":"Nilo","titulo":"Pescador de charcas","color":"#29f8fb","coste":120,"pide":{"tipo":"pescadas","n":10,"texto":"Captura 10 criaturas pescando"},"pasiva":"Captura experta","texto":"Recupera la primera bola que falle en cada planta.","efecto":"devolucion","valor":1 },
     { "id":"iria","nombre":"Iria","titulo":"Erudita del velo","color":"#c078ff","coste":250,"pide":{"tipo":"especies","n":40,"texto":"Consigue 40 especies distintas"},"pasiva":"Punto débil","texto":"El primer ataque supereficaz de tu equipo en cada combate causa un 10% más de daño.","efecto":"debil","valor":0.1 },
@@ -29,6 +29,18 @@
     { "id":"hanae","nombre":"Hanae","titulo":"Última farolera","color":"#ff7a6a","coste":0,"pide":{"tipo":"duro:region_2","n":1,"texto":"Completa Akari en Hardcore"},"pasiva":"El último farol","texto":"Si solo te queda una criatura en pie, hace un 25% más de daño.","efecto":"ultima","valor":0.25 }
   ],
   "rasgos": {
+    "nexo": {
+      "nombre": "Bolas sin fin",
+      "efecto": "cazador",
+      "ambito": "continuo",
+      "texto": "Tus bolas más sencillas no se acaban nunca. Tus criaturas dejan a los salvajes a 1 PS en vez de derrotarlos: solo caen si ya estaban a 1 PS."
+    },
+    "iris": {
+      "nombre": "Mundo al revés",
+      "efecto": "reves",
+      "ambito": "continuo",
+      "texto": "En todos tus combates, las criaturas más lentas atacan primero."
+    },
     "vesper_eclipse": {
       "nombre": "Marca del verdugo",
       "efecto": "remate",
@@ -50,10 +62,10 @@
       "texto": "Evita el primer estado alterado negativo que fuera a recibir tu equipo (una vez por combate)."
     },
     "kairos": {
-      "nombre": "Segunda oportunidad",
-      "efecto": "baraja",
+      "nombre": "Vuelta atrás",
+      "efecto": "rebobina",
       "ambito": "planta",
-      "texto": "Renueva gratis las opciones de mejora de entrenador antes de elegir (una vez por planta)."
+      "texto": "Reinicia un combate desde el principio, aunque lo hayas perdido: vida, PP, bolas y objetos vuelven a como estaban (una vez por planta)."
     },
     "vulkan": {
       "nombre": "Temple de hierro",
@@ -63,24 +75,26 @@
       "texto": "El primer curativo sencillo de hasta 10 de ceniza usado en combate no se gasta (una vez por planta)."
     },
     "sylva": {
-      "nombre": "Raíces vivas",
-      "efecto": "relevo",
-      "ambito": "combate",
-      "valor": 0.12,
-      "texto": "La primera sustitución voluntaria recupera hasta un 12% de vida de quien entra (una vez por combate)."
+      "nombre": "Huevo de leyenda",
+      "efecto": "cria",
+      "ambito": "continuo",
+      "combates": 10,
+      "fuerza": 131.5,
+      "texto": "Empiezas con un huevo de una familia de las más fuertes que existen. Se abre al ganar 10 combates."
     },
     "astra": {
-      "nombre": "Lectura del laberinto",
-      "efecto": "revela",
-      "ambito": "planta",
-      "texto": "Revela el tipo de una sala adyacente accesible aún no explorada (una vez por planta)."
+      "nombre": "Medio mapa",
+      "efecto": "explora",
+      "ambito": "continuo",
+      "valor": 0.5,
+      "texto": "Al llegar a cada planta ya sabes dónde están y qué esconden la mitad de sus salas."
     },
     "rix": {
-      "nombre": "Hurto espectral",
+      "nombre": "Mano larga",
       "efecto": "hurto",
-      "ambito": "partida",
+      "ambito": "planta",
       "valor": 1,
-      "texto": "Tras vencer a un entrenador normal, elige una de sus criaturas una vez por partida."
+      "texto": "Tras vencer a un entrenador, quédate con una de sus criaturas (una vez por planta). A los líderes no se les puede robar."
     },
     "bruna": {
       "nombre": "Cerrajera maestra",
@@ -123,11 +137,10 @@
       "texto": "Reduce un 20% el primer golpe recibido por el equipo en cada combate."
     },
     "sira": {
-      "nombre": "Hilo protector",
-      "efecto": "hilo",
-      "ambito": "combate",
-      "valor": 0.25,
-      "texto": "Reduce un 25% el daño del primer crítico recibido por el equipo en cada combate."
+      "nombre": "Otra suerte",
+      "efecto": "baraja_salvajes",
+      "ambito": "planta",
+      "texto": "En un combate con salvajes, cámbialos por otros distintos (una vez por planta)."
     },
     "duna": {
       "nombre": "Maestra del regateo",
@@ -172,12 +185,11 @@
       "texto": "Si solo te queda una criatura en pie, hace un 25% más de daño."
     },
     "morvan": {
-      "nombre": "Toxina espectral",
-      "efecto": "residual",
-      "ambito": "combate",
+      "nombre": "Botiquín",
+      "efecto": "botiquin",
+      "ambito": "planta",
       "valor": 0.5,
-      "estados": ["quema","veneno","veneno_grave"],
-      "texto": "El primer tic de veneno o quemadura causado por tu equipo hace un 50% más de daño (una vez por combate)."
+      "texto": "Cura un 50% de vida a todo tu equipo cuando quieras, fuera de combate (una vez por planta). No levanta a las debilitadas."
     }
   }
 }
