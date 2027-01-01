@@ -39,7 +39,7 @@ export const Farol = {
 
   // ---------- llaves y ceniza
   gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0) + (this.don('ceniza_palacio')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
-  daLlaves(n, p) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
+  daLlaves(n, p, callado) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p && !callado) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
 
   // ---------- bolas de captura. Las reglas, en bolas.js; cuáles hay, en items.json del catálogo
   bola(id) { return this.D.bolas.find(b => b.id === id); },

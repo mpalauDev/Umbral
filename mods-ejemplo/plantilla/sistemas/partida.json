@@ -111,18 +111,17 @@
    ]
   },
   "premios": {
-   "nota": "Lo que da un entrenador al vencerle: se elige una carta entre 'opciones', y una siempre es de nivel. peso: [entrenador, rival de élite]. grupo: de un mismo grupo solo sale una. rareza: el color, de las de objetos.json. nivel: cuántos sube la criatura que elijas. bolas: cuántas, y calidad: cuál, contando desde 1 y de peor a mejor (no sale antes de su from_floor). mapa: enseña todas las salas de la planta menos las secretas.",
-   "opciones": 3,
+   "nota": "Lo que da un entrenador al vencerle: una sola cosa de la lista, al azar y sin elegir. peso: lo que pesa cada una en el sorteo, [entrenador, rival de élite]. rareza: el color, de las de objetos.json. nivel: cuántos sube la criatura de menos nivel del equipo. bolas: cuántas, y calidad: cuál, contando desde 1 y de peor a mejor (no sale antes de su from_floor). mapa: enseña todas las salas de la planta menos las secretas.",
    "lista": [
-    {"id": "p_nivel_1", "nombre": "Entrenamiento", "texto": "Una criatura sube 1 nivel", "icono": "sube", "rareza": "comun", "grupo": "nivel", "peso": [64, 34], "nivel": 1},
-    {"id": "p_nivel_2", "nombre": "Entrenamiento duro", "texto": "Una criatura sube 2 niveles", "icono": "sube", "rareza": "raro", "grupo": "nivel", "peso": [28, 42], "nivel": 2},
-    {"id": "p_nivel_3", "nombre": "Entrenamiento maestro", "texto": "Una criatura sube 3 niveles", "icono": "sube", "rareza": "epico", "grupo": "nivel", "peso": [8, 24], "nivel": 3},
+    {"id": "p_nivel_1", "nombre": "Entrenamiento", "texto": "Una criatura sube 1 nivel", "icono": "sube", "rareza": "comun", "peso": [64, 34], "nivel": 1},
+    {"id": "p_nivel_2", "nombre": "Entrenamiento duro", "texto": "Una criatura sube 2 niveles", "icono": "sube", "rareza": "raro", "peso": [28, 42], "nivel": 2},
+    {"id": "p_nivel_3", "nombre": "Entrenamiento maestro", "texto": "Una criatura sube 3 niveles", "icono": "sube", "rareza": "epico", "peso": [8, 24], "nivel": 3},
     {"id": "p_bolas_1", "nombre": "Bolsa de bolas", "texto": "3 bolas de las más sencillas", "icono": "bola", "rareza": "comun", "peso": [26, 6], "bolas": 3, "calidad": 1},
     {"id": "p_bolas_2", "nombre": "Bolas buenas", "texto": "2 bolas de la segunda clase", "icono": "bola", "rareza": "poco_comun", "peso": [20, 16], "bolas": 2, "calidad": 2},
     {"id": "p_bolas_3", "nombre": "Bolas de primera", "texto": "2 bolas de la tercera clase", "icono": "bola", "rareza": "raro", "peso": [10, 20], "bolas": 2, "calidad": 3},
     {"id": "p_bolas_4", "nombre": "Bola única", "texto": "1 bola de la cuarta clase, la mejor", "icono": "bola", "rareza": "legendario", "peso": [1, 3], "bolas": 1, "calidad": 4},
-    {"id": "p_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "rareza": "poco_comun", "grupo": "llave", "peso": [24, 14], "llaves": 1},
-    {"id": "p_llaves", "nombre": "Manojo de llaves", "texto": "2 llaves para cofres de hierro y cámaras selladas", "icono": "llave", "rareza": "raro", "grupo": "llave", "peso": [6, 14], "llaves": 2},
+    {"id": "p_llave", "nombre": "Llave", "texto": "Abre un cofre de hierro o una cámara sellada", "icono": "llave", "rareza": "poco_comun", "peso": [24, 14], "llaves": 1},
+    {"id": "p_llaves", "nombre": "Manojo de llaves", "texto": "2 llaves para cofres de hierro y cámaras selladas", "icono": "llave", "rareza": "raro", "peso": [6, 14], "llaves": 2},
     {"id": "p_mapa", "nombre": "Plano de la planta", "texto": "El mapa enseña todas las salas de esta planta", "icono": "ojo", "rareza": "epico", "peso": [3, 7], "mapa": true}
    ]
   },
