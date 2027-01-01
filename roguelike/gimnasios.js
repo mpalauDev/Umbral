@@ -1,5 +1,6 @@
 // Los gimnasios durante la partida: el recorrido de plantas, el líder de cada una, sus medallas, las salas con varios entrenadores y la suerte de la hierba alta.
 // Son métodos de Game (se añaden a su prototipo en game.js). Las reglas, sin gráficos, están en lideres.js; los datos, en gimnasios.json.
+import { equipoIsla } from './islas.js';
 import { traje } from '../criaturas/trajes.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { RIGHT } from '../render/gfx.js';
@@ -26,7 +27,7 @@ export const Gimnasios = {
   // ---------- líder
   // Se elige al generar la planta: quién la guarda y con qué equipo
   ponLider(piso) {
-    const l = this.lider, s = piso.salas.find(q => q.tipo === 'jefe'); if (piso.torre) return this.criaturasTorre(); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
+    const l = this.lider && { ...this.lider, ...(this.archipielago && !this.planta.fin ? { equipo: equipoIsla(this.cuantasGanadas) } : {}) }, s = piso.salas.find(q => q.tipo === 'jefe'); if (piso.torre) return this.criaturasTorre(); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
     const de = q => equipoDe(q, this.censo, this.pesosPlanta(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice())), E = de(l); if (!this.enHardcore) return s.equipo = E;
     // En Hardcore lleva alguna más, de otra familia, delante de su as
     const raiz = id => this.prog.base(id), { criaturas, companera, ...suelto } = l, mas = de({ ...suelto, equipo: 6 }).reverse().filter(id => !E.some(q => raiz(q) === raiz(id))).slice(0, Math.max(0, Math.min(this.D.regiones.hardcore.equipoLider, 6 - E.length))); return s.equipo = [...E.slice(0, -1), ...mas, E.at(-1)];

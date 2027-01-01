@@ -1,4 +1,4 @@
-// Lo que hace único el interior de cada sala de una isla: el campo «lugar» de islas.json. Y las piezas sueltas que también usa el paisaje de fuera (isla.js).
+// Lo que hace único el interior de cada sala de una isla: el campo «lugar» de islas.json. Aquí, los de la primera; los de las demás, en interiores.js. Y las piezas sueltas que también usa el paisaje de fuera (isla.js).
 // Cada lugar recibe { W, B, R, room, s, coll(x, z, r), luz(x, y, z, color, radio, fuerza) }: en W va lo sólido y en B lo que no deja contorno. Las medidas, desde el centro de la sala.
 // Puede dejar en room: llegada, donde apareces; muelle, donde se sube al barco; rueda, la de la marea. Los muebles van sobre las «x» de su dibujo, que nadie más ocupa.
 import * as THREE from '../vendor/three.module.min.js';
@@ -6,6 +6,7 @@ import { TAU } from '../nucleo/util.js';
 import { caja, tubo, bola, cono } from './muebles.js';
 import { lisa, aro } from './oriental.js';
 import { col, merge } from './world.js';
+import { INTERIOR } from './interiores.js';
 
 const P2 = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -102,6 +103,7 @@ const LUGAR = {
     for (let k = 0; k < 5; k++) { const x = 1.8 + k * .8, a = 1 - Math.abs((k - 1) / 5); for (const q of [-1, 1]) W.push(caja(.16, 1.7 * a, .16, x, .7 * a, 4.4 + q * .9 * a, 0x6a4a34, 0, 0, q * .35)); W.push(caja(.85, .2, .3, x, .1, 4.4, 0x5c3c2a)); } for (const q of [2.2, 3.6, 4.8]) coll(q, 4.4, .9);
   }
 };
-export const LUGARES = Object.keys(LUGAR);
+const PIEZAS = { casa, palma, arbol, pena, barril, cajon, mastil, coral, barca, puesto }, TODO = { ...LUGAR, ...INTERIOR };
+export const LUGARES = Object.keys(TODO);
 // Monta lo de s.lugar en su sala
-export function ponLugar(k) { LUGAR[k.s.lugar]?.(k); }
+export function ponLugar(k) { TODO[k.s.lugar]?.({ ...k, P: PIEZAS }); }

@@ -29,7 +29,7 @@ export function montaZona(room, s, { R, over }) {
 
   // --- agua: una lámina por loseta, y la cortina de las cascadas
   const mar = []; for (const [i, j] of T.busca(AGUA)) { const [x, z] = c(i, j), t = T.t(i, j), y = T.n(i, j) * PISO + HONDO; const g = new THREE.PlaneGeometry(2.06, 2.06); g.rotateX(-PI2); g.translate(x, y, z); mar.push(col(g, t === 'b' ? 0x505050 : 0xffffff)); if (t === 'C') { const d = T.sube(i, j); if (d) { const p = new THREE.PlaneGeometry(2.04, PISO + .1); at(p, x + d[0] * .96, y + PISO / 2, z + d[1] * .96, d[0] ? PI2 : 0); mar.push(col(p, 0xffffff, .6)); } } }
-  if (mar.length) { G.add(M(mar, { WATER: 1 }, 1)); const [i, j] = T.busca(AGUA)[0], [x, z] = c(i, j); room.lights.push({ p: V(x + 2, .8, z + 2), c: hex(th.m2), r: 6, i: .7, base: .7, fl: 2, slow: 1 }); }
+  if (mar.length) { G.add(M(mar, th.lava ? { LAVA: 1 } : { WATER: 1 }, 1)); const [i, j] = T.busca(AGUA)[0], [x, z] = c(i, j); room.lights.push({ p: V(x + 2, .8, z + 2), c: hex(th.m2), r: 6, i: .7, base: .7, fl: 2, slow: 1 }); }
   for (const [i, j] of T.busca('b')) { const [x, z] = c(i, j), y = T.n(i, j) * PISO + HONDO; for (let k = 0; k < 3; k++) glow.push(col(at(new THREE.TorusGeometry(.3 + k * .22, .03, 4, 18), x, y + .03, z, 0, PI2), 0xbff4ff, .6)); }
 
   // --- subir y cruzar
