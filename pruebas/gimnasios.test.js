@@ -24,6 +24,8 @@ const c = (raiz, tipos, total, rareza = 'comun') => ({ raiz, tipos, total, rarez
 test('líderes: equipo de su tipo, sin repetir familia ni llevar jefes, y el más fuerte al final', () => {
   const L = equipoDe({ equipo: 2, tipo: 'roca' }, Q, { a: 1, a2: 1, b: 1, d: 1 }, t, () => true, L => [...L]); assert.deepEqual(L, ['b', 'a']);
   assert.deepEqual(equipoDe({ equipo: 2, tipo: 'roca', criaturas: ['d', 'zz', 'a'] }, Q, {}, t, () => true, L => L), ['d', 'a']);
+  // En las islas, un equipo escrito a mano crece con tus medallas: salen las últimas, y el as no falta nunca
+  assert.deepEqual(equipoDe({ equipo: 2, crece: true, tipo: 'roca', criaturas: ['d', 'b', 'a'] }, Q, {}, t, () => true, L => L), ['b', 'a']);
   const M = equipoDe({ equipo: 3, tipo: 'agua' }, Q, { a: 1, b: 1, d: 1 }, t, () => false, L => [...L]); assert.equal(M.length, 3); assert.ok(M.includes('d'), 'si no hay bastantes de su tipo, completa con las de la planta');
 });
 test('medallas: repetir una da ceniza, y más cuanto más abajo', () => { assert.ok(cenizaDe(K, 0) > 0); assert.ok(cenizaDe(K, 7) > cenizaDe(K, 0)); });

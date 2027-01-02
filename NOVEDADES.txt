@@ -1,3 +1,8 @@
+UMBRAL · Los líderes de Bajamar crecen contigo también en los mods
+
+Si usas un mod que cambia el equipo de un líder de Bajamar, ese equipo ahora crece con tus medallas: de tres criaturas al principio a seis en las últimas islas, y evolucionadas a su nivel. Antes salía entero desde la primera isla. Sin mods no cambia nada.
+
+
 UMBRAL · Bajamar, la tercera región, está abierta
 
 La tercera región está entera y abierta. Se llega al completar Akari: desde el final de la partida o con el capitán, en el mapa del puerto. También con el botón «···» de una partida, «Ir a las islas».

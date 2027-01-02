@@ -27,7 +27,7 @@ export const Gimnasios = {
   // ---------- líder
   // Se elige al generar la planta: quién la guarda y con qué equipo
   ponLider(piso) {
-    const l = this.lider && { ...this.lider, ...(this.archipielago && !this.planta.fin ? { equipo: equipoIsla(this.cuantasGanadas) } : {}) }, s = piso.salas.find(q => q.tipo === 'jefe'); if (piso.torre) return this.criaturasTorre(); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
+    const l = this.lider && { ...this.lider, ...(this.archipielago && !this.planta.fin ? { equipo: equipoIsla(this.cuantasGanadas), crece: true } : {}) }, s = piso.salas.find(q => q.tipo === 'jefe'); if (piso.torre) return this.criaturasTorre(); if (!l) return []; const r = rng(s.semilla + 5); s.tr = l.id;
     const de = q => equipoDe(q, this.censo, this.pesosPlanta(), this.tramo, id => this.cabe(id) && !this.reservadas.has(this.D.criaturas[id].num), L => r.shuffle(L.slice())), E = de(l); if (!this.enHardcore) return s.equipo = E;
     // En Hardcore lleva alguna más, de otra familia, delante de su as
     const raiz = id => this.prog.base(id), { criaturas, companera, ...suelto } = l, mas = de({ ...suelto, equipo: 6 }).reverse().filter(id => !E.some(q => raiz(q) === raiz(id))).slice(0, Math.max(0, Math.min(this.D.regiones.hardcore.equipoLider, 6 - E.length))); return s.equipo = [...E.slice(0, -1), ...mas, E.at(-1)];
@@ -35,7 +35,7 @@ export const Gimnasios = {
   rivales_lider(s, r) {
     if (s.torre) return this.rivales_maestro(s, r);
     const l = this.lider, K = this.D.gimnasios.lideres, lv = this.nivelSala(), [masVida, masAtaque] = l.fuerza ?? [1, 1], duro = this.dureza('lider') * (1 + this.riesgo('vida_jefe') / 100) * masVida, brio = this.brio('lider') * masAtaque;
-    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas || id === l.companera ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * brio, entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa && !o.pide) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
+    this.foeT = s.equipo.map((id, i) => { const as = i === s.equipo.length - 1, q = as ? K.as : K.normal, n = lv + q.nivelExtra; return this.mk(l.criaturas && (!this.archipielago || this.planta.fin) || id === l.companera ? id : this.formaAqui(id, n), n, { multVida: q.multVida * duro, multAtaque: q.multAtaque * brio, entrenador: true, elite: as, objeto: as ? this.menu.sortear('entrenador', this.rnd, o => o.equipa && !o.pide) : null, ...this.M.tirarGenes(q.ivsPerfectos, false) }); });
     necesita(this.foeT.map(c => c.id)); const f = this.foe = this.tr = new Trainer(this, l.id); this.actors.add(f); f.pos.copy(this.enfrente(r, 3.2)); this.aparece(f); f.face(this.hero.position.clone().sub(f.pos).dot(RIGHT)); this.visto(); snd('puerta', { gain: .6 }); this.music(null); this.ponCompanera(f, this.foeT.at(-1).id);
   },
   // La criatura más fuerte del líder espera a su lado hasta que empieza el combate

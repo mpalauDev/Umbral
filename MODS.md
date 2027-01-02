@@ -326,6 +326,8 @@ Cada archivo cambia un sistema de la partida. Lleva el mismo nombre y la misma f
 
 **La torre.** `torre` es la última planta de la segunda región: cinco combates seguidos. Cada fila de `pisos` (`piso_1` a `piso_5`) lleva `entrenador`, `tipo`, `tema`, `dibujo` (`cristales`, `bambu`, `dojo`, `noche` o `azotea`), `fuerza` y `equipo`: de una a seis criaturas con su `nivel` y, si quieres, sus `ataques` (hasta cuatro) o unos `ademas` que se suman a los suyos. La última del equipo es la fuerte y espera al lado. `equipo` se cambia entero. Los maestros son `maestro_1` a `maestro_4` en `trainers.json`; arriba espera `lider_17`.
 
+**Equipos de líder a mano.** En `gimnasios`, cada líder admite `criaturas`: hasta seis `id`, de la más floja a la más fuerte. Sale entero y tal cual. En las islas de la tercera región, que se visitan en cualquier orden, salen las últimas de la lista, de tres a seis según tus medallas, y evolucionadas a su nivel: escribe ahí la primera forma de cada una. Quien espera al final de la región lleva siempre las seis.
+
 ```json sistemas/talentos.json
 { "lista": [{ "id": "colmillo", "nombre": "Garra", "valores": [2, 4, 6, 8, 10] }] }
 ```
