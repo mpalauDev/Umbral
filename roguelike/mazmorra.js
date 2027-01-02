@@ -276,7 +276,7 @@ export const Mazmorra = {
   // libre: por un túnel, que llega aunque no hayas pisado la sala
   async viajar(id, libre = false) {
     if (!libre && !this.puedeViajar(id)) return false; if (!libre && !this.pv.puedeViajar(id)) this.run.vuelo = this.run.planta; const h = this.hero.position, g = this.gfx; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; snd('escaleras'); g.wipeAt = h.clone().setY(1); await this.tween(.26, t => { g.wipe = 1 - t; });
-    h.set(0, 0, 0); this.mata = null; this.pv.viajar(id, true); const r = this.room, L = [...r.doors.filter(d => !d.tapa).map(d => r.entrada(d.puerta.enlace)), V(2, 0, 2), V(2, 0, -1), V(-1, 0, 2), V(3, 0, 3)], F = this.mata?.p || this.foe?.pos, p = L.find(q => r.free(q.x, q.z, .5) && (!F || q.distanceTo(F) > 5)) || L.find(q => r.free(q.x, q.z, .5)) || V(1.5, 0, 1.5);
+    h.set(0, 0, 0); this.mata = null; this.pv.viajar(id, true); const r = this.room, L = [...(r.llegada ? [r.llegada] : []), ...r.doors.filter(d => !d.tapa).map(d => r.entrada(d.puerta.enlace)), V(2, 0, 2), V(2, 0, -1), V(-1, 0, 2), V(3, 0, 3)], F = this.mata?.p || this.foe?.pos, p = L.find(q => r.free(q.x, q.z, .5) && (!F || q.distanceTo(F) > 5)) || L.find(q => r.free(q.x, q.z, .5)) || V(1.5, 0, 1.5);
     this.posa(p.clone()); this.allies.forEach(a => this.pv.mover(a.pos, .35)); g.target.copy(h).addScaledVector(BACK, 1.3); if (this.mini) this.mini.cam = null; this.fx.burst(p.clone().setY(1), 50, 'vinculo', 3, { up: 1 }); await this.abreTelon(); this.mode = 'explore'; return true;
   }
 };
