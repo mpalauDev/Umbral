@@ -10,6 +10,7 @@ import { SALAS, HIELO, RUMBOS, ORDEN, FUEGO, RAYO, saleHielo, patina, nuevoRayo,
 import { movimientos } from './origen.js';
 import { avance } from './talentos.js';
 import { ensaya, elegibles } from './ensayo.js';
+import { LEYENDAS, ganchos } from './leyendas.js';
 import { snd, callaMusica } from '../audio/audio.js';
 
 const { deUV, aUV, enCelda, salaAve, ALTO } = escena, V = (x, y, z) => new THREE.Vector3(x, y, z), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), tactil = () => matchMedia('(pointer:coarse)').matches;
@@ -18,7 +19,7 @@ const inicioAve = (id, semilla) => { if (id === 'rayo') return deUV(...RAYO.inic
 
 export const Santuarios = {
   // La criatura que hay en una sala. null si el juego o el mod no la tienen
-  aveDe(id) { const n = (this.D.piso.aves?.salas[id] ?? this.D.piso.lugares?.salas[id])?.numero; return Object.keys(this.D.criaturas).find(i => this.D.criaturas[i].num === n && !this.D.criaturas[i].formaDe) ?? null; },
+  aveDe(id) { const n = (this.D.piso.aves?.salas[id] ?? this.D.piso.lugares?.salas[id] ?? this.D.piso.leyendas?.salas[id])?.numero; return Object.keys(this.D.criaturas).find(i => this.D.criaturas[i].num === n && !this.D.criaturas[i].formaDe) ?? null; },
   async entraAve(id, q = null) {
     const s = salaAve(id, this.run.seed); this.meteSalas([s], q); necesita([this.aveDe(id)]); callaMusica(); await this.pasaA(s.id, inicioAve(id, s.semilla)); if (!this.enCamara) return;
     const S = SALAS[id]; if (q?.leida) return; if (q) q.leida = true; this.mode = 'choice'; await this.ui.lee({ titulo: S.lee[0], texto: `${S.lee[1]}` }, { color: S.color }); this.mode = 'explore';
@@ -34,7 +35,7 @@ export const Santuarios = {
   },
   // Un paso en falso: fundido y otra vez al principio de la sala
   async otraVez(p, texto, alTaparse) {
-    this.mode = 'trans'; this.heroSpd = 0; this.dash = null; this.destino = this.ptr = null; const g = this.gfx, h = this.hero.position; g.wipeAt = h.clone().setY(1); await this.tween(.25, t => { g.wipe = 1 - t; }); alTaparse?.(); this.posa(p.clone()); this.hero.rotation.y = -Math.PI * .75; this.encuadra(g.target.copy(p)); await this.abreTelon(); if (texto) this.diceHeroe(texto, 2.4); this.mode = 'explore';
+    this.mode = 'trans'; this.heroSpd = 0; this.dash = null; this.destino = this.ptr = null; const g = this.gfx, h = this.hero.position; g.wipeAt = h.clone().setY(1); await this.tween(.25, t => { g.wipe = 1 - t; }); alTaparse?.(); this.posa(p.clone()); this.hero.rotation.y = -Math.PI * .75; g.target.copy(p); if (this.room.encuadre) this.encuadra(g.target); else g.target.addScaledVector(BACK, 1.3); await this.abreTelon(); if (texto) this.diceHeroe(texto, 2.4); this.mode = 'explore';
   },
 
   // ---------- I. Se patina en línea recta hasta chocar. Un toque, un patinazo
@@ -106,8 +107,8 @@ export const Santuarios = {
   },
   // El ave, sola contra tu pareja, y a la medida de cómo llegas. Números en piso.aves: 'combate'. Empieza por una cuenta rápida (mide, en aves.js) y la afina ensayando el combate (ensayo.js), a ratos cortos para que no se note
   async equipoAve(id) {
-    const K = this.D.piso.lugares?.salas[id] ? this.D.piso.lugares : this.D.piso.aves, C = this.D.piso.aves.combate, E = this.D.ataques, M = this.M, mias = this.team.filter(c => c.vida > 0), bicho = this.aveDe(id), lv = Math.max(this.nivelSala(), Math.round(mias.slice(0, 3).reduce((n, c) => n + c.nivel, 0) / Math.min(3, mias.length)) - C.distancia) + C.nivel, genes = M.tirarGenes(C.ivs, false);
-    const haz = (v = 1, a = 1, suyos) => { const c = this.mk(bicho, lv, { multVida: v, multAtaque: a, jefe: true, elite: true, ...genes }); if (suyos) { c.ataques = suyos; M.descansa(c); } return c; }, c = haz(), campo = M.campo(), suyo = [...K.salas[id].tipos, 'normal'], L = movimientos(C, Object.fromEntries(Object.entries(E).filter(([, q]) => suyo.includes(q.tipo) && !estorba(q))), this.D.basico, mias.slice(0, 3), c.tipos, (t, q) => M.dano(c, t, q, campo, { azar: false }) / t.vidaMax), suyos = L.length > 1 ? L : c.ataques; c.ataques = suyos;
+    const K = [this.D.piso.leyendas, this.D.piso.lugares].find(k => k?.salas[id]) ?? this.D.piso.aves, rasgos = LEYENDAS[id]?.rasgos, C = this.D.piso.aves.combate, E = this.D.ataques, M = this.M, mias = this.team.filter(c => c.vida > 0), bicho = this.aveDe(id), lv = Math.max(this.nivelSala(), Math.round(mias.slice(0, 3).reduce((n, c) => n + c.nivel, 0) / Math.min(3, mias.length)) - C.distancia) + C.nivel, genes = M.tirarGenes(C.ivs, false);
+    const haz = (v = 1, a = 1, suyos) => { const c = this.mk(bicho, lv, { multVida: v, multAtaque: a, jefe: true, elite: true, ...genes, ...(rasgos ? { mods: { 'entrenador.pasivas': ganchos(id, rasgos) } } : {}) }); if (suyos) { c.ataques = suyos; M.descansa(c); } return c; }, c = haz(), campo = M.campo(), suyo = [...K.salas[id].tipos, 'normal'], L = movimientos(C, Object.fromEntries(Object.entries(E).filter(([, q]) => suyo.includes(q.tipo) && !estorba(q))), this.D.basico, mias.slice(0, 3), c.tipos, (t, q) => M.dano(c, t, q, campo, { azar: false }) / t.vidaMax), suyos = L.length > 1 ? L : c.ataques; c.ataques = suyos;
     const golpe = (a, b) => { const B = M.batalla([a, null], [b, null]); return Math.max(1, ...(a === c ? a.ataques : elegibles(M, this.D, a)).filter(q => !E[q].retraso).map(q => (M.prever(B, { lado: 0, hueco: 0, ataque: q, objetivo: 0 })[0]?.dano ?? 0) * (E[q].precision ?? 100) / 100)); }, m = mide(C, { vida: c.vidaMax }, mias.map(t => ({ vida: t.vida, vidaMax: t.vidaMax, da: golpe(t, c), recibe: golpe(c, t) })));
     // k: su fuerza. Se reparte entre la vida y el ataque
     const con = (k, mas = 1) => haz(m.vida * k ** .6 * mas, m.ataque * k ** .4, suyos), it = ensaya(M, this.D, mias, k => con(k), { meta: C.ganas[0] + C.ganas[1] * avance(this.D.talentos, this.meta.talentos), veces: C.ensayos, azar: C.descuido }); let t = performance.now(), q; while (!(q = it.next()).done) if (performance.now() - t > 7) { await new Promise(ok => setTimeout(ok)); t = performance.now(); }

@@ -14,14 +14,14 @@ test('regiones: ids distintos, cada una detrás de la anterior y las del futuro,
 test('regiones: completar la primera abre la siguiente, su Hardcore y el exterior, para siempre', () => {
   const m = {}; assert.ok(G.abierta(K, m, A)); assert.ok(!G.abierta(K, m, B)); assert.ok(!G.hardcoreAbierto(K, m, A)); assert.ok(!G.exteriorAbierto(K, m));
   const r = G.completa(K, m, A, { seg: 900, fecha: 5, sello: 'x' }); assert.deepEqual([r.nueva, r.primera, r.abre], [true, true, [B]]); assert.ok(G.abierta(K, m, B)); assert.ok(G.hardcoreAbierto(K, m, A)); assert.ok(!G.hardcoreAbierto(K, m, B)); assert.ok(G.exteriorAbierto(K, m));
-  assert.equal(G.siguiente(K, A).id, B); assert.equal(G.siguiente(K, B), null, 'una región sin hacer no se ofrece');
+  assert.equal(G.siguiente(K, A).id, B); const ult = K.lista.filter(r => !r.misterio).at(-1).id; assert.equal(G.siguiente(K, ult), null, 'una región sin hacer no se ofrece');
 });
 test('regiones: la misma partida no cuenta dos veces, y se guarda el mejor tiempo', () => {
   const m = {}; G.completa(K, m, A, { seg: 900, sello: 'x' }); const copia = structuredClone(m); assert.equal(G.completa(K, m, A, { seg: 100, sello: 'x' }).nueva, false); assert.deepEqual(m, copia);
   G.completa(K, m, A, { seg: 700, sello: 'y' }); G.completa(K, m, A, { seg: 800, sello: 'z' }); G.completa(K, m, A, { seg: 999, sello: 'w', hardcore: true }); assert.deepEqual([m.regiones.hechas[A].normal, m.regiones.hechas[A].hardcore, m.regiones.hechas[A].mejor, m.regiones.hechas[A].mejorHardcore], [3, 1, 700, 999]);
 });
 test('victorias seguidas: cada premio se da una sola vez', () => {
-  const m = {}; assert.equal(G.completa(K, m, A, { sello: 'a', cadena: 1 }).ceniza, 0); const r = G.completa(K, m, B, { sello: 'b', cadena: 2 }); assert.ok(r.ceniza >= 250); assert.ok(r.premios.some(p => p.titulo)); assert.equal(G.titulos(K, m).length, 1);
+  const m = {}; assert.equal(G.completa(K, m, A, { sello: 'a', cadena: 1 }).ceniza, 0); const r = G.completa(K, m, B, { sello: 'b', cadena: 2 }); assert.ok(r.ceniza >= 250); assert.ok(!r.premios.some(p => p.titulo), 'quedan regiones'); const n = K.lista.filter(r => !r.misterio).length; assert.ok(G.completa(K, m, K.lista[2].id, { sello: 'd', cadena: n }).premios.some(p => p.titulo)); assert.equal(G.titulos(K, m).length, 1);
   assert.equal(G.completa(K, m, B, { sello: 'c', cadena: 2 }).premios.length, 0); assert.equal(new Set(m.regiones.premios).size, m.regiones.premios.length);
 });
 test('partidas de antes: quien ya había terminado lo tiene todo abierto, sin equipos inventados', () => {

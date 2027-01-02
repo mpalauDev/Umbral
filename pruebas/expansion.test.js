@@ -14,7 +14,7 @@ import { Progreso } from '../criaturas/progreso.js';
 import { rng } from '../nucleo/util.js';
 
 const RIVALES = 'ascuas escarcha bobina peste asta seta velo veta corsaria bufon orbita lobo marea ronin alba cuervo'.split(' ').sort(), todos = J('entrenadores/equipos.json').lista, lista = Object.fromEntries(Object.entries(todos).filter(([, t]) => !t.region)), RIVALES_2 = Object.keys(todos).filter(k => todos[k].region === 'region_2').sort(), RIVALES_3 = Object.keys(todos).filter(k => todos[k].region === 'region_3').sort();
-const GUIAS = J('roguelike/mundos.json').lista.map(m => m.guia?.id).filter(k => k && !todos[k]); // quien te recibe en otra región y no combate
+const GUIAS = J('roguelike/mundos.json').lista.map(m => m.guia?.id).filter(k => k && !todos[k]).concat(Object.keys(J('entrenadores/fichas.json')).filter(k => k.startsWith('bajamar_') && !todos[k])); // quien te recibe en otra región, o vive en ella, y no combate
 const p = await abre('umbral'), D = montar(p, undefined, { ...resto(), plantas: J('roguelike/plantas.json').lista }), INI = D.reparto.iniciales;
 
 test('rivales: 16 en la primera región y 8 en la segunda, con ficha, equipo y dos hojas de 256 × 64, y los de antes ya no están', () => {

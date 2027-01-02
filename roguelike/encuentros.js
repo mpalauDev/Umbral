@@ -126,7 +126,7 @@ export const Encuentros = {
   // Llegar a un mundo por primera vez abre sus iniciales en el laboratorio
   async estrenaIniciales(L, m) { await necesita(L); snd('mejora'); await this.ui.iniciales(L, m); },
   // Al vencer al último jefe de un mundo, su desenlace. Se recuerda quién era
-  async cuentaFinal(jefe) { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.desenlace?.length || !this.sitio().ultima) return; const nuevo = !V[m.id]?.fin; V[m.id] = { fin: jefe }; this.save(); if (nuevo) await this.ui.prologo(m.desenlace.map(t => t.replaceAll('{jefe}', jefe)), m.color); },
+  async cuentaFinal(jefe) { const m = this.mundo, V = this.meta.mundos ||= {}; if (!m?.desenlace?.length || !this.sitio().ultima) return; const fin = this.run.carrera?.fin, W = V[m.id]?.vistos ?? [], nuevo = !V[m.id]?.fin || !!m.desenlaces?.[fin] && !W.includes(fin); V[m.id] = { fin: jefe, ...(m.desenlaces ? { vistos: [...new Set([...W, fin].filter(Boolean))] } : {}) }; this.save(); if (nuevo) await this.ui.prologo((m.desenlaces?.[this.run.carrera?.fin] ?? m.desenlace).map(t => t.replaceAll('{jefe}', jefe)), m.color); },
   // Reparte por la planta hasta dos inscripciones de este mundo, primero las que no hayas leído
   ponVoces(piso) {
     const m = this.mundo, n = this.sitio().n + 1, L = (m?.voces || []).map((v, i) => [v, i]).filter(([v]) => v.planta === n), ya = this.meta.voces || [], r = rng(this.run.seed + this.run.planta * 13 + 5), S = r.shuffle(piso.salas.filter(s => ['inicio', 'hoguera', 'altar', 'tesoro', 'encuentro', 'tienda', 'boveda'].includes(s.tipo)));

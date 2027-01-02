@@ -1,4 +1,4 @@
-// Lo que hace único el interior de cada sala de una isla: el campo «lugar» de islas.json. Y las piezas sueltas que también usa el paisaje de fuera (isla.js).
+// Lo que hace único el interior de cada sala de una isla: el campo «lugar» de islas.json. Aquí, los de la primera; los de las demás, en interiores.js. Y las piezas sueltas que también usa el paisaje de fuera (isla.js).
 // Cada lugar recibe { W, B, R, room, s, coll(x, z, r), luz(x, y, z, color, radio, fuerza) }: en W va lo sólido y en B lo que no deja contorno. Las medidas, desde el centro de la sala.
 // Puede dejar en room: llegada, donde apareces; muelle, donde se sube al barco; rueda, la de la marea. Los muebles van sobre las «x» de su dibujo, que nadie más ocupa.
 import * as THREE from '../vendor/three.module.min.js';
@@ -6,6 +6,7 @@ import { TAU } from '../nucleo/util.js';
 import { caja, tubo, bola, cono } from './muebles.js';
 import { lisa, aro } from './oriental.js';
 import { col, merge } from './world.js';
+import { INTERIOR } from './interiores.js';
 
 const P2 = Math.PI / 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -75,7 +76,8 @@ const LUGAR = {
     luz(x, y + .8, z, [2, 1.7, .9], 9, 2.2); luz(x + 1, 2, z + 3, [1.3, 1, .6], 5, 1.2); coll(x, z, 1.8);
     const X = 4, Z = -1.6; W.push(caja(.5, 1.1, .4, X, .55, Z, 0x6a5a50), aro(.72, .09, X, 1.35, Z + .28, 0xd8a050, .15)); for (let k = 0; k < 4; k++) W.push(lisa(1.75, .09, .07, X, 1.35, Z + .28, 0xa87838, 0, 0, 0, k * Math.PI / 4)); W.push(bola(.15, X, 1.35, Z + .34, 0x8af0ff, .9)); coll(X, Z, .6); room.rueda = V(X, 0, Z + 1.2);
   },
-  islote({ W, B, R, luz, coll }) {
+  islote({ W, B, R, luz, coll, room }) {
+    room.piedra = V(2.4, 0, -3.9); room.mural = V(-1.4, 0, -3.9); W.push(caja(3, 2.6, .4, -1.4, 1.3, -5.4, 0x6c7a78)); for (const [a, c] of [[-2.1, 0xff6a4a], [-.7, 0x5a9aff]]) for (let k = 0; k < 9; k++) B.push(bola(.15, a + R.r(-.35, .35), .7 + R.r(-.2, .5), -5.16, c, .5)); for (const x of [-2.4, -1.4, -.4]) coll(x, -5.4, .6);
     for (const [x, z, h] of [[-4.6, 4.6, 1.1], [4.6, -4.8, 3], [4.8, 4.6, .8], [-4.8, -1.9, 1.6]]) { W.push(tubo(.38, .44, h, x, h / 2, z, 0x7c8a88, 0, 9), caja(1.05, .24, 1.05, x, h, z, 0x8c9c98, 0, .1)); coll(x, z, .7); }
     W.push(caja(1.7, 2.4, .4, 2.4, 1.2, -5.4, 0x5e6e70)); for (let k = 0; k < 9; k++) B.push(bola(.07, 1.95 + (k % 3) * .45, 1.9 - (k / 3 | 0) * .45, -5.17, 0x9af0ff, 1)); luz(2.4, 1.3, -4.4, [.4, 1, 1.3], 4.5, 1.4); coll(1.9, -5.4, .6); coll(2.9, -5.4, .6); palma(W, -4.9, 2.6, 2.9, -1); coll(-4.9, 2.6, .35);
   },
@@ -102,6 +104,7 @@ const LUGAR = {
     for (let k = 0; k < 5; k++) { const x = 1.8 + k * .8, a = 1 - Math.abs((k - 1) / 5); for (const q of [-1, 1]) W.push(caja(.16, 1.7 * a, .16, x, .7 * a, 4.4 + q * .9 * a, 0x6a4a34, 0, 0, q * .35)); W.push(caja(.85, .2, .3, x, .1, 4.4, 0x5c3c2a)); } for (const q of [2.2, 3.6, 4.8]) coll(q, 4.4, .9);
   }
 };
-export const LUGARES = Object.keys(LUGAR);
+const PIEZAS = { casa, palma, arbol, pena, barril, cajon, mastil, coral, barca, puesto }, TODO = { ...LUGAR, ...INTERIOR };
+export const LUGARES = Object.keys(TODO);
 // Monta lo de s.lugar en su sala
-export function ponLugar(k) { LUGAR[k.s.lugar]?.(k); }
+export function ponLugar(k) { TODO[k.s.lugar]?.({ ...k, P: PIEZAS }); }

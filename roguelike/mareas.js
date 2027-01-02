@@ -38,10 +38,10 @@ export const Mareas = {
   async resto_cofre(s, r, q, u) {
     const k = this.D.islas.restos[q.tipo], K = this.D.piso.cofres[k.clase], c = chest(r.group, k.clase); c.g.position.copy(u.p); const l = this.luz(r, u.p.clone().setY(1.2), [.7, 1, 1.3], 5, 1.2, 1); this.gastaResto(s, q, u); snd('derrumbe', { gain: .4 }); this.fx.burst(u.p.clone().setY(.4), 30, 'agua', 3, { up: 2 }); r.colliders.push({ x: u.p.x, z: u.p.z, r: .8 }); return this.openChest(c, l, { ...K, nombre: k.nombre }, k.clase);
   },
-  async resto_perlas(s, r, q, u) { const n = this.D.islas.restos[q.tipo].ceniza * (1 + this.cuantasGanadas); this.gastaResto(s, q, u); snd('recoger'); this.fx.burst(u.p.clone().setY(.5), 30, 'luz', 3, { up: 2 }); this.gana(n, u.p); this.ui.float(u.p.clone().setY(1.6), `+${n} de ceniza`, '#ffe08a'); this.save(); },
+  async resto_perlas(s, r, q, u) { const n = this.D.islas.restos[q.tipo].ceniza * (1 + this.cuantasGanadas) * (this.don('restos')?.valor ?? 1); this.gastaResto(s, q, u); snd('recoger'); this.fx.burst(u.p.clone().setY(.5), 30, 'luz', 3, { up: 2 }); this.gana(n, u.p); this.ui.float(u.p.clone().setY(1.6), `+${n} de ceniza`, '#ffe08a'); this.save(); },
   // Un papel que enseña una de las salas ocultas de la isla que aún no conocías
   async resto_botella(s, r, q, u) {
-    const m = this.run.mapa, L = m.piso.salas.filter(x => x.tipo === 'secreta' && !m.conocidas.includes(x.id) && !m.visitadas.includes(x.id)), e = L.length && m.piso.enlaces.find(e => e.secreto && [e.a, e.b].includes(L[0].id)), de = e && m.piso.salas.find(x => x.id === (e.a === L[0].id ? e.b : e.a)); this.gastaResto(s, q, u); snd('cristal'); this.mode = 'choice';
+    const m = this.run.mapa, L = m.piso.salas.filter(x => x.tipo === 'secreta' && !m.conocidas.includes(x.id) && !m.visitadas.includes(x.id) && m.piso.enlaces.some(e => e.secreto && [e.a, e.b].includes(x.id))), e = L.length && m.piso.enlaces.find(e => e.secreto && [e.a, e.b].includes(L[0].id)), de = e && m.piso.salas.find(x => x.id === (e.a === L[0].id ? e.b : e.a)); this.gastaResto(s, q, u); snd('cristal'); this.mode = 'choice';
     await this.ui.lee({ titulo: 'Un papel mojado', texto: e ? `La tinta se ha corrido, pero se lee un nombre: «${de.nombre}». Debajo hay un muro dibujado y una cruz al otro lado.` : 'La tinta se ha corrido del todo. Solo queda el dibujo de una gaviota muy satisfecha.' }, { color: '#9ae0ff' }); if (L.length) m.conocidas.push(L[0].id); this.gana(8, u.p); this.mode = 'explore';
   },
   // Una criatura que se ha quedado atrapada, o que ha entrado con el agua. Sale una rara de los tipos de la marea
@@ -59,16 +59,16 @@ export const Mareas = {
 
   // ---------- el huerto: se siembra en seco y la lluvia lo hace crecer
   ponHuerto(s, r, P) {
-    const q = s.huerto ||= { sembrado: false, crece: false, veces: 0 }, p = this.run.mapa.piso.huertos?.[s.id]; if (!p) return; r.huerto ||= huerto(r, p.x, p.z); r.huerto.pon(q.crece ? 2 : q.sembrado ? 1 : 0);
-    const T = () => q.crece ? ['Bayas maduras', 'recogerlas'] : q.sembrado ? ['Recién sembrado', 'le hace falta lluvia'] : q.veces >= COSECHAS ? ['Un huerto', 'la tierra está cansada'] : this.marea === 'baja' ? ['Un huerto', 'sembrar'] : ['Un huerto', 'está encharcado: se siembra en seco'];
+    const q = s.huerto ||= { sembrado: false, crece: false, veces: 0 }, p = this.run.mapa.piso.huertos?.[s.id]; if (!p) return; r.huerto ||= huerto(r, p.x, p.z); const max = COSECHAS + (this.don('huerto')?.valor ?? 0); r.huerto.pon(q.crece ? 2 : q.sembrado ? 1 : 0);
+    const T = () => q.crece ? ['Bayas maduras', 'recogerlas'] : q.sembrado ? ['Recién sembrado', 'le hace falta lluvia'] : q.veces >= max ? ['Un huerto', 'la tierra está cansada'] : this.marea === 'baja' ? ['Un huerto', 'sembrar'] : ['Un huerto', 'está encharcado: se siembra en seco'];
     P.push({ resto: true, p: V(p.x, 0, p.z), y: 1.5, cerca: 2, lejos: 6, vale: () => this.pv.limpia(s.id), html: c => `${icon('planta', '#9ae05a', 2)}<b>${T()[0]}</b>${c ? `<span>${T()[1]}</span>` : ''}`, go: async () => {
       if (this.mode !== 'explore') return; if (q.crece) { q.crece = q.sembrado = false; q.veces++; r.huerto.pon(0); snd('recoger'); this.fx.burst(V(p.x, .6, p.z), 40, 'planta', 3, { up: 2 }); this.cura(.35); this.daCorazones(1, this.hero.position); this.item('tesoro', this.hero.position); this.suceso('huerto', {}); this.ui.hud(); return; }
-      if (q.sembrado || q.veces >= COSECHAS || this.marea !== 'baja') return this.no(T()[1]); q.sembrado = true; r.huerto.pon(1); snd('paso'); this.fx.dust(V(p.x, 0, p.z), 16, 1.6); this.diceHeroe('Ahora, que llueva', 1.8);
+      if (q.sembrado || q.veces >= max || this.marea !== 'baja') return this.no(T()[1]); q.sembrado = true; r.huerto.pon(1); snd('paso'); this.fx.dust(V(p.x, 0, p.z), 16, 1.6); this.diceHeroe('Ahora, que llueva', 1.8);
     } });
   },
   // El mar acaba de cambiar: lo que se nota en toda la isla
   trasMarea(antes, ahora) {
-    const R = this.run, piso = R.mapa.piso; this.rebrota(antes, ahora); if (ahora === 'alta') { for (const s of piso.salas) if (s.huerto?.sembrado) s.huerto.crece = true; for (const q of Object.values(R.islas || {})) for (const s of Object.values(q.salas || {})) if (s.huerto?.sembrado) s.huerto.crece = true; }
+    const R = this.run, piso = R.mapa.piso; this.rebrota(antes, ahora); this.trasPeligro(); if (ahora === 'alta') { for (const s of piso.salas) if (s.huerto?.sembrado) s.huerto.crece = true; for (const q of Object.values(R.islas || {})) for (const s of Object.values(q.salas || {})) if (s.huerto?.sembrado) s.huerto.crece = true; }
     for (const s of piso.salas) { const r = this.pv.sala[s.id]?.room; if (r && s.montada) this.ponRestos(s, r); } this.puntos = R.puntos[this.pv.actual] || [];
     // Solo nombra sitios donde ya has estado; lo demás se encuentra andando
     const L = [...new Set((piso.trae ?? []).filter(q => q.marea === ahora && R.mapa.visitadas.includes(q.sala) && !piso.salas.find(s => s.id === q.sala).gastos?.includes('resto_' + q.id)).map(q => piso.salas.find(s => s.id === q.sala).nombre))], bayas = piso.salas.some(s => s.huerto?.crece);

@@ -614,5 +614,148 @@
   "elite": false,
   "sprite": "bajamar_pleamar.png",
   "accion": "bajamar_pleamar_accion.png"
+ },
+ "lider_19": {
+  "id": "lider_19",
+  "nombre": "Mazo",
+  "oficio": "Campeona de los pozos",
+  "descripcion": "Entrena bajo tierra porque arriba la distrae el paisaje.",
+  "entrada": "Has llegado hasta aquí a oscuras. Ahora vas a pelear con la luz encendida, a ver si es verdad.",
+  "derrota": "Te levantas siempre. Eso no se entrena. Toma, te lo has ganado de pie.",
+  "elite": true,
+  "sprite": "lider_19.png",
+  "accion": "lider_19_accion.png"
+ },
+ "lider_20": {
+  "id": "lider_20",
+  "nombre": "Voltio",
+  "oficio": "Ingeniero de la central",
+  "descripcion": "Lleva cuarenta años sin dormir la siesta por miedo a que se apague algo.",
+  "entrada": "¡Apártate de ese cable! Ese no. Ese tampoco. Mira, quédate quieto y saca a tu equipo.",
+  "derrota": "¡Ja! Se me han fundido los plomos. Hacía años que no me reía así.",
+  "elite": true,
+  "sprite": "lider_20.png",
+  "accion": "lider_20_accion.png"
+ },
+ "lider_21": {
+  "id": "lider_21",
+  "nombre": "Brasa",
+  "oficio": "Dueña de los baños",
+  "descripcion": "Heredó el volcán de su abuelo. Dice que es como un gato: si no lo molestas, no quema.",
+  "entrada": "Bienvenida sea tu alma cansada a los mejores baños del mar. El agua está a noventa grados. Yo, a más.",
+  "derrota": "Uf. Qué calor. No, espera, que eres tú. Muy bien hecho.",
+  "elite": true,
+  "sprite": "lider_21.png",
+  "accion": "lider_21_accion.png"
+ },
+ "lider_22": {
+  "id": "lider_22",
+  "nombre": "Céfira",
+  "oficio": "Cartera mayor",
+  "descripcion": "Nunca ha perdido una carta. Una vez perdió un saco, pero apareció con las respuestas dentro.",
+  "entrada": "Traigo un aviso para ti: «Derrota, a la puerta». ¿Firmas tú o firmo yo?",
+  "derrota": "Devuelto al remitente. Pues me toca a mí abrirlo.",
+  "elite": true,
+  "sprite": "lider_22.png",
+  "accion": "lider_22_accion.png"
+ },
+ "lider_23": {
+  "id": "lider_23",
+  "nombre": "Romero",
+  "oficio": "Líder de Villa Serena. Y tu padre",
+  "descripcion": "No te ha dejado retarlo antes porque sabía que ibas a insistir.",
+  "entrada": "Cuatro medallas. Y las botas sin limpiar. Venga, enséñame lo que has aprendido fuera.",
+  "derrota": "Ya no me ganas por poco. Me ganas y punto. Llama a tu madre, anda.",
+  "elite": true,
+  "sprite": "lider_23.png",
+  "accion": "lider_23_accion.png"
+ },
+ "lider_24": {
+  "id": "lider_24",
+  "nombre": "Nona y Sixta",
+  "oficio": "Los dos del observatorio",
+  "descripcion": "Uno mira el cielo y el otro mira cómo lo mira. Se turnan los martes.",
+  "entrada": "Sabíamos que vendrías. / Yo no lo sabía. / Bueno, uno de los dos sí.",
+  "derrota": "Esto no salía en las estrellas. / Sí salía. Estabas mirando para otro lado.",
+  "elite": true,
+  "sprite": "lider_24.png",
+  "accion": "lider_24_accion.png"
+ },
+ "lider_25": {
+  "id": "lider_25",
+  "nombre": "Abisal",
+  "oficio": "Guardián del lago",
+  "descripcion": "Aguanta la respiración once minutos. Lo usa sobre todo en las reuniones.",
+  "entrada": "Nadie entra en Cráter Blanco por casualidad. El agua te ha dejado pasar. Falta que te deje yo.",
+  "derrota": "El lago se ha quedado quieto. Hacía mucho que no escuchaba tanto.",
+  "elite": true,
+  "sprite": "lider_25.png",
+  "accion": "lider_25_accion.png"
+ },
+ "lider_26": {
+  "id": "lider_26",
+  "nombre": "Vigía",
+  "oficio": "Quien enciende la luz de la costa",
+  "descripcion": "Desde que murió la última reina, alguien tenía que subir cada noche. Nadie le pidió que lo hiciera.",
+  "entrada": "Te he visto venir de isla en isla. Una luz pequeña, siempre hacia aquí. Sube el último escalón y enséñame cuánto alumbra.",
+  "derrota": "Entonces ya puedo bajar a cenar. Hace años que no ceno caliente.",
+  "elite": true,
+  "sprite": "lider_26.png",
+  "accion": "lider_26_accion.png"
+ },
+ "bajamar_minera": {
+  "id": "bajamar_minera",
+  "nombre": "Galena",
+  "oficio": "Minera de Isla Yunque",
+  "descripcion": "Sabe qué hora es por el hambre. Abajo no hay otra manera.",
+  "entrada": "¿Traes farol? Bien. ¿Traes pilas? No sé qué son, pero siempre lo pregunto.",
+  "derrota": "Me voy arriba un rato, a ver si todavía hay cielo.",
+  "elite": false,
+  "sprite": "bajamar_minera.png",
+  "accion": "bajamar_minera_accion.png"
+ },
+ "bajamar_buzo": {
+  "id": "bajamar_buzo",
+  "nombre": "Escafo",
+  "oficio": "Buzo de la costa",
+  "descripcion": "Habla dentro del casco y se contesta él mismo.",
+  "entrada": "Blub. Perdón. Decía que a pelear. ¡A pelear, a pelear!",
+  "derrota": "Se me ha empañado todo.",
+  "elite": false,
+  "sprite": "bajamar_buzo.png",
+  "accion": "bajamar_buzo_accion.png"
+ },
+ "bajamar_viejo": {
+  "id": "bajamar_viejo",
+  "nombre": "Abuelo Salitre",
+  "oficio": "Mira el mar por si se mueve",
+  "descripcion": "Lleva sesenta años en el mismo cajón. El cajón es nuevo.",
+  "entrada": "Siéntate. No, ahí no, que es el sitio de la gaviota.",
+  "derrota": "Vale, vale. Pero el cajón es mío.",
+  "elite": false,
+  "sprite": "bajamar_viejo.png",
+  "accion": "bajamar_viejo_accion.png"
+ },
+ "bajamar_vecina": {
+  "id": "bajamar_vecina",
+  "nombre": "Bonanza",
+  "oficio": "Vecina de toda la costa",
+  "descripcion": "Tiene una prima en cada isla y noticias de todas.",
+  "entrada": "¡Ay, qué bien! A alguien se lo tenía que contar.",
+  "derrota": "Esto también lo voy a contar.",
+  "elite": false,
+  "sprite": "bajamar_vecina.png",
+  "accion": "bajamar_vecina_accion.png"
+ },
+ "bajamar_madre": {
+  "id": "bajamar_madre",
+  "nombre": "Azahar",
+  "oficio": "Tu madre",
+  "descripcion": "Sabe que has comido mal. No hace falta que se lo digas.",
+  "entrada": "¿Ya estás aquí? Límpiate los pies.",
+  "derrota": "Bueno. ¿Has merendado?",
+  "elite": false,
+  "sprite": "bajamar_madre.png",
+  "accion": "bajamar_madre_accion.png"
  }
 }

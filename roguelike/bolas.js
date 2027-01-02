@@ -19,4 +19,4 @@ export function alDia(bolas, run) {
   const { faroles, ...r } = run; return { ...r, bolas: T };
 }
 // Se captura a un solo salvaje por combate: en cualquier momento y a quien se elija. Devuelve '' si se puede, o por qué no
-export const noSePuede = ({ capturados }) => capturados ? 'Solo uno por combate' : '';
+export const noSePuede = ({ capturados, libre }) => libre ? 'No se deja atrapar' : capturados ? 'Solo uno por combate' : '';

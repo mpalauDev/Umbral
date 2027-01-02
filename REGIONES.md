@@ -24,7 +24,11 @@ Con `"archipielago": true` en `regiones.json`, cada planta es una isla: se va de
 3. Si no es de playa, una escena nueva en `ESCENAS` (`escenario/isla.js`), sus ambientes en `escenario/estilos/bajamar.json` y los interiores que le falten en `escenario/lugares.js`. Marca con «x» en `filas` las losetas donde va un mueble, para que nada se entierre ni aparezca debajo.
 4. `node --test pruebas/islas.test.js`: comprueba con muchas semillas que nada se pisa y que se termina con cualquier marea.
 
-Solo la última isla lleva `fin`: es la que termina la región. Mientras la región siga en `misterio`, se entra con el truco «Ir a las islas» y no aparece en la enciclopedia ni en el diario.
+Solo la última isla lleva `fin`: es la que termina la región. Bajamar (`region_3`) ya está entera y abierta. En una región que aún siga en `misterio` solo se entra con el truco, y no aparece en la enciclopedia ni en el diario.
+
+Una isla puede pedir algo para dejar entrar: `pide` (`medallas`, `carrera`) o `por` (la isla desde la que se llega la primera vez). Si no tiene medalla, `sinLider`. El final cambia con `desenlaces` en `mundos.json`.
+
+Los secretos nunca se anuncian: cada uno tiene al menos dos pistas dentro del juego (gente, paredes, cuaderno) y las novedades no los cuentan.
 
 ## Lo que hay que respetar
 - Los `id` de regiones, plantas, líderes y criaturas no se cambian: las partidas guardadas dependen de ellos.

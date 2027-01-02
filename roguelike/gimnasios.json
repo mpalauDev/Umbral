@@ -20,7 +20,15 @@
    {"id": "lider_15", "planta": "akari_hielo", "region": "region_2", "tipo": "hielo", "equipo": 5, "fuerza": [1.15, 1.05], "criaturas": ["bicho_225", "bicho_124", "bicho_215", "bicho_238", "bicho_221"], "medalla": {"nombre": "Medalla Carámbano", "icono": "hielo", "color": "#a8e8ff"}, "don": "brasero"},
    {"id": "lider_16", "planta": "akari_dragon", "region": "region_2", "tipo": "dragon", "equipo": 6, "criaturas": ["bicho_227", "bicho_148", "bicho_229", "bicho_248", "bicho_149", "bicho_230"], "medalla": {"nombre": "Medalla Escama", "icono": "dragon", "color": "#48c8a0"}, "don": "amuleto"},
    {"id": "lider_17", "planta": "akari_palacio", "region": "region_2", "tipo": "hada", "equipo": 6, "fuerza": [1.1, 1.05], "criaturas": ["bicho_169", "bicho_196", "bicho_181", "bicho_212", "bicho_230", "bicho_248"], "medalla": {"nombre": "Medalla Celestial", "icono": "estrella", "color": "#ffe07a"}, "don": "cosecha_akari"},
-   {"id": "lider_18", "planta": "bajamar_roca", "region": "region_3", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Sillar", "icono": "roca", "color": "#b0a080"}, "don": "pala"}
+   {"id": "lider_18", "planta": "bajamar_roca", "region": "region_3", "tipo": "roca", "equipo": 3, "medalla": {"nombre": "Medalla Sillar", "icono": "roca", "color": "#b0a080"}, "don": "pala"},
+   {"id": "lider_19", "planta": "bajamar_lucha", "region": "region_3", "tipo": "lucha", "equipo": 4, "medalla": {"nombre": "Medalla Nudillo", "icono": "lucha", "color": "#e0705a"}, "don": "lampara"},
+   {"id": "lider_20", "planta": "bajamar_electrico", "region": "region_3", "tipo": "electrico", "equipo": 4, "medalla": {"nombre": "Medalla Chispa", "icono": "electrico", "color": "#ffd84a"}, "don": "bobina"},
+   {"id": "lider_21", "planta": "bajamar_fuego", "region": "region_3", "tipo": "fuego", "equipo": 4, "medalla": {"nombre": "Medalla Rescoldo", "icono": "fuego", "color": "#ff8a4a"}, "don": "sandalias"},
+   {"id": "lider_22", "planta": "bajamar_volador", "region": "region_3", "tipo": "volador", "equipo": 5, "medalla": {"nombre": "Medalla Remite", "icono": "volador", "color": "#9ac8ff"}, "don": "bufanda"},
+   {"id": "lider_23", "planta": "bajamar_normal", "region": "region_3", "tipo": "normal", "equipo": 5, "medalla": {"nombre": "Medalla Hogar", "icono": "normal", "color": "#e8c890"}, "don": "mandil"},
+   {"id": "lider_24", "planta": "bajamar_psiquico", "region": "region_3", "tipo": "psiquico", "equipo": 5, "medalla": {"nombre": "Medalla Reflejo", "icono": "psiquico", "color": "#ff8ad0"}, "don": "espejo"},
+   {"id": "lider_25", "planta": "bajamar_agua", "region": "region_3", "tipo": "agua", "equipo": 6, "medalla": {"nombre": "Medalla Lago", "icono": "agua", "color": "#58b8f0"}, "don": "perla_aire"},
+   {"id": "lider_26", "planta": "bajamar_torre", "region": "region_3", "tipo": "dragon", "equipo": 6, "medalla": {"nombre": "Medalla Faro", "icono": "estrella", "color": "#ffe07a"}, "don": "farolillo_costa"}
   ],
   "normal": {"multVida": 0.75, "multAtaque": 0.9, "nivelExtra": 0, "ivsPerfectos": 1},
   "as": {"multVida": 1.5, "multAtaque": 1.05, "nivelExtra": 1, "ivsPerfectos": 3}

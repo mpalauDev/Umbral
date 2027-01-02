@@ -6,7 +6,7 @@ import { chest } from '../escenario/world.js';
 import { icon } from '../interfaz/icons.js';
 import { construirIsla } from '../escenario/isla.js';
 import { monton } from '../escenario/lugares.js';
-import { pisoIsla, cambiaMarea, otraMarea, pasaMarea, movil, resumen, repone } from './islas.js';
+import { pisoIsla, cambiaMarea, otraMarea, pasaMarea, movil, resumen, repone, falta } from './islas.js';
 import { tramoDe } from './regiones.js';
 import { snd } from '../audio/audio.js';
 
@@ -17,11 +17,13 @@ export const Archipielago = {
   // La ficha de esta isla en islas.json, o null si la planta no lo es
   get isla() { return this.D.islas?.lista[this.planta?.id] ?? null; },
   get marea() { return this.run.marea ?? this.isla?.inicioMarea ?? 'baja'; },
-  get cuantasGanadas() { return this.run.medallas?.length || 0; },
-  // Las islas de la región, en el orden de plantas.json: { p, i: su puesto, aqui, pisada, hoguera: si ya se ha encontrado, ganada }
+  get cuantasGanadas() { return this.run?.medallas?.filter(id => !this.D.plantas.find(p => p.id === id)?.fin).length || 0; },
+  // Cuántas medallas hay en la región, sin contar a quien guarda el final
+  get cuantosLideres() { const t = tramoDe(this.D.plantas, this.region); return t ? this.D.plantas.slice(t.desde, t.hasta + 1).filter(p => !p.fin && this.D.gimnasios.lideres.lista.some(l => l.planta === p.id)).length : 0; },
+  // Las islas de la región, en el orden de plantas.json: { p, i: su puesto, aqui, pisada, hoguera: si ya se ha encontrado, ganada, cerrada: lo que falta para ir, sinLider }
   islas() {
     const t = tramoDe(this.D.plantas, this.region), R = this.run; if (!t) return []; return this.D.plantas.slice(t.desde, t.hasta + 1).map((p, k) => {
-      const i = t.desde + k, aqui = i === R.planta, v = (aqui ? R.mapa : R.islas?.[p.id])?.visitadas ?? [], h = this.D.islas.lista[p.id]?.salas.find(s => s.tipo === 'hoguera')?.id; return { p, i, aqui, pisada: aqui || !!R.islas?.[p.id], hoguera: v.includes(h) ? h : null, ganada: !!R.medallas?.includes(p.id) };
+      const i = t.desde + k, aqui = i === R.planta, v = (aqui ? R.mapa : R.islas?.[p.id])?.visitadas ?? [], h = this.D.islas.lista[p.id]?.salas.find(s => s.tipo === 'hoguera')?.id; return { p, i, aqui, pisada: aqui || !!R.islas?.[p.id], sinLider: !!this.D.islas.lista[p.id]?.sinLider, cerrada: falta(this.D.islas.lista[p.id], { medallas: this.cuantasGanadas, carrera: !!R.carrera?.hecha, pisada: aqui || !!R.islas?.[p.id] }), hoguera: v.includes(h) ? h : null, ganada: !!R.medallas?.includes(p.id) };
     });
   },
   pisoDeIsla(criaturas, pesos) { return pisoIsla({ semilla: this.run.seed + this.run.planta * 7919, def: this.isla, marea: this.marea, criaturas, pesos }); },
@@ -30,8 +32,9 @@ export const Archipielago = {
   get puedeZarpar() { return this.archipielago && !!this.pv && !this.battle && !this.enCamara && ['explore', 'menu', 'choice'].includes(this.mode) && this.pv.limpia(this.pv.actual) && !this.foe?.alert; },
   apuntaIsla() { const R = this.run; if (R.mapa) (R.islas ||= {})[this.planta.id] = resumen(R.mapa, this.pv.paso.filter(p => p.abierto && !movil(p.e)).map(p => p.e.id), R.hecho, R.puntos); },
   // Rumbo a otra isla: se desembarca en su muelle, o en la sala que se diga si ya la conoces
-  async zarpa(id, sala = '') {
-    const q = this.islas().find(q => q.p.id === id); if (!q || q.aqui || !this.puedeZarpar || sala && !q.hoguera) return false; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.apuntaIsla(); this.run.planta = q.i; this.run.llega = sala; snd('escaleras'); await this.bajar(); return true;
+  // paso: se llega por otro camino (buceando, corriendo), así que da igual que el barco no pueda
+  async zarpa(id, sala = '', paso = false) {
+    const q = this.islas().find(q => q.p.id === id); if (!q || q.aqui || !this.puedeZarpar || sala && !q.hoguera || q.cerrada && !paso) return false; if (!paso && this.tocaDiluvio()) { this.empiezaDiluvio(); return true; } this.run.viajes = (this.run.viajes || 0) + 1; this.mode = 'trans'; this.heroSpd = 0; this.destino = null; this.apuntaIsla(); this.run.planta = q.i; this.run.llega = sala; snd('escaleras'); await this.bajar(); return true;
   },
   // De una hoguera a otra, de esta isla o de otra
   puedeIrHoguera(id) { const q = this.islas().find(q => q.p.id === id); return !!q?.hoguera && (q.aqui ? this.puedeViajar(q.hoguera) : this.puedeZarpar); },
@@ -42,13 +45,13 @@ export const Archipielago = {
     for (const p of pv.paso) if (movil(p.e)) p.abierto = pasaMarea(piso, p.e);
   },
 
-  ponPaisaje(piso) { const pv = this.pv, q = construirIsla(piso, this.isla, { visible: id => !!pv.sala[id]?.room?.group.visible }); q.marea(+(piso.marea === 'alta')); pv.ponPaisaje(q); },
+  ponPaisaje(piso) { const pv = this.pv, q = construirIsla(piso, this.isla, { visible: id => !!pv.sala[id]?.room?.group.visible, techado: () => !!pv.sala[pv.actual]?.room?.th.techo }); q.marea(+(piso.marea === 'alta')); pv.ponPaisaje(q); },
 
   // ---------- cada sala
   // Lo que se pone al entrar en una sala de isla que no estaba montada. vuelve: ya la conocías de antes
   montaIsla(s, r, vuelve) {
     if (vuelve) { if (s.usada && !s.mapa) { if (r.cofre) r.cofre.lid.rotation.x = -1.9; this.quita(s); } r.llena = true; for (const j of r.jars) { j.on = false; j.m.visible = false; } }
-    const P = this.run.puntos[s.id] ||= []; if (s.id === this.isla.faro) this.ponRueda(P, s, r); if (s.tipo === 'inicio') { this.ponBarco(P, s, r); if (this.isla.faro) this.ensenaAviso('marea_faro', 'Aquí el mar sube y baja, pero lo decides tú: en el faro hay una rueda. En el mapa es la sala con una gota.'); } if (s.tipo === 'hoguera') this.ponHogueras(P); if (s.enterrado && !s.gastos?.includes('tierra')) this.ponEnterrado(P, s, r); this.ponRestos(s, r);
+    const P = this.run.puntos[s.id] ||= []; if (s.id === this.isla.faro) this.ponRueda(P, s, r); if (s.tipo === 'inicio') { this.ponBarco(P, s, r); if (this.isla.faro) this.ensenaAviso('marea_faro', 'Aquí el mar sube y baja, pero lo decides tú: en cada isla hay una rueda. En el mapa es la sala con una gota.'); } if (s.tipo === 'hoguera') this.ponHogueras(P); if (s.enterrado && !s.gastos?.includes('tierra')) this.ponEnterrado(P, s, r); this.ponRestos(s, r);
   },
   // ¿Hace falta montar lo de esta sala? Lo que se gasta entero no vuelve a salir
   montaDeVuelta(s) { return !(CON_TRATO.includes(s.tipo) && (s.usada || this.run.hecho[s.id])); },
@@ -60,7 +63,7 @@ export const Archipielago = {
   // ¿Es esta sala la del faro? Se anuncia por su nombre, aunque dentro haya un cofre
   esFaro(s) { return !!this.isla?.faro && s.id === this.isla.faro; },
   ponRueda(P, s, r) {
-    const p = r.rueda ?? V(2, 0, -1), K = this.D.islas.mareas; P.push({ p, y: 2.5, cerca: 2, lejos: 9, fijo: true, vale: () => this.pv.limpia(s.id), html: c => { const o = K[otraMarea(this.marea)]; return `${icon(o.icono, o.color, 2)}<b>La rueda del faro</b>${c ? `<span>${otraMarea(this.marea) === 'alta' ? 'sube' : 'baja'} la marea</span>` : ''}`; }, go: () => { if (this.mode === 'explore') return this.giraMarea(); } });
+    const p = r.rueda ?? V(2, 0, -1), K = this.D.islas.mareas; P.push({ p, y: 2.5, cerca: 2, lejos: 9, fijo: true, vale: () => this.pv.limpia(s.id), html: c => { const o = K[otraMarea(this.marea)]; return `${icon(o.icono, o.color, 2)}<b>La rueda de la marea</b>${c ? `<span>${otraMarea(this.marea) === 'alta' ? 'sube' : 'baja'} la marea</span>` : ''}`; }, go: () => { if (this.mode === 'explore') return this.giraMarea(); } });
     this.ensenaAviso('marea', 'La rueda mueve el mar. Con marea baja asoman caminos; con marea alta flota lo que estaba varado. También cambia el tiempo en los combates.');
   },
   async giraMarea() {
@@ -71,7 +74,7 @@ export const Archipielago = {
     snd('reliquia', { gain: .6 }); this.ui.banner(K.nombre, K.texto, m === 'alta' ? 'agua' : 'fuego', true); this.ui.hud(); this.mode = 'explore';
   },
   // El tiempo que hace aquí, que también se nota al combatir; '' si ninguno
-  get clima() { return this.isla ? this.D.islas.climas[this.marea] ?? '' : ''; },
+  get clima() { return this.isla && !this.enCamara ? this.D.islas.climas[this.marea] ?? '' : ''; },
 
   // ---------- cofres bajo tierra
   ponEnterrado(P, s, r) {
@@ -94,5 +97,5 @@ export const Archipielago = {
   // ---------- el truco que lleva directo (trucos.js). Funciona como el de la torre
   get plantaIslas() { return this.D.plantas.findIndex(p => this.D.islas?.lista[p.id]); },
   puedeIrIslas() { return this.plantaIslas >= 0 && this.puedeIrTorre(); },
-  irIslas() { const R = this.run; if (R) { delete R.islas; delete R.medallas; delete R.marea; delete R.llega; } return this.irA(this.plantaIslas, 'las islas', 12); }
+  irIslas() { const R = this.run; if (R) { delete R.islas; delete R.medallas; delete R.marea; delete R.llega; for (const k of ['carrera', 'leyendas', 'giros', 'viajes', 'aire', 'lugares']) delete R[k]; } return this.irA(this.plantaIslas, 'las islas', 12); }
 };

@@ -3,7 +3,7 @@
   "lista": [
     { "id": "region_1", "nombre": "Albor", "generacion": 1, "numeros": [1, 151], "desde": "planta_1", "hasta": "planta_2", "color": "#5fe0d0", "mapa": [0.27, 0.62], "texto": "Un valle con ocho gimnasios y una casa de cristal que nadie debió abrir." },
     { "id": "region_2", "nombre": "Akari", "generacion": 2, "numeros": [152, 251], "desde": "akari_volador", "hasta": "akari_palacio", "tras": "region_1", "ciclo": true, "iniciales": [152, 155, 158], "color": "#ff9ac0", "mapa": [0.6, 0.38], "texto": "Islas de cerezos, faroles de papel y campanas que suenan solas." },
-    { "id": "region_3", "nombre": "Tierra sin nombre", "generacion": 3, "numeros": [252, 386], "desde": "bajamar_roca", "hasta": "bajamar_roca", "archipielago": true, "iniciales": [252, 255, 258], "tras": "region_2", "misterio": true, "color": "#6a8ad8", "mapa": [0.82, 0.7], "texto": "La niebla no deja ver la costa. El capitán no quiere acercarse." },
+    { "id": "region_3", "nombre": "Bajamar", "generacion": 3, "numeros": [252, 386], "desde": "bajamar_roca", "hasta": "bajamar_torre", "archipielago": true, "ciclo": true, "iniciales": [252, 255, 258], "tras": "region_2", "color": "#58c0c8", "mapa": [0.82, 0.7], "texto": "Diez islas y un mar que sube y baja. Lo que tapa por la noche, por la mañana es un camino." },
     { "id": "region_4", "nombre": "Tierra sin nombre", "generacion": 4, "numeros": [387, 493], "tras": "region_3", "misterio": true, "color": "#8a7ab8", "mapa": [0.38, 0.17], "texto": "En las cartas solo hay una mancha de tinta." }
   ],
   "mezcla": {

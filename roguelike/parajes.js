@@ -12,6 +12,7 @@ import * as escena from '../escenario/parajes.js';
 import { deUV, aUV } from '../escenario/santuarios.js';
 import { easeOut, rng } from '../nucleo/util.js';
 import { LUGARES, PASIVAS, DE_ERRANTES, RED, nuevo, enPlanta, empiezaSolo, melodia, nota, cuevas, isla, nuevoMar, salidas, sentido, giraCaracola, faroles, gira, enHora, HORAS, sueltas, erranteDe, asalta, premiosErrante, apunta, equipoSombra, esperaSombra } from './lugares.js';
+import { LEYENDAS, PASIVAS as DE_LEYENDAS, pasaPorAqui, seTira } from './leyendas.js';
 import { snd, callaMusica } from '../audio/audio.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -27,9 +28,9 @@ export const Parajes = {
   lugaresAqui() { const o = this.run.lugares ??= nuevo(), K = this.D.piso.lugares, L = enPlanta(K, o, this.planta.id).filter(id => this.hayLugar(id)).map(id => ({ que: 'lugar', lugar: id })); if (esperaSombra(K, o, this.region, this.planta.id, this.enHardcore)) L.push({ que: SOMBRA }); return L; },
   // Al llegar a una planta. Con la primera medalla de la región se despierta a las errantes sin tener que buscar nada; en las siguientes, se avisa de que hay una cerca
   async llegaLugares() {
-    const o = this.run.lugares, K = this.D.piso.lugares; if (!K || !o || this.enPrimera) return; const R = this.run, id = empiezaSolo(K, o, this.puesto);
+    const o = this.run.lugares, K = this.D.piso.lugares; if (!K || !o || this.enPrimera) return; const R = this.run, id = this.archipielago ? null : empiezaSolo(K, o, this.puesto);
     if (id && this.hayLugar(id)) { this.mode = 'trans'; snd('sacudida', { gain: .6 }); this.gfx.shake = .25; this.diceHeroe('El suelo tiembla. ¡Algo arde ahí al lado!', 2); await this.wait(2); return this.run === R && this.entraLugar(id); }
-    if (this.errante) this.diceHeroe(asalta(this.puesto) ? 'Se oye un rugido lejano. Una de las errantes me sigue la pista' : 'Huele a tormenta. Una de las errantes descansa junto a la hoguera', 3.5);
+    if (this.errante) this.diceHeroe(this.tocaAsalto ? 'Se oye un rugido lejano. Una de las errantes me sigue la pista' : 'Huele a tormenta. Una de las errantes descansa junto a la hoguera', 3.5);
   },
   // Si esa grieta tiene que esperar a otra hora, lo que dice
   grietaCerrada(q) { const f = q.lugar && LUGARES[q.lugar].fases; return f && this.fase && !f.includes(this.fase.id) ? LUGARES[q.lugar].cerrado : ''; },
@@ -136,7 +137,10 @@ export const Parajes = {
 
   // ---------- las errantes
   // Una por planta y no más, para que no se haga pesado: en una te asalta tras un entrenador y en la siguiente espera en la hoguera (esperaHoguera). No sale en la hierba: no quita ninguna captura
-  get errante() { const R = this.run, o = R?.lugares; if (!o || !this.D.piso.lugares || this.enPrimera || this.enCamara || this.planta.torre) return null; const id = erranteDe(o, R.seed + R.planta * 101, this.planta.id); return id && this.D.criaturas[id] ? id : null; },
+  // Dónde estás para ellas: la planta y, entre islas, también la visita
+  get aquiErrante() { return this.archipielago ? `${this.planta.id}:${this.run.viajes || 0}` : this.planta.id; },
+  get tocaAsalto() { return this.archipielago ? seTira(this.run.viajes || 0) : asalta(this.puesto); },
+  get errante() { const R = this.run, o = R?.lugares; if (!o || !this.D.piso.lugares || this.enPrimera || this.enCamara || this.planta.torre) return null; if (this.archipielago && !pasaPorAqui(R.seed, R.viajes || 0)) return null; const id = erranteDe(o, R.seed + R.planta * 101 + (R.viajes || 0) * 7, this.aquiErrante); return id && this.D.criaturas[id] ? id : null; },
   equipoErrante(id) { const T = encuentro(this, { prof: 99 }, { i: this.recorrido.i, nivelExtra: this.riesgo('nivel_rival'), dureza: this.dureza(), brio: this.brio(), cuantos: 1, legendaria: id }); if (T[0].id !== id) return null; this.marcaErrante(T[0]); this.sorteaShiny(T); return T; },
   comoSigue(id) { const v = this.run.lugares.errantes[id].vida; return v < 1 ? `Sigue herida: le queda un ${Math.max(1, Math.round(v * 100))}% de vida` : ''; },
   retaErrante(a, T) { this.foeT = T; this.foes = [a]; this.foe = a; this.tr = null; this.visto(); this.mode = 'explore'; return this.fight(false); },
@@ -149,7 +153,7 @@ export const Parajes = {
   },
   // Al vencer a un entrenador
   async asaltoErrante() {
-    const R = this.run, s = this.sala, id = this.mode === 'explore' && asalta(this.puesto) && this.errante; if (!id) return; const T = this.equipoErrante(id); if (!T) return;
+    const R = this.run, s = this.sala, id = this.mode === 'explore' && this.tocaAsalto && this.errante; if (!id) return; const T = this.equipoErrante(id); if (!T) return;
     this.mode = 'trans'; this.heroSpd = 0; this.destino = this.dash = this.ptr = null; this.hero.visible = true; this.sinEtiquetas(); this.ui.tip(''); const vivo = () => this.run === R && this.sala === s, D = this.D.criaturas[id], ra = D.tipos[0], g = this.gfx; await necesita(T.map(traje)); if (!vivo()) return;
     snd('sacudida', { gain: .6 }); this.diceHeroe('¿Qué ha sido eso?', 1.2); await this.tween(1.1, t => { g.shake = .06 + t * .14; }); if (!vivo()) return;
     // Cae de un salto a un lado de tu personaje, donde haya suelo
@@ -158,19 +162,19 @@ export const Parajes = {
     this.ui.banner(esc(D.nombre), `¡Te asalta! ${this.comoSigue(id)}`, ra, true); await this.wait(1.3); if (!vivo()) return;
     return this.retaErrante(a, T);
   },
-  marcaErrante(c) { const K = this.D.piso.lugares.errantes; c.errante = true; c.huyeEn = K.huye; for (const [k, m] of [['vidaMax', K.vida], ['atk', K.ataque], ['ate', K.ataque]]) c[k] = Math.round(c[k] * m); c.vida = c.vidaMax; return c; },
+  marcaErrante(c) { const K = this.D.piso.lugares.errantes; c.errante = true; c.huyeEn = K.huye; if (this.archipielago) c.sinCaptura = true; for (const [k, m] of [['vidaMax', K.vida], ['atk', K.ataque], ['ate', K.ataque]]) c[k] = Math.round(c[k] * m); c.vida = c.vidaMax; return c; },
   // Al empezar el combate, con la vida que le quedaba
   heridas(T) { for (const c of T) if (c.errante) { const q = this.run.lugares.errantes[c.id]; if (q && !q.fuera) c.vida = Math.max(1, Math.round(c.vidaMax * q.vida)); } },
-  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { if (r.why !== 'lose') this.run.lugares.vista = this.planta.id; /* si pierdes y te levantas, sigue ahí */ const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, r.why === 'lose' ? { vida: Math.max(1, c.vida), vidaMax: c.vidaMax } /* si caéis a la vez, no se va sin su premio */ : c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose' && c.vida > 0) this.ui.banner(esc(n), `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida`, this.D.criaturas[c.id].tipos[0], true); } },
+  apuntaErrantes(T, r) { for (const c of T) if (c.errante) { if (r.why !== 'lose') this.run.lugares.vista = this.aquiErrante; /* si pierdes y te levantas, sigue ahí */ const cogida = r.caught.includes(c), n = this.D.criaturas[c.id].nombre; apunta(this.run.lugares, c.id, r.why === 'lose' ? { vida: Math.max(1, c.vida), vidaMax: c.vidaMax } /* si caéis a la vez, no se va sin su premio */ : c, cogida); if (cogida) this.abreLegendario(c.id); else if (r.why !== 'lose' && c.vida > 0) this.ui.banner(esc(n), `Se ha escapado con un ${Math.max(1, Math.round(c.vida / c.vidaMax * 100))}% de vida`, this.D.criaturas[c.id].tipos[0], true); } },
   // Vencida, como las aves: vuelve en pie, reconoce tu fuerza y se marcha. Queda desbloqueada para siempre y deja una cápsula y su pasiva
   async premiaErrante(c) {
     const K = this.D.piso.lugares, o = this.run.lugares, D = this.D.criaturas[c.id], ra = D.tipos[0], g = this.gfx, h = this.hero.position, cual = DE_ERRANTES[K.salas.torre.numeros.indexOf(D.num)] ?? DE_ERRANTES[0], p = this.junto(h); this.mode = 'trans'; this.heroSpd = 0; this.destino = this.ptr = null;
     // Se apunta todo antes de enseñar nada
-    if (!(o.ganadas ??= []).includes(cual)) o.ganadas.push(cual); const estrena = this.abreLegendario(c.id), a = this.spawnAct(traje(c)); a.pos.copy(p); a.face(p.clone().sub(h).dot(RIGHT) < 0 ? 1 : -1); this.aparece(a); const t0 = g.target.clone(), m = p.clone().lerp(h, .4).setY(1.2); this.hero.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); await this.tween(.7, t => { g.target.lerpVectors(t0, m, easeOut(t)); }); a.squash(1.2, .85); snd('jefe_carga', { gain: .4 }); this.ui.banner(esc(D.nombre), 'Reconoce tu fuerza', ra, true); await this.wait(1.6);
+    const ley = this.archipielago ? this.mitos.vuela : null; if (ley) { if (!this.mitos.hechos.includes(ley)) this.mitos.hechos.push(ley); this.apuntaVisto(ley); } else if (!(o.ganadas ??= []).includes(cual)) o.ganadas.push(cual); const estrena = this.abreLegendario(c.id), a = this.spawnAct(traje(c)); a.pos.copy(p); a.face(p.clone().sub(h).dot(RIGHT) < 0 ? 1 : -1); this.aparece(a); const t0 = g.target.clone(), m = p.clone().lerp(h, .4).setY(1.2); this.hero.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); await this.tween(.7, t => { g.target.lerpVectors(t0, m, easeOut(t)); }); a.squash(1.2, .85); snd('jefe_carga', { gain: .4 }); this.ui.banner(esc(D.nombre), 'Reconoce tu fuerza', ra, true); await this.wait(1.6);
     this.ui.banner(esc(D.nombre), 'Se marcha corriendo y deja algo en el suelo', ra, true); snd('huida', { rate: .8 }); snd('reliquia', { gain: .6 }); const lado = p.clone().sub(h).dot(RIGHT) < 0 ? -1 : 1; await this.tween(1.1, t => { a.pos.copy(p).addScaledVector(RIGHT, lado * t * t * 8); a.alza = Math.abs(Math.sin(t * Math.PI * 2)) * 1.4; a.dis = Math.max(0, t * 1.8 - .8); this.fx.burst(a.mid, 2, ra, 2, { l: .9 }); }); a.dispose();
     // La criatura, a la altura del equipo que llevas y a su nivel medio
     const nivel = Math.round(this.team.reduce((n, t) => n + t.nivel, 0) / this.team.length), P = K.errantes.premio, rangos = P && premiosErrante(P, this.D.criaturas, { equipo: this.team.map(t => t.id), raiz: i => this.prog.base(i), num: D.num, legendaria: i => this.legendarias.has(this.D.criaturas[i].num), abierta: i => this.legendarioAbierto(i), vale: i => deSuNivel(this.D, this.prog, i, nivel) });
-    await this.maquina({ ...(rangos?.length ? { rangos, nivel } : {}), menos: D.num, pasiva: () => ({ id: cual, ...PASIVAS[cual] }), ivs: K.ivs, extra: K.extra, prefiere: i => this.D.criaturas[i].tipos.some(t => D.tipos.includes(t)) ? K.preferencia : 1 });
+    await this.maquina({ ...(rangos?.length ? { rangos, nivel } : {}), menos: D.num, pasiva: () => ley ? { id: LEYENDAS[ley].pasiva, ...DE_LEYENDAS[LEYENDAS[ley].pasiva] } : { id: cual, ...PASIVAS[cual] }, ivs: K.ivs, extra: K.extra, prefiere: i => this.D.criaturas[i].tipos.some(t => D.tipos.includes(t)) ? K.preferencia : 1 });
     this.ui.hud(); if (estrena) { this.mode = 'choice'; snd('mejora'); await this.ui.modal(`<h2>Has desbloqueado a ${esc(D.nombre)}</h2><div class="nace">${this.ui.dibujo(c.id)}</div><p>Desde ahora puede salir en las máquinas de cápsulas, en esta partida y en todas las que vengan.</p><button class="go" data-v="ok" data-k="1" data-enter>Seguir</button>`); } this.save();
   },
   // Un sitio con suelo al lado de h, mejor hacia la derecha de la pantalla

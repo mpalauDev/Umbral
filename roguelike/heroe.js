@@ -49,7 +49,7 @@ export const Heroe = {
   aprieta(dt) { const si = this.despejada; this.prisa = damp(this.prisa || 1, si ? this.D.piso.heroe.prisa : 1, si ? 5 : 14, dt); return this.prisa; },
   // Mueve al personaje. d: dirección o null; s: velocidad. Se llama en cada fotograma de explorar
   mueve(d, s, dt) {
-    const h = this.hero.position, r = this.room, Q = r.zona, D = this.dash; this.intocable = Math.max(0, (this.intocable || 0) - dt); this.descanso = Math.max(0, (this.descanso || 0) - dt); this.hero.visible = !(this.intocable > 0) || Math.sin(this.intocable * 40) > -.3; this.rumbo = d ? d.clone() : null; if (r.zona) r.nada = !!this.don('surf');
+    const h = this.hero.position, r = this.room, Q = r.zona, D = this.dash; this.intocable = Math.max(0, (this.intocable || 0) - dt); this.descanso = Math.max(0, (this.descanso || 0) - dt); this.hero.visible = !(this.intocable > 0) || Math.sin(this.intocable * 40) > -.3; this.rumbo = d ? d.clone() : null; if (r.zona) r.nada = !!this.don('surf') && !r.th.lava;
     if (r.pasea) { this.dash = null; return r.pasea(d, dt); } // la sala mueve al personaje a su manera
     const plat = Q && !D && h.y < .1 && Q.alto(h.x, h.z) === null ? Q.enPlat(h.x, h.z, 1.2) : null; if (plat) { h.x += plat.dx; h.z += plat.dz; this.rastro = [h.clone()]; } this.encima = plat;
     if (D) {

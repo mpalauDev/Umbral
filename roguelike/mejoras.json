@@ -28,7 +28,8 @@
    {"id": "diente_de_cofre", "nombre": "Diente de cofre", "texto": "Los cofres malditos ya no te hacen daño", "efecto": "sin_maldicion"},
    {"id": "campana_de_rescate", "nombre": "Campana de rescate", "texto": "Los objetos de revivir levantan con toda la vida, y recibes uno ahora", "efecto": "campana", "valor": 1},
    {"id": "medallon_de_obsidiana", "nombre": "Medallón de obsidiana", "texto": "+6% de vida y de ambos ataques para tu equipo", "efecto": "medallon", "dura": "region_1", "bonus": {"salud": 0.06, "fuerza": 0.06}},
-   {"id": "campanilla_del_palacio", "nombre": "Campanilla del palacio", "texto": "+15% de experiencia, y curas un 6% más tras cada combate", "efecto": "campanilla", "dura": "region_2", "bonus": {"exp": 0.15, "cura": 0.06}}
+   {"id": "campanilla_del_palacio", "nombre": "Campanilla del palacio", "texto": "+15% de experiencia, y curas un 6% más tras cada combate", "efecto": "campanilla", "dura": "region_2", "bonus": {"exp": 0.15, "cura": 0.06}},
+   {"id": "caracola_de_bajamar", "nombre": "Caracola de Bajamar", "texto": "+8% de vida para tu equipo, y curas un 6% más tras cada combate", "efecto": "caracola", "dura": "region_3", "bonus": {"salud": 0.08, "cura": 0.06}}
   ]
  },
  "permanentes": {

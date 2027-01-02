@@ -15,9 +15,14 @@ export const BARRERA = {
   zarzas: { nombre: 'Paso con zarzas', icono: 'planta', abre: 'préndelas', falta: 'necesitas una criatura de tipo fuego', no: 'Solo las quema una criatura de tipo fuego', hecho: 'Atajo abierto' },
   sello: { nombre: 'Sello de luz', icono: 'luz', abre: 'ábrelo', falta: 'pide una bola', no: 'El sello pide una bola y no te queda ninguna', hecho: 'Sello abierto' },
   cerradura: { nombre: 'Cámara sellada', icono: 'cerradura', abre: 'ábrela', falta: 'necesitas una llave', no: 'Necesitas una llave', hecho: 'Cerradura abierta' },
-  // Solo en las islas: no se abren a golpes, depende de cómo esté el mar (archipielago.js)
-  marea_baja: { nombre: 'El mar tapa el paso', icono: 'agua', abre: '', falta: 'con marea baja. Se cambia en el faro', no: 'El camino está bajo el agua', hecho: '' },
-  marea_alta: { nombre: 'Pasarela varada', icono: 'agua', abre: '', falta: 'con marea alta. Se cambia en el faro', no: 'Sin agua debajo, la pasarela no llega', hecho: '' }
+  // Solo en las islas (peligros.js)
+  corriente: { nombre: 'Puerta eléctrica', icono: 'electrico', abre: '', falta: 'sin corriente', no: 'No le llega la corriente', hecho: '' },
+  lamparas: { nombre: 'Portón de la mina', icono: 'fuego', abre: '', falta: 'está todo apagado', no: 'El portón no se mueve', hecho: '' },
+  medallas: { nombre: 'Paso cerrado', icono: 'cerradura', abre: '', falta: 'te faltan medallas', no: 'Aún no te dejan pasar', hecho: '' },
+  invisible: { nombre: 'Aquí no hay nada', icono: 'duda', abre: 'y aun así no pasas', falta: '', no: '', hecho: 'Había alguien en medio' },
+  // No se abren a golpes, depende de cómo esté el mar (archipielago.js)
+  marea_baja: { nombre: 'El mar tapa el paso', icono: 'agua', abre: '', falta: 'con marea baja. Se cambia en la rueda', no: 'El camino está bajo el agua', hecho: '' },
+  marea_alta: { nombre: 'Pasarela varada', icono: 'agua', abre: '', falta: 'con marea alta. Se cambia en la rueda', no: 'Sin agua debajo, la pasarela no llega', hecho: '' }
 };
 const VERSION = 2, FUERA = ['mapa', 'puntos', 'hecho', 'car', 'hierba']; // lo que se rehace al volver a generar la planta
 
@@ -41,7 +46,7 @@ export const Farol = {
   },
 
   // ---------- llaves y ceniza
-  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0) + (this.don('ceniza_palacio')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
+  gana(n, p) { const R = this.run, t = n * (1 + (this.mecha('ceniza') + this.talento('ceniza') + pasiva(R.entrenador, 'ceniza') + this.riesgo('ceniza') + (this.don('ceniza_mas')?.valor ?? 0) + (this.don('ceniza_palacio')?.valor ?? 0) + (this.don('ceniza_costa')?.valor ?? 0)) / 100) + (R.resto || 0), k = Math.floor(t + 1e-6); R.resto = t - k; R.ceniza += k; this.suceso('ceniza', {}, k); if (p && k) this.ui.float(p.clone().setY(1.6), `+${k} ceniza`, '#d8cfe8'); this.ui.hud(); return k; },
   daLlaves(n, p, callado) { if (!n) return; this.run.llaves += n; snd('recoger'); if (p && !callado) this.ui.float(p.clone().setY(1.9), n === 1 ? '+1 llave' : `+${n} llaves`, '#ffd45a'); this.ui.hud(); if (p) this.ensenaAviso('llave', 'Tienes una llave. Abre un cofre de hierro o la cámara sellada de una planta.'); },
 
   // ---------- bolas de captura. Las reglas, en bolas.js; cuáles hay, en items.json del catálogo
@@ -67,12 +72,12 @@ export const Farol = {
   get quienQuema() { return this.team.find(c => c.tipos.includes('fuego')); },
   // { ok, gasta }: si la puedes abrir ahora y qué te cuesta ('' si nada)
   puedeAbrir(tipo) {
-    if (tipo.startsWith('marea_')) return { ok: false, gasta: '' };
+    if (tipo.startsWith('marea_') || ['corriente', 'lamparas', 'medallas'].includes(tipo)) return { ok: false, gasta: '' }; if (tipo === 'invisible') return { ok: true, gasta: '' };
     if (tipo === 'zarzas') return { ok: !!this.quienQuema, gasta: '' };
     const p = this.mecha('paso'), R = this.run, K = this.D.piso.atajos; if (tipo === 'rocas' || tipo === 'reja') return { ok: !!this.don('rompe_rocas') || p >= (tipo === 'rocas' ? 1 : 2), gasta: '' };
     if (tipo === 'sello') return this.don('abre_sellos') || p >= 3 ? { ok: true, gasta: '' } : { ok: this.cuantasBolas >= K.sello, gasta: 'bola' }; return p >= 4 || this.ganzua() ? { ok: true, gasta: '' } : { ok: R.llaves > 0, gasta: 'llave' };
   },
-  abreBarrera(tipo) { const q = this.puedeAbrir(tipo); if (!q.ok) return false; if (q.gasta === 'bola') this.pagaBolas(this.D.piso.atajos.sello); if (q.gasta === 'llave') this.usaLlave(); if (tipo === 'cerradura' && this.mecha('paso') < 4) this.ganzua(true); if (tipo === 'zarzas') this.arden(); return true; },
+  abreBarrera(tipo) { const q = this.puedeAbrir(tipo); if (!q.ok) return false; if (q.gasta === 'bola') this.pagaBolas(this.D.piso.atajos.sello); if (q.gasta === 'llave') this.usaLlave(); if (tipo === 'cerradura' && this.mecha('paso') < 4) this.ganzua(true); if (tipo === 'zarzas') this.arden(); if (tipo === 'invisible') this.asomaInvisible(); return true; },
   // Tu criatura prende las zarzas. Con el objeto clave, además, el equipo se cura un poco al calor
   arden() { const p = this.hero.position, a = this.allies[this.team.indexOf(this.quienQuema)]; this.ui.float(p.clone().setY(p.y + 2.6), `¡${this.quienQuema.nombre} las quema!`, '#ffb060'); if (a) { a.squash(1.2, .8); this.fx.burst(a.top, 18, 'fuego', 2.4, { up: 1 }); } const k = this.don('quema_zarzas')?.valor; if (k) this.cura(k / 100); },
 

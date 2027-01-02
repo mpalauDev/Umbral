@@ -390,11 +390,21 @@
     "El capitán Brea llama a la trampilla con el pie. «Puerto Musgo», dice. «Hasta aquí llego yo. El resto te lo enseña la marea»."
    ],
    "desenlace": [
-    "El viento cae de golpe y las islas se quedan quietas, como si también ellas escucharan.",
-    "{jefe} mira el mar un buen rato. Después recoge sus cosas y te deja el sitio."
-   ],
+    "La tormenta se aparta de la torre como quien cede el paso. Debajo, las nueve islas encienden las ventanas una detrás de otra.",
+    "{jefe} deja su farol en tus manos. «Pesa menos entre dos», dice, y baja los escalones de dos en dos.",
+    "Desde arriba se ve toda la costa. La luz que saludaba desde Akari eras tú, llegando."
+   ], "desenlaces": {"tierra": ["La tormenta se aparta de la torre como quien cede el paso. Abajo, el mar ha vuelto a su sitio y cubre las calles que no eran suyas.", "{jefe} mira hacia el cráter, que ya no humea. «Le plantaste cara a la tierra para que el mar pudiera volver. Otra persona habría elegido al revés, y tendría razón».", "Te deja su farol en las manos. En el puerto, alguien repinta la raya de la roca un poco más arriba."], "mar": ["La tormenta se aparta de la torre como quien cede el paso. La lluvia ha parado, y donde había agua hay un camino que nadie había pisado.", "{jefe} escucha un rato. «No se oyen las olas. Le plantaste cara al mar para que la tierra pudiera respirar. Otra persona habría elegido al revés, y tendría razón».", "Te deja su farol en las manos. En el puerto, los niños bajan corriendo a la arena nueva."], "cielo": ["No hay tormenta. Se la llevó lo que vive por encima de ella, enroscada como un hilo verde.", "{jefe} tarda en hablar. «Toda la vida mirando quién de los dos ganaba. Y tú miraste hacia arriba».", "Te deja su farol en las manos y se sienta a tu lado. Las diez islas se encienden sin prisa, y por una vez nadie discute con el mar."]},
    "plantas": [
-    "Puerto Musgo"
+    "Puerto Musgo",
+    "Isla Yunque",
+    "Ciudad Dinamo",
+    "Monte Ceniza",
+    "Las Copas",
+    "Villa Serena",
+    "Isla Espejo",
+    "El fondo del mar",
+    "Cráter Blanco",
+    "Torre del Viento"
    ],
    "salas": {
     "inicio": "El muelle",
@@ -420,9 +430,99 @@
      "planta": 1,
      "titulo": "Nota dentro de una concha",
      "texto": "He enterrado lo bueno donde no crece nada. Si lo encuentras, tapa el agujero."
+    },
+    {
+     "planta": 2,
+     "titulo": "Tablón de la mina",
+     "texto": "Abajo está oscuro. Prende la lámpara de cada galería y déjala puesta para el siguiente. Con las cuatro encendidas se abre lo que ya sabes."
+    },
+    {
+     "planta": 2,
+     "titulo": "Marcas en la pared",
+     "texto": "Un palo por cada día sin ver el sol. Hay cuarenta y dos. Al lado, otra letra: «sube a comer, hombre»."
+    },
+    {
+     "planta": 3,
+     "titulo": "Aviso de la central",
+     "texto": "La corriente da para medio barrio. Si el norte tiene luz, el sur juega a las cartas. Si cambia la palanca, avise al sur."
+    },
+    {
+     "planta": 3,
+     "titulo": "Anuncio en una farola",
+     "texto": "Se ha caído un trozo de estrella en mi azotea. Brilla de noche. Cuando sube la marea se apaga. No contesto preguntas."
+    },
+    {
+     "planta": 4,
+     "titulo": "Cartel de los baños",
+     "texto": "Prohibido correr, prohibido gritar y prohibido despertar a la montaña. La montaña lleva la cuenta."
+    },
+    {
+     "planta": 4,
+     "titulo": "Nota de un guía",
+     "texto": "Arriba, detrás de la pared que suena a hueco, alguien pintó algo largo y verde. No cabía en la pared. Siguió por el techo."
+    },
+    {
+     "planta": 5,
+     "titulo": "Saco de correos",
+     "texto": "Carta devuelta. Motivo: «La isla no estaba». Escrito debajo: «Prueba cuando cambie la marea»."
+    },
+    {
+     "planta": 5,
+     "titulo": "Placa de un puente",
+     "texto": "Aguanta a tres personas. O a una con prisa."
+    },
+    {
+     "planta": 6,
+     "titulo": "Bordado en tu cocina",
+     "texto": "En esta casa se entra con los pies limpios y se sale con la merienda hecha."
+    },
+    {
+     "planta": 6,
+     "titulo": "Dibujo en la puerta de un corral",
+     "texto": "Una estrella partida en tres. Una flecha hacia una isla con una cúpula. Lo ha hecho alguien de unos seis años, o alguien con prisa."
+    },
+    {
+     "planta": 7,
+     "titulo": "Grabado junto al estanque",
+     "texto": "Lo que ves de frente miente un poco. Lo que ves en el agua, la mitad."
+    },
+    {
+     "planta": 7,
+     "titulo": "Cuaderno del observatorio",
+     "texto": "Tres huecos en la lente. Tres piezas que no están. El día que estén, apaguen la música."
+    },
+    {
+     "planta": 8,
+     "titulo": "Puntos en una roca",
+     "texto": "Puntos en relieve, en grupos de seis. Alguien escribía para leer con los dedos."
+    },
+    {
+     "planta": 8,
+     "titulo": "Libro de a bordo",
+     "texto": "El agua entra por babor cuando baja y por estribor cuando sube. El cocinero dice que así no hay quien ponga la mesa."
+    },
+    {
+     "planta": 9,
+     "titulo": "Losa de la plaza blanca",
+     "texto": "Aquí dentro había fuego. Le pusimos un lago encima y se durmió. Hable bajo."
+    },
+    {
+     "planta": 9,
+     "titulo": "Pintada en la cuesta",
+     "texto": "Cuando los dos se peleen, corred hacia el mar. Cuando el mar arda, corred hacia las copas. Después, id al faro."
+    },
+    {
+     "planta": 10,
+     "titulo": "Primer peldaño",
+     "texto": "Desde que se fue la última reina, la luz se enciende igual. No se sabe quién sube. Se oye toser."
+    },
+    {
+     "planta": 10,
+     "titulo": "Peldaño cien",
+     "texto": "Si has contado hasta aquí, te caigo bien. Quedan más."
     }
    ],
-   "jefe": "La maestra deja el mazo en el suelo",
+   "jefe": "Quien cuida la luz deja el farol en el suelo",
    "guia": {
     "id": "bajamar_farera",
     "sitio": "El muelle",
@@ -462,6 +562,32 @@
       "frases": [
        "¡Con la {medalla} y todo! Pues aún te quedan rincones aquí, que te lo digo yo.",
        "Cuenta los cofres. Siempre falta uno."
+      ]
+     },
+     {
+      "desde": 2,
+      "frases": [
+       "Dicen que una sombra roja, o azul, va de isla en isla. La siguiente vez que zarpes, mira hacia arriba.",
+       "Hay una isla que a veces está y a veces no. Yo la he apuntado cuatro veces y tachado otras cuatro."
+      ]
+     },
+     {
+      "desde": 3,
+      "frases": [
+       "El barco pasa por encima de un sitio muy hondo. Con una escafandra se puede bajar.",
+       "Los puntos de la piedra de la cala no son un dibujo. Son letras. Cópialas."
+      ]
+     },
+     {
+      "desde": 5,
+      "frases": [
+       "De noche cae algo del cielo. Ve a por ello antes de mover la marea, que se apaga."
+      ]
+     },
+     {
+      "desde": 7,
+      "frases": [
+       "Si oyes que el suelo y el mar discuten, corre. No mires quién tiene razón."
       ]
      }
     ],

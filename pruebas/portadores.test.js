@@ -8,7 +8,7 @@ import { puedeRenovar, renuevaMejoras, ofreceMejoras } from '../roguelike/leccio
 import { abre, montar, J, azar } from './util.js';
 
 const D = montar(await abre('umbral'));
-const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael','onix','hanae'];
+const nombres = ['vesper_eclipse','aurelia','nerea','kairos','vulkan','sylva','astra','morvan','rix','bruna','naia','taro','luma','basal','sira','duna','nilo','iria','kael','onix','hanae','galerna'];
 // Efectos que ya no lleva ningún entrenador, pero que un mod puede poner
 Object.assign(RASGOS, { de_toxina: { nombre: 'Toxina', efecto: 'residual', ambito: 'combate', valor: .5, estados: ['quema', 'veneno', 'veneno_grave'] }, de_relevo: { nombre: 'Relevo', efecto: 'relevo', ambito: 'combate', valor: .12 }, de_lectura: { nombre: 'Lectura', efecto: 'revela', ambito: 'planta' } });
 const grupo = id => ({run:{entrenador:id, planta:0, rasgos:{}},team:[]});
@@ -19,7 +19,7 @@ const duelo = id => {
   g.team=[A]; nuevoCombate(g.run); return {g,M,A,B,campo:M.campo()};
 };
 
-test('siete aspectos y 27 entrenadores, mismo esqueleto', () => {
+test('siete aspectos y 28 entrenadores, mismo esqueleto', () => {
   assert.deepEqual(SKINS.slice(0,7).map(k=>k.id),['farolera','brasa','ala','torre','escarcha','polilla','umbral']);
   assert.deepEqual(TRAINER_SKINS.slice(6).map(k=>k.id),nombres);
   const h=hero(), base=h.geometry; const lamp={c:[]};
@@ -38,7 +38,7 @@ test('siete aspectos y 27 entrenadores, mismo esqueleto', () => {
   wear({hero:h,lamp},'farolera');assert.equal(h.geometry,base);
 });
 test('un rasgo por partida y cargas independientes de planta o combate; guardado compatible',()=>{
-  assert.equal(new Set(PERSONAJES.map(p=>p.efecto)).size,27);
+  assert.equal(new Set(PERSONAJES.map(p=>p.efecto)).size,28);
   assert.equal(disponible({planta:0},'salva'),null);
   for(const id of nombres){
     const r=grupo(id).run,q=rasgoDe(id); nuevoCombate(r);

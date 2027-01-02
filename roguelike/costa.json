@@ -1,0 +1,190 @@
+{
+ "nota": "Lo que cuenta la gente de la costa y lo que se apunta en el cuaderno. gente: por isla, quién está en cada sala (un id de entrenadores/fichas.json) y qué dice; de sus «dice» vale el último que se cumple: medallas, las que hay que llevar como mínimo; marea; si, una de las de roguelike/lugarenos.js (SI). nota: la línea de cuaderno que se apunta al hablar. No todo es verdad, y no se dice cuál. cuaderno: cada apunte, con su texto. Lo apuntado vale para todas las partidas.",
+ "gente": {
+  "bajamar_roca": [
+   {
+    "id": "viejo",
+    "sala": "pueblo",
+    "quien": "bajamar_viejo",
+    "nota": "tres_paredes",
+    "dice": [{"frases": ["Sesenta años mirando el mar y aún no sé si sube él o bajamos nosotros.", "En el islote de las ruinas hay una piedra que pincha. Puntitos. Un profesor vino a verla y se fue muy contento. Ni caso le hicieron."]}, {"si": "aveces", "frases": ["¿Ves ese trozo de mar vacío? Pues hoy se ve.", "Hoy hay una isla donde ayer no había nada. Mírala en la carta antes de que alguien toque una rueda."]}, {"medallas": 4, "frases": ["Hoy no. Hoy ahí solo hay agua.", "La isla que te digo sale y se esconde cuando cambia la marea. Una vez la pisó mi cuñado. Volvió con arena de otro color."]}, {"medallas": 6, "frases": ["Mi abuelo contaba que pintaron lo mismo en tres paredes. Una la tapa el mar, otra se hundió con un barco y otra está donde no llega nadie sin quemarse.", "El que vea las tres sabrá a quién llamar cuando los otros dos se peleen. Eso decía. Luego pedía más vino."]}]
+   },
+   {
+    "id": "vecina",
+    "sala": "playa",
+    "quien": "bajamar_vecina",
+    "nota": "aire_con_patas",
+    "dice": [{"frases": ["Mi prima de Las Copas dice que el aire, a veces, tiene patas. Que le das un golpe y se queja.", "Yo le digo que coma más fruta."]}, {"marea": "alta", "frases": ["¿Te has enterado? Dicen que si le cantas al pecio sale un tesoro. Llevo tres tardes cantándole.", "Nada. Pero he hecho un amigo."]}]
+   }
+  ],
+  "bajamar_lucha": [
+   {
+    "id": "galena",
+    "sala": "cantina",
+    "quien": "bajamar_minera",
+    "nota": "dedos",
+    "dice": [{"frases": ["Abajo no traigas prisa, trae luz. Cada galería tiene su lámpara. La de la bomba no cuenta, que esa siempre se funde.", "Mi abuela no veía y bajaba mejor que nadie. Leía las paredes con los dedos."]}, {"medallas": 3, "frases": ["Con la escafandra se baja más hondo que con el pico. El barco pasa por encima de una fosa. Ahí abajo también hay paredes que se leen."]}]
+   },
+   {
+    "id": "pica",
+    "sala": "boca",
+    "quien": "vecino_topera",
+    "dice": [{"frases": ["He contado los golpes de la montaña. Da tres, para, y da uno.", "Si le contestas igual, no pasa nada. Lo he probado mucho."]}]
+   }
+  ],
+  "bajamar_electrico": [
+   {
+    "id": "jarcia",
+    "sala": "parque",
+    "quien": "bajamar_marinera",
+    "nota": "medio_barrio",
+    "dice": [{"frases": ["La central solo llega a medio barrio. Si se abre una puerta, se cierra otra. Yo ya ni las cuento: voy por donde hay luz.", "En el café de noche también hay un cuadro. Que no se enteren los del sur."]}]
+   },
+   {
+    "id": "vecina",
+    "sala": "mercado",
+    "quien": "bajamar_vecina",
+    "nota": "tres_trozos",
+    "dice": [{"frases": ["Anoche cayó algo en una azotea. Brillaba. Subimos todos en pijama."]}, {"medallas": 3, "frases": ["Cuando subieron la marea, se apagó. Así, puf. Mi primo dice que eran tres trozos y que cada uno cae en una isla.", "Que los junta uno y pasa algo. No me ha querido decir qué. No lo sabe."]}]
+   }
+  ],
+  "bajamar_fuego": [
+   {
+    "id": "viejo",
+    "sala": "observa",
+    "quien": "bajamar_viejo",
+    "nota": "huele_pintura",
+    "dice": [{"frases": ["Aquí vigilo yo la montaña. Ella me vigila a mí. Vamos empatados.", "Si ves una sombra redonda en el suelo, no es una nube. Muévete."]}, {"medallas": 2, "frases": ["Arriba, en el sendero de las bombas, hay una pared que suena a hueco. Del otro lado huele a pintura."]}, {"si": "abierto", "frases": ["Esta noche ha temblado de otra manera. Como si llamaran a la puerta. Desde dentro."]}]
+   },
+   {
+    "id": "bano",
+    "sala": "banos",
+    "quien": "bajamar_alguera",
+    "dice": [{"frases": ["El suelo del tubo de lava quema. El truco es no pararse a pensar.", "En la vida, igual."]}]
+   }
+  ],
+  "bajamar_volador": [
+   {
+    "id": "vecina",
+    "sala": "hojas",
+    "quien": "bajamar_vecina",
+    "nota": "camino_vacio",
+    "dice": [{"frases": ["¡Prima! Bueno, no eres mi prima. Pero siéntate.", "¿Te ha pasado de andar por un camino vacío y chocarte? Dale con el farol. Sin miedo. Con un poco de miedo."]}, {"medallas": 3, "frases": ["Cuando sopla, espera a que pare. Los carteros saltan cuando las cintas se caen."]}]
+   },
+   {
+    "id": "cartero",
+    "sala": "ascensor",
+    "quien": "vecino_pajarera",
+    "dice": [{"frases": ["Hay un tronco aquí arriba que no es de árbol. Suena a campana si le das con los nudillos.", "Le he llevado cartas. No contesta."]}, {"medallas": 2, "frases": ["Una sombra enorme ha cruzado dos veces esta semana. Roja, diría yo. O azul, que iba contra el sol."]}]
+   }
+  ],
+  "bajamar_normal": [
+   {
+    "id": "madre",
+    "sala": "casa",
+    "quien": "bajamar_madre",
+    "dice": [{"frases": ["¡Mira quién aparece! Ven aquí. Estás en los huesos.", "Tu padre está en el gimnasio haciéndose el duro. No te va a dejar retarlo hasta que traigas cuatro medallas. Él dice que son normas. Yo digo que son nervios.", "Come algo y échate un rato. La cama está hecha."]}, {"medallas": 4, "frases": ["¡{medallas} medallas! Las he contado dos veces.", "Tu padre ha barrido el gimnasio entero. A mí no me engaña: te está esperando."]}, {"si": "medalla", "frases": ["Le has ganado, ¿verdad? No me lo digas. Ha vuelto silbando.", "Cuando eras un bebé quemaste unas cortinas intentando encender una vela. Aún guardo un trozo."]}, {"medallas": 8, "frases": ["Ten cuidado ahí fuera. El mar hace ruidos que no me gustan.", "Si tienes que correr, corre. Ya recogeré yo la mesa."]}]
+   },
+   {
+    "id": "nino",
+    "sala": "huertas",
+    "quien": "vecino_bolero",
+    "nota": "cae_de_noche",
+    "dice": [{"frases": ["He dibujado una estrella partida en tres. La vi caer. ¿Quieres verla? Está en la puerta del corral.", "De noche. Cae de noche. Y si tocan la rueda del mar, se apaga."]}]
+   },
+   {
+    "id": "viejo",
+    "sala": "ermita",
+    "quien": "bajamar_viejo",
+    "dice": [{"frases": ["Mi cuñado jura que la casa de las trampas la construyó alguien que solo quería que lo visitaran.", "Entra y dile que muy bien todo. Le hará ilusión."]}]
+   }
+  ],
+  "bajamar_psiquico": [
+   {
+    "id": "gemela",
+    "sala": "otra",
+    "quien": "vecino_cuidadora",
+    "nota": "de_los_tres",
+    "dice": [{"frases": ["De los tres cofres solo hay uno. Los otros dos son lo que te gustaría.", "Míralos en el espejo. El de verdad brilla al otro lado."]}, {"medallas": 5, "frases": ["La cúpula del observatorio no se abre para mirar. Se abre para entrar."]}]
+   },
+   {
+    "id": "viejo",
+    "sala": "este",
+    "quien": "bajamar_viejo",
+    "nota": "sin_ruido",
+    "dice": [{"frases": ["Lo del hielo con puntos no es para gente impaciente. Yo estuve media tarde y me fui justo antes. Seguro.", "Siempre me voy justo antes."]}, {"medallas": 5, "frases": ["¿Has oído a esa criatura que duerme mil años? Dicen que se despierta si le haces ruido. Mentira. Se despierta si dejas de hacerlo."]}]
+   }
+  ],
+  "bajamar_fondo": [
+   {
+    "id": "escafo",
+    "sala": "cueva",
+    "quien": "bajamar_buzo",
+    "nota": "delante_detras",
+    "dice": [{"frases": ["Blub. La pared de los puntos. Blub. Pone algo de una piedra y del agua. Quién va delante y quién va detrás.", "Hablaba de un equipo, digo yo. Las paredes no andan. Blub."]}, {"medallas": 4, "frases": ["El barco hace agua por un lado cuando el mar baja y por el otro cuando sube. En el camarote hay una pintura que no se ha corrido. Con lo mojado que está todo."]}, {"medallas": 6, "frases": ["Hay una chimenea blanca al fondo de la sima. El agua sube por ella con ganas. No te digo adónde. Blub. Porque no lo sé."]}]
+   }
+  ],
+  "bajamar_agua": [
+   {
+    "id": "vecina",
+    "sala": "este",
+    "quien": "bajamar_vecina",
+    "nota": "debajo_del_lago",
+    "dice": [{"frases": ["Aquí vive otra prima. Ya sé que parece mucha prima. Somos muchas.", "Debajo de este lago había un volcán, y debajo del volcán, alguien durmiendo. Y debajo del mar, otro. Mejor que no se despierten a la vez."]}, {"medallas": 8, "frases": ["¿Has notado el temblor? El lago hace círculos sin que nadie tire piedras.", "Si se levantan los dos, el camino es el de siempre: la ciudad, los árboles, el puerto. Y en el puerto habrá alguien con una luz."]}]
+   }
+  ],
+  "bajamar_torre": [
+   {
+    "id": "farera",
+    "sala": "puesto",
+    "quien": "bajamar_farera",
+    "dice": [{"frases": ["Has llegado. Yo te he seguido la luz desde el puerto.", "Arriba hay alguien. Tose por las noches y enciende la lámpara a su hora. No baja nunca. Súbele esto de mi parte: una reverencia."]}]
+   }
+  ]
+ },
+ "cuaderno": {
+  "alfabeto": {
+   "titulo": "La piedra del islote",
+   "icono": "ojo",
+   "alfabeto": true,
+   "texto": "Una piedra con puntos en relieve, de seis en seis. Debajo de cada grupo, alguien rascó una letra."
+  },
+  "pared_fondo": {"titulo": "La pared del fondo del mar", "icono": "ojo", "puntos": "la piedra delante, el agua detrás", "texto": "Copiado con los dedos. Está muy hondo."},
+  "pared_piedra": {"titulo": "La pared del volcán", "icono": "ojo", "puntos": "dos a la derecha, dos abajo, golpea", "texto": "Hay losas en el suelo delante de la pared."},
+  "pared_escarcha": {"titulo": "La pared de hielo", "icono": "ojo", "puntos": "no te muevas y escucha", "texto": "Hace frío, pero la pared está tibia."},
+  "pared_metal": {"titulo": "La pared del tronco", "icono": "ojo", "puntos": "en el centro, da luz", "texto": "Al tocarla suena a campana."},
+  "mural_1": {
+   "titulo": "Pintura del islote",
+   "icono": "dragon",
+   "texto": "Dos bestias peleando, una roja y una azul. El mar se levanta y la tierra se abre. Falta la parte de arriba."
+  },
+  "mural_2": {"titulo": "Pintura del barco hundido", "icono": "dragon", "texto": "La misma pelea. Encima de las dos, algo largo y verde baja de las nubes con la boca abierta."},
+  "mural_3": {
+   "titulo": "Pintura de la cornisa",
+   "icono": "dragon",
+   "texto": "Una torre rota en medio de la tormenta. Lo verde está enroscado en la punta. Abajo, las dos bestias agachan la cabeza."
+  },
+  "estrella": {"titulo": "Un trozo de estrella", "icono": "estrella", "texto": "Ha caído de noche y estaba templado. Le faltan dos puntas. Encaja con algo de cristal."},
+  "triangulo": {"titulo": "Un triángulo negro", "icono": "duda", "texto": "En la isla del cráter. Se aparta cuando te acercas. Creo que cuenta los pasos."},
+  "tres_paredes": {"titulo": "Abuelo Salitre, en el puerto", "icono": "agua", "texto": "En el islote hay una piedra con puntos. Y habla de una isla que a veces está."},
+  "aire_con_patas": {"titulo": "Bonanza, en la playa", "icono": "agua", "texto": "En Las Copas el aire tiene patas. Le das un golpe y se queja."},
+  "dedos": {"titulo": "Galena, en la cantina", "icono": "agua", "texto": "Cada galería de la mina tiene su lámpara. Su abuela leía las paredes con los dedos."},
+  "medio_barrio": {"titulo": "Jarcia, en el parque", "icono": "agua", "texto": "En Ciudad Dinamo, si se abre una puerta se cierra otra. Hay un cuadro en el café."},
+  "tres_trozos": {
+   "titulo": "Bonanza, en el mercado",
+   "icono": "agua",
+   "texto": "Algo cayó en una azotea y se apagó al subir la marea. Dicen que son tres trozos y que cada uno cae en una isla."
+  },
+  "huele_pintura": {"titulo": "Abuelo Salitre, en el volcán", "icono": "agua", "texto": "En el sendero de las bombas hay una pared que suena a hueco y huele a pintura."},
+  "camino_vacio": {"titulo": "Bonanza, en Las Copas", "icono": "agua", "texto": "Si chocas con un camino vacío, dale con el farol."},
+  "cae_de_noche": {"titulo": "Canica, en las huertas", "icono": "agua", "texto": "La estrella partida cae de noche. Si tocan la rueda del mar, se apaga."},
+  "de_los_tres": {"titulo": "Doña Nana, en la otra orilla", "icono": "agua", "texto": "De los tres cofres solo hay uno. El de verdad brilla en el espejo."},
+  "sin_ruido": {
+   "titulo": "Abuelo Salitre, en el prado",
+   "icono": "agua",
+   "texto": "El hielo con puntos no es para impacientes. Quien duerme mil años se despierta cuando se calla todo."
+  },
+  "delante_detras": {"titulo": "Escafo, en el fondo del mar", "icono": "agua", "texto": "La pared habla de una piedra y del agua, de quién va delante y quién detrás. Como en un equipo."},
+  "debajo_del_lago": {"titulo": "Bonanza, en Cráter Blanco", "icono": "agua", "texto": "Hay alguien durmiendo debajo del lago, y otro debajo del mar. Mejor que no se despierten a la vez."}
+ }
+}
