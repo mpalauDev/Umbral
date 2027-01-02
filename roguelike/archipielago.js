@@ -55,9 +55,9 @@ export const Archipielago = {
   },
   // ¿Hace falta montar lo de esta sala? Lo que se gasta entero no vuelve a salir
   montaDeVuelta(s) { return !(CON_TRATO.includes(s.tipo) && (s.usada || this.run.hecho[s.id])); },
-  ponBarco(P, s, r) { const p = r.muelle ?? V(3, 0, 0); P.push({ p, y: 2.6, cerca: 2.2, lejos: 8, fijo: true, html: c => `${icon('agua', '#8ad0ff', 2)}<b>El barco</b>${c ? '<span>mirar la carta</span>' : ''}`, go: () => this.abreCarta() }); },
-  ponHogueras(P) { P.push({ p: V(-1.9, 0, 1.9), y: 1.7, cerca: 1.5, lejos: 4, fijo: true, vale: () => this.islas().some(q => q.hoguera && !q.aqui), html: c => `${icon('cambio', '#ffd45a', 2)}<b>Otras hogueras</b>${c ? '<span>viajar</span>' : ''}`, go: () => this.abreCarta() }); },
-  abreCarta() { this.menu.pideCarta = true; return this.abrirMapa(); },
+  ponBarco(P, s, r) { const p = r.muelle ?? V(3, 0, 0); P.push({ p, y: 2.6, cerca: 2.2, lejos: 8, fijo: true, html: c => `${icon('agua', '#8ad0ff', 2)}<b>El barco</b>${c ? '<span>ir a otra isla</span>' : ''}`, go: () => this.eligeIsla() }); },
+  // Desde la segunda isla, cualquier hoguera lleva a las que ya conoces
+  ponHogueras(P) { P.push({ p: V(-1.9, 0, 1.9), y: 1.7, cerca: 1.5, lejos: 4, fijo: true, vale: () => this.islas().some(q => q.pisada && !q.aqui), html: c => `${icon('cambio', '#ffd45a', 2)}<b>Otras islas</b>${c ? '<span>viajar</span>' : ''}`, go: () => this.eligeIsla(true) }); },
 
   // ---------- la marea
   // ¿Es esta sala la del faro? Se anuncia por su nombre, aunque dentro haya un cofre
@@ -88,10 +88,24 @@ export const Archipielago = {
   },
 
   // ---------- el líder
-  // Aquí vencer a un líder no cierra la isla: se abre la sala y sigues a lo tuyo
+  // La medalla se apunta y se guarda en cuanto la ganas: si cierras el juego aquí mismo, no se pierde
+  apuntaMedalla() { if (!this.archipielago || this.planta.fin) return; const L = this.run.medallas ||= []; if (!L.includes(this.planta.id)) L.push(this.planta.id); this.guardaIsla(); },
+  // Guarda la partida a mitad de isla. Al continuar se sale del muelle, con todo lo demás como está ahora
+  guardaIsla() { this.apuntaIsla(); this.guardaPartida(); },
+  // Las partidas de antes guardaban la medalla en el Refugio, pero no en la partida a medias: a quien la había ganado se le da, una sola vez
+  rescataMedalla() { const R = this.run; if (R.medallaGuardada || !this.archipielago || this.planta.fin) return; const l = this.D.gimnasios.lideres.lista.find(l => l.planta === this.planta.id); if (l && this.meta.medallas?.[l.id] && !R.medallas?.includes(this.planta.id)) (R.medallas ||= []).push(this.planta.id); },
+  // Aquí vencer a un líder no cierra la isla: se vuelve al muelle y allí se elige entre seguir en ella o zarpar
   async venceIsla() {
-    const R = this.run, L = R.medallas ||= []; if (!L.includes(this.planta.id)) L.push(this.planta.id); this.avisaMejoras(); await this.eligeMejora('Una isla más: elige un tributo o sube uno tuyo'); if (this.run !== R) return; this.daCorazones(this.D.piso.heroe.porPlanta); this.open(); this.save(); this.music('exploracion'); this.ui.hud();
-    this.ui.tip('La isla sigue abierta: puedes buscar lo que te falte. El barco espera en el muelle');
+    const R = this.run; this.apuntaMedalla(); this.avisaMejoras(); await this.eligeMejora('Una isla más: elige un tributo o sube uno tuyo'); if (this.run !== R) return; this.daCorazones(this.D.piso.heroe.porPlanta); this.open(); this.music('exploracion'); this.ui.hud(); await this.viajar(R.mapa.piso.inicio, true); if (this.run !== R) return; this.guardaIsla(); return this.ofreceZarpar();
+  },
+  async ofreceZarpar() {
+    const R = this.run; this.mode = 'choice'; const v = await this.ui.modal(`<h2>${this.planta.nombre}, superada</h2><p>Llevas ${this.cuantasGanadas} de ${this.cuantosLideres} medallas. El barco te espera aquí, en el muelle.</p><div class="bts isl dos"><button class="go" data-v="ir" data-k="1" data-enter>Ir a otra isla</button><button class="go ot" data-v="no" data-k="2">Seguir explorando la isla</button></div>`); if (this.run !== R) return; this.mode = 'explore'; if (v === 'ir') return this.eligeIsla();
+  },
+  // La lista de islas a las que ir. hoguera: desde una hoguera solo se va a las que ya has pisado, y se llega a la suya si la encontraste
+  async eligeIsla(hoguera = false) {
+    const R = this.run, L = this.islas().filter(q => !q.aqui && (!hoguera || q.pisada)).sort((a, b) => !!a.cerrada - !!b.cerrada || (hoguera ? 0 : a.pisada - b.pisada)); if (!L.length || !this.puedeZarpar) return snd('ui_error');
+    const texto = q => q.cerrada || [q.ganada ? 'Medalla ganada.' : q.pisada ? 'Visitada.' : 'Sin visitar.', hoguera ? q.hoguera ? 'Llegas a su hoguera.' : 'Llegas a su muelle.' : ''].join(' '); this.mode = 'choice';
+    const v = await this.ui.modal(`<h2>${hoguera ? 'Viajar a otra isla' : '¿A qué isla vas?'}</h2><p>Cada isla sigue como la dejaste.</p><div class="bts isl">${L.map((q, k) => `<button class="go ot" data-v="${q.p.id}" data-k="${k + 1}" ${q.cerrada ? 'disabled' : ''}>${icon(q.ganada ? 'bola' : 'agua', q.ganada ? '#8ad07a' : '#8ad0ff', 2)}<span>${q.p.nombre}<small>${texto(q)}</small></span></button>`).join('')}</div><button class="lnk" data-v="" data-k="Escape">Ahora no</button>`); if (this.run !== R) return; this.mode = 'explore'; const q = L.find(q => q.p.id === v); if (q) return this.zarpa(q.p.id, hoguera && q.hoguera || '');
   },
 
   // ---------- el truco que lleva directo (trucos.js). Funciona como el de la torre

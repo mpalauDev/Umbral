@@ -2,6 +2,36 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "islas_muelle",
+   "fecha": "2027-01-02",
+   "titulo": "Ganar la medalla te lleva al muelle, y las hogueras a otras islas",
+   "fuerte": false,
+   "resumen": "Al vencer al líder de una isla de Bajamar apareces en el muelle y eliges: seguir explorando o zarpar. Además, desde cualquier hoguera se vuelve a las islas que ya conoces, y la medalla se guarda al momento.",
+   "bloques": [
+    {
+     "h": "Después de la medalla, al muelle"
+    },
+    "Antes, al vencer al líder te quedabas en su sala y había que averiguar por tu cuenta cómo salir de la isla. Ahora, cuando acabas de recoger los premios, apareces en el muelle y el juego te pregunta qué quieres hacer.",
+    {
+     "lista": [
+      "Ir a otra isla: sale la lista de islas de la región. En cada una pone si ya tienes su medalla, si la has visitado o si te falta algo para poder entrar.",
+      "Seguir explorando la isla: te quedas, con todo como estaba. Cuando quieras irte, acércate al barco del muelle y saldrá la misma lista."
+     ]
+    },
+    {
+     "h": "De hoguera en hoguera, por todas las islas"
+    },
+    "Desde la segunda isla, en cada hoguera hay un cartel que pone «Otras islas». Desde ahí vuelves a cualquier isla en la que ya hayas estado, sin pasar por el muelle.",
+    "Si habías encontrado la hoguera de esa isla, llegas a ella. Si no, llegas a su muelle. Cada isla sigue como la dejaste: las salas abiertas, los cofres recogidos y los secretos que te faltaban.",
+    {
+     "h": "La medalla ya no se pierde al cerrar"
+    },
+    "En las islas la partida solo se guardaba al desembarcar. Si ganabas la medalla y cerrabas el juego, o lo actualizabas, al continuar volvías a estar sin ella y con la isla por hacer. Ahora se guarda en cuanto la ganas, junto con todo lo que llevaras hecho en la isla, y otra vez al llegar al muelle.",
+    "Si te pasó en la isla donde estás, continúa la partida: el juego te devuelve la medalla y te ofrece zarpar, sin tener que repetir el combate. Las salas que se perdieron en esa isla sí hay que volver a recorrerlas."
+   ],
+   "novedad": "Ganar la medalla te lleva al muelle, y las hogueras a otras islas"
+  },
+  {
    "id": "legendarios_bajamar",
    "fecha": "2027-01-02",
    "titulo": "Guía de los legendarios de Bajamar",

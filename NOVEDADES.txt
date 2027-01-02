@@ -1,3 +1,12 @@
+UMBRAL · Ganar la medalla te lleva al muelle, y las hogueras a otras islas
+
+En Bajamar, al vencer al líder de una isla apareces en el muelle y eliges entre seguir explorándola o ir a otra. La lista dice en qué islas tienes ya la medalla y qué te falta para entrar en las cerradas.
+
+Desde la segunda isla, en cualquier hoguera puedes volver a las islas en las que ya has estado.
+
+La medalla se guarda en cuanto la ganas. Antes se perdía si cerrabas o actualizabas el juego sin salir de la isla. Si te pasó, al continuar la partida la recuperas sin repetir el combate.
+
+
 UMBRAL · Guía de los legendarios de Bajamar
 
 El historial tiene una guía nueva con las diez criaturas legendarias de Bajamar: dónde está cada una, los pasos para conseguirla, cómo pelea y qué te da. Lleva fotos de los sitios.

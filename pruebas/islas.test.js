@@ -46,3 +46,7 @@ test('islas: la hierba vuelve a llenarse una vez con cada marea', async () => {
   const { Mareas } = await import('../roguelike/mareas.js'), s = { id: 'b', tipo: 'captura' }, R = { hecho: { b: 1 }, mapa: { piso: { salas: [s] } } }, g = Object.assign(Object.create({}, Object.getOwnPropertyDescriptors(Mareas)), { run: R, pv: { actual: 'faro', rehace() { } } });
   g.rebrota('baja', 'alta'); assert.ok(!R.hecho.b); R.hecho.b = 1; g.rebrota('alta', 'baja'); assert.ok(R.hecho.b, 'con la baja ya se peleó'); g.rebrota('baja', 'alta'); assert.ok(R.hecho.b, 'y con la alta también');
 });
+test('islas: una partida de antes recupera la medalla que ya había ganado, y solo esa vez', async () => {
+  const { Archipielago } = await import('../roguelike/archipielago.js'), lista = [{ id: 'l1', planta: 'isla_a' }], de = (run, medallas) => { const g = Object.create({}, Object.getOwnPropertyDescriptors(Archipielago)); Object.defineProperty(g, 'archipielago', { value: true }); Object.assign(g, { run, planta: { id: 'isla_a' }, meta: { medallas }, D: { gimnasios: { lideres: { lista } } } }); g.rescataMedalla(); return run.medallas ?? []; };
+  assert.deepEqual(de({}, { l1: 1 }), ['isla_a']); assert.deepEqual(de({ medallas: ['isla_a'] }, { l1: 1 }), ['isla_a']); assert.deepEqual(de({}, {}), [], 'sin haberlo vencido no se regala'); assert.deepEqual(de({ medallaGuardada: 1 }, { l1: 1 }), [], 'las partidas de ahora ya la guardan: una medalla de otra partida no cuenta');
+});
