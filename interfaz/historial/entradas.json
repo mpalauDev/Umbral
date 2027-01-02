@@ -2,6 +2,32 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "equipos_a_mano_islas",
+   "fecha": "2027-01-02",
+   "titulo": "Los líderes de Bajamar crecen contigo también en los mods",
+   "fuerte": false,
+   "resumen": "Si un mod escribe a mano el equipo de un líder de Bajamar, ese equipo ahora crece con tus medallas, igual que el del juego base.",
+   "bloques": [
+    {
+     "h": "Qué pasaba"
+    },
+    "En Bajamar las islas se visitan en el orden que quieras, y por eso cada líder saca más criaturas cuantas más medallas llevas. Un equipo escrito en un mod se saltaba esa regla: salía siempre entero y sin evolucionar, así que la primera isla podía ser la más dura y la última, un paseo.",
+    {
+     "h": "Cómo queda"
+    },
+    {
+     "lista": [
+      "**Cuántas salen:** de tres, con la primera medalla por ganar, a seis en las últimas islas.",
+      "**Cuáles:** las últimas de la lista, así que la más fuerte del líder no falta nunca.",
+      "**Con qué forma:** la que les toca por nivel. Si llegas tarde a una isla, las encontrarás evolucionadas.",
+      "**La torre del final:** su equipo sale siempre completo, tal como esté escrito."
+     ]
+    },
+    "Sin mods no cambia nada. Cómo se escribe un equipo está en MODS.md, en «sistemas»."
+   ],
+   "novedad": "Los líderes de Bajamar crecen contigo también en los mods"
+  },
+  {
    "id": "bajamar_entera",
    "fecha": "2027-01-02",
    "titulo": "Bajamar, la tercera región, está abierta",

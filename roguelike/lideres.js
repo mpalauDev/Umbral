@@ -9,7 +9,7 @@ export const liderDe = (K, planta) => K?.lideres.lista.find(l => l.planta === pl
 // Equipo de un líder: n ids de familias distintas, el as el último. Q: el censo de zonas.js con "tipos" y "raiz". pesos: las salvajes de la planta. t: su tramo. cabe(id): si puede salir aquí. rnd.baraja(L): la lista en otro orden.
 // Primero las de su tipo que salen en la planta; si no llegan, las demás de su tipo que quepan, las más parecidas en fuerza; y si en todo el juego no hay bastantes, las de la planta
 export function equipoDe(lider, Q, pesos, t, cabe, baraja) {
-  const n = lider.equipo; let L = (lider.criaturas ?? []).filter(id => Q[id]); if (L.length) return L; // un equipo escrito a mano se respeta entero y en su orden
+  const n = lider.equipo; let L = (lider.criaturas ?? []).filter(id => Q[id]); if (L.length) return lider.crece ? L.slice(-n) : L; // un equipo escrito a mano se respeta en su orden y entero; si crece con tus medallas, salen las últimas n
   // Su compañera sale siempre, la última; el resto del equipo se sortea alrededor
   const as = Q[lider.companera] ? lider.companera : null; if (as) { const { companera, ...resto } = lider; if (n < 2) return [as]; return [...equipoDe({ ...resto, equipo: n - 1 }, Object.fromEntries(Object.entries(Q).filter(([, q]) => q.raiz !== Q[as].raiz)), Object.fromEntries(Object.entries(pesos).filter(([id]) => Q[id]?.raiz !== Q[as].raiz)), t, cabe, baraja), as]; }
   const suyo = id => Q[id].tipos.includes(lider.tipo), pon = M => { for (const id of M) if (L.length < n && !L.some(q => q === id || Q[q].raiz === Q[id].raiz)) L.push(id); };
