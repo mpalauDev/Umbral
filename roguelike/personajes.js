@@ -36,7 +36,8 @@ export const PERSONAJES = [
   portador('kael', 'Kael', 'Heraldo de sangre', '#ff6677', 500, 'historia', 1, 'Derrota al último jefe de la historia principal'),
   // Solo se consiguen completando una región en Hardcore: ni se compran ni se adelantan
   portador('onix', 'Ónix', 'Corona negra', '#ffc94a', 0, 'duro:region_1', 1, 'Completa Albor en Hardcore'),
-  portador('hanae', 'Hanae', 'Última farolera', '#ff7a6a', 0, 'duro:region_2', 1, 'Completa Akari en Hardcore')
+  portador('hanae', 'Hanae', 'Última farolera', '#ff7a6a', 0, 'duro:region_2', 1, 'Completa Akari en Hardcore'),
+  portador('galerna', 'Galerna', 'Voz de la marea', '#58c0c8', 0, 'duro:region_3', 1, 'Completa Bajamar en Hardcore')
 ];
 export const INICIAL = PERSONAJES[0].id;
 // Los que se pueden elegir. Es una función porque un mod puede cambiar la lista al arrancar

@@ -26,7 +26,7 @@ test('mechas: se ofrecen distintas, nunca una al máximo, y sin repetir al baraj
   assert.equal(ofrece(K, Object.fromEntries(K.lista.map(m => [m.id, K.max])), 3, azar(1)).length, 0);
 });
 test('plantas: mundo, estilo y barreras existen', () => {
-  for (const p of P.lista) { assert.ok(W[p.mundo - 1], p.nombre); lee(`escenario/estilos/${p.estilo}.json`); for (const b of p.barreras) assert.ok(['rocas', 'zarzas', 'sello'].includes(b), b); }
+  for (const p of P.lista) { assert.ok(W[p.mundo - 1], p.nombre); lee(`escenario/estilos/${p.estilo}.json`); for (const b of p.barreras) assert.ok(['rocas', 'zarzas', 'sello', 'cerradura'].includes(b), b); }
   for (const p of lee('roguelike/talentos.json').lista) if (p.mundo) assert.ok(P.lista.some(q => q.mundo === p.mundo), p.id);
 });
 test('cofres y secretos: siempre hay algo dentro y algún sorteo posible', () => {

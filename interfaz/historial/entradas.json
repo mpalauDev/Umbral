@@ -2,6 +2,100 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "bajamar_entera",
+   "fecha": "2027-01-02",
+   "titulo": "Bajamar, la tercera región, está abierta",
+   "fuerte": true,
+   "foto": "bajamar_carta",
+   "resumen": "Diez islas que se recorren en barco, cada una con su manera de jugar, con mareas, día y noche, un cuaderno que se escribe solo y muchas cosas que el juego no te va a contar.",
+   "bloques": [
+    "Bajamar se abre al completar Akari. Puedes seguir viaje al terminar la partida, con una criatura heredada, o pedírselo al capitán en el mapa del puerto. Si ya habías completado Akari, la tienes abierta desde ahora.",
+    {
+     "h": "Un archipiélago, no una fila de plantas"
+    },
+    {
+     "foto": "bajamar_carta",
+     "pie": "La carta de las islas. Eliges una y navegas hasta ella"
+    },
+    "Cada isla es un solo terreno con sus salas siempre en el mismo sitio. Lo escondido cambia en cada partida. Puedes ir y volver cuando quieras, y todo sigue como lo dejaste. Entre las hogueras de antes de cada líder se viaja al momento, por si te has dejado algo.",
+    {
+     "lista": [
+      "Empiezas en Puerto Musgo y vas eligiendo destino. Alguna isla pide medallas para dejarte atracar.",
+      "Los líderes se ajustan a las medallas que llevas, así que ningún orden es un error.",
+      "Todas las islas tienen salas ocultas, cofres enterrados y sitios a los que solo se llega con una de las dos mareas.",
+      "La marea es la misma para toda la costa: si la subes en una isla, sube en todas."
+     ]
+    },
+    {
+     "h": "Cada isla, una forma de jugar"
+    },
+    {
+     "foto": "bajamar_mina",
+     "pie": "Isla Yunque. Solo ves lo que alumbra tu farol"
+    },
+    "**Isla Yunque** es una montaña hueca. En las galerías solo se ve lo que tienes cerca, y hay lámparas que puedes encender y que ya no se apagan.",
+    {
+     "foto": "bajamar_dinamo",
+     "pie": "Ciudad Dinamo de noche y lloviendo"
+    },
+    "**Ciudad Dinamo** no tiene corriente para todos. Una palanca la manda a un barrio o a otro, y con ella cambian las puertas que se abren.",
+    {
+     "foto": "bajamar_ceniza",
+     "pie": "Monte Ceniza, camino del cráter"
+    },
+    "**Monte Ceniza** tira piedras: mira la sombra en el suelo y apártate. Hay suelo que quema y ceniza que se puede recoger.",
+    {
+     "foto": "bajamar_copas",
+     "pie": "Las Copas, un pueblo entero en los árboles"
+    },
+    "**Las Copas** cuelga de árboles enormes. El viento sopla a ráfagas y te empuja en los puentes, y no todo lo que cierra el paso se ve.",
+    {
+     "foto": "bajamar_serena",
+     "pie": "Villa Serena. En una de esas casas hay una cama tuya"
+    },
+    "**Villa Serena** es tu pueblo. Tu casa está allí, con tu cama. Dormir en ella cura al equipo una vez por medalla y siempre hace que pase el tiempo.",
+    {
+     "foto": "bajamar_espejo",
+     "pie": "Isla Espejo, casi igual a los dos lados"
+    },
+    "**Isla Espejo** está repetida, pero no del todo. Lo que es distinto importa.",
+    {
+     "foto": "bajamar_fondo",
+     "pie": "El fondo del mar. Vigila el aire"
+    },
+    "**El fondo del mar** se anda por debajo del agua. El aire baja y se recupera en las burbujas. Por ahí abajo hay un barco y algún camino.",
+    {
+     "foto": "bajamar_crater",
+     "pie": "Cráter Blanco por dentro"
+    },
+    "**Cráter Blanco** es una montaña sin puertas con una ciudad dentro. **Torre del Viento** es la última, y tiene una tormenta encima y suelos que se caen al pisarlos.",
+    {
+     "h": "El día y la noche"
+    },
+    "Cada tres salas nuevas cambia la hora: amanecer, día, atardecer y noche. Cambian la luz y las criaturas que salen. La cama de Villa Serena te lleva hasta la noche, y si ya es de noche, hasta que amanece.",
+    {
+     "h": "El cuaderno"
+    },
+    "En el mapa hay una pestaña nueva, «Cuaderno». Se apunta solo lo que te cuenta la gente, lo que lees en las paredes y lo que ves pintado, y se queda contigo de una partida a otra. El cuaderno no sabe quién miente.",
+    {
+     "lista": [
+      "Casi todo lo que hay que descubrir tiene más de una pista en el juego. Hablar con la gente dos veces, o con otra marea, puede cambiar lo que dicen.",
+      "El juego no avisa de ningún secreto, y este historial tampoco. Si quieres llegar sin ayuda, no abras los archivos que empiezan por «Ojo, destripa».",
+      "Lo que hagas con las ocho medallas cambia el final."
+     ]
+    },
+    {
+     "h": "Las criaturas de la región"
+    },
+    "Las 135 criaturas de la 252 a la 386 eran genéricas en el juego base. Ahora cada una tiene su nombre, su descripción, sus tipos, sus movimientos y su evolución. Las tres iniciales son nuevas: Salicor, de planta, Yescarizo, de fuego, y Charquito, de agua.",
+    {
+     "h": "Hardcore"
+    },
+    "Bajamar también se puede hacer en Hardcore cuando la completes una vez. Da un personaje, Galerna, un aspecto, la Capa de pleamar, y una reliquia, la Caracola de Bajamar."
+   ],
+   "novedad": "Bajamar, la tercera región, está abierta"
+  },
+  {
    "id": "mareas_con_premio",
    "fecha": "2027-01-02",
    "titulo": "Más razones para subir y bajar la marea",

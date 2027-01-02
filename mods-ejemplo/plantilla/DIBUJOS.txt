@@ -63,6 +63,19 @@ PERSONAS, en entrenadores/
   bajamar_alguera.png  Ulva, Recolectora de algas
   bajamar_secano.png  Tuesta, Del grupo Secano
   bajamar_pleamar.png  Resaca, Del grupo Pleamar
+  lider_19.png  Mazo, Campeona de los pozos
+  lider_20.png  Voltio, Ingeniero de la central
+  lider_21.png  Brasa, Dueña de los baños
+  lider_22.png  Céfira, Cartera mayor
+  lider_23.png  Romero, Líder de Villa Serena. Y tu padre
+  lider_24.png  Nona y Sixta, Los dos del observatorio
+  lider_25.png  Abisal, Guardián del lago
+  lider_26.png  Vigía, Quien enciende la luz de la costa
+  bajamar_minera.png  Galena, Minera de Isla Yunque
+  bajamar_buzo.png  Escafo, Buzo de la costa
+  bajamar_viejo.png  Abuelo Salitre, Mira el mar por si se mueve
+  bajamar_vecina.png  Bonanza, Vecina de toda la costa
+  bajamar_madre.png  Azahar, Tu madre
   vecino_pescador.png  Abuelo Sedal, Pescador sin caña
   vecino_topera.png  Galería, Topera
   vecino_pajarera.png  Pluma, Pajarera
@@ -226,6 +239,14 @@ MEDALLAS, en iconos/
   lider_16.png  Medalla Escama
   lider_17.png  Medalla Celestial
   lider_18.png  Medalla Sillar
+  lider_19.png  Medalla Nudillo
+  lider_20.png  Medalla Chispa
+  lider_21.png  Medalla Rescoldo
+  lider_22.png  Medalla Remite
+  lider_23.png  Medalla Hogar
+  lider_24.png  Medalla Reflejo
+  lider_25.png  Medalla Lago
+  lider_26.png  Medalla Faro
 
 LO DEMÁS, en iconos/
   Con ese nombre, el dibujo sale solo en ese sitio. Para cambiar un dibujo suelto de la pantalla, como el de la ceniza: ui_ceniza.png, ui_llave.png, ui_hoguera.png.
@@ -277,6 +298,14 @@ LO DEMÁS, en iconos/
   dones_amuleto.png  Escama de la abuela
   dones_cosecha_akari.png  Sello celestial
   dones_pala.png  Pala de playa
+  dones_lampara.png  Lámpara de Mazo
+  dones_bobina.png  Bobina de Voltio
+  dones_sandalias.png  Sandalias de baño
+  dones_bufanda.png  Bufanda de Céfira
+  dones_mandil.png  Mandil de tu padre
+  dones_espejo.png  Espejo de bolsillo
+  dones_perla_aire.png  Perla de aire
+  dones_farolillo_costa.png  Farolillo de la costa
   entrenador_agilidad.png  Aliento de Céfira
   entrenador_elemental.png  Prisma de Nocthar
   entrenador_bufos.png  Astas de Silvano
@@ -382,6 +411,7 @@ LO DEMÁS, en iconos/
   mejoras_campana_de_rescate.png  Campana de rescate
   mejoras_medallon_de_obsidiana.png  Medallón de obsidiana
   mejoras_campanilla_del_palacio.png  Campanilla del palacio
+  mejoras_caracola_de_bajamar.png  Caracola de Bajamar
   poderes_fogonazo.png  Fogonazo
   poderes_corazon_de_brasa.png  Corazón de brasa
   poderes_vispera.png  Víspera

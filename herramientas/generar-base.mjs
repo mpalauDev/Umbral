@@ -1,5 +1,5 @@
-// Genera las criaturas del juego base: 1025 especies y, detrás, un hueco por cada forma alternativa. Las 251 primeras salen de base-151.json y base-251.json, con nombre, características y movimientos propios;
-// las demás son genéricas ("Bicho 252" a "Bicho 1025") y con la misma semilla sale siempre lo mismo.
+// Genera las criaturas del juego base: 1025 especies y, detrás, un hueco por cada forma alternativa. Las 386 primeras salen de base-151.json, base-251.json y base-386.json, con nombre, características y movimientos propios;
+// las demás son genéricas ("Bicho 387" a "Bicho 1025") y con la misma semilla sale siempre lo mismo.
 // Escribe creatures.json, learnsets.json, evolutions.json, game.json, assets.json (solo las animaciones y el marcador) y la parte de abilities.json
 // que dice qué habilidad tiene cada una. No toca movimientos, tipos, habilidades, naturalezas ni objetos.
 // Las formas alternativas (formas-base.json) van del número 10001 en adelante: son copias de su especie, sin dibujo, que no salen en la partida (appears: never)
@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { vacias, escribeArchivo, tablasDe } from '../contenido/esquema.js';
 const N = +(process.argv[2] ?? 1025), S = +(process.argv[3] ?? 2026), B = new URL('../paquetes/umbral/', import.meta.url), L = f => JSON.parse(readFileSync(new URL(f + '.json', B), 'utf8'));
 const rnd = (s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(S);
+const F3 = JSON.parse(readFileSync(new URL('base-386.json', import.meta.url), 'utf8')).criaturas;
 const ent = (a, b) => a + Math.floor(rnd() * (b - a + 1)), uno = A => A[Math.floor(rnd() * A.length)];
 export const idDe = n => 'bicho_' + String(n).padStart(3, '0');
 const M = L('moves'), T = L('types').types.map(t => t.id), H = L('abilities').abilities, R = L('assets').assets, X = vacias(), F = JSON.parse(readFileSync(new URL('base-151.json', import.meta.url), 'utf8')), F2 = JSON.parse(readFileSync(new URL('base-251.json', import.meta.url), 'utf8'));
@@ -30,8 +31,20 @@ for (let n = 1; n <= N; n++) {
   pon(LISTA.filter(m => m.type_id === t1 && hace(m.id) && barato(m))); if (!suyos.length) pon(LISTA.filter(m => hace(m.id) && barato(m))); pon(de.filter(m => !suyos.includes(m)).length ? de : LISTA); while (suyos.length < 7) pon(rnd() < .5 && de.some(m => !suyos.includes(m)) ? de : LISTA);
   suyos.forEach((m, i) => X.learnsets.push({ id: `${id}.${m.id}${i < 4 ? '' : '.unlock'}`, creature_id: id, move_id: m.id, ...(i < 4 ? { acquisition_method: 'level_up', acquisition_level: [1, 1, 2, 3][i] } : { acquisition_method: 'species_unlock', acquisition_level: [4, 5, 6][i - 4], additional_conditions: { points: [2, 5, 9][i - 4] } }) }));
 }
-// Las 251 primeras: su ficha sustituye a la genérica. Se hace al final para no mover el sorteo de las demás
-for (const f of [...F.criaturas, ...F2.criaturas].filter(f => f.n <= N)) {
+// De la 252 a la 386, base-386.json solo dice lo que no se puede echar a suertes. Aquí sale el resto, siempre igual para toda una familia y sin tocar el sorteo de las demás
+const PESOS = { fisico: [.165, .215, .155, .125, .145, .195], especial: [.16, .115, .145, .235, .18, .165], muro: [.165, .145, .235, .145, .205, .105], mole: [.27, .175, .15, .15, .14, .115], veloz: [.15, .175, .135, .175, .14, .225], equilibrio: Array(6).fill(1 / 6) };
+const ESCALA = [1.33, .255, .235, .275, .24, .185], HABIL = { fisico: ['segador', 'oportunista'], especial: ['afinidad'], muro: ['robustez', 'piel_dura'], mole: ['regeneracion', 'afinidad'], veloz: ['veloz'], equilibrio: ['afinidad', 'inmunidad'] };
+const pasos = Object.entries(F.evoluciones).map(([k]) => k.split('>').map(Number)).filter(([a, b]) => a >= 252 && b >= 252 && b <= 386), raiz = n => { const p = pasos.find(q => q[1] === n); return p ? raiz(p[0]) : n; }, fase = n => { const p = pasos.find(q => q[1] === n); return p ? 1 + fase(p[0]) : 0; };
+function completaFicha(f) {
+  const r0 = raiz(f.n), az = (s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(r0 * 7919 + S), fam = F3.filter(q => raiz(q.n) === r0), ult = fam.find(q => q.n === f.n && !pasos.some(p => p[0] === f.n)) ?? fam.at(-1), tipos = ult.tipos;
+  const P = PESOS[f.perfil], cifras = P.map((p, i) => Math.round(f.poder * p * ESCALA[i] * (.94 + az() * .12))), lado = { fisico: 'physical', veloz: 'physical', mole: 'physical', especial: 'special' }[ult.perfil], ya = new Set(), coste = m => Number.isInteger(m.charge_cost) ? m.charge_cost : 9;
+  const pega = (T, a, b, c = 3) => m => T.includes(m.type_id) && hace(m.id) && m.power >= a && m.power <= b && coste(m) <= c, calla = T => m => T.includes(m.type_id) && m.category === 'status' && !hace(m.id) && coste(m) <= 2;
+  const saca = (...reglas) => { for (const q of reglas) { const L = M.moves.filter(m => m.id !== BASICO && !ya.has(m.id) && q(m)), G = L.filter(m => m.category === lado), A = lado && G.length ? G : L; if (A.length) { const m = A[Math.floor(az() * A.length)]; ya.add(m.id); return m.id; } } throw Error('sin movimientos: ' + f.n); };
+  const [a, b = a] = tipos, otros = T.filter(t => !tipos.includes(t)), k = fase(f.n), sube = n => Math.round(n * (1 + k * .08)), nivel = [[saca(pega(['normal'], 9, 14, 1)), 1], [saca(calla(['normal'])), 1], [saca(pega([a], 9, 18, 1), pega([a], 0, 25)), 4], [saca(calla(tipos), calla(['normal'])), 8], [saca(pega([b], 12, 21, 1), pega([b], 0, 30)), 13], [saca(pega(otros, 14, 20, 1)), sube(19)], [saca(pega([a], 18, 30), pega([a], 0, 40)), sube(26)], [saca(calla(tipos), calla(T)), sube(32)], [saca(pega([b], 20, 36), pega([b], 0, 46), pega(['normal'], 20, 36)), sube(40)], [saca(pega([a], 28, 46), pega([b], 20, 46), pega(['normal'], 28, 46)), sube(49)]];
+  return { ...f, golpe: f.tipos[0], cifras, natural: [f.n < 261 ? 'ultimo_aliento' : f.tipos.some(t => t === 'siniestro' || t === 'fantasma') ? 'sombrio' : HABIL[f.perfil][r0 % HABIL[f.perfil].length]], compraHab: [['reserva', 8]], nivel, compra: [[10, 2], [16, 5], [22, 9]].map(([n, p]) => [saca(pega(otros, 16, 32)), n, p]), puede: [], evoluciona: pasos.filter(p => p[0] === f.n).map(p => p[1]) };
+}
+// Las 386 primeras: su ficha sustituye a la genérica. Se hace al final para no mover el sorteo de las demás
+for (const f of [...F.criaturas, ...F2.criaturas, ...F3.map(completaFicha)].filter(f => f.n <= N)) {
   const id = idDe(f.n), cambia = (t, L) => { const i = X[t].findIndex(r => r.creature_id === id), n = X[t].filter(r => r.creature_id === id).length; X[t].splice(i, n, ...L.map(r => ({ creature_id: id, ...r }))); }, c = X.creatures[f.n - 1], K = Object.keys(RANGO);
   X.creatures[f.n - 1] = { id, number: f.n, name: f.nombre, description: f.texto, rarity: f.rareza, basic_type_id: f.golpe, ...(f.flota ? { floats: true } : {}), ...(c.traits ? { traits: c.traits } : {}) };
   cambia('creature_stats', [{ id: id + '.stats', ...Object.fromEntries(K.map((k, i) => [k, f.cifras[i]])) }]); cambia('creature_types', f.tipos.map((type_id, i) => ({ id: `${id}.${type_id}`, type_id, slot: i + 1 })));
@@ -56,11 +69,13 @@ const ini = INICIALES.map(idDe), todos = Array.from({ length: Math.min(N, 151) }
 const TEMAS = { ascuas: ['fuego'], escarcha: ['hielo', 'agua'], bobina: ['electrico', 'acero'], peste: ['veneno'], asta: ['acero', 'roca'], seta: ['planta', 'bicho'], velo: ['siniestro', 'volador'], veta: ['roca', 'tierra'], corsaria: ['agua', 'volador'], bufon: ['hada', 'normal'], orbita: ['psiquico'], lobo: ['normal'], marea: ['agua'], ronin: ['lucha', 'tierra'], alba: ['dragon', 'fuego'], cuervo: ['fantasma', 'volador'] };
 // Los de la segunda región llevan las suyas, de la 152 a la 251
 const TEMAS_2 = { akari_monje: ['normal', 'psiquico'], akari_miko: ['hada', 'psiquico', 'fantasma'], akari_samurai: ['acero', 'lucha', 'siniestro'], akari_pescadora: ['agua'], akari_buhonero: ['normal', 'electrico'], akari_ninja: ['siniestro', 'veneno', 'bicho'], akari_anciano: ['planta', 'tierra', 'roca'], akari_domador: ['dragon', 'fuego', 'volador', 'hielo'] }, dos = F2.criaturas.filter(f => f.n <= N && f.rareza === 'comun').map(f => idDe(f.n));
+// Y los de la tercera, de la 252 a la 386
+const TEMAS_3 = { bajamar_marinera: ['agua', 'volador'], bajamar_cantero: ['roca', 'tierra', 'lucha'], bajamar_alguera: ['planta', 'agua'], bajamar_secano: ['fuego', 'tierra', 'planta'], bajamar_pleamar: ['agua', 'hielo'], bajamar_minera: ['acero', 'roca', 'fantasma'], bajamar_buzo: ['agua', 'veneno', 'electrico'] }, tres = F3.filter(f => f.n <= N && f.rareza === 'comun').map(f => idDe(f.n));
 const de = (L, M = todos.map(idDe)) => M.filter(id => X.creature_types.some(t => t.creature_id === id && L.includes(t.type_id)));
 const juego = {
   note: 'Quién sale en la partida. Lo que falte se deduce de las criaturas del catálogo.', starters: ini, default_starters: ini.slice(0, 2), later_starters: Object.fromEntries(Object.entries(LUEGO).map(([m, L]) => [m, L.filter(n => n <= N).map(idDe)])), title_creature: ini[0],
   first_encounters: Object.fromEntries(ini.map((i, k) => [i, tanda(k, 3)])), bosses: Object.fromEntries(JEFES.map((n, k) => [idDe(n), { multVida: 2.5 + k * .3, escolta: [idDe(20 + k * 7), idDe(23 + k * 7)] }])),
-  trainers: Object.fromEntries([...Object.entries(TEMAS).map(([t, L]) => [t, de(L)]), ...Object.entries(TEMAS_2).map(([t, L]) => [t, de(L, dos)])]), starting_items: ['unguento', 'unguento', 'mecha'], rival_growth: { life: .2, attack: .08 }, evolution_levels: F.evoluciones
+  trainers: Object.fromEntries([...Object.entries(TEMAS).map(([t, L]) => [t, de(L)]), ...Object.entries(TEMAS_2).map(([t, L]) => [t, de(L, dos)]), ...Object.entries(TEMAS_3).map(([t, L]) => [t, de(L, tres)])]), starting_items: ['unguento', 'unguento', 'mecha'], rival_growth: { life: .2, attack: .08 }, evolution_levels: F.evoluciones
 };
 writeFileSync(new URL('game.json', B), '{\n' + Object.entries(juego).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 console.log(`${X.creatures.length} criaturas, ${X.learnsets.length} movimientos aprendidos`);

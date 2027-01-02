@@ -785,7 +785,7 @@
    "motas": "luz",
    "calderos": false,
    "telas": false,
-   "adornos": ["estandartes", "hitos", "velas", "piedras"]
+   "adornos": ["estandartes", "hitos", "velas", "piedras", "mural", "candelabros", "tumbas"]
   }
  }
 }

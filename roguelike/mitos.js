@@ -53,7 +53,7 @@ export const Mitos = {
   // Un golpe de vara en p. Devuelve si aquí significaba algo
   golpeaLeyenda(p) {
     if (this.room?.golpea) return this.room.golpea(p); const id = this.isla && this.selloListo(this.sala), h = this.hero.position, r = this.room; if (!id) return false;
-    if (id === 'piedra') { const d = h.clone().sub(r.signos.clone().setZ(r.signos.z - 1)); if (!dosYDos([d.x, d.z], [d.dot(RIGHT), -d.dot(BACK)])) return false; this.abreSello(id); return true; }
+    if (id === 'piedra') { const d = h.clone().sub(r.signos.clone().setZ(r.signos.z - 1)); if (![d, h].some(d => dosYDos([d.x, d.z], [d.dot(RIGHT), -d.dot(BACK)]))) return false; this.abreSello(id); return true; }
     if (id === 'metal' && Math.hypot(h.x, h.z) < 1.25) { this.gfx.flash = .8; this.gfx.flashC = [1, 1, .85]; this.abreSello(id); return true; } return false;
   },
   leyendaTick(s, r, dt) {

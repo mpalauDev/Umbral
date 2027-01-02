@@ -32,7 +32,7 @@ test('las fotos existen, se usan todas y pesan poco', () => {
     assert.ok(usa.has(a.replace(/\.webp$/, '')), `nadie usa la foto ${a}: bórrala`); const d = readFileSync(new URL(a, FOTOS)); total += d.length;
     assert.equal(d.toString('latin1', 8, 12), 'WEBP', `${a}: no es un webp`); assert.ok(d.length <= 95 * 1024, `${a} pesa ${Math.round(d.length / 1024)} KB; el tope son 95`);
   }
-  assert.ok(total <= 9 * 1024 * 1024, `las fotos pesan ya ${(total / 1048576).toFixed(1)} MB entre todas: sube el tope o quita las que sobren`);
+  assert.ok(total <= 10 * 1024 * 1024, `las fotos pesan ya ${(total / 1048576).toFixed(1)} MB entre todas: sube el tope o quita las que sobren`);
 });
 
 test('las criaturas se nombran por número, para que cada mod ponga la suya', () => {

@@ -333,7 +333,7 @@
         {"id": "x4", "x": -80, "z": -144, "tema": "bajamar.copas_ramas", "nombre": "La rama seca", "une": "hoguera z- x4 z+"}
       ] },
       "enterrados": {"cuantos": 3, "salas": ["i", "suelo", "ascensor", "raices", "nidos", "correo"]},
-      "trae": {"baja": {"tipos": ["encallado", "charca", "conchas", "conchas"], "salas": ["i", "suelo", "ascensor"]}, "alta": {"tipos": ["deriva", "red", "botella", "buhonero"], "salas": ["i", "suelo", "ascensor"]}},
+      "trae": {"baja": {"tipos": ["encallado", "charca", "conchas", "conchas"], "salas": ["i", "suelo", "ascensor"]}, "alta": {"tipos": ["deriva", "red", "botella", "buhonero"], "salas": ["i", "suelo", "ascensor", "correo"]}},
       "huertos": ["suelo"]
     },
     "bajamar_normal": {
@@ -393,7 +393,7 @@
     "bajamar_psiquico": {
       "nota": "Isla Espejo: la mitad oeste es el reflejo de la este. Una se recorre con el mar bajo y la otra con el alto; el observatorio está arriba.",
       "escena": "espejo",
-      "carta": {"x": 0.85, "y": 0.33, "r": 15, "color": "#a8d0d0", "motivos": ["cupula 0 -10", "cristal -10 2", "cristal 10 2"], "nota": "El agua no se mueve ni cuando la tocas"},
+      "carta": {"x": 0.86, "y": 0.14, "r": 15, "color": "#a8d0d0", "motivos": ["cupula 0 -10", "cristal -10 2", "cristal 10 2"], "nota": "El agua no se mueve ni cuando la tocas"},
       "inicioMarea": "baja",
       "faro": "estanque",
       "paisaje": {"muelle": "i", "margen": {}, "llanos": [[-40, -60, 60, 50]], "casas": [[-22, -16, 0, 0], [-58, -16, 0, 0]], "piezas": ["cupula -40 -118", "cristal -20 -20 4", "cristal -60 -20 4", "cristal -4 -54 5", "cristal -76 -54 5", "cristal -20 -90 4", "cristal -60 -90 4"]},
@@ -495,7 +495,7 @@
     "bajamar_agua": {
       "nota": "Cráter Blanco: una ciudad blanca dentro de un volcán apagado, en anillo alrededor de un lago. Solo se llega buceando.",
       "escena": "crater",
-      "carta": {"x": 0.86, "y": 0.68, "r": 15, "color": "#e8e4dc", "motivos": ["casa -9 -3 #6aa0c0", "casa 8 -4 #6aa0c0", "lago 0 2"], "nota": "Desde fuera es una montaña. Nadie ha visto nunca una puerta"},
+      "carta": {"x": 0.87, "y": 0.43, "r": 15, "color": "#e8e4dc", "motivos": ["casa -9 -3 #6aa0c0", "casa 8 -4 #6aa0c0", "lago 0 2"], "nota": "Desde fuera es una montaña. Nadie ha visto nunca una puerta"},
       "inicioMarea": "alta",
       "faro": "compuerta",
       "por": "bajamar_fondo",

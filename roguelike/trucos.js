@@ -60,7 +60,7 @@ export const ACCIONES = [
   { id: 'ganar', nombre: 'Ganar el combate ya' },
   { id: 'curar', nombre: 'Curar al equipo' },
   { id: 'torre', nombre: 'Ir a la torre de Akari' },
-  { id: 'islas', nombre: 'Ir a las islas, aún a medio hacer' },
+  { id: 'islas', nombre: 'Ir a las islas' },
   { id: 'ceniza', nombre: `+${CENIZA} de ceniza` },
   { id: 'bolas', nombre: `+${BOLAS} bolas` },
   { id: 'mapa', nombre: 'Ver el mapa entero' },

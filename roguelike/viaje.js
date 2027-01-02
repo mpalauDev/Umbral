@@ -63,6 +63,8 @@ export const Viaje = {
   // Una sala superada por primera vez acerca la fase siguiente
   pasaDia(id) { if (!this.region.ciclo) return; const f = cuentaSala(this.D.regiones, this.run, `${this.planta.id}:${id}`); if (f) { this.ponFase(); this.ui.banner(f.nombre, 'El cielo cambia sobre las islas', '', true); this.suceso('fase', { fase: f.id }); } this.ui.hud(); },
   // La luz de la fase, que piso-vivo.js mezcla poco a poco con la de cada sala
+  // Dormir: hasta la noche o, si ya es de noche, hasta que amanezca
+  duerme() { if (!this.region.ciclo) return; const D = this.run.dia ||= { n: 0, vistas: [] }, de = this.fase.id === 'noche'; do D.n++; while ((this.fase.id === 'noche') === de); this.ponFase(); this.ui.banner(this.fase.nombre, 'El cielo ha cambiado mientras dormías', '', true); this.suceso('fase', { fase: this.fase.id }); },
   ponFase() { const f = this.fase; this.prog.fase = f?.id ?? ''; if (this.pv) this.pv.tinte = f && { sunC: f.sol, aT: f.arriba, aB: f.abajo, s1: f.abajo, s2: f.arriba }; document.body.dataset.fase = f?.id ?? ''; },
   // Lo que suma la hora, con las mismas claves que riesgos.json
   efectoFase(clave) { return this.fase?.efectos?.[clave] || 0; },
