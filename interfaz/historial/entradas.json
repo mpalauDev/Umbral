@@ -2,6 +2,470 @@
  "nota": "Todo lo que ha cambiado en el juego, de lo más nuevo a lo más antiguo. Lo enseña interfaz/historial.js. Cada entrada: id (no se repite ni se cambia), fecha (AAAA-MM-DD), titulo, novedad (el título tal cual está en NOVEDADES.txt, detrás de «UMBRAL · »; null si no salió ahí), fuerte (true: lleva estrella, al menos tres fotos y más explicación), foto (la de la portada; solo hace falta en las grandes: una básica va sin fotos y se cuenta con detalle en el texto), resumen y bloques. destripa: si cuenta un secreto, la frase que avisa antes de enseñarlo. Las fotos son nombres de interfaz/historial/fotos/ sin .webp: 960x540, sacadas con el juego base, menos de 95 KB. Bloques: un texto suelto es un párrafo; {h} título; {foto, pie}; {fotos: [[foto, pie]...]}; {lista}; {pasos} lista con números; {tabla: [cabecera, fila...]}; {tarjetas: [{t, x, cifra, color}]}; {secreto: qué se tapa, dentro: [bloques]}; {diapos: [{t, x: [frases], cifra, color, foto}]} pase de diapositivas. En los textos, **así** resalta y {bicho:144} pone el nombre de esa criatura, el del juego o el del mod que haya.",
  "entradas": [
   {
+   "id": "legendarios_bajamar",
+   "fecha": "2027-01-02",
+   "titulo": "Guía de los legendarios de Bajamar",
+   "fuerte": true,
+   "foto": "leyenda_bosque",
+   "resumen": "Las diez criaturas legendarias de la tercera región, una a una: dónde están, qué piden, cómo se resuelve cada acertijo, cómo pelean y qué ganas.",
+   "destripa": "Cuenta todos los legendarios de Bajamar y cómo se consiguen. Si prefieres descubrirlos jugando, déjala para luego.",
+   "bloques": [
+    "En Bajamar hay **diez criaturas legendarias** y ninguna sale en el mapa. Aquí está cada una con sus pasos completos. Las soluciones van tapadas: abre solo la que te interese.",
+    {
+     "diapos": [
+      {
+       "cifra": "2",
+       "color": "#ff8a7a",
+       "t": "Las que vuelan",
+       "foto": "leyenda_islote",
+       "x": [
+        "{bicho:380} y {bicho:381}.",
+        "Una huye por las islas. La otra espera en un islote que a veces no está."
+       ]
+      },
+      {
+       "cifra": "3",
+       "color": "#a8ecff",
+       "t": "Las tres paredes",
+       "foto": "leyenda_hielo",
+       "x": [
+        "{bicho:377}, {bicho:378} y {bicho:379}.",
+        "Tres cámaras selladas y un mensaje escrito con puntos."
+       ]
+      },
+      {
+       "cifra": "10%",
+       "color": "#ffe89a",
+       "t": "La de las estrellas",
+       "foto": "leyenda_boveda",
+       "x": [
+        "{bicho:385}.",
+        "No pelea. Una bola, un intento."
+       ]
+      },
+      {
+       "cifra": "3",
+       "color": "#ff7a4a",
+       "t": "Las de la tormenta",
+       "foto": "leyenda_bosque",
+       "x": [
+        "{bicho:383}, {bicho:382} y {bicho:384}.",
+        "Hay que llegar corriendo, y solo puedes plantar cara a una."
+       ]
+      },
+      {
+       "cifra": "1",
+       "color": "#ff8ac0",
+       "t": "La que cayó del cielo",
+       "foto": "leyenda_triangulo",
+       "x": [
+        "{bicho:386}.",
+        "Solo para quien ya ha visto lo que hay encima de las nubes."
+       ]
+      }
+     ]
+    },
+    {
+     "h": "Lo que vale para todas"
+    },
+    {
+     "lista": [
+      "**Vencer es desbloquear.** Al ganar a una, queda desbloqueada para siempre: puede salir en las máquinas de cápsulas y, una vez de cada 400, en la hierba alta. No se capturan en el combate. La única que se atrapa es {bicho:385}.",
+      "**El premio del momento:** una máquina de cápsulas con una criatura al azar, que sale con cuatro genes perfectos y un 10% más de vida y ataque, y **una pasiva** para el resto de la partida.",
+      "**Una oportunidad por partida.** Si pierdes contra una, tu partida sigue, pero ella no vuelve hasta la siguiente. La que vuela es la excepción.",
+      "**El cuaderno ayuda.** Las pistas que lees y las pinturas que ves se quedan apuntadas de una partida a otra."
+     ]
+    },
+    {
+     "tabla": [
+      [
+       "Criatura",
+       "Dónde",
+       "Qué pide"
+      ],
+      [
+       "{bicho:380} y {bicho:381}",
+       "Por las islas y desde un muelle",
+       "2 medallas; 4 para la segunda"
+      ],
+      [
+       "{bicho:377}",
+       "Monte Ceniza",
+       "Marea baja y la pared del fondo"
+      ],
+      [
+       "{bicho:378}",
+       "Isla Espejo",
+       "Marea alta y la pared del fondo"
+      ],
+      [
+       "{bicho:379}",
+       "Las Copas",
+       "La pared del fondo"
+      ],
+      [
+       "{bicho:385}",
+       "El observatorio de Isla Espejo",
+       "5 medallas y 3 trozos de estrella"
+      ],
+      [
+       "{bicho:383} o {bicho:382}",
+       "La Brecha",
+       "8 medallas"
+      ],
+      [
+       "{bicho:384}",
+       "La torre hundida",
+       "8 medallas y las 3 pinturas"
+      ],
+      [
+       "{bicho:386}",
+       "Un cráter en el mar",
+       "6 medallas y haber visto a {bicho:384}"
+      ]
+     ]
+    },
+    {
+     "h": "{bicho:380} y {bicho:381}, las que vuelan"
+    },
+    "Bonanza, la vecina que tiene una prima en cada isla, ha visto pasar una sombra y te pregunta de qué color era. Tu respuesta decide cuál de las dos anda suelta y cuál te espera.",
+    {
+     "foto": "leyenda_sombra",
+     "pie": "La pregunta de Bonanza. No hay respuesta mala, pero no se puede cambiar."
+    },
+    {
+     "secreto": "Cómo se consigue la que anda suelta",
+     "dentro": [
+      {
+       "pasos": [
+        "Gana **dos medallas** y habla con **Bonanza**. Está en La playa larga de Puerto Musgo, en El mercado de Ciudad Dinamo, en La capilla de hojas de Las Copas y en La casa de baños de Cráter Blanco. Vale cualquiera.",
+        "Elige **roja** para soltar a {bicho:380} o **azul** para soltar a {bicho:381}.",
+        "Navega. En cada viaje hay un 60% de probabilidad de que esté en la isla a la que llegas. Unas veces **te asalta** después de vencer a tu primer entrenador y otras **te espera junto a la hoguera**.",
+        "Pelea. Lleva un 60% más de vida y **escapa a partir de la tercera ronda**, pero **conserva las heridas**: la próxima vez tendrá la vida que le dejaste. Pega fuerte desde el principio y remátala en varios encuentros."
+       ]
+      },
+      "Aquí no se puede capturar. Si te gana y tu equipo se levanta, sigue suelta."
+     ]
+    },
+    {
+     "secreto": "Cómo se consigue la otra",
+     "dentro": [
+      {
+       "pasos": [
+        "Responde antes a Bonanza y ten **cuatro medallas**. No hace falta haber vencido a la primera.",
+        "Ve al **muelle** de una isla (todas lo tienen menos El fondo del mar y Cráter Blanco) y busca el cartel **«Hoy se ve una isla»**.",
+        "Si no está, **cambia la marea** con la rueda o la máquina de la isla y vuelve a mirar. Cada cambio lo sortea otra vez, y nunca falta más de tres veces seguidas.",
+        "Rema hasta allí. La criatura está en la arena y el combate es hasta el final: esta no huye."
+       ]
+      },
+      {
+       "foto": "leyenda_muelle",
+       "pie": "El cartel sale en el muelle, junto al agua."
+      },
+      {
+       "foto": "leyenda_islote",
+       "pie": "El islote. No aparece en la carta."
+      }
+     ]
+    },
+    {
+     "tabla": [
+      [
+       "Pasiva",
+       "Qué hace"
+      ],
+      [
+       "Estela roja, de {bicho:380}",
+       "8% más de velocidad y 4% menos de daño recibido"
+      ],
+      [
+       "Estela azul, de {bicho:381}",
+       "8% más de velocidad y 4% más de daño"
+      ]
+     ]
+    },
+    {
+     "h": "Las tres paredes: {bicho:377}, {bicho:378} y {bicho:379}"
+    },
+    "Hay tres cámaras con una pared llena de puntos en relieve. Detrás suena a hueco, pero no se abren: primero hay que despertar una cuarta pared que está en el fondo del mar. Los puntos son letras, y en Puerto Musgo está la piedra que enseña a leerlas.",
+    {
+     "foto": "leyenda_pared",
+     "pie": "La cámara de los puntos, en El fondo del mar. Vigila el aire."
+    },
+    {
+     "secreto": "Primero, la pared del fondo",
+     "dentro": [
+      {
+       "pasos": [
+        "Para aprender a leer: en Puerto Musgo, con **marea baja**, cruza de El faro al **islote de las ruinas** y toca la piedra con puntos. El alfabeto se queda en tu cuaderno. Si ya sabes las respuestas, te lo puedes saltar.",
+        "Con **tres medallas** puedes bajar a **El fondo del mar**. Pasa por La fosa y entra en **La cámara de los puntos**.",
+        "La pared dice: **«la piedra delante, el agua detrás»**. Habla del orden de tu equipo.",
+        "Pon **en el primer puesto una criatura de tipo roca** y **en el último una de tipo agua**, y toca la pared.",
+        "Tiembla todo el mar: las tres cámaras ya se pueden abrir. Hay que hacerlo en cada partida."
+       ]
+      },
+      {
+       "foto": "leyenda_puntos",
+       "pie": "Lo que se lee al tocarla. Cada grupo de seis puntos es una letra."
+      }
+     ]
+    },
+    {
+     "secreto": "{bicho:377}: la cámara de roca",
+     "dentro": [
+      {
+       "pasos": [
+        "Con la pared del fondo despierta, ve a **Monte Ceniza** con la **marea baja**.",
+        "La cámara está **detrás de la sala del líder**.",
+        "La pared dice: **«dos a la derecha, dos abajo, golpea»**. Son losas, contadas desde la pared.",
+        "Ponte en la losa de **la esquina derecha** de la cuadrícula, como en la foto, y **golpea con el farol**."
+       ]
+      },
+      {
+       "foto": "leyenda_roca",
+       "pie": "El sitio exacto: la esquina derecha de las losas."
+      },
+      "**El combate:** recibe un 20% menos de daño, pero es un 30% más lenta. Casi siempre pegas antes. **Pasiva, Pecho de roca:** un 10% menos de daño de los golpes físicos."
+     ]
+    },
+    {
+     "secreto": "{bicho:378}: la cámara de hielo",
+     "dentro": [
+      {
+       "pasos": [
+        "Con la pared del fondo despierta, ve a **Isla Espejo** con la **marea alta**.",
+        "Desde **El prado**, cruza el paso que solo se abre con el mar arriba.",
+        "La pared dice: **«no te muevas y escucha»**.",
+        "**Suelta los mandos ocho segundos.** Ni andar, ni esquivar, ni golpear. Oirás unos tonos que suben y la pared se abre. Si te mueves, la cuenta empieza de cero."
+       ]
+      },
+      {
+       "foto": "leyenda_hielo",
+       "pie": "Aquí no hay que hacer nada. Literalmente."
+      },
+      "**El combate:** los golpes especiales le hacen la mitad. Lleva golpes físicos. **Pasiva, Aliento quieto:** un 10% menos de daño de los golpes especiales."
+     ]
+    },
+    {
+     "secreto": "{bicho:379}: la cámara de acero",
+     "dentro": [
+      {
+       "pasos": [
+        "Con la pared del fondo despierta, ve a **Las Copas**. La marea da igual.",
+        "La cámara está **detrás de la sala del líder**, en un tronco.",
+        "La pared dice: **«en el centro, da luz»**.",
+        "Ponte en **el centro de la sala** y **golpea con el farol**."
+       ]
+      },
+      {
+       "foto": "leyenda_acero",
+       "pie": "El centro justo de las losas."
+      },
+      "**El combate:** cada tres rondas se cierra y ese turno solo recibe el 30% del daño. Avisa la ronda de antes, así que aprovéchala para curarte o subir estadísticas. **Pasiva, Última placa:** una vez por combate, cuando a una criatura tuya le queda poca vida, recupera un 15%."
+     ]
+    },
+    {
+     "h": "{bicho:385}, la de las estrellas"
+    },
+    "En el observatorio hay un telescopio sin lente, y en el hueco encajan tres trozos de estrella. Es la única que no pelea y la única que se puede atrapar.",
+    {
+     "foto": "leyenda_telescopio",
+     "pie": "El observatorio de Isla Espejo. El hueco de la lente tiene forma de estrella."
+    },
+    {
+     "secreto": "Cómo se consigue",
+     "dentro": [
+      {
+       "pasos": [
+        "Gana **cinco medallas** y espera a que sea **de noche**. El día cambia al descubrir salas; la cama de tu casa, en Villa Serena, te lleva hasta la noche.",
+        "Cuando tu personaje diga **«He visto caer algo que brilla»**, busca por las demás salas de esa isla hasta dar con **Algo que brilla** y recógelo.",
+        "**No cambies la marea mientras brilla:** se apaga y pierdes el de esa noche. También se va al hacerse de día o al salir de la isla.",
+        "Repite hasta tener **tres trozos, cada uno de una isla distinta**. En El fondo del mar no caen.",
+        "Ve a **El observatorio** de Isla Espejo, pasada La antesala, y pon los trozos en el telescopio.",
+        "Acércate. Tienes **una sola bola** y da igual cuál sea: la probabilidad es siempre del **10%**."
+       ]
+      },
+      {
+       "foto": "leyenda_estrella",
+       "pie": "Un trozo recién caído, de noche, en Las huertas de Villa Serena."
+      },
+      {
+       "foto": "leyenda_boveda",
+       "pie": "La sala que se abre detrás del cielo."
+      },
+      "Si la atrapas, se une a tu equipo al nivel de tu criatura más alta. Si falla, se va hasta la próxima partida, pero ya sabes dónde duerme: desde entonces **basta con un trozo** en vez de tres."
+     ]
+    },
+    {
+     "h": "{bicho:383} y {bicho:382}, la tormenta"
+    },
+    "Con las ocho medallas, el cielo se parte en dos. No hay barco que valga: hay que cruzar la costa corriendo mientras el agua y el fuego vienen detrás.",
+    {
+     "fotos": [
+      [
+       "leyenda_calles",
+       "Primer tramo: las calles de Ciudad Dinamo, con la riada detrás."
+      ],
+      [
+       "leyenda_bosque",
+       "Segundo: los puentes de Las Copas, ardiendo."
+      ],
+      [
+       "leyenda_costa",
+       "Tercero: la costa de Puerto Musgo."
+      ]
+     ]
+    },
+    {
+     "secreto": "Cómo se llega y cómo se pasa",
+     "dentro": [
+      {
+       "pasos": [
+        "Gana **las ocho medallas** e intenta **navegar a otra isla**. El juego te pregunta si echas a correr. Si aún no quieres, di «Todavía no» y prepárate en esa isla.",
+        "Son **tres tramos**. Entre barrera y barrera siempre hay un hueco: búscalo antes de llegar.",
+        "Los muros con una **grieta** se rompen de un golpe de farol y ahorran camino.",
+        "En los puentes, las **tablas se caen poco después de pisarlas**. No te pares encima.",
+        "A quien grita **«¡Aquí!»** puedes ayudarle al pasar: frena lo que te persigue, y al llegar te devuelve vida por cada persona.",
+        "Si te alcanza, pierdes vida y repites ese tramo desde el principio."
+       ]
+      }
+     ]
+    },
+    {
+     "secreto": "La Brecha: a quién frenar",
+     "dentro": [
+      {
+       "foto": "leyenda_brecha",
+       "pie": "La Brecha, donde se juntan las dos tormentas."
+      },
+      "Solo puedes enfrentarte a una por partida. La otra se mete en la pelea:",
+      {
+       "lista": [
+        "**Con más del 66% de vida** manda el clima de la que has elegido.",
+        "**Entre el 66% y el 33%** entra la otra y el clima va cambiando. Cada dos rondas golpea a todo el campo y quita un 12% de la vida, también a tu rival. Avisa la ronda de antes y nunca deja a nadie sin vida.",
+        "**Por debajo del 33%** es el último aliento: tu rival hace un 25% más de daño, pero también recibe un 25% más."
+       ]
+      },
+      {
+       "tabla": [
+        [
+         "Si frenas a",
+         "Pasiva",
+         "Cómo queda el mar"
+        ],
+        [
+         "{bicho:383}",
+         "Pulso de la tierra: 10% más de daño",
+         "Marea alta"
+        ],
+        [
+         "{bicho:382}",
+         "Calma del abismo: 10% menos de daño recibido",
+         "Marea baja"
+        ]
+       ]
+      },
+      "A quién te enfrentes cambia el final de la región. Ganes o pierdas, la tormenta para y el barco ya puede llegar a Torre del Viento."
+     ]
+    },
+    {
+     "h": "{bicho:384}, encima de las nubes"
+    },
+    "Hay una tercera respuesta en La Brecha, pero solo la ve quien ha encontrado las tres pinturas antiguas.",
+    {
+     "foto": "leyenda_pintura",
+     "pie": "Una de las tres pinturas. Lo verde está por encima de las otras dos."
+    },
+    {
+     "secreto": "Cómo se consigue",
+     "dentro": [
+      {
+       "pasos": [
+        "**Primera pintura:** en el islote de las ruinas de Puerto Musgo. Se cruza desde El faro con marea baja.",
+        "**Segunda:** en El camarote del capitán, dentro del barco hundido de El fondo del mar. Se entra por La proa.",
+        "**Tercera:** en La cornisa alta de Monte Ceniza. En El sendero de las bombas hay un **muro hueco** en el lado izquierdo: golpéalo.",
+        "Tócalas todas. Se apuntan en el cuaderno y **valen para siempre**, así que puedes reunirlas en varias partidas.",
+        "Con ocho medallas, haz la carrera y en La Brecha elige **«Mirar hacia arriba, como en las pinturas»**. Sale una torre del mar.",
+        "Sube **tres pisos de losas**. Cada losa aguanta **una sola pisada**: hay que pisarlas todas, una vez cada una, y entonces baja la escalera. Si repites una, caes y el piso vuelve a empezar. Piensa el recorrido antes de dar el primer paso y no dejes losas sueltas en las esquinas."
+       ]
+      },
+      {
+       "foto": "leyenda_bando",
+       "pie": "La tercera opción no sale si te falta alguna pintura."
+      },
+      {
+       "foto": "leyenda_losas",
+       "pie": "El primer piso de la torre hundida."
+      },
+      "**El combate:** no hay clima y las otras dos no intervienen. **Pasiva, Ojo de la tormenta:** un 6% más de daño, un 6% menos de daño recibido y un 2% de vida cada ronda. Cuenta como tu elección en La Brecha, así que en esa partida no te enfrentas a {bicho:383} ni a {bicho:382}. El mar se queda como estaba y el final también cambia."
+     ]
+    },
+    {
+     "h": "{bicho:386}, la que cayó del cielo"
+    },
+    "Después de mirar encima de las nubes, algo empieza a humear en el horizonte.",
+    {
+     "secreto": "Cómo se consigue",
+     "dentro": [
+      {
+       "pasos": [
+        "Tienes que **haber llegado hasta {bicho:384}** alguna vez, en esta partida o en otra. No hace falta ganarle.",
+        "Con **seis medallas**, ve al **muelle** de una isla y busca **«Algo humea en el horizonte»**. Rema hasta allí.",
+        "En el cráter hay un **triángulo negro** que se aparta cuando lo alcanzas. Tienes que alcanzarlo **diez veces seguidas**.",
+        "El truco es ir **siempre en línea recta**. Mide lo que andas: si das un rodeo, vuelve a empezar. Espera a que se pare, apunta y ve directo."
+       ]
+      },
+      {
+       "foto": "leyenda_triangulo",
+       "pie": "El triángulo cuenta tus pasos."
+      },
+      "Si te cansas, la cuerda del borde te saca de allí.",
+      "**El combate:** cambia de forma cada dos rondas, en este orden:",
+      {
+       "tabla": [
+        [
+         "Forma",
+         "Qué le pasa",
+         "Qué te conviene"
+        ],
+        [
+         "Ataque",
+         "Hace un 30% más de daño y recibe un 25% más",
+         "Pegar con todo o aguantar"
+        ],
+        [
+         "Defensa",
+         "Hace un 20% menos y recibe un 40% menos",
+         "Curarte y subir estadísticas"
+        ],
+        [
+         "Velocidad",
+         "Es un 80% más rápida",
+         "Contar con que pega primero"
+        ]
+       ]
+      },
+      "**Pasiva, Forma prestada:** un 8% más de golpes críticos y un 5% más de velocidad."
+     ]
+    },
+    {
+     "h": "Un orden que funciona"
+    },
+    {
+     "pasos": [
+      "Con dos medallas, habla con Bonanza y suelta a una de las dos que vuelan.",
+      "Con tres, baja al fondo del mar: despierta la pared y mira la pintura del barco.",
+      "Con la pared despierta, pasa por Monte Ceniza, Isla Espejo y Las Copas, cada una con su marea.",
+      "Con cuatro, vigila los muelles. Con cinco, las noches.",
+      "Antes de la octava medalla, termina lo que te quede: después, al navegar empieza la carrera.",
+      "Con la tormenta parada, antes de ir a Torre del Viento, busca el humo desde un muelle."
+     ]
+    },
+    "En una sola partida puedes cruzarte con **ocho de las diez**, porque en La Brecha solo cabe una. Para verlas todas hacen falta al menos tres partidas. Las fotos son del juego base, que todavía no tiene dibujos de estas criaturas, y por eso enseñan los sitios. Si usas un mod, aquí verás los nombres que lleve."
+   ],
+   "novedad": "Guía de los legendarios de Bajamar"
+  },
+  {
    "id": "equipos_a_mano_islas",
    "fecha": "2027-01-02",
    "titulo": "Los líderes de Bajamar crecen contigo también en los mods",
